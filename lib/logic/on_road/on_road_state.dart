@@ -1,0 +1,22 @@
+abstract class OnRoadStates {}
+
+class InitialOnRoadState extends OnRoadStates{}
+
+class GetAllRisksLoading extends OnRoadStates{}
+
+class GetAllRisksSuccess extends OnRoadStates{}
+
+class GetAllRisksFail extends OnRoadStates{
+  final String? message;
+
+  GetAllRisksFail(this.message);
+}
+
+class ChangeSelectedIndexSuccess extends OnRoadStates{}
+
+class ChangeSelectedStopOptionSuccess extends OnRoadStates{}
+
+class StopTimerSuccess extends OnRoadStates{}
+
+class UpdateStopTimerSuccess extends OnRoadStates{}
+

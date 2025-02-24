@@ -1,0 +1,88 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:fms/presentation/screens/on_Road/widgets/trip_number.dart';
+import 'destinations_group.dart';
+import 'distance_time_trip.dart';
+import 'destination.dart';
+import 'divider.dart';
+
+class TripInfo extends StatelessWidget {
+  const TripInfo({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 2.h),
+      child: GestureDetector(
+        onTap: () {
+          showDialog(
+              context: context,
+              builder: (context) {
+                return Dialog(
+                  backgroundColor: Color(0xFFf9f9f9),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15.r)),
+                    child: DestinationsGroup());
+              });
+        },
+        child: Card(
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(10.r)),
+          child: Container(
+            height: 100,
+            decoration: BoxDecoration(
+                color: Color(0xFF2A2D40),
+                borderRadius: BorderRadius.circular(10.r)),
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
+              child: Row(
+                children: [
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Destination(),
+                      SizedBox(
+                        height: 10,
+                      ),
+                      Row(
+                        children: [
+                          DistanceTimeTrip(
+                            title:"الرحلة",
+                            value:"321657",
+                          ),
+                          SizedBox(
+                            width: 15.w,
+                          ),
+                          TripInfoDivider(),
+                          SizedBox(
+                            width: 15.w,
+                          ),
+                          DistanceTimeTrip(
+                            title: "المسافة",
+                            value: "22,5 كم",
+                          ),
+                          SizedBox(
+                            width: 15.w,
+                          ),
+                          TripInfoDivider(),
+                          SizedBox(
+                            width: 15.w,
+                          ),
+                          DistanceTimeTrip(
+                            title: "الوقت ",
+                            value: "5 ساعات",
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                  Spacer(),
+                  TripNumber()
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

@@ -1,0 +1,92 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../data/models/risk_model/risk_model.dart';
+import '../../data/repositories/app_rep.dart';
+import 'on_road_state.dart';
+
+class OnRoadCubit extends Cubit<OnRoadStates> {
+  static OnRoadCubit get(context) => BlocProvider.of(context);
+  final AppRepository appRepository;
+
+  OnRoadCubit({required this.appRepository}) : super(InitialOnRoadState());
+  TextEditingController serialNumberController = TextEditingController();
+  TextEditingController passwordController = TextEditingController();
+  List<RiskModel> allRisks = [
+   // RiskModel(riskId: "1", riskDescriptionEnglish: "Risk 1", riskDescriptionArabic: "خطر 1", lat:"27.201684003440754" , long: "31.010839850388884", done:0),
+  //  RiskModel(riskId: "2", riskDescriptionEnglish: "Risk 2", riskDescriptionArabic: "خطر 2", lat:"27.168067200933788" , long: " 31.17792170235203", done:0),
+ //   RiskModel(riskId: "3", riskDescriptionEnglish: "Risk 3", riskDescriptionArabic: "خطر 3", lat:"27.188691641920922" , long: "31.1015127276236", done:0),
+  ];
+
+
+  Future<void> getAllRisks() async {
+    emit(GetAllRisksSuccess());
+    // emit(GetAllRisksLoading());
+    // final result = await appRepository.getAllRisks();//delete spaces in password
+    // result.fold((failure) {
+    //   emit(GetAllRisksFail(failure.message));
+    // },(allRisksResponse){
+    //   allRisks=allRisksResponse.data;
+    //   emit(GetAllRisksSuccess());
+    // });
+  }
+
+
+  int selectedIndex = 2;
+
+
+  void changeSelectedIndex(int index)
+  {
+    selectedIndex=index;
+    emit( ChangeSelectedIndexSuccess());
+  }
+
+  List<Map<String, dynamic>> stopOptions = [
+    {
+      "id": "ban",
+      "label": "موقع محظور",
+      "icon": Icons.block,
+      "color": Colors.red
+    },
+    {
+      "id": "morning",
+      "label": "تعتيق صباحي",
+      "icon": Icons.wb_sunny,
+      "color": Colors.yellow
+    },
+    {
+      "id": "break",
+      "label": "استراحة",
+      "icon": Icons.free_breakfast,
+      "color": Colors.brown
+    },
+  ];
+
+  Map<String, dynamic>? selectedStopOption;
+  Timer? _timer;
+  Duration elapsedTime = Duration.zero;
+
+  void changeSelectedStopOption(Map<String, dynamic> option)
+  {
+    _timer?.cancel();
+    elapsedTime = Duration.zero;
+    selectedStopOption=option;
+    emit(ChangeSelectedStopOptionSuccess());
+  }
+
+  void startStopTimer()
+  {
+    _timer = Timer.periodic(Duration(seconds: 1), (timer) {
+      elapsedTime += Duration(seconds: 1);
+    });
+    emit(UpdateStopTimerSuccess());
+  }
+  void stopTimer() {
+    _timer?.cancel();
+    elapsedTime = Duration.zero;
+    selectedStopOption=null;
+    emit(StopTimerSuccess());
+  }
+
+}

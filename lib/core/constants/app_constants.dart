@@ -1,0 +1,88 @@
+
+import 'package:flutter/material.dart';
+
+import '../../data/models/user_data_model/user_data_model.dart';
+
+
+class AppConstants {
+  AppConstants._();
+  static var scaffoldKey = GlobalKey<ScaffoldState>();
+  static var navigatorKey = GlobalKey<NavigatorState>();
+
+  // static late User user;
+  // static late Trip trip;
+  // static late TripDestinationArrivedModel dar;
+  //static late bool mobileData;
+
+// text styles
+//   static final titleTextStyle = TextStyle(
+//     color: AppColors.whiteGreyColor,
+//     fontSize: 16.sp,
+//     fontFamily: "Cairo",
+//     fontWeight: FontWeight.w700,
+//   );
+
+ // static final backgroundService = FlutterBackgroundService();
+ //  static startBackgroundService() async {
+ //    if(!await backgroundService.isRunning()){
+ //      await backgroundService.startService();
+ //    }
+ //  }
+ //  static sendDataToBackgroudnService(double distance) async {
+ //    backgroundService.invoke('startTrip',{
+ //      'trip':AppConstants.trip.toJson(),
+ //      'user':AppConstants.user.toJson(),
+ //      'distance':distance,
+ //    });
+ //  }
+
+  // static stopService()async
+  // {
+  //   var isRunning = await backgroundService.isRunning();
+  //   if (isRunning == true) {
+  //     backgroundService.invoke("stopService");
+  //   }
+  // }
+  static DateTime? startShowViolationsDateTime;
+  static DateTime? startPreCheckDateTime;
+  static DateTime? startStepOneDateTime;
+  static DateTime? startStepTwoDateTime;
+  static String lastAndroidMobileVersion='';
+  static String lastIOSMobileVersion='';
+  static String shipmentId = '';
+  static UserDataModel? userDataRef;
+  static String TAG = 'azhar >>>>>>';
+  static String  APP_NAME = 'journeyhazard';
+// URL
+  static String baseUrl = "http://20.86.97.165/hazard/api";
+  static String loginUrl = baseUrl + '/Shipment/Update';
+  static String addHazard = baseUrl +'/DriverFeedback/Add';
+  static String doneHazard = baseUrl + '/ShipmentRisk/Update';
+  static String completeShipmentUrl = baseUrl +'/Shipment/Complete';
+  static String allRiskUrl = baseUrl +'/Shipment/AllRisk';
+  static String allCountriesUrl = baseUrl +'/risk/CountryList';
+  static String MobileSupportUrl = baseUrl +'/Risk/SupportByCountry';
+  static String JobSiteRiskUrl = baseUrl +'/JobsiteRisk/GetJobsites';
+  static String JobSiteRiskListUrl = baseUrl +'/JobsiteRisk/GetRiskByJobsite';
+  static String destinationsUrl=baseUrl +'/risk/Destination';
+
+
+  static String FONT_FAMILY = 'Almarai';
+  static String MAP_API_KEY = 'AIzaSyBVZcghBdxyoRcpEIJ69V5uOfn_nK2kKSY';
+  static String KEY_FIRST_START = '${APP_NAME}KEY_FIRST_START';
+  static String KEY_FIRE_BASE_TOKEN = '${APP_NAME}KEY_FIRE_BASE_TOKEN';
+  static String KEY_CALENDAR_ID = '${APP_NAME}CALENDAR_ID';
+
+  static String SESSION_STATUS_DRAFT = 'Draft';
+  static String SESSION_STATUS_CONFIRMED = 'Draft';
+  static String SESSION_STATUS_CANCELLED = 'Draft';
+  static String SESSION_STATUS_PENDING = 'Pending';
+  static String SHHNATY_BACK_GROUND = 'assets/images/splash.png';
+  static String SHHNATY_LOGO = 'assets/images/cemex.jpg';
+  static String EDIT_MODE = 'edit';
+  static String ADD_MODE = 'add';
+
+  static String USER_TYPE_PT = 'PT';
+  static String USER_TYPE_CLIENT = 'Client';
+
+}

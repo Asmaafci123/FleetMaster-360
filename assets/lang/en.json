@@ -1,0 +1,15 @@
+{
+  "name": "name",
+  "password":"password",
+  "login": "login",
+  "login button title": "login",
+  "serial number isn't exit": "serial number isn't exit",
+  "required":"required",
+  "success login": "success login",
+  "password is wrong": "password is wrong",
+  "Choose your Shipment": "Choose your Shipment",
+  "preCheck": "preCheck",
+  "My Shipments": "My Shipments",
+  "Trip Plan": "Trip Plan",
+  "Shipment Info.": "Shipment Info."
+}
