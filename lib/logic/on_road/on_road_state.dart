@@ -19,4 +19,15 @@ class ChangeSelectedStopOptionSuccess extends OnRoadStates{}
 class StopTimerSuccess extends OnRoadStates{}
 
 class UpdateStopTimerSuccess extends OnRoadStates{}
+class OnRoadBreakdownReasonUpdated extends OnRoadStates{}
+
+class OnRoadBreakdownSolutionUpdated extends OnRoadStates{}
+class OnRoadBreakdownStarted extends OnRoadStates{}
+
+class OnRoadBreakdownEnded extends OnRoadStates{}
+
+class OnRoadBreakdownTimerUpdated extends OnRoadStates{}
+class OnRoadBreakdownDurationUpdated extends OnRoadStates{}
+
+
 

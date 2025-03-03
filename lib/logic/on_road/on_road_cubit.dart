@@ -89,4 +89,76 @@ class OnRoadCubit extends Cubit<OnRoadStates> {
     emit(StopTimerSuccess());
   }
 
+
+  List<String> breakdownReasons = [
+    "إطار مثقوب",
+    "مشكلة في المحرك",
+    "نفاد الوقود",
+    "عطل كهربائي",
+    "مشاكل في المكابح",
+    "أخرى"
+  ];
+
+  List<String> breakdownSolutions = [
+    "استبدال الإطار",
+    "إصلاح المحرك",
+    "التزود بالوقود",
+    "إعادة تشغيل البطارية",
+    "طلب المساعدة",
+  ];
+
+  String selectedReason = "";
+  String selectedSolution = "";
+
+  DateTime? startTime;
+  DateTime? endTime;
+  String breakdownDuration = "00:00:00";
+  Timer? timer;
+
+  void setBreakdownReason(String reason) {
+    selectedReason = reason;
+    emit(OnRoadBreakdownReasonUpdated());
+  }
+
+  void setBreakdownSolution(String solution) {
+    selectedSolution = solution;
+    emit(OnRoadBreakdownSolutionUpdated());
+  }
+
+  void startBreakdown() {
+    startTime = DateTime.now();
+    endTime = null;
+    _startTimer();
+    emit(OnRoadBreakdownStarted());
+  }
+
+  void endBreakdown() {
+    if (startTime != null) {
+      endTime = DateTime.now();
+      _calculateDuration();
+      _stopTimer();
+      emit(OnRoadBreakdownEnded());
+    }
+  }
+
+  void _startTimer() {
+    _stopTimer();
+    timer = Timer.periodic(Duration(seconds: 1), (timer) {
+      _calculateDuration();
+      emit(OnRoadBreakdownTimerUpdated());
+    });
+  }
+
+  void _stopTimer() {
+    timer?.cancel();
+  }
+
+  void _calculateDuration() {
+    if (startTime != null) {
+      final duration = DateTime.now().difference(startTime!);
+      breakdownDuration =
+      "${duration.inHours.toString().padLeft(2, '0')}:${(duration.inMinutes % 60).toString().padLeft(2, '0')}:${(duration.inSeconds % 60).toString().padLeft(2, '0')}";
+      emit(OnRoadBreakdownDurationUpdated());
+    }
+  }
 }

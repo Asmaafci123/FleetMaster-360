@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../presentation/screens/driver_shipments/driver_shipments.dart';
 import '../../presentation/screens/home/home_screen.dart';
 import '../../presentation/screens/home/home_screen_1.dart';
+import '../../presentation/screens/loading/loading_screen.dart';
 import '../../presentation/screens/login/login_screen.dart';
 import '../../presentation/screens/on_Road/trip.dart';
 import '../../presentation/screens/precheck/precheck_screen.dart';
@@ -11,6 +12,8 @@ import '../../presentation/screens/take5/dangers_screen.dart';
 import '../../presentation/screens/take5/take5_step1.dart';
 import '../../presentation/screens/take5/take5_step2.dart';
 import '../../presentation/screens/time_line.dart';
+import '../../presentation/selected_sub_trip/sub_trip_details_screen.dart';
+import '../../presentation/truck_login/truck_login_screen.dart';
 
 
 class AppRoutes {
@@ -58,6 +61,16 @@ class AppRoutes {
 
       case TripScreen.routeName:
         return _materialRoute(TripScreen(),TripScreen.routeName);
+
+      case TripDetailsPage.routeName:
+        return _materialRoute(TripDetailsPage(),TripDetailsPage.routeName);
+
+      case WeightDetailsPage.routeName:
+        return _materialRoute(WeightDetailsPage(),WeightDetailsPage.routeName);
+
+
+      case TruckSelectionScreen.routeName:
+        return _materialRoute(TruckSelectionScreen(),TruckSelectionScreen.routeName);
 
 
       default:

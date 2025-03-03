@@ -6,6 +6,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:fms/core/config/routes.dart';
 import 'package:fms/presentation/screens/home/home_screen.dart';
 import 'package:fms/presentation/screens/home/home_screen_1.dart';
+import 'package:fms/presentation/screens/loading/loading_screen.dart';
 import 'package:fms/presentation/screens/on_Road/bloc/trip-bloc.dart';
 import 'package:fms/presentation/screens/precheck/precheck_screen.dart';
 import 'package:fms/presentation/screens/precheck_tools/precheck_tools_screen.dart';
@@ -14,6 +15,8 @@ import 'package:fms/presentation/screens/take5/dangers_screen.dart';
 import 'package:fms/presentation/screens/take5/take5_step1.dart';
 import 'package:fms/presentation/screens/take5/take5_step2.dart';
 import 'package:fms/presentation/screens/time_line.dart';
+import 'package:fms/presentation/selected_sub_trip/sub_trip_details_screen.dart';
+import 'package:fms/presentation/truck_login/truck_login_screen.dart';
 import 'package:hive/hive.dart';
 import 'package:hive_flutter/adapters.dart';
 
@@ -22,6 +25,7 @@ import 'core/constants/app_assets.dart';
 import 'data/models/risk_model/risk_model.dart';
 import 'injection_container.dart' as di;
 import 'logic/on_road/on_road_cubit.dart';
+import 'logic/truck_installations/truck_cubit.dart';
 class MyHttpOverrides extends HttpOverrides{
   @override
   HttpClient createHttpClient(SecurityContext? context){
@@ -56,6 +60,7 @@ class MyApp extends StatelessWidget {
           create: (BuildContext context) => TripBloc(),
         ),
         BlocProvider<OnRoadCubit>(create: (context) => di.sl<OnRoadCubit>()),
+        BlocProvider<TruckCubit>(create: (context) => di.sl<TruckCubit>()),
       ],
       child: ScreenUtilInit(
         child: MaterialApp(
@@ -69,7 +74,7 @@ class MyApp extends StatelessWidget {
             useMaterial3: true,
           ),
           onGenerateRoute: AppRoutes.onGenerateRoutes,
-          initialRoute:TripScreen.routeName
+          initialRoute:SplashWidget.routeName
         ),
       ),
     );

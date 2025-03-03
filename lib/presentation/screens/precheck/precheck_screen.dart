@@ -326,88 +326,134 @@ class _PreCheckScreenState extends State<PreCheckScreen> {
                       children: [
                         Row(
                           children: [
-                            Icon(Icons.fire_truck_outlined,color:AppColors.redColor,size: 26.sp,),
-                            SizedBox(width: 5.w,),
-                            Text('تمت الاجابه على  5  من  10',
-                                textAlign: TextAlign.center,
+                            Spacer(),
+                            Text("نعم",
                                 style: TextStyle(
-                                    fontSize:20.sp,
-                                    fontWeight: FontWeight.w800,
-                                    color:AppColors.redColor,
+                                    fontSize: 16.sp,
+                                    fontWeight: FontWeight.w600,
+                                    color: Colors.black,
                                     fontFamily: "Almarai")),
+                            SizedBox(
+                              width: 38.w,
+                            ),
+                            Text("لا",
+                                style: TextStyle(
+                                    fontSize: 16.sp,
+                                    fontWeight: FontWeight.w600,
+                                    color: Colors.black,
+                                    fontFamily: "Almarai")),
+                            SizedBox(
+                              width: 20.w,
+                            ),
                           ],
                         ),
                         SizedBox(
                           height: 10.h,
                         ),
                         SizedBox(
-                          height:380,
-                          child: ListView.builder(
-                            key: GlobalKey(),
+                          height:320.h,
+                          child:   ListView.builder(
                             shrinkWrap: true,
-                            physics: BouncingScrollPhysics(),
-                            itemBuilder: (BuildContext context,
-                                int index) =>
-                                PreCheckQuestionWidget(
-                                  questionName: "الكشف على زيت المحرك و المياه",
-                                  index: index+1,
-                                ),
-                            itemCount: 10,
-                          ),
+                            itemBuilder: (context, index) {
+                              return Row(
+                                children: [
+                                  Expanded(
+                                    flex: 7,
+                                    child: Row(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text("${index + 1} .",
+                                            style: TextStyle(
+                                                fontSize: 18.sp,
+                                                fontWeight: FontWeight.w800,
+                                                color: Colors.black,
+                                                fontFamily: "Almarai")),
+                                        Expanded(
+                                          flex: 7,
+                                          child: Text(
+                                            "سماعات حساسات جانبية",
+                                            style: TextStyle(
+                                                fontSize: 16.sp,
+                                                fontWeight: FontWeight.w600,
+                                                color: Colors.black,
+                                                fontFamily: "Almarai"),
+                                            maxLines: 3,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  Spacer(),
+                                  Checkbox(
+                                    checkColor: Colors.green, // لون علامة الصح
+                                    fillColor: MaterialStateProperty.resolveWith<Color>(
+                                          (states) {
+                                        return Colors.white; // اللون الداخلي دائماً أبيض
+                                      },
+                                    ),
+                                    side: MaterialStateBorderSide.resolveWith(
+                                          (states) {
+                                        if (answers[index] == true) {
+                                          return BorderSide(color: Colors.green, width: 2.0); // تغيير لون الحدود عند التحديد
+                                        }
+                                        return BorderSide(color: Colors.grey, width: 1.0); // لون الحدود الافتراضي
+                                      },
+                                    ),
+                                    value: answers[index] == true,
+                                    onChanged: (value) {
+                                      setState(() {
+                                        answers[index] = true; // تسجيل الإجابة "نعم"
+                                      });
+                                    },
+                                  ),
+                                  SizedBox(width: 10.w),
+
+                                  Checkbox(
+                                    checkColor:AppColors.redColor, // لون علامة الصح
+                                    fillColor: MaterialStateProperty.resolveWith<Color>(
+                                          (states) {
+                                        return Colors.white; // اللون الداخلي دائماً أبيض
+                                      },
+                                    ),
+                                    side: MaterialStateBorderSide.resolveWith(
+                                          (states) {
+                                        if (answers[index] == false) {
+                                          return BorderSide(color:AppColors.redColor, width: 2.0); // تغيير لون الحدود عند التحديد
+                                        }
+                                        return BorderSide(color: Colors.grey, width: 1.0); // لون الحدود الافتراضي
+                                      },
+                                    ),
+                                    value: answers[index] == false,
+                                    onChanged: (value) {
+                                      setState(() {
+                                        answers[index] = false; // تسجيل الإجابة "لا"
+                                      });
+                                    },
+                                  ),
+                                ],
+                              );
+                            },
+                            itemCount: 7,),
                         ),
                         Row(
                           children: [
-                            GestureDetector(
-                              onTap: ()
-                              {
-                                setState(() {
-                                  activeStep=0;
-                                });
-                              },
-                              child: Container(
-                                child:  Padding(
-                                  padding:EdgeInsets.symmetric(horizontal: 30.w,vertical: 10.h),
-                                  child: Text("السابق",style: TextStyle(
-                                      fontSize: 16.sp,
-                                      fontWeight: FontWeight.w700,
-                                      color:AppColors.mainColor,
-                                      fontFamily: "Almarai"),),
-                                ),
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(10.r),
-                                  border: Border.all(
-                                    color:AppColors.mainColor, // لون الحد
-                                    width: 1.0, // سماكة الحد
-                                  ),
-                                ),
-                              ),
+                            Expanded(
+                              child: MainButton(
+                                  onPressed: () {
+                                    setState(() {
+                                      activeStep=0;
+                                    });
+                                  },
+                                  title: "السابق"),
                             ),
-                            Spacer(),
-                            GestureDetector(
-                              onTap: ()
-                              {
-                                setState(() {
-                                  activeStep=2;
-                                });
-                              },
-                              child: Container(
-                                child:  Padding(
-                                  padding:EdgeInsets.symmetric(horizontal: 30.w,vertical: 10.h),
-                                  child: Text("التالي",style: TextStyle(
-                                      fontSize: 16.sp,
-                                      fontWeight: FontWeight.w700,
-                                      color:AppColors.mainColor,
-                                      fontFamily: "Almarai"),),
-                                ),
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(10.r),
-                                  border: Border.all(
-                                    color:AppColors.mainColor, // لون الحد
-                                    width: 1.0,  // سماكة الحد
-                                  ),
-                                ),
-                              ),
-                            )
+                           Spacer(),
+                           Expanded(child:  MainButton(
+                               onPressed: () {
+                                 setState(() {
+                                   activeStep=2;
+                                 });
+                               },
+                               title: "next".tr()),)
                           ],
                         )
                       ],
@@ -421,60 +467,122 @@ class _PreCheckScreenState extends State<PreCheckScreen> {
                       children: [
                         Row(
                           children: [
-                            Icon(Icons.fire_truck_outlined,color:AppColors.redColor,size: 26.sp,),
-                            SizedBox(width: 5.w,),
-                            Text('تمت الاجابه على  5  من  10',
-                                textAlign: TextAlign.center,
+                            Spacer(),
+                            Text("نعم",
                                 style: TextStyle(
-                                    fontSize:20.sp,
-                                    fontWeight: FontWeight.w800,
-                                    color:AppColors.redColor,
+                                    fontSize: 16.sp,
+                                    fontWeight: FontWeight.w600,
+                                    color: Colors.black,
                                     fontFamily: "Almarai")),
+                            SizedBox(
+                              width: 38.w,
+                            ),
+                            Text("لا",
+                                style: TextStyle(
+                                    fontSize: 16.sp,
+                                    fontWeight: FontWeight.w600,
+                                    color: Colors.black,
+                                    fontFamily: "Almarai")),
+                            SizedBox(
+                              width: 20.w,
+                            ),
                           ],
                         ),
                         SizedBox(
                           height: 10.h,
                         ),
                         SizedBox(
-                          height: 380.h,
-                          child: ListView.builder(
-                            key: GlobalKey(),
+                          height:320.h,
+                          child:   ListView.builder(
                             shrinkWrap: true,
-                            physics: BouncingScrollPhysics(),
-                            itemBuilder: (BuildContext context,
-                                int index) =>
-                                PreCheckQuestionWidget(
-                                  questionName: "هل تشعر بأي دوار او ارتخاء بالعضلات ؟",
-                                  index: index+1,
-                                ),
-                            itemCount: 10,
-                          ),
+                            itemBuilder: (context, index) {
+                              return Row(
+                                children: [
+                                  Expanded(
+                                    flex: 7,
+                                    child: Row(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text("${index + 1} .",
+                                            style: TextStyle(
+                                                fontSize: 18.sp,
+                                                fontWeight: FontWeight.w800,
+                                                color: Colors.black,
+                                                fontFamily: "Almarai")),
+                                        Expanded(
+                                          flex: 7,
+                                          child: Text(
+                                            "سماعات حساسات جانبية",
+                                            style: TextStyle(
+                                                fontSize: 16.sp,
+                                                fontWeight: FontWeight.w600,
+                                                color: Colors.black,
+                                                fontFamily: "Almarai"),
+                                            maxLines: 3,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  Spacer(),
+                                  Checkbox(
+                                    checkColor: Colors.green, // لون علامة الصح
+                                    fillColor: MaterialStateProperty.resolveWith<Color>(
+                                          (states) {
+                                        return Colors.white; // اللون الداخلي دائماً أبيض
+                                      },
+                                    ),
+                                    side: MaterialStateBorderSide.resolveWith(
+                                          (states) {
+                                        if (answers[index] == true) {
+                                          return BorderSide(color: Colors.green, width: 2.0); // تغيير لون الحدود عند التحديد
+                                        }
+                                        return BorderSide(color: Colors.grey, width: 1.0); // لون الحدود الافتراضي
+                                      },
+                                    ),
+                                    value: answers[index] == true,
+                                    onChanged: (value) {
+                                      setState(() {
+                                        answers[index] = true; // تسجيل الإجابة "نعم"
+                                      });
+                                    },
+                                  ),
+                                  SizedBox(width: 10.w),
+
+                                  Checkbox(
+                                    checkColor:AppColors.redColor, // لون علامة الصح
+                                    fillColor: MaterialStateProperty.resolveWith<Color>(
+                                          (states) {
+                                        return Colors.white; // اللون الداخلي دائماً أبيض
+                                      },
+                                    ),
+                                    side: MaterialStateBorderSide.resolveWith(
+                                          (states) {
+                                        if (answers[index] == false) {
+                                          return BorderSide(color:AppColors.redColor, width: 2.0); // تغيير لون الحدود عند التحديد
+                                        }
+                                        return BorderSide(color: Colors.grey, width: 1.0); // لون الحدود الافتراضي
+                                      },
+                                    ),
+                                    value: answers[index] == false,
+                                    onChanged: (value) {
+                                      setState(() {
+                                        answers[index] = false; // تسجيل الإجابة "لا"
+                                      });
+                                    },
+                                  ),
+                                ],
+                              );
+                            },
+                            itemCount: 7,),
                         ),
-                        GestureDetector(
-                          onTap: ()
-                          {
-                            setState(() {
-                              activeStep=1;
-                            });
-                          },
-                          child: Container(
-                            child:  Padding(
-                              padding:EdgeInsets.symmetric(horizontal: 30.w,vertical: 10.h),
-                              child: Text("السابق",style: TextStyle(
-                                  fontSize: 16.sp,
-                                  fontWeight: FontWeight.w700,
-                                  color:AppColors.mainColor,
-                                  fontFamily: "Almarai"),),
-                            ),
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(10.r),
-                              border: Border.all(
-                                color:AppColors.mainColor, // لون الحد
-                                width: 1.0,  // سماكة الحد
-                              ),
-                            ),
-                          ),
-                        ),
+                        MainButton(
+                            onPressed: () {
+                              setState(() {
+                                activeStep=1;
+                              });
+                            },
+                            title: "السابق"),
                       ],
                     ),
                   ),

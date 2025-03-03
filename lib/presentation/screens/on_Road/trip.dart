@@ -18,6 +18,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:fms/core/constants/keys.dart';
 import 'package:fms/core/thems/app_colors.dart';
 import 'package:fms/presentation/screens/on_Road/widgets/fuel_dialog.dart';
+import 'package:fms/presentation/screens/on_Road/widgets/maintenance_dialog.dart';
 import 'package:fms/presentation/screens/on_Road/widgets/stop_dialog.dart';
 import 'package:fms/presentation/screens/on_Road/widgets/trip_info.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
@@ -1716,7 +1717,7 @@ class TripsWidgetState extends State<TripsWidget> {
                       showDialog(
                         context: context,
                         barrierDismissible: true,
-                        builder: (context) => StopDialog(),
+                        builder: (context) => MaintenanceDialog(),
                       ).then((_) {
                         OnRoadCubit.get(context).changeSelectedIndex(2);
                       });
