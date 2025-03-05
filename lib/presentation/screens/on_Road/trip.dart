@@ -34,6 +34,7 @@ import '../../../data/models/user_data_model/user_data_model.dart';
 import '../../../logic/on_road/on_road_cubit.dart';
 import '../../../logic/on_road/on_road_state.dart';
 import '../../../utilis/dialogs/loading_dialog.dart';
+import '../../widgets/custom_app_bar.dart';
 import 'bloc/job_site_bloc.dart';
 import 'bloc/risk_bloc.dart';
 import 'bloc/trip-bloc.dart';
@@ -1042,30 +1043,7 @@ class TripsWidgetState extends State<TripsWidget> {
       create: (context) => TripBloc(),
       child: Scaffold(
           backgroundColor: Colors.white,
-          appBar: AppBar(
-            backgroundColor: Colors.white,
-            centerTitle: true,
-            // title: Text(AppStrings.preCheck.tr()),
-            actions: [
-              IconButton(
-                iconSize: 32.sp,
-                padding: EdgeInsets.all(12.sp),
-                icon: Icon(Icons.notifications_none_sharp,
-                    color: AppColors.mainColor),
-                onPressed: () {
-                  // فتح الإعدادات
-                },
-              ),
-            ],
-            leading: IconButton(
-              iconSize: 28.sp,
-              padding: EdgeInsets.all(12.sp),
-              icon: Icon(Icons.menu),
-              onPressed: () {
-                // Open drawer
-              },
-            ),
-          ),
+          appBar:CustomAppBar(title:"",onMenuPressed:(){},onNotificationPressed:(){}),
           body: SafeArea(
             child: Container(
               child: BlocListener<TripBloc, BaseTripState>(

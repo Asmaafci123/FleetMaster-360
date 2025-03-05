@@ -5,7 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:fms/core/config/routes.dart';
 import 'package:fms/presentation/screens/home/home_screen.dart';
-import 'package:fms/presentation/screens/home/home_screen_1.dart';
+import 'package:fms/presentation/screens/home/home_screen.dart';
 import 'package:fms/presentation/screens/loading/loading_screen.dart';
 import 'package:fms/presentation/screens/maintenance/maintenance_screen.dart';
 import 'package:fms/presentation/screens/on_Road/bloc/trip-bloc.dart';
@@ -75,7 +75,7 @@ class MyApp extends StatelessWidget {
             useMaterial3: true,
           ),
           onGenerateRoute: AppRoutes.onGenerateRoutes,
-          initialRoute:SplashWidget.routeName
+          initialRoute:TripScreen.routeName
         ),
       ),
     );

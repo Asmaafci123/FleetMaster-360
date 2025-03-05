@@ -5,6 +5,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:fms/core/constants/app_strings.dart';
 import 'package:fms/presentation/screens/precheck/widgets/precheck_question.dart';
 import '../../../core/thems/app_colors.dart';
+import '../../widgets/custom_app_bar.dart';
 import '../../widgets/main_button.dart';
 
 class PreCheckScreen extends StatefulWidget {
@@ -24,34 +25,7 @@ class _PreCheckScreenState extends State<PreCheckScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
         backgroundColor: Colors.white,
-        appBar: AppBar(
-          backgroundColor: Colors.white,
-          centerTitle: true,
-          title: Text(AppStrings.preCheck.tr(),style: TextStyle(
-              fontSize:20.sp,
-              fontWeight: FontWeight.w800,
-              color:AppColors.mainColor,
-              fontFamily: "Almarai")),
-          actions: [
-            IconButton(
-              iconSize: 32.sp,
-              padding: EdgeInsets.all(12.sp),
-              icon: Icon(Icons.notifications_none_sharp,
-                  color: AppColors.mainColor),
-              onPressed: () {
-                // فتح الإعدادات
-              },
-            ),
-          ],
-          leading: IconButton(
-            iconSize: 28.sp,
-            padding: EdgeInsets.all(12.sp),
-            icon: Icon(Icons.menu),
-            onPressed: () {
-              // Open drawer
-            },
-          ),
-        ),
+        appBar:CustomAppBar(title:AppStrings.preCheck.tr(),onMenuPressed:(){},onNotificationPressed:(){}),
         body: SafeArea(
           child: Padding(
             padding: EdgeInsets.symmetric(vertical: 10.h,horizontal: 14.w),

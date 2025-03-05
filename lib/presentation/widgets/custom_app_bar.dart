@@ -1,0 +1,49 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import '../../../core/thems/app_colors.dart';
+
+class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
+  final String title;
+  final VoidCallback? onMenuPressed;
+  final VoidCallback? onNotificationPressed;
+
+  const CustomAppBar({super.key,
+    required this.title,
+    this.onMenuPressed,
+    this.onNotificationPressed,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return AppBar(
+      backgroundColor: Colors.white,
+      centerTitle: true,
+      title: Text(
+        title,
+        style: TextStyle(
+          fontSize: 20.sp,
+          fontWeight: FontWeight.w800,
+          color: AppColors.mainColor,
+          fontFamily: "Almarai",
+        ),
+      ),
+      actions: onMenuPressed!=null?[
+        IconButton(
+          iconSize: 32.sp,
+          padding: EdgeInsets.all(12.sp),
+          icon: Icon(Icons.notifications_none_sharp, color: AppColors.mainColor),
+          onPressed: onNotificationPressed,
+        ),
+      ]:[],
+      leading:onNotificationPressed!=null? IconButton(
+        iconSize: 28.sp,
+        padding: EdgeInsets.all(12.sp),
+        icon: Icon(Icons.menu),
+        onPressed: onMenuPressed,
+      ):SizedBox(),
+    );
+  }
+
+  @override
+  Size get preferredSize => Size.fromHeight(kToolbarHeight);
+}

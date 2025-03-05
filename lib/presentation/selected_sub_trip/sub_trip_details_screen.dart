@@ -2,10 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:fms/presentation/selected_sub_trip/widgets/trip_info_item.dart';
 import 'package:fms/presentation/widgets/main_button.dart';
-
 import '../../core/thems/app_colors.dart';
-import '../screens/on_Road/widgets/distance_time_trip.dart';
 import '../screens/on_Road/widgets/divider.dart';
+import '../widgets/custom_app_bar.dart';
 
 class TripDetailsPage extends StatelessWidget {
   static const routeName = 'TripDetailsPage';
@@ -15,35 +14,7 @@ class TripDetailsPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        centerTitle: true,
-        title: Text("تفاصيل الرحلة",
-            style: TextStyle(
-                fontSize: 20.sp,
-                fontWeight: FontWeight.w800,
-                color: AppColors.mainColor,
-                fontFamily: "Almarai")),
-        actions: [
-          IconButton(
-            iconSize: 32.sp,
-            padding: EdgeInsets.all(12.sp),
-            icon: Icon(Icons.notifications_none_sharp,
-                color: AppColors.mainColor),
-            onPressed: () {
-              // فتح الإعدادات
-            },
-          ),
-        ],
-        leading: IconButton(
-          iconSize: 28.sp,
-          padding: EdgeInsets.all(12.sp),
-          icon: Icon(Icons.menu),
-          onPressed: () {
-            // Open drawer
-          },
-        ),
-      ),
+      appBar:CustomAppBar(title:"تفاصيل الرحلة",onMenuPressed:(){},onNotificationPressed:(){}),
       body: Padding(
         padding: EdgeInsets.symmetric(vertical: 10.h, horizontal: 16.w),
         child: Column(

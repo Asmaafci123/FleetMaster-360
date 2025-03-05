@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:fms/presentation/screens/precheck_tools/widgets/firstAidKit.dart';
 import 'package:fms/presentation/screens/precheck_tools/widgets/mantenance_tools.dart';
 import '../../../core/thems/app_colors.dart';
+import '../../widgets/custom_app_bar.dart';
 
 class PreCheckToolsScreen extends StatefulWidget {
   static const routeName = 'PreCheckToolsScreen';
@@ -13,8 +14,6 @@ class PreCheckToolsScreen extends StatefulWidget {
 }
 
 class _PreCheckToolsScreenState extends State<PreCheckToolsScreen> {
-  final TextEditingController _toolController = TextEditingController();
-  String? _selectedCategory;
   List<List<String>> categories = [
 
     [
@@ -48,40 +47,12 @@ class _PreCheckToolsScreenState extends State<PreCheckToolsScreen> {
       "جهاز غسيل العيون"
     ],
   ];
-  int nextWidget=1;
+  int nextWidget=0;
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Color(0xFFf9f9f9),
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        centerTitle: true,
-        title: Text(nextWidget==0?"أدوات الأمان و العدة":"شنطة الاسعافات",
-            style: TextStyle(
-                fontSize: 20.sp,
-                fontWeight: FontWeight.w800,
-                color: AppColors.mainColor,
-                fontFamily: "Almarai")),
-        actions: [
-          IconButton(
-            iconSize: 32.sp,
-            padding: EdgeInsets.all(12.sp),
-            icon: Icon(Icons.notifications_none_sharp,
-                color: AppColors.mainColor),
-            onPressed: () {
-              // فتح الإعدادات
-            },
-          ),
-        ],
-        leading: IconButton(
-          iconSize: 28.sp,
-          padding: EdgeInsets.all(12.sp),
-          icon: Icon(Icons.menu),
-          onPressed: () {
-            // Open drawer
-          },
-        ),
-      ),
+      appBar:CustomAppBar(title:nextWidget==0?"أدوات الأمان و العدة":"شنطة الاسعافات",onMenuPressed:(){},onNotificationPressed:(){}),
       body: SingleChildScrollView(
         child: Padding(
           padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),

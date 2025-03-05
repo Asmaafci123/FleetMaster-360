@@ -10,6 +10,7 @@ import 'package:fms/presentation/widgets/main_button.dart';
 import 'package:animate_do/animate_do.dart'; // مكتبة للأنيميشن
 
 import '../../core/thems/app_colors.dart';
+import '../widgets/custom_app_bar.dart';
 
 class TruckSelectionScreen extends StatefulWidget {
   static const routeName = 'TruckSelectionScreen';
@@ -31,18 +32,8 @@ class _TruckSelectionScreenState extends State<TruckSelectionScreen> {
       },
       builder: (context, state) {
         return Scaffold(
-          backgroundColor: Color(0xFFF9F9F9), // خلفية خفيفة
-          appBar: AppBar(
-            backgroundColor: Colors.white,
-            centerTitle: true,
-            elevation: 2,
-            title: Text("تحديد الشاحنة",
-                style: TextStyle(
-                    fontSize: 22.sp,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.mainColor,
-                    fontFamily: "Almarai")),
-          ),
+          backgroundColor: Color(0xFFF9F9F9),
+          appBar:CustomAppBar(title:"تسجيل الشاحنة",onMenuPressed:null,onNotificationPressed:null),
           body: SingleChildScrollView(
             padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 10.h),
             child: Column(

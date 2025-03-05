@@ -5,6 +5,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:fms/presentation/screens/take5/widgets/headline.dart';
 
 import '../../../core/thems/app_colors.dart';
+import '../../widgets/custom_app_bar.dart';
 import '../../widgets/main_button.dart';
 
 class Take5Step1Screen extends StatefulWidget {
@@ -23,35 +24,7 @@ class _Take5Step1ScreenState extends State<Take5Step1Screen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        centerTitle: true,
-        title: Text("الفحص الأولي للموقع",
-            style: TextStyle(
-                fontSize: 20.sp,
-                fontWeight: FontWeight.w800,
-                color: AppColors.mainColor,
-                fontFamily: "Almarai")),
-        actions: [
-          IconButton(
-            iconSize: 32.sp,
-            padding: EdgeInsets.all(12.sp),
-            icon: Icon(Icons.notifications_none_sharp,
-                color: AppColors.mainColor),
-            onPressed: () {
-              // فتح الإعدادات
-            },
-          ),
-        ],
-        leading: IconButton(
-          iconSize: 28.sp,
-          padding: EdgeInsets.all(12.sp),
-          icon: Icon(Icons.menu),
-          onPressed: () {
-            // Open drawer
-          },
-        ),
-      ),
+      appBar:CustomAppBar(title:"الفحص الأولي للموقع",onMenuPressed:(){},onNotificationPressed:(){}),
       body: SingleChildScrollView(
           physics: ScrollPhysics(),
           child: Padding(

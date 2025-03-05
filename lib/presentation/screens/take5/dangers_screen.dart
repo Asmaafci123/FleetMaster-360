@@ -8,6 +8,7 @@ import '../../../core/thems/app_colors.dart';
 import '../../../injection_container.dart';
 import '../../../logic/take5/take5_cubit.dart';
 import '../../../logic/take5/take5_state.dart';
+import '../../widgets/custom_app_bar.dart';
 
 class RiskSelectionScreen extends StatefulWidget {
   static const routeName = 'RiskSelectionScreen';
@@ -30,35 +31,7 @@ class _RiskSelectionScreenState extends State<RiskSelectionScreen> {
         builder: (context, state) {
           return Scaffold(
             backgroundColor: Colors.white,
-            appBar: AppBar(
-              backgroundColor: Colors.white,
-              centerTitle: true,
-              title: Text("المخاطر",
-                  style: TextStyle(
-                      fontSize: 20.sp,
-                      fontWeight: FontWeight.w800,
-                      color: AppColors.mainColor,
-                      fontFamily: "Almarai")),
-              actions: [
-                IconButton(
-                  iconSize: 32.sp,
-                  padding: EdgeInsets.all(12.sp),
-                  icon: Icon(Icons.notifications_none_sharp,
-                      color: AppColors.mainColor),
-                  onPressed: () {
-                    // فتح الإعدادات
-                  },
-                ),
-              ],
-              leading: IconButton(
-                iconSize: 28.sp,
-                padding: EdgeInsets.all(12.sp),
-                icon: Icon(Icons.menu),
-                onPressed: () {
-                  // Open drawer
-                },
-              ),
-            ),
+            appBar:CustomAppBar(title:"المخاطر",onMenuPressed:(){},onNotificationPressed:(){}),
             body: SingleChildScrollView(
               padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 10.h),
               child: Column(

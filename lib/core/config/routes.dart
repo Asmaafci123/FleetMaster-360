@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../presentation/screens/driver_shipments/driver_shipments.dart';
 import '../../presentation/screens/home/home_screen.dart';
-import '../../presentation/screens/home/home_screen_1.dart';
+import '../../presentation/screens/home/home_screen.dart';
 import '../../presentation/screens/loading/loading_screen.dart';
 import '../../presentation/screens/login/login_screen.dart';
 import '../../presentation/screens/maintenance/maintenance_screen.dart';
@@ -25,9 +25,6 @@ class AppRoutes {
       //   return _materialRoute(const SplashScreen(), SplashScreen.routeName);
       case LoginScreen.routeName:
         return _materialRoute(const LoginScreen(), LoginScreen.routeName);
-
-      case HomeScreen.routeName:
-        return _materialRoute(const HomeScreen(), HomeScreen.routeName);
 
       case PreCheckScreen.routeName:
         return _materialRoute(const PreCheckScreen(), PreCheckScreen.routeName);
