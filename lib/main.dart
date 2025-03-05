@@ -7,6 +7,7 @@ import 'package:fms/core/config/routes.dart';
 import 'package:fms/presentation/screens/home/home_screen.dart';
 import 'package:fms/presentation/screens/home/home_screen_1.dart';
 import 'package:fms/presentation/screens/loading/loading_screen.dart';
+import 'package:fms/presentation/screens/maintenance/maintenance_screen.dart';
 import 'package:fms/presentation/screens/on_Road/bloc/trip-bloc.dart';
 import 'package:fms/presentation/screens/precheck/precheck_screen.dart';
 import 'package:fms/presentation/screens/precheck_tools/precheck_tools_screen.dart';

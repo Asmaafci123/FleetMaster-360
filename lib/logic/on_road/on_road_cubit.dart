@@ -125,6 +125,9 @@ class OnRoadCubit extends Cubit<OnRoadStates> {
     emit(OnRoadBreakdownSolutionUpdated());
   }
 
+
+  TextEditingController maintenanceNoteController=TextEditingController();
+
   void startBreakdown() {
     startTime = DateTime.now();
     endTime = null;

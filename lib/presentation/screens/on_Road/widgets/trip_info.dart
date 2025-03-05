@@ -52,7 +52,7 @@ class TripInfo extends StatelessWidget {
                           SizedBox(
                             width: 15.w,
                           ),
-                          TripInfoDivider(),
+                          TripInfoDivider(color: Colors.white,),
                           SizedBox(
                             width: 15.w,
                           ),
@@ -63,7 +63,7 @@ class TripInfo extends StatelessWidget {
                           SizedBox(
                             width: 15.w,
                           ),
-                          TripInfoDivider(),
+                          TripInfoDivider(color:Colors.white,),
                           SizedBox(
                             width: 15.w,
                           ),

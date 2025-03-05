@@ -50,7 +50,7 @@ class SplashRepositoryImplementation {
         "Shipment_ID": null,
         "MobileNumber": "+201026751344",
         "country": "Egypt",
-        "Company": "Cement",
+        "Company": "assiut",
         "Destination": ""};
       final response = await CoreRepository.request(url:AppConstants. allRiskUrl, method: HttpMethod.POST, converter: null, data:userData);
       if (response.hasDataOnly) {

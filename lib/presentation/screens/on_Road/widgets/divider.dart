@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 
 class TripInfoDivider extends StatelessWidget {
-  const TripInfoDivider({super.key});
+  final Color color;
+  const TripInfoDivider({super.key,required this.color});
 
   @override
   Widget build(BuildContext context) {
     return  Container(
-      color: Colors.white,
+      color: color,
       height: 20,
       width: 1,
     );

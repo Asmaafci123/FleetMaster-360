@@ -1631,7 +1631,7 @@ class TripsWidgetState extends State<TripsWidget> {
                                 ? AppColors.redColor
                                 : Colors.black),
                         Text(
-                          "الصيانة",
+                          "عطل",
                           style: TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.w500,

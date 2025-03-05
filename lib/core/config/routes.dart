@@ -4,6 +4,7 @@ import '../../presentation/screens/home/home_screen.dart';
 import '../../presentation/screens/home/home_screen_1.dart';
 import '../../presentation/screens/loading/loading_screen.dart';
 import '../../presentation/screens/login/login_screen.dart';
+import '../../presentation/screens/maintenance/maintenance_screen.dart';
 import '../../presentation/screens/on_Road/trip.dart';
 import '../../presentation/screens/precheck/precheck_screen.dart';
 import '../../presentation/screens/precheck_tools/precheck_tools_screen.dart';
@@ -71,6 +72,9 @@ class AppRoutes {
 
       case TruckSelectionScreen.routeName:
         return _materialRoute(TruckSelectionScreen(),TruckSelectionScreen.routeName);
+
+      case CarInspectionScreen.routeName:
+        return _materialRoute(CarInspectionScreen(),CarInspectionScreen.routeName);
 
 
       default:

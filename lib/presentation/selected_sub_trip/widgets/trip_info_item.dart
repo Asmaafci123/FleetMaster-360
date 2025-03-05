@@ -1,0 +1,31 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+class TripInfoItem extends StatelessWidget {
+  final String title;
+  final String value;
+  const TripInfoItem({super.key,required this.value,required this.title});
+
+  @override
+  Widget build(BuildContext context) {
+    return  Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Text(title,style: TextStyle(
+            fontSize: 16.sp,
+            fontWeight: FontWeight.w500,
+            color: Colors.white,
+            fontFamily: "Almarai"),),
+        SizedBox(
+          height: 4.h,
+        ),
+        Text(value,style: TextStyle(
+            fontSize: 18.sp,
+            fontWeight: FontWeight.w600,
+            color:Colors.white,
+            fontFamily: "Almarai"),),
+
+      ],
+    );
+  }
+}
