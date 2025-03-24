@@ -7,7 +7,9 @@ import 'package:fms/core/config/routes.dart';
 import 'package:fms/presentation/screens/home/home_screen.dart';
 import 'package:fms/presentation/screens/home/home_screen.dart';
 import 'package:fms/presentation/screens/loading/loading_screen.dart';
+import 'package:fms/presentation/screens/login/login_screen.dart';
 import 'package:fms/presentation/screens/maintenance/maintenance_screen.dart';
+import 'package:fms/presentation/screens/notification/notification_screen.dart';
 import 'package:fms/presentation/screens/on_Road/bloc/trip-bloc.dart';
 import 'package:fms/presentation/screens/precheck/precheck_screen.dart';
 import 'package:fms/presentation/screens/precheck_tools/precheck_tools_screen.dart';
@@ -16,8 +18,8 @@ import 'package:fms/presentation/screens/take5/dangers_screen.dart';
 import 'package:fms/presentation/screens/take5/take5_step1.dart';
 import 'package:fms/presentation/screens/take5/take5_step2.dart';
 import 'package:fms/presentation/screens/time_line.dart';
-import 'package:fms/presentation/selected_sub_trip/sub_trip_details_screen.dart';
-import 'package:fms/presentation/truck_login/truck_login_screen.dart';
+import 'package:fms/presentation/screens/unloading/unloading_screen.dart';
+import 'package:fms/presentation/screens/waiting_plant/waiting_plant_screen.dart';
 import 'package:hive/hive.dart';
 import 'package:hive_flutter/adapters.dart';
 
@@ -75,7 +77,7 @@ class MyApp extends StatelessWidget {
             useMaterial3: true,
           ),
           onGenerateRoute: AppRoutes.onGenerateRoutes,
-          initialRoute:TripScreen.routeName
+          initialRoute:LoginScreen.routeName
         ),
       ),
     );

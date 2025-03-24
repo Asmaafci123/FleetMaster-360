@@ -5,16 +5,19 @@ import '../../presentation/screens/home/home_screen.dart';
 import '../../presentation/screens/loading/loading_screen.dart';
 import '../../presentation/screens/login/login_screen.dart';
 import '../../presentation/screens/maintenance/maintenance_screen.dart';
+import '../../presentation/screens/notification/notification_screen.dart';
 import '../../presentation/screens/on_Road/trip.dart';
 import '../../presentation/screens/precheck/precheck_screen.dart';
 import '../../presentation/screens/precheck_tools/precheck_tools_screen.dart';
+import '../../presentation/screens/selected_sub_trip/sub_trip_details_screen.dart';
 import '../../presentation/screens/splsh/splash-screen.dart';
 import '../../presentation/screens/take5/dangers_screen.dart';
 import '../../presentation/screens/take5/take5_step1.dart';
 import '../../presentation/screens/take5/take5_step2.dart';
 import '../../presentation/screens/time_line.dart';
-import '../../presentation/selected_sub_trip/sub_trip_details_screen.dart';
-import '../../presentation/truck_login/truck_login_screen.dart';
+import '../../presentation/screens/truck_login/truck_login_screen.dart';
+import '../../presentation/screens/unloading/unloading_screen.dart';
+import '../../presentation/screens/waiting_plant/waiting_plant_screen.dart';
 
 
 class AppRoutes {
@@ -72,6 +75,16 @@ class AppRoutes {
 
       case CarInspectionScreen.routeName:
         return _materialRoute(CarInspectionScreen(),CarInspectionScreen.routeName);
+
+
+      case UnloadingScreen.routeName:
+        return _materialRoute(UnloadingScreen(),CarInspectionScreen.routeName);
+
+      case WaitingPlantScreen.routeName:
+        return _materialRoute(WaitingPlantScreen(),WaitingPlantScreen.routeName);
+
+      case NotificationScreen.routeName:
+        return _materialRoute(NotificationScreen(),NotificationScreen.routeName);
 
 
       default:

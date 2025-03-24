@@ -8,9 +8,9 @@ import 'package:fms/logic/truck_installations/truck_cubit.dart';
 import 'package:fms/logic/truck_installations/truck_states.dart';
 import 'package:fms/presentation/widgets/main_button.dart';
 import 'package:animate_do/animate_do.dart'; // مكتبة للأنيميشن
+import '../../../core/thems/app_colors.dart';
+import '../../widgets/custom_app_bar.dart';
 
-import '../../core/thems/app_colors.dart';
-import '../widgets/custom_app_bar.dart';
 
 class TruckSelectionScreen extends StatefulWidget {
   static const routeName = 'TruckSelectionScreen';

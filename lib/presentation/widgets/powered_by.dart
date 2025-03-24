@@ -17,10 +17,15 @@ class PoweredByCEMEX extends StatelessWidget {
             "Powered by",
             textAlign: TextAlign.center,
             style: TextStyle(
+                fontSize: 14.sp,
+                fontWeight: FontWeight.bold,
                 color: AppColors.mainColor,
-                fontSize: 18.sp,
-                fontWeight: FontWeight.bold
-            ),
+                fontFamily: "Almarai"),
+            // style: TextStyle(
+            //     color: AppColors.mainColor,
+            //     fontSize: 18.sp,
+            //     fontWeight: FontWeight.bold
+            // ),
           ),
           Image.asset(
             AppAssets.cemexLogo,

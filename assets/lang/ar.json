@@ -79,5 +79,11 @@
   "preCheck": "فحص السيارة",
   "My Shipments": "شحناتي",
   "Trip Plan": "مخطط الرحلة",
-  "Shipment Info.":"بيانات الشحنة"
+  "Shipment Info.":"بيانات الشحنة",
+  "Unload Cement":  "تفريخ الاسمنت",
+  "Enter Material Amount": "أدخل كمية المادة",
+  "Finish Unloading": "إنهاء التفريغ",
+  "Start Unloading": "بدء التفريغ",
+  "Elapsed Time": "الوقت المنقضي",
+  "Forget Password?": "هل نسيت كلمة المرور؟"
 }

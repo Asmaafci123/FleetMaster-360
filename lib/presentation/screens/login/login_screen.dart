@@ -59,7 +59,7 @@ class _LoginScreenState extends State<LoginScreen> {
           }
         },
         builder: (context, state) {
-         var _cubit = UserCubit.get(context);
+          var _cubit = UserCubit.get(context);
           return  Scaffold(
             backgroundColor: AppColors.backgroundColor,
             body: SafeArea(
@@ -73,7 +73,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             SizedBox(
-                              height: 50.h,
+                              height: 40.h,
                             ),
                             Center(
                               child: Container(
@@ -86,16 +86,16 @@ class _LoginScreenState extends State<LoginScreen> {
                                   )),
                             ),
                             SizedBox(
-                              height: 30.h,
+                              height: 20.h,
                             ),
                             Text(
-                              AppStrings.login.tr(),
+                              "تسجيل دخول",
                               textAlign: TextAlign.center,
                               style: TextStyle(
-                                color: AppColors.mainColor,
-                                fontSize: 28.sp,
-                                fontWeight: FontWeight.bold,
-                              ),
+                                  fontSize: 24.sp,
+                                  fontWeight: FontWeight.bold,
+                                  color: AppColors.mainColor,
+                                  fontFamily: "Almarai"),
                             ),
                             SizedBox(
                               height: 20.h,
@@ -151,9 +151,40 @@ class _LoginScreenState extends State<LoginScreen> {
                                       {
                                         _cubit.loginUser();
                                       }
-                                    }, title:"user".tr(),),
+                                    }, title: "تسجيل دخول",),
                                 ],
                               ),
+                            ),
+                            SizedBox(
+                              height: 20.h,
+                            ),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                TextButton(
+                                  onPressed: ()
+                                  {
+                                    // if (_cubit.userNumberController.text.isEmpty) {
+                                    //   showMessageDialog(
+                                    //     context: context,
+                                    //     message: AppStrings.enterUserId.tr(),
+                                    //     isSucceeded: false,
+                                    //   );
+                                    // } else {
+                                    //   _cubit.getUserDataForResetPassword();
+                                    // }
+                                  },
+                                  child: Text(
+                                    AppStrings.forgetPassword.tr(),
+                                    style: TextStyle(
+                                        fontSize: 12.sp,
+                                        fontWeight: FontWeight.w600,
+                                        decoration: TextDecoration.underline,
+                                        color:  AppColors.greyColor,
+                                        fontFamily: "Almarai"),
+                                  ),
+                                ),
+                              ],
                             ),
                             const Spacer(),
                             const Center(child:PoweredByCEMEX()),

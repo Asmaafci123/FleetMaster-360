@@ -51,7 +51,7 @@ class MyTextFormField extends StatelessWidget {
           errorText:errorText,
           labelText: label.tr(),
           labelStyle:
-          TextStyle(fontWeight: FontWeight.w600, fontSize: 14.sp,color: Colors.grey[600]),
+          TextStyle(fontWeight: FontWeight.w600, fontSize: 14.sp,color: Colors.grey[600], fontFamily: "Almarai"),
           // prefixIconConstraints: BoxConstraints(maxWidth: 50,maxHeight: 50),
           prefixIcon: Icon(prefixIcon, size: 24.r,color: Colors.grey[500],),
           suffixIcon: suffixIcon != null

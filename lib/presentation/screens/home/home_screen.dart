@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:fms/core/thems/app_colors.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
+import '../../widgets/custom_drawer.dart';
 import 'Widgets/trip_card.dart';
 
 class TripScreen extends StatelessWidget {
@@ -26,6 +27,7 @@ class TripScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
+      drawer:const CustomDrawer(),
       appBar: AppBar(
         backgroundColor: Colors.white,
         centerTitle: true,
@@ -48,13 +50,17 @@ class TripScreen extends StatelessWidget {
             },
           ),
         ],
-        leading: IconButton(
-          iconSize: 28.sp,
-          padding: EdgeInsets.symmetric(vertical: 10.h, horizontal: 2.w),
-          icon: Icon(Icons.menu),
-          onPressed: () {
-            // Open drawer
-          },
+        leading: Builder(
+          builder: (context) {
+            return IconButton(
+              iconSize: 28.sp,
+              padding: EdgeInsets.symmetric(vertical: 10.h, horizontal: 2.w),
+              icon: Icon(Icons.menu),
+              onPressed: () {
+                Scaffold.of(context).openDrawer();
+              },
+            );
+          }
         ),
       ),
       body: Padding(
@@ -168,7 +174,7 @@ class NewTripCard extends StatelessWidget {
                               ),
                               Container(
                                 width: 2,
-                                height: 220,
+                                height: 215.h,
                                 color: AppColors.mainColor,
                               ),
                             ],

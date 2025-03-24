@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:fms/presentation/selected_sub_trip/widgets/trip_info_item.dart';
+import 'package:fms/presentation/screens/selected_sub_trip/widgets/trip_info_item.dart';
 import 'package:fms/presentation/widgets/main_button.dart';
-import '../../core/thems/app_colors.dart';
-import '../screens/on_Road/widgets/divider.dart';
-import '../widgets/custom_app_bar.dart';
+
+import '../../../core/thems/app_colors.dart';
+import '../../widgets/custom_app_bar.dart';
+import '../on_Road/widgets/divider.dart';
 
 class TripDetailsPage extends StatelessWidget {
   static const routeName = 'TripDetailsPage';

@@ -6,7 +6,7 @@ import 'package:web_socket_channel/web_socket_channel.dart';
 import 'package:web_socket_channel/status.dart' as status;
 
 class LoginScreen extends StatefulWidget {
-  static const routeName = 'LoginScreen';
+  //static const routeName = 'LoginScreen';
 
   const LoginScreen({Key? key}) : super(key: key);
 

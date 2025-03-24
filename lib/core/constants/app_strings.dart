@@ -23,4 +23,10 @@ class AppStrings {
   static const String myShipments="My Shipments";
   static const String tripPlan="Trip Plan";
   static const String shipmentInfo="Shipment Info.";
+  static const String unloadCement="Unload Cement";
+  static const String enterMaterialAmount="Enter Material Amount";
+  static const String finishUnloading="Finish Unloading";
+  static const String startUnloading="Start Unloading";
+  static const String elapsedTime="Elapsed Time";
+  static const String forgetPassword="Forget Password?";
 }

@@ -1,0 +1,188 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+
+import '../../core/thems/app_colors.dart';
+
+class CustomDrawer extends StatelessWidget {
+  const CustomDrawer({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Drawer(
+      width: 250.w,
+      child: SafeArea(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            UserAccountsDrawerHeader(
+              decoration: BoxDecoration(color:AppColors.mainColor),
+              accountName: Padding(
+                padding: EdgeInsets.only(top: 5.h),
+                child: Text(
+                  "أحمد محمود",
+                  style: TextStyle(
+                      fontSize: 20.sp,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white,
+                      fontFamily: "Almarai"),
+                ),
+              ),
+              accountEmail: Text(
+                "01026751344",
+                style: TextStyle(
+                    fontSize: 16.sp,
+                    fontWeight: FontWeight.w500,
+                    color: Colors.white,
+                    fontFamily: "Almarai"),
+              ),
+              currentAccountPicture: Padding(
+                padding: EdgeInsets.only(bottom: 5.h),
+                child: CircleAvatar(
+                  radius: 35.r,
+                  backgroundColor: Colors.white,
+                  child: CircleAvatar(
+                    radius: 32.r,
+                    backgroundImage: AssetImage("assets/images/profile.png"),
+                  ),
+                ),
+              ),
+            ),
+            Expanded(
+              child: ListView(
+                padding: EdgeInsets.zero,
+                children: [
+                  _buildListTile(
+                    icon: Icons.home_outlined,
+                    text: "الصفحة الرئيسية",
+                    color: AppColors.mainColor,
+                    onTap: () {},
+                  ),
+                  _buildListTile(
+                    icon: Icons.support_agent,
+                    text: "الدعم الفني والمساعدة",
+                    color: AppColors.mainColor,
+                    onTap: () {},
+                  ),
+                  Divider(thickness: 1.2),
+                  _buildExpansionTile(
+                    icon: Icons.build,
+                    text: "الصيانة",
+                    color: Colors.orange.shade700,
+                    children: [
+                      _buildListTile(
+                        icon: Icons.report_problem,
+                        text: "إبلاغ عن عطل",
+                        color: Colors.red.shade700,
+                        onTap: () {},
+                      ),
+                      _buildListTile(
+                        icon: Icons.info_outline,
+                        text: "إرشادات الصيانة",
+                        color: Colors.green.shade700,
+                        onTap: () {},
+                      ),
+                    ],
+                  ),
+                  Divider(thickness: 1.2),
+                  _buildExpansionTile(
+                    icon: Icons.directions_car,
+                    text: "الرحلة الحالية",
+                    color: Colors.teal.shade700,
+                    children: [
+                      _buildListTile(
+                        icon: Icons.cancel,
+                        text: "إلغاء الرحلة",
+                        color: Colors.red.shade700,
+                        onTap: () {},
+                      ),
+                      _buildListTile(
+                        icon: Icons.swap_horiz,
+                        text: "تحويل الرحلة",
+                        color: AppColors.mainColor,
+                        onTap: () {},
+                      ),
+                    ],
+                  ),
+                  Divider(thickness: 1.2),
+                  _buildListTile(
+                    icon: Icons.article,
+                    text: "الأحكام والشروط",
+                    color: Colors.grey.shade800,
+                    onTap: () {},
+                  ),
+                ],
+              ),
+            ),
+
+            Divider(thickness: 1.2),
+        
+            _buildListTile(
+              icon: Icons.logout,
+              text: "تسجيل الخروج",
+              color: AppColors.redColor,
+              onTap: () {},
+            ),
+            SizedBox(height: 20.h),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildListTile({
+    required IconData icon,
+    required String text,
+    required Color color,
+    required VoidCallback onTap,
+  }) {
+    return ListTile(
+      leading: Container(
+        decoration: BoxDecoration(
+          color: Colors.grey.shade200,
+          shape: BoxShape.circle,
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.2),
+              blurRadius: 4,
+              spreadRadius: 1,
+            ),
+          ],
+        ),
+        padding: EdgeInsets.all(8.w),
+        child: Icon(icon, color: color, size: 22.sp),
+      ),
+      title: Text(
+        text,
+        style: TextStyle(
+            fontSize: 14.sp,
+            fontWeight: FontWeight.w500,
+            color: Colors.black,
+            fontFamily: "Almarai"),
+      ),
+      onTap: onTap,
+      splashColor: Colors.grey.shade300,
+    );
+  }
+
+  Widget _buildExpansionTile({
+    required IconData icon,
+    required String text,
+    required Color color,
+    required List<Widget> children,
+  }) {
+    return ExpansionTile(
+      leading: Icon(icon, color: color, size: 24.sp),
+      title: Text(
+        text,
+        style: TextStyle(
+            fontSize: 14.sp,
+            fontWeight: FontWeight.w500,
+            color: Colors.black,
+            fontFamily: "Almarai"),
+      ),
+      children: children,
+      tilePadding: EdgeInsets.symmetric(horizontal: 16.w),
+      childrenPadding: EdgeInsets.only(left: 20.w),
+    );
+  }
+}

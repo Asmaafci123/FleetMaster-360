@@ -11,5 +11,11 @@
   "preCheck": "preCheck",
   "My Shipments": "My Shipments",
   "Trip Plan": "Trip Plan",
-  "Shipment Info.": "Shipment Info."
+  "Shipment Info.": "Shipment Info.",
+  "Unload Cement":  "Unload Cement",
+  "Enter Material Amount": "Enter Material Amount",
+  "Finish Unloading": "Finish Unloading",
+  "Start Unloading": "Start Unloading",
+  "Elapsed Time": "Elapsed Time",
+  "Forget Password?": "Forget Password?"
 }

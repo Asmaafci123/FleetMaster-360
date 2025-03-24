@@ -7,7 +7,8 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
   final VoidCallback? onMenuPressed;
   final VoidCallback? onNotificationPressed;
 
-  const CustomAppBar({super.key,
+  const CustomAppBar({
+    super.key,
     required this.title,
     this.onMenuPressed,
     this.onNotificationPressed,
@@ -27,20 +28,27 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
           fontFamily: "Almarai",
         ),
       ),
-      actions: onMenuPressed!=null?[
-        IconButton(
-          iconSize: 32.sp,
-          padding: EdgeInsets.all(12.sp),
-          icon: Icon(Icons.notifications_none_sharp, color: AppColors.mainColor),
-          onPressed: onNotificationPressed,
-        ),
-      ]:[],
-      leading:onNotificationPressed!=null? IconButton(
-        iconSize: 28.sp,
-        padding: EdgeInsets.all(12.sp),
-        icon: Icon(Icons.menu),
-        onPressed: onMenuPressed,
-      ):SizedBox(),
+      actions: onNotificationPressed != null
+          ? [
+              IconButton(
+                iconSize: 32.sp,
+                padding: EdgeInsets.all(12.sp),
+                icon: Icon(Icons.notifications_none_sharp,
+                    color: AppColors.mainColor),
+                onPressed: onNotificationPressed,
+              ),
+            ]
+          : [],
+      leading: onMenuPressed != null
+          ? IconButton(
+              iconSize: 28.sp,
+              padding: EdgeInsets.all(12.sp),
+              icon: Icon(Icons.menu),
+              onPressed: () {
+                Scaffold.of(context).openDrawer();
+              },
+            )
+          : SizedBox(),
     );
   }
 

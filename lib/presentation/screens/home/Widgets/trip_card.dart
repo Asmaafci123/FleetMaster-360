@@ -94,12 +94,12 @@ class TripCard extends StatelessWidget {
                       color: Color(0xFFd3e3fd),
                       borderRadius: BorderRadius.circular(12.r)),
                   child: Padding(
-                    padding: EdgeInsets.symmetric(vertical: 5.h, horizontal: 10.w),
+                    padding: EdgeInsets.symmetric(vertical: 5.h, horizontal: 8.w),
                     child: Row(
                       children: [
                         Icon(FontAwesomeIcons.truckFast, color: AppColors.mainColor,size: 16.sp,),
                         SizedBox(
-                          width: 5.w,
+                          width: 2.w,
                         ),
                         Text(
                           "اسمنت",
@@ -121,12 +121,12 @@ class TripCard extends StatelessWidget {
                       color: Color(0xFFd3e3fd),
                       borderRadius: BorderRadius.circular(12.r)),
                   child: Padding(
-                    padding: EdgeInsets.symmetric(vertical: 5.h, horizontal: 10.w),
+                    padding: EdgeInsets.symmetric(vertical: 5.h, horizontal: 8.w),
                     child: Row(
                       children: [
                         Icon(FontAwesomeIcons.truckFast, color: AppColors.mainColor,size: 16.sp,),
                         SizedBox(
-                          width: 5.w,
+                          width: 2.w,
                         ),
                         Text(
                           "100 طن",
@@ -154,7 +154,7 @@ class TripCard extends StatelessWidget {
                     ],
                   ),
                   child: Padding(
-                    padding: EdgeInsets.symmetric(vertical: 5.h, horizontal: 12.w),
+                    padding: EdgeInsets.symmetric(vertical: 5.h, horizontal: 8.w),
                     child: Row(
                       children: [
                         getTripStatusIcon("تم الوصول"),
