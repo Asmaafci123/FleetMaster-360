@@ -1,6 +1,6 @@
 class AppStrings {
   AppStrings._();
-  static const String login = 'user';
+  static const String login = "login";
   static const String saveDone = 'تم الحفظ';
   static const String successLogin="success user";
   static const String required="required";

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:fms/core/config/routes.dart';
+import 'package:fms/presentation/screens/admin_login/admin_login_screen.dart';
 import 'package:fms/presentation/screens/home/home_screen.dart';
 import 'package:fms/presentation/screens/home/home_screen.dart';
 import 'package:fms/presentation/screens/loading/loading_screen.dart';
@@ -17,6 +18,7 @@ import 'package:fms/presentation/screens/splsh/splash-screen.dart';
 import 'package:fms/presentation/screens/take5/dangers_screen.dart';
 import 'package:fms/presentation/screens/take5/take5_step1.dart';
 import 'package:fms/presentation/screens/take5/take5_step2.dart';
+import 'package:fms/presentation/screens/terms_and_conditions/terms_and_conditions_screen.dart';
 import 'package:fms/presentation/screens/time_line.dart';
 import 'package:fms/presentation/screens/unloading/unloading_screen.dart';
 import 'package:fms/presentation/screens/waiting_plant/waiting_plant_screen.dart';
@@ -77,7 +79,7 @@ class MyApp extends StatelessWidget {
             useMaterial3: true,
           ),
           onGenerateRoute: AppRoutes.onGenerateRoutes,
-          initialRoute:LoginScreen.routeName
+          initialRoute:AdminLoginScreen.routeName,
         ),
       ),
     );

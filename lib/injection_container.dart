@@ -10,9 +10,11 @@ import 'data/repositories/user_repo.dart';
 import 'logic/on_road/on_road_cubit.dart';
 import 'logic/take5/take5_cubit.dart';
 import 'logic/truck_installations/truck_cubit.dart';
-import 'logic/user/user_cubit.dart';
+import 'logic/user/admin/admin_cubit.dart';
+import 'logic/user/driver/user_cubit.dart';
 final sl = GetIt.instance;
 Future<void> init() async {
+  sl.registerFactory(() => AdminCubit(userRepository: sl()));
   sl.registerFactory(() => UserCubit(userRepository: sl()));
   sl.registerFactory(() => OnRoadCubit(appRepository: sl()));
   sl.registerFactory(() => Take5Cubit(appRepository: sl()));

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../presentation/screens/admin_login/admin_login_screen.dart';
 import '../../presentation/screens/driver_shipments/driver_shipments.dart';
 import '../../presentation/screens/home/home_screen.dart';
 import '../../presentation/screens/home/home_screen.dart';
@@ -14,6 +15,7 @@ import '../../presentation/screens/splsh/splash-screen.dart';
 import '../../presentation/screens/take5/dangers_screen.dart';
 import '../../presentation/screens/take5/take5_step1.dart';
 import '../../presentation/screens/take5/take5_step2.dart';
+import '../../presentation/screens/terms_and_conditions/terms_and_conditions_screen.dart';
 import '../../presentation/screens/time_line.dart';
 import '../../presentation/screens/truck_login/truck_login_screen.dart';
 import '../../presentation/screens/unloading/unloading_screen.dart';
@@ -86,6 +88,11 @@ class AppRoutes {
       case NotificationScreen.routeName:
         return _materialRoute(NotificationScreen(),NotificationScreen.routeName);
 
+      case TermsAndConditionsScreen.routeName:
+        return _materialRoute(TermsAndConditionsScreen(),TermsAndConditionsScreen.routeName);
+
+      case AdminLoginScreen.routeName:
+        return _materialRoute(AdminLoginScreen(),AdminLoginScreen.routeName);
 
       default:
       // If there is no such named route in the switch statement, e.g. /third
