@@ -14,12 +14,14 @@ import 'package:fms/presentation/screens/notification/notification_screen.dart';
 import 'package:fms/presentation/screens/on_Road/bloc/trip-bloc.dart';
 import 'package:fms/presentation/screens/precheck/precheck_screen.dart';
 import 'package:fms/presentation/screens/precheck_tools/precheck_tools_screen.dart';
+import 'package:fms/presentation/screens/splash/splash_screen.dart';
 import 'package:fms/presentation/screens/splsh/splash-screen.dart';
 import 'package:fms/presentation/screens/take5/dangers_screen.dart';
 import 'package:fms/presentation/screens/take5/take5_step1.dart';
 import 'package:fms/presentation/screens/take5/take5_step2.dart';
 import 'package:fms/presentation/screens/terms_and_conditions/terms_and_conditions_screen.dart';
 import 'package:fms/presentation/screens/time_line.dart';
+import 'package:fms/presentation/screens/truck_login/truck_login_screen.dart';
 import 'package:fms/presentation/screens/unloading/unloading_screen.dart';
 import 'package:fms/presentation/screens/waiting_plant/waiting_plant_screen.dart';
 import 'package:hive/hive.dart';
@@ -65,7 +67,6 @@ class MyApp extends StatelessWidget {
           create: (BuildContext context) => TripBloc(),
         ),
         BlocProvider<OnRoadCubit>(create: (context) => di.sl<OnRoadCubit>()),
-        BlocProvider<TruckCubit>(create: (context) => di.sl<TruckCubit>()),
       ],
       child: ScreenUtilInit(
         child: MaterialApp(
@@ -79,7 +80,7 @@ class MyApp extends StatelessWidget {
             useMaterial3: true,
           ),
           onGenerateRoute: AppRoutes.onGenerateRoutes,
-          initialRoute:AdminLoginScreen.routeName,
+          initialRoute:TruckSelectionScreen.routeName,
         ),
       ),
     );

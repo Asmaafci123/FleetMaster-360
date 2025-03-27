@@ -29,4 +29,8 @@ class AppStrings {
   static const String startUnloading="Start Unloading";
   static const String elapsedTime="Elapsed Time";
   static const String forgetPassword="Forget Password?";
+  static const String someThingWentWrong="Something went wrong!";
+  static const String sessionHasBeenExpired="Something went wrong!";
+  static const String continueT="Continue";
+  static const String iAgree="I agree to these terms and conditions";
 }

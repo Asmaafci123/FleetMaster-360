@@ -37,9 +37,7 @@ class MyTextFormField extends StatelessWidget {
     return Padding(
       padding: EdgeInsets.symmetric(vertical: 16.h),
       child: TextFormField(
-        style: TextStyle(
-          fontSize: 16.sp,
-        ),
+        style: TextStyle(fontWeight: FontWeight.w300, fontSize: 14.sp,color: Colors.grey[600], fontFamily: "Almarai"),
         controller: controller,
         maxLines: maxLines,
         keyboardType: keyboardType,

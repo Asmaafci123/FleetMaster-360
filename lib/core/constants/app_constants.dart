@@ -84,5 +84,8 @@ class AppConstants {
 
   static String USER_TYPE_PT = 'PT';
   static String USER_TYPE_CLIENT = 'Client';
-
+  static bool? termsAndConditionsAccept;
+  static String? accessToken;
+  static String? refreshToken;
+  static int? adminNumber;
 }

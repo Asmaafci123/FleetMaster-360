@@ -4,10 +4,14 @@ class AppEndpoints {
   AppEndpoints._();
   // the properties are static so that we can use them without a class instance
   // e.g. can be retrieved by `LocalStorageKey.saveUserId`.
-  static const String baseUrl = 'http://20.86.97.165/take5/api';
+  static const String baseUrl = 'https://more4u.cemex.com.eg/FLMWebApi/api';
   static const String userLogin = '$baseUrl/LoginAPI/userLogin';
   static const String currentTrip = '$baseUrl/TripAPI/GetCurrentTripForDriver';
   static const String getAllRisks = 'http://20.86.97.165/hazard/api/Shipment/AllRisk';
+  static const String adminLogin = '$baseUrl/LoginAPI/adminLogin';
+  static const String refreshTokenAPI = 'http://20.86.97.165/hazard/api/Shipment/AllRisk';
+  static const String getTruckCollection = 'http://20.86.97.165/hazard/api/Shipment/AllRisk';
+  static const String getTermsAndConditions= '$baseUrl/LoginAPI/GetTermsOfConditions';
   static const String tripStarting = '$baseUrl/TripAPI/TripStarting';
   static const String sendTripUpdate = '$baseUrl/TripAPI/SendTripUpdate';
   static const String sendOfflineTripAllSteps = '$baseUrl/TripAPI/SendOfflineTripAllSteps';

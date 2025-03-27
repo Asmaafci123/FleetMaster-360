@@ -11,6 +11,7 @@ import '../../presentation/screens/on_Road/trip.dart';
 import '../../presentation/screens/precheck/precheck_screen.dart';
 import '../../presentation/screens/precheck_tools/precheck_tools_screen.dart';
 import '../../presentation/screens/selected_sub_trip/sub_trip_details_screen.dart';
+import '../../presentation/screens/splash/splash_screen.dart';
 import '../../presentation/screens/splsh/splash-screen.dart';
 import '../../presentation/screens/take5/dangers_screen.dart';
 import '../../presentation/screens/take5/take5_step1.dart';
@@ -89,10 +90,13 @@ class AppRoutes {
         return _materialRoute(NotificationScreen(),NotificationScreen.routeName);
 
       case TermsAndConditionsScreen.routeName:
-        return _materialRoute(TermsAndConditionsScreen(),TermsAndConditionsScreen.routeName);
+        return _materialRoute(TermsAndConditionsScreen(navigationFrom: settings.arguments as bool,),TermsAndConditionsScreen.routeName);
 
       case AdminLoginScreen.routeName:
         return _materialRoute(AdminLoginScreen(),AdminLoginScreen.routeName);
+
+      case SplashScreen.routeName:
+        return _materialRoute(SplashScreen(),SplashScreen.routeName);
 
       default:
       // If there is no such named route in the switch statement, e.g. /third

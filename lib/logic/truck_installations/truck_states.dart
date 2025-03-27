@@ -13,3 +13,16 @@ class ChangeCurrentTruckFail extends TruckStates{
 }
 
 
+class GetTruckCollectionLoading extends TruckStates{}
+
+class GetTruckCollectionSuccess extends TruckStates{}
+
+class GetTruckCollectionFail extends TruckStates{
+  final String? message;
+
+  GetTruckCollectionFail(this.message);
+}
+
+
+
+

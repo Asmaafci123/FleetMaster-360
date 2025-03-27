@@ -56,8 +56,6 @@
   "end step 1": "انهاء المرحله الاولى",
   "end step 2": "انهاء المرحله الثانية",
   "Enter Valid serial Number": "ادخل رقم سركى صحيح",
-  "true": "توجد شبكة انترنت",
-  "false":"لا توجد شبكة انترنت",
   "ask co_worker": "أسأل زميل",
   "name of co_worker": "اسم الزميل",
   "who start conversation?": "من الذى بدأ المحادثة؟",
@@ -85,5 +83,8 @@
   "Finish Unloading": "إنهاء التفريغ",
   "Start Unloading": "بدء التفريغ",
   "Elapsed Time": "الوقت المنقضي",
-  "Forget Password?": "هل نسيت كلمة المرور؟"
+  "Forget Password?": "هل نسيت كلمة المرور؟",
+  "session has been expired!": "يرجى تسجيل الدخول مرة أخرى!",
+  "Continue": "استمرار",
+  "I agree to these terms and conditions": "أوافق على هذه الشروط والأحكام"
 }

@@ -17,5 +17,9 @@
   "Finish Unloading": "Finish Unloading",
   "Start Unloading": "Start Unloading",
   "Elapsed Time": "Elapsed Time",
-  "Forget Password?": "Forget Password?"
+  "Forget Password?": "Forget Password?",
+  "Something went wrong!": "Something went wrong!",
+  "session has been expired!": "session has been expired!",
+  "Continue": "Continue",
+  "I agree to these terms and conditions": "I agree to these terms and conditions"
 }

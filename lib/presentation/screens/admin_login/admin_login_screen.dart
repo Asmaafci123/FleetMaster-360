@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:fms/core/constants/app_constants.dart';
 import '../../../core/constants/app_assets.dart';
 import '../../../core/constants/app_strings.dart';
 import '../../../core/thems/app_colors.dart';
@@ -16,6 +17,8 @@ import '../../../utilis/dialogs/message_dialog.dart';
 import '../../widgets/custom_text_field.dart';
 import '../../widgets/main_button.dart';
 import '../../widgets/powered_by.dart';
+import '../terms_and_conditions/terms_and_conditions_screen.dart';
+import '../truck_login/truck_login_screen.dart';
 
 class AdminLoginScreen extends StatefulWidget {
   static const routeName = 'AdminLoginScreen';
@@ -44,20 +47,20 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
           }
           if (state is LoginAdminFail) {
             Navigator.pop(context);
-            //message from backend
             showMessageDialog(
                 context: context, message: state.message, isSucceeded: false);
           }
           if (state is LoginAdminSuccess) {
             Navigator.pop(context);
-            showMessageDialog(
-                context: context,
-                isSucceeded: true,
-                message: AppStrings.successLogin.tr(),
-                onPressedOk: () {
-                  // Navigator.pushNamedAndRemoveUntil(
-                  //     context, HomeScreen.routeName, (route) => false);
-                });
+            if(AppConstants.termsAndConditionsAccept==true)
+            {
+              Navigator.of(context).pushNamedAndRemoveUntil(
+                  TruckSelectionScreen.routeName, (Route<dynamic> route) => false);
+            }
+            else
+            {
+              Navigator.of(context).pushNamed(TermsAndConditionsScreen.routeName,arguments: false);
+            }
           }
         },
         builder: (context, state) {
@@ -151,7 +154,7 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                               MainButton(
                                 onPressed: () {
                                   if (_formKey.currentState!.validate()) {
-                                    _cubit.loginUser();
+                                    _cubit.loginAdmin();
                                   }
                                 },
                                 title: AppStrings.login.tr(),

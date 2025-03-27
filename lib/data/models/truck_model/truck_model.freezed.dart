@@ -21,19 +21,31 @@ TruckModel _$TruckModelFromJson(Map<String, dynamic> json) {
 /// @nodoc
 mixin _$TruckModel {
   @HiveField(0)
-  String get truckNumber => throw _privateConstructorUsedError;
+  String? get truckNumber => throw _privateConstructorUsedError;
   @HiveField(1)
-  String get truckId => throw _privateConstructorUsedError;
+  String? get truckId => throw _privateConstructorUsedError;
   @HiveField(2)
-  String get truckStatus => throw _privateConstructorUsedError;
+  String? get truckStatus => throw _privateConstructorUsedError;
   @HiveField(3)
-  double get truckLocationLat => throw _privateConstructorUsedError;
+  double? get truckLocationLat => throw _privateConstructorUsedError;
   @HiveField(4)
-  double get truckLocationLong => throw _privateConstructorUsedError;
+  double? get truckLocationLong => throw _privateConstructorUsedError;
   @HiveField(5)
-  String get truckLastCheck => throw _privateConstructorUsedError;
+  String? get truckLastCheck => throw _privateConstructorUsedError;
   @HiveField(6)
-  String get truckLastLocation => throw _privateConstructorUsedError;
+  String? get truckLastLocation => throw _privateConstructorUsedError;
+  @HiveField(7)
+  String? get truckModel => throw _privateConstructorUsedError;
+  @HiveField(8)
+  String? get truckYear => throw _privateConstructorUsedError;
+  @HiveField(9)
+  String? get truckManufacturer => throw _privateConstructorUsedError;
+  @HiveField(10)
+  String? get truckChassis => throw _privateConstructorUsedError;
+  @HiveField(11)
+  String? get truckEngine => throw _privateConstructorUsedError;
+  @HiveField(12)
+  String? get truckLicenseNumber => throw _privateConstructorUsedError;
 
   /// Serializes this TruckModel to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
@@ -52,13 +64,19 @@ abstract class $TruckModelCopyWith<$Res> {
       _$TruckModelCopyWithImpl<$Res, TruckModel>;
   @useResult
   $Res call(
-      {@HiveField(0) String truckNumber,
-      @HiveField(1) String truckId,
-      @HiveField(2) String truckStatus,
-      @HiveField(3) double truckLocationLat,
-      @HiveField(4) double truckLocationLong,
-      @HiveField(5) String truckLastCheck,
-      @HiveField(6) String truckLastLocation});
+      {@HiveField(0) String? truckNumber,
+      @HiveField(1) String? truckId,
+      @HiveField(2) String? truckStatus,
+      @HiveField(3) double? truckLocationLat,
+      @HiveField(4) double? truckLocationLong,
+      @HiveField(5) String? truckLastCheck,
+      @HiveField(6) String? truckLastLocation,
+      @HiveField(7) String? truckModel,
+      @HiveField(8) String? truckYear,
+      @HiveField(9) String? truckManufacturer,
+      @HiveField(10) String? truckChassis,
+      @HiveField(11) String? truckEngine,
+      @HiveField(12) String? truckLicenseNumber});
 }
 
 /// @nodoc
@@ -76,43 +94,73 @@ class _$TruckModelCopyWithImpl<$Res, $Val extends TruckModel>
   @pragma('vm:prefer-inline')
   @override
   $Res call({
-    Object? truckNumber = null,
-    Object? truckId = null,
-    Object? truckStatus = null,
-    Object? truckLocationLat = null,
-    Object? truckLocationLong = null,
-    Object? truckLastCheck = null,
-    Object? truckLastLocation = null,
+    Object? truckNumber = freezed,
+    Object? truckId = freezed,
+    Object? truckStatus = freezed,
+    Object? truckLocationLat = freezed,
+    Object? truckLocationLong = freezed,
+    Object? truckLastCheck = freezed,
+    Object? truckLastLocation = freezed,
+    Object? truckModel = freezed,
+    Object? truckYear = freezed,
+    Object? truckManufacturer = freezed,
+    Object? truckChassis = freezed,
+    Object? truckEngine = freezed,
+    Object? truckLicenseNumber = freezed,
   }) {
     return _then(_value.copyWith(
-      truckNumber: null == truckNumber
+      truckNumber: freezed == truckNumber
           ? _value.truckNumber
           : truckNumber // ignore: cast_nullable_to_non_nullable
-              as String,
-      truckId: null == truckId
+              as String?,
+      truckId: freezed == truckId
           ? _value.truckId
           : truckId // ignore: cast_nullable_to_non_nullable
-              as String,
-      truckStatus: null == truckStatus
+              as String?,
+      truckStatus: freezed == truckStatus
           ? _value.truckStatus
           : truckStatus // ignore: cast_nullable_to_non_nullable
-              as String,
-      truckLocationLat: null == truckLocationLat
+              as String?,
+      truckLocationLat: freezed == truckLocationLat
           ? _value.truckLocationLat
           : truckLocationLat // ignore: cast_nullable_to_non_nullable
-              as double,
-      truckLocationLong: null == truckLocationLong
+              as double?,
+      truckLocationLong: freezed == truckLocationLong
           ? _value.truckLocationLong
           : truckLocationLong // ignore: cast_nullable_to_non_nullable
-              as double,
-      truckLastCheck: null == truckLastCheck
+              as double?,
+      truckLastCheck: freezed == truckLastCheck
           ? _value.truckLastCheck
           : truckLastCheck // ignore: cast_nullable_to_non_nullable
-              as String,
-      truckLastLocation: null == truckLastLocation
+              as String?,
+      truckLastLocation: freezed == truckLastLocation
           ? _value.truckLastLocation
           : truckLastLocation // ignore: cast_nullable_to_non_nullable
-              as String,
+              as String?,
+      truckModel: freezed == truckModel
+          ? _value.truckModel
+          : truckModel // ignore: cast_nullable_to_non_nullable
+              as String?,
+      truckYear: freezed == truckYear
+          ? _value.truckYear
+          : truckYear // ignore: cast_nullable_to_non_nullable
+              as String?,
+      truckManufacturer: freezed == truckManufacturer
+          ? _value.truckManufacturer
+          : truckManufacturer // ignore: cast_nullable_to_non_nullable
+              as String?,
+      truckChassis: freezed == truckChassis
+          ? _value.truckChassis
+          : truckChassis // ignore: cast_nullable_to_non_nullable
+              as String?,
+      truckEngine: freezed == truckEngine
+          ? _value.truckEngine
+          : truckEngine // ignore: cast_nullable_to_non_nullable
+              as String?,
+      truckLicenseNumber: freezed == truckLicenseNumber
+          ? _value.truckLicenseNumber
+          : truckLicenseNumber // ignore: cast_nullable_to_non_nullable
+              as String?,
     ) as $Val);
   }
 }
@@ -126,13 +174,19 @@ abstract class _$$TruckModelImplCopyWith<$Res>
   @override
   @useResult
   $Res call(
-      {@HiveField(0) String truckNumber,
-      @HiveField(1) String truckId,
-      @HiveField(2) String truckStatus,
-      @HiveField(3) double truckLocationLat,
-      @HiveField(4) double truckLocationLong,
-      @HiveField(5) String truckLastCheck,
-      @HiveField(6) String truckLastLocation});
+      {@HiveField(0) String? truckNumber,
+      @HiveField(1) String? truckId,
+      @HiveField(2) String? truckStatus,
+      @HiveField(3) double? truckLocationLat,
+      @HiveField(4) double? truckLocationLong,
+      @HiveField(5) String? truckLastCheck,
+      @HiveField(6) String? truckLastLocation,
+      @HiveField(7) String? truckModel,
+      @HiveField(8) String? truckYear,
+      @HiveField(9) String? truckManufacturer,
+      @HiveField(10) String? truckChassis,
+      @HiveField(11) String? truckEngine,
+      @HiveField(12) String? truckLicenseNumber});
 }
 
 /// @nodoc
@@ -148,43 +202,73 @@ class __$$TruckModelImplCopyWithImpl<$Res>
   @pragma('vm:prefer-inline')
   @override
   $Res call({
-    Object? truckNumber = null,
-    Object? truckId = null,
-    Object? truckStatus = null,
-    Object? truckLocationLat = null,
-    Object? truckLocationLong = null,
-    Object? truckLastCheck = null,
-    Object? truckLastLocation = null,
+    Object? truckNumber = freezed,
+    Object? truckId = freezed,
+    Object? truckStatus = freezed,
+    Object? truckLocationLat = freezed,
+    Object? truckLocationLong = freezed,
+    Object? truckLastCheck = freezed,
+    Object? truckLastLocation = freezed,
+    Object? truckModel = freezed,
+    Object? truckYear = freezed,
+    Object? truckManufacturer = freezed,
+    Object? truckChassis = freezed,
+    Object? truckEngine = freezed,
+    Object? truckLicenseNumber = freezed,
   }) {
     return _then(_$TruckModelImpl(
-      truckNumber: null == truckNumber
+      truckNumber: freezed == truckNumber
           ? _value.truckNumber
           : truckNumber // ignore: cast_nullable_to_non_nullable
-              as String,
-      truckId: null == truckId
+              as String?,
+      truckId: freezed == truckId
           ? _value.truckId
           : truckId // ignore: cast_nullable_to_non_nullable
-              as String,
-      truckStatus: null == truckStatus
+              as String?,
+      truckStatus: freezed == truckStatus
           ? _value.truckStatus
           : truckStatus // ignore: cast_nullable_to_non_nullable
-              as String,
-      truckLocationLat: null == truckLocationLat
+              as String?,
+      truckLocationLat: freezed == truckLocationLat
           ? _value.truckLocationLat
           : truckLocationLat // ignore: cast_nullable_to_non_nullable
-              as double,
-      truckLocationLong: null == truckLocationLong
+              as double?,
+      truckLocationLong: freezed == truckLocationLong
           ? _value.truckLocationLong
           : truckLocationLong // ignore: cast_nullable_to_non_nullable
-              as double,
-      truckLastCheck: null == truckLastCheck
+              as double?,
+      truckLastCheck: freezed == truckLastCheck
           ? _value.truckLastCheck
           : truckLastCheck // ignore: cast_nullable_to_non_nullable
-              as String,
-      truckLastLocation: null == truckLastLocation
+              as String?,
+      truckLastLocation: freezed == truckLastLocation
           ? _value.truckLastLocation
           : truckLastLocation // ignore: cast_nullable_to_non_nullable
-              as String,
+              as String?,
+      truckModel: freezed == truckModel
+          ? _value.truckModel
+          : truckModel // ignore: cast_nullable_to_non_nullable
+              as String?,
+      truckYear: freezed == truckYear
+          ? _value.truckYear
+          : truckYear // ignore: cast_nullable_to_non_nullable
+              as String?,
+      truckManufacturer: freezed == truckManufacturer
+          ? _value.truckManufacturer
+          : truckManufacturer // ignore: cast_nullable_to_non_nullable
+              as String?,
+      truckChassis: freezed == truckChassis
+          ? _value.truckChassis
+          : truckChassis // ignore: cast_nullable_to_non_nullable
+              as String?,
+      truckEngine: freezed == truckEngine
+          ? _value.truckEngine
+          : truckEngine // ignore: cast_nullable_to_non_nullable
+              as String?,
+      truckLicenseNumber: freezed == truckLicenseNumber
+          ? _value.truckLicenseNumber
+          : truckLicenseNumber // ignore: cast_nullable_to_non_nullable
+              as String?,
     ));
   }
 }
@@ -199,36 +283,60 @@ class _$TruckModelImpl implements _TruckModel {
       @HiveField(3) required this.truckLocationLat,
       @HiveField(4) required this.truckLocationLong,
       @HiveField(5) required this.truckLastCheck,
-      @HiveField(6) required this.truckLastLocation});
+      @HiveField(6) required this.truckLastLocation,
+      @HiveField(7) required this.truckModel,
+      @HiveField(8) required this.truckYear,
+      @HiveField(9) required this.truckManufacturer,
+      @HiveField(10) required this.truckChassis,
+      @HiveField(11) required this.truckEngine,
+      @HiveField(12) required this.truckLicenseNumber});
 
   factory _$TruckModelImpl.fromJson(Map<String, dynamic> json) =>
       _$$TruckModelImplFromJson(json);
 
   @override
   @HiveField(0)
-  final String truckNumber;
+  final String? truckNumber;
   @override
   @HiveField(1)
-  final String truckId;
+  final String? truckId;
   @override
   @HiveField(2)
-  final String truckStatus;
+  final String? truckStatus;
   @override
   @HiveField(3)
-  final double truckLocationLat;
+  final double? truckLocationLat;
   @override
   @HiveField(4)
-  final double truckLocationLong;
+  final double? truckLocationLong;
   @override
   @HiveField(5)
-  final String truckLastCheck;
+  final String? truckLastCheck;
   @override
   @HiveField(6)
-  final String truckLastLocation;
+  final String? truckLastLocation;
+  @override
+  @HiveField(7)
+  final String? truckModel;
+  @override
+  @HiveField(8)
+  final String? truckYear;
+  @override
+  @HiveField(9)
+  final String? truckManufacturer;
+  @override
+  @HiveField(10)
+  final String? truckChassis;
+  @override
+  @HiveField(11)
+  final String? truckEngine;
+  @override
+  @HiveField(12)
+  final String? truckLicenseNumber;
 
   @override
   String toString() {
-    return 'TruckModel(truckNumber: $truckNumber, truckId: $truckId, truckStatus: $truckStatus, truckLocationLat: $truckLocationLat, truckLocationLong: $truckLocationLong, truckLastCheck: $truckLastCheck, truckLastLocation: $truckLastLocation)';
+    return 'TruckModel(truckNumber: $truckNumber, truckId: $truckId, truckStatus: $truckStatus, truckLocationLat: $truckLocationLat, truckLocationLong: $truckLocationLong, truckLastCheck: $truckLastCheck, truckLastLocation: $truckLastLocation, truckModel: $truckModel, truckYear: $truckYear, truckManufacturer: $truckManufacturer, truckChassis: $truckChassis, truckEngine: $truckEngine, truckLicenseNumber: $truckLicenseNumber)';
   }
 
   @override
@@ -248,7 +356,19 @@ class _$TruckModelImpl implements _TruckModel {
             (identical(other.truckLastCheck, truckLastCheck) ||
                 other.truckLastCheck == truckLastCheck) &&
             (identical(other.truckLastLocation, truckLastLocation) ||
-                other.truckLastLocation == truckLastLocation));
+                other.truckLastLocation == truckLastLocation) &&
+            (identical(other.truckModel, truckModel) ||
+                other.truckModel == truckModel) &&
+            (identical(other.truckYear, truckYear) ||
+                other.truckYear == truckYear) &&
+            (identical(other.truckManufacturer, truckManufacturer) ||
+                other.truckManufacturer == truckManufacturer) &&
+            (identical(other.truckChassis, truckChassis) ||
+                other.truckChassis == truckChassis) &&
+            (identical(other.truckEngine, truckEngine) ||
+                other.truckEngine == truckEngine) &&
+            (identical(other.truckLicenseNumber, truckLicenseNumber) ||
+                other.truckLicenseNumber == truckLicenseNumber));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -261,7 +381,13 @@ class _$TruckModelImpl implements _TruckModel {
       truckLocationLat,
       truckLocationLong,
       truckLastCheck,
-      truckLastLocation);
+      truckLastLocation,
+      truckModel,
+      truckYear,
+      truckManufacturer,
+      truckChassis,
+      truckEngine,
+      truckLicenseNumber);
 
   /// Create a copy of TruckModel
   /// with the given fields replaced by the non-null parameter values.
@@ -281,13 +407,19 @@ class _$TruckModelImpl implements _TruckModel {
 
 abstract class _TruckModel implements TruckModel {
   factory _TruckModel(
-          {@HiveField(0) required final String truckNumber,
-          @HiveField(1) required final String truckId,
-          @HiveField(2) required final String truckStatus,
-          @HiveField(3) required final double truckLocationLat,
-          @HiveField(4) required final double truckLocationLong,
-          @HiveField(5) required final String truckLastCheck,
-          @HiveField(6) required final String truckLastLocation}) =
+          {@HiveField(0) required final String? truckNumber,
+          @HiveField(1) required final String? truckId,
+          @HiveField(2) required final String? truckStatus,
+          @HiveField(3) required final double? truckLocationLat,
+          @HiveField(4) required final double? truckLocationLong,
+          @HiveField(5) required final String? truckLastCheck,
+          @HiveField(6) required final String? truckLastLocation,
+          @HiveField(7) required final String? truckModel,
+          @HiveField(8) required final String? truckYear,
+          @HiveField(9) required final String? truckManufacturer,
+          @HiveField(10) required final String? truckChassis,
+          @HiveField(11) required final String? truckEngine,
+          @HiveField(12) required final String? truckLicenseNumber}) =
       _$TruckModelImpl;
 
   factory _TruckModel.fromJson(Map<String, dynamic> json) =
@@ -295,25 +427,43 @@ abstract class _TruckModel implements TruckModel {
 
   @override
   @HiveField(0)
-  String get truckNumber;
+  String? get truckNumber;
   @override
   @HiveField(1)
-  String get truckId;
+  String? get truckId;
   @override
   @HiveField(2)
-  String get truckStatus;
+  String? get truckStatus;
   @override
   @HiveField(3)
-  double get truckLocationLat;
+  double? get truckLocationLat;
   @override
   @HiveField(4)
-  double get truckLocationLong;
+  double? get truckLocationLong;
   @override
   @HiveField(5)
-  String get truckLastCheck;
+  String? get truckLastCheck;
   @override
   @HiveField(6)
-  String get truckLastLocation;
+  String? get truckLastLocation;
+  @override
+  @HiveField(7)
+  String? get truckModel;
+  @override
+  @HiveField(8)
+  String? get truckYear;
+  @override
+  @HiveField(9)
+  String? get truckManufacturer;
+  @override
+  @HiveField(10)
+  String? get truckChassis;
+  @override
+  @HiveField(11)
+  String? get truckEngine;
+  @override
+  @HiveField(12)
+  String? get truckLicenseNumber;
 
   /// Create a copy of TruckModel
   /// with the given fields replaced by the non-null parameter values.

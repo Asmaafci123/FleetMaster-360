@@ -6,12 +6,14 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
   final String title;
   final VoidCallback? onMenuPressed;
   final VoidCallback? onNotificationPressed;
+  final bool? logout;
 
   const CustomAppBar({
     super.key,
     required this.title,
     this.onMenuPressed,
     this.onNotificationPressed,
+    this.logout
   });
 
   @override
@@ -28,17 +30,24 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
           fontFamily: "Almarai",
         ),
       ),
-      actions: onNotificationPressed != null
-          ? [
-              IconButton(
+      actions:
+          [
+            onNotificationPressed != null?  IconButton(
                 iconSize: 32.sp,
                 padding: EdgeInsets.all(12.sp),
                 icon: Icon(Icons.notifications_none_sharp,
                     color: AppColors.mainColor),
                 onPressed: onNotificationPressed,
-              ),
-            ]
-          : [],
+              ):SizedBox(),
+              logout==true?IconButton(
+                iconSize: 28.sp,
+                padding: EdgeInsets.all(12.sp),
+                icon: Icon(Icons.logout,
+                    color: AppColors.mainColor),
+                onPressed: onNotificationPressed,
+              ):SizedBox(),
+            ],
+
       leading: onMenuPressed != null
           ? IconButton(
               iconSize: 28.sp,
