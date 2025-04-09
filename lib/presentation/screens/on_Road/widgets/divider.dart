@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class TripInfoDivider extends StatelessWidget {
   final Color color;
@@ -8,8 +9,8 @@ class TripInfoDivider extends StatelessWidget {
   Widget build(BuildContext context) {
     return  Container(
       color: color,
-      height: 20,
-      width: 1,
+      height: 25.h,
+      width: 1.w,
     );
   }
 }

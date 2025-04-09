@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
-import '../../presentation/screens/admin_login/admin_login_screen.dart';
 import '../../presentation/screens/driver_shipments/driver_shipments.dart';
 import '../../presentation/screens/home/home_screen.dart';
 import '../../presentation/screens/home/home_screen.dart';
 import '../../presentation/screens/loading/loading_screen.dart';
-import '../../presentation/screens/login/login_screen.dart';
 import '../../presentation/screens/maintenance/maintenance_screen.dart';
 import '../../presentation/screens/notification/notification_screen.dart';
 import '../../presentation/screens/on_Road/trip.dart';
@@ -20,6 +18,7 @@ import '../../presentation/screens/terms_and_conditions/terms_and_conditions_scr
 import '../../presentation/screens/time_line.dart';
 import '../../presentation/screens/truck_login/truck_login_screen.dart';
 import '../../presentation/screens/unloading/unloading_screen.dart';
+import '../../presentation/screens/user_login/user_login_screen.dart';
 import '../../presentation/screens/waiting_plant/waiting_plant_screen.dart';
 
 
@@ -29,8 +28,6 @@ class AppRoutes {
 
       // case SplashScreen.routeName:
       //   return _materialRoute(const SplashScreen(), SplashScreen.routeName);
-      case LoginScreen.routeName:
-        return _materialRoute(const LoginScreen(), LoginScreen.routeName);
 
       case PreCheckScreen.routeName:
         return _materialRoute(const PreCheckScreen(), PreCheckScreen.routeName);
@@ -63,8 +60,8 @@ class AppRoutes {
       case Take5Step2Screen.routeName:
         return _materialRoute(Take5Step2Screen(),Take5Step2Screen.routeName);
 
-      case TripScreen.routeName:
-        return _materialRoute(TripScreen(),TripScreen.routeName);
+      case TripsScreen.routeName:
+        return _materialRoute(TripsScreen(),TripsScreen.routeName);
 
       case TripDetailsPage.routeName:
         return _materialRoute(TripDetailsPage(),TripDetailsPage.routeName);
@@ -87,13 +84,20 @@ class AppRoutes {
         return _materialRoute(WaitingPlantScreen(),WaitingPlantScreen.routeName);
 
       case NotificationScreen.routeName:
+
         return _materialRoute(NotificationScreen(),NotificationScreen.routeName);
 
       case TermsAndConditionsScreen.routeName:
-        return _materialRoute(TermsAndConditionsScreen(navigationFrom: settings.arguments as bool,),TermsAndConditionsScreen.routeName);
+        final args = settings.arguments as Map<String, dynamic>;
+        return MaterialPageRoute(
+          builder: (context) => TermsAndConditionsScreen(
+            navigationFrom: args['navigationFrom'],
+            isAdmin: args['isAdmin'],
+          ),
+        );
 
-      case AdminLoginScreen.routeName:
-        return _materialRoute(AdminLoginScreen(),AdminLoginScreen.routeName);
+      case UserLoginScreen.routeName:
+        return _materialRoute(UserLoginScreen(isAdmin:settings.arguments as bool ,),UserLoginScreen.routeName);
 
       case SplashScreen.routeName:
         return _materialRoute(SplashScreen(),SplashScreen.routeName);

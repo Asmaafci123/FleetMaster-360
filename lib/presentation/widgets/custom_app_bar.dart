@@ -13,7 +13,7 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
     required this.title,
     this.onMenuPressed,
     this.onNotificationPressed,
-    this.logout
+    this.logout,
   });
 
   @override

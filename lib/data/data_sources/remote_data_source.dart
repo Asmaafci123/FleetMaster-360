@@ -2,24 +2,33 @@ import 'dart:convert';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:fms/core/constants/app_constants.dart';
 import 'package:fms/data/data_sources/secure_storage.dart';
+import 'package:fms/data/models/truck_model/truck_model.dart';
 import '../../core/constants/app_api_end_points.dart';
 import '../../core/constants/app_strings.dart';
 import '../../core/error/exceptions.dart';
-import '../models/responses/admin_login_response/admin_login_response.dart';
 import '../models/responses/get_all_risks/get_all_risks_response.dart';
 import '../models/responses/get_assigned_trips/get_assigned_trips_response.dart';
 import '../models/responses/get_current_trip/get_current_trip_response.dart';
 import '../models/responses/get_trcuk_list/get_truck_collection_response.dart';
-import '../models/responses/user_login_reponse/user_login_response.dart';
+import '../models/responses/get_trips_response/get_trips_response.dart';
+import '../models/responses/get_user_info_response/get_user_info_response.dart';
+import '../models/responses/truck_installation_response/truck_installation_response.dart';
+
 import 'package:http/http.dart' as http;
 
-abstract class RemoteDataSource {
-  Future<UserLoginResponseModel> loginUser(
-      {required int driverNumber, required String password});
+import '../models/responses/user_login_response/user_login_response.dart';
 
-  Future<AdminLoginResponseModel> loginAdmin(
-      {required int adminNumber,
+abstract class RemoteDataSource {
+  // Future<UserLoginResponseModel> loginUser(
+  //     {required int driverNumber,
+  //     required String password,
+  //     required int languageId});
+
+  Future<UserLoginResponseModel> loginUser(
+      {required int userNumber,
       required String password,
+      required String? deviceId,
+        required bool? isAdmin,
       required int languageId});
 
   Future<GetTucksCollectionResponseModel> getTruckCollection({
@@ -39,43 +48,74 @@ abstract class RemoteDataSource {
     required int languageId,
     String? token,
   });
+
+  Future<bool> acceptTermsAndConditions({
+    required String userNumber,
+    required int languageId,
+    required bool isAdmin,
+    String? token,
+  });
+
+  Future<InstallTruckResponseModel> installTruck({
+    required String userNumber,
+    required int languageId,
+    required String truckNumber,
+    required String truckId,
+    required String truckPhoneNumber,
+    String? token,
+    required String deviceId
+  });
+
+  Future<GetTripsResponseModel> getTrips({
+    required String driverNumber,
+    required int languageId,
+    required String truckId,
+    String? token,
+  });
+
+  Future<GetUserInfoResponseModel> getUserInfo({
+    required int userNumber,
+    required int languageId,
+    String? token,
+  });
 }
 
 class RemoteDataSourceImpl extends RemoteDataSource {
   final http.Client client;
   RemoteDataSourceImpl({required this.client});
-
-  @override
-  Future<UserLoginResponseModel> loginUser({
-    required int driverNumber,
-    required String password,
-  }) async {
-    // String response =
-    //     await rootBundle.loadString('assets/endpoints/login_response.json');
-    final response = await client.post(Uri.parse(AppEndpoints.userLogin),
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: jsonEncode(
-          {
-            "userNumber": driverNumber,
-            "password": password,
-          },
-        ));
-    if (response.statusCode == 200) {
-      Map<String, dynamic> result = jsonDecode(response.body);
-      UserLoginResponseModel loginResponseModel =
-          UserLoginResponseModel.fromJson(result);
-      return loginResponseModel;
-    } else {
-      Map<String, dynamic> result = jsonDecode(response.body);
-      if (result.isNotEmpty && result['message'] != null) {
-        throw ServerException(result['message']);
-      } else {
-        throw ServerException(AppStrings.somethingWentWrong.tr());
-      }
-    }
-  }
+  //
+  // @override
+  // Future<UserLoginResponseModel> loginUser(
+  //     {required int driverNumber,
+  //     required String password,
+  //     required int languageId}) async {
+  //   // String response =
+  //   //     await rootBundle.loadString('assets/endpoints/login_response.json');
+  //   final response = await client.post(Uri.parse(AppEndpoints.userLogin),
+  //       headers: {
+  //         'Content-Type': 'application/json',
+  //       },
+  //       body: jsonEncode(
+  //         {
+  //           "userNumber": driverNumber,
+  //           "password": password,
+  //           "languageId": languageId,
+  //         },
+  //       ));
+  //   if (response.statusCode == 200) {
+  //     Map<String, dynamic> result = jsonDecode(response.body);
+  //     UserLoginResponseModel loginResponseModel =
+  //         UserLoginResponseModel.fromJson(result);
+  //     return loginResponseModel;
+  //   } else {
+  //     Map<String, dynamic> result = jsonDecode(response.body);
+  //     if (result.isNotEmpty && result['message'] != null) {
+  //       throw ServerException(result['message']);
+  //     } else {
+  //       throw ServerException(AppStrings.somethingWentWrong.tr());
+  //     }
+  //   }
+  // }
 
   @override
   Future<GetAssignedTripsResponseModel> getAssignedTrips(
@@ -155,32 +195,48 @@ class RemoteDataSourceImpl extends RemoteDataSource {
   }
 
   @override
-  Future<AdminLoginResponseModel> loginAdmin(
-      {required int adminNumber,
-      required String password,
-      required int languageId}) async {
-    final response = await client.post(Uri.parse(AppEndpoints.adminLogin),
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: jsonEncode(
-          {
-            "userNumber": adminNumber,
-            "password": password,
-            "languageId": languageId
-          },
-        ));
-    print( {
-      "userNumber": adminNumber,
-      "password": password,
-      "languageId": languageId
-    });
-    print(response.statusCode);
+  Future<UserLoginResponseModel> loginUser(
+      {required int userNumber,
+        required String password,
+        required String? deviceId,
+        required bool? isAdmin,
+        required int languageId}) async {
+    final http.Response response;
+    if(isAdmin==true)
+      {
+        response = await client.post(Uri.parse(AppEndpoints.adminLogin),
+            headers: {
+              'Content-Type': 'application/json',
+            },
+            body: jsonEncode(
+              {
+                "userNumber": userNumber,
+                "password": password,
+                "languageId": languageId,
+                "deviceId": deviceId
+              },
+            ));
+      }
+    else
+      {
+        response = await client.post(Uri.parse(AppEndpoints.userLogin),
+            headers: {
+              'Content-Type': 'application/json',
+            },
+            body: jsonEncode(
+              {
+                "userNumber": userNumber,
+                "password": password,
+                "languageId": languageId,
+              },
+            ));
+      }
+
     if (response.statusCode == 200) {
       Map<String, dynamic> result = jsonDecode(response.body);
-      AdminLoginResponseModel adminLoginResponseModel =
-          AdminLoginResponseModel.fromJson(result);
-      return adminLoginResponseModel;
+      UserLoginResponseModel userLoginResponseModel =
+          UserLoginResponseModel.fromJson(result);
+      return userLoginResponseModel;
     } else {
       Map<String, dynamic> result = jsonDecode(response.body);
       if (result.isNotEmpty && result['message'] != null) {
@@ -269,10 +325,47 @@ class RemoteDataSourceImpl extends RemoteDataSource {
     required int languageId,
     String? token,
   }) async {
-
     final response = await client.get(
       Uri.parse(AppEndpoints.getTermsAndConditions)
-          .replace(queryParameters: {"languageId": languageId}),
+          .replace(queryParameters: {"languageId": languageId.toString()}),
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer $token',
+      },
+    );
+    if (response.statusCode == 200) {
+      Map<String, dynamic> result = jsonDecode(response.body);
+      return result['data']["text"];
+    } else if (response.statusCode == 401) {
+      await refreshUserToken(languageId);
+      return getTermsAndConditions(
+        languageId: languageId,
+        token: AppConstants.accessToken,
+      );
+    } else {
+      Map<String, dynamic> result = jsonDecode(response.body);
+      if (result.isNotEmpty && result['message'] != null) {
+        throw ServerException(result['message']);
+      } else {
+        throw ServerException(AppStrings.someThingWentWrong.tr());
+      }
+    }
+  }
+
+  @override
+  Future<bool> acceptTermsAndConditions({
+    required String userNumber,
+    required int languageId,
+    required bool isAdmin,
+    String? token,
+  }) async {
+    final response = await client.post(
+      Uri.parse(AppEndpoints.acceptTermsAndConditions)
+          .replace(queryParameters: {
+        "userNumber": userNumber,
+        "LanguageId": languageId.toString(),
+        "isAdmin": isAdmin.toString(),
+      }),
       headers: {
         'Content-Type': 'application/json',
         'Authorization': 'Bearer $token',
@@ -283,7 +376,135 @@ class RemoteDataSourceImpl extends RemoteDataSource {
       return result['data'];
     } else if (response.statusCode == 401) {
       await refreshUserToken(languageId);
-      return getTermsAndConditions(
+      return acceptTermsAndConditions(
+          userNumber: userNumber,
+          languageId: languageId,
+          token: AppConstants.accessToken,
+          isAdmin: isAdmin);
+    } else {
+      Map<String, dynamic> result = jsonDecode(response.body);
+      if (result.isNotEmpty && result['message'] != null) {
+        throw ServerException(result['message']);
+      } else {
+        throw ServerException(AppStrings.someThingWentWrong.tr());
+      }
+    }
+  }
+
+  @override
+  Future<InstallTruckResponseModel> installTruck(
+      {required String userNumber,
+      required int languageId,
+      required String truckNumber,
+        required String truckId,
+        required String truckPhoneNumber,
+      String? token,
+      required String deviceId}) async {
+    final response = await client.post(Uri.parse(AppEndpoints.installTruck),
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token',
+        },
+        body: jsonEncode({
+          "userNumber": userNumber,
+          "languageId": languageId,
+          "truckNumber": truckNumber,
+          "truckId":truckId,
+          "deviceId": deviceId,
+          "truckPhoneNumber": truckPhoneNumber,
+        }));
+    if (response.statusCode == 200) {
+      Map<String, dynamic> result = jsonDecode(response.body);
+      InstallTruckResponseModel installTruckResponseModel =
+      InstallTruckResponseModel.fromJson(result);
+      return installTruckResponseModel;
+      return result['data'];
+    } else if (response.statusCode == 401) {
+      await refreshUserToken(languageId);
+      return installTruck(
+        userNumber: userNumber,
+        languageId: languageId,
+        truckNumber: truckNumber,
+        truckId: truckId,
+        truckPhoneNumber: truckPhoneNumber,
+        deviceId: deviceId,
+        token: AppConstants.accessToken,
+      );
+    } else {
+      Map<String, dynamic> result = jsonDecode(response.body);
+      if (result.isNotEmpty && result['message'] != null) {
+        throw ServerException(result['message']);
+      } else {
+        throw ServerException(AppStrings.someThingWentWrong.tr());
+      }
+    }
+  }
+
+  @override
+  Future<GetTripsResponseModel> getTrips({
+    required String driverNumber,
+    required int languageId,
+    required String truckId,
+    String? token,
+  }) async {
+    final response = await client.post(Uri.parse(AppEndpoints.getTrips),
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token',
+        },
+        body: jsonEncode({
+          "driverNumber": driverNumber,
+          "languageId": languageId,
+          "truckId": truckId
+        }));
+
+    if (response.statusCode == 200) {
+      Map<String, dynamic> result = jsonDecode(response.body);
+      return result['data'];
+    } else if (response.statusCode == 401) {
+      await refreshUserToken(languageId);
+      return getTrips(
+        driverNumber: driverNumber,
+        languageId: languageId,
+        truckId: truckId,
+        token: AppConstants.accessToken,
+      );
+    } else {
+      Map<String, dynamic> result = jsonDecode(response.body);
+      if (result.isNotEmpty && result['message'] != null) {
+        throw ServerException(result['message']);
+      } else {
+        throw ServerException(AppStrings.someThingWentWrong.tr());
+      }
+    }
+  }
+
+  @override
+  Future<GetUserInfoResponseModel> getUserInfo({
+    required int userNumber,
+    required int languageId,
+    String? token,
+  }) async {
+    final response = await client.post(Uri.parse(AppEndpoints.getUserInfo),
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token',
+        },
+        body: jsonEncode(
+          {
+            "userNumber": userNumber,
+            "languageId": languageId,
+          },
+        ));
+    if (response.statusCode == 200) {
+      Map<String, dynamic> result = jsonDecode(response.body);
+      GetUserInfoResponseModel getUserInfoResponseModel =
+          GetUserInfoResponseModel.fromJson(result);
+      return getUserInfoResponseModel;
+    } else if (response.statusCode == 401) {
+      await refreshUserToken(languageId);
+      return getUserInfo(
+        userNumber: userNumber,
         languageId: languageId,
         token: AppConstants.accessToken,
       );

@@ -21,6 +21,8 @@ _$TruckModelImpl _$$TruckModelImplFromJson(Map<String, dynamic> json) =>
       truckChassis: json['truckChassis'] as String?,
       truckEngine: json['truckEngine'] as String?,
       truckLicenseNumber: json['truckLicenseNumber'] as String?,
+      truckPhoneNumber: json['truckPhoneNumber'] as String?,
+      deviceId: json['deviceId'] as String?,
     );
 
 Map<String, dynamic> _$$TruckModelImplToJson(_$TruckModelImpl instance) =>
@@ -38,4 +40,6 @@ Map<String, dynamic> _$$TruckModelImplToJson(_$TruckModelImpl instance) =>
       'truckChassis': instance.truckChassis,
       'truckEngine': instance.truckEngine,
       'truckLicenseNumber': instance.truckLicenseNumber,
+      'truckPhoneNumber': instance.truckPhoneNumber,
+      'deviceId': instance.deviceId,
     };

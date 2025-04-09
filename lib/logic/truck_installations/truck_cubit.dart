@@ -14,37 +14,55 @@ class TruckCubit extends Cubit<TruckStates> {
 
   TextEditingController phoneNumberController = TextEditingController();
   String errorMessage = '';
-  List<TruckModel> trucks =[
-    TruckModel(
-        truckNumber: 'ABC123',
-        truckId:"1",
-        truckStatus: "فى الصيانة",
-        truckLocationLat: 12.12,
-        truckLocationLong: 13.13,
-      truckLastCheck:'قبل ساعة' ,
-      truckLastLocation: 'القاهرة', truckModel: '', truckYear: '', truckManufacturer: '', truckChassis: '', truckEngine: '', truckLicenseNumber: ''
-    ),
-    TruckModel(
-        truckNumber: 'XYZ789',
-        truckId:"2",
-        truckStatus: "فى الصيانة",
-        truckLocationLat: 12.12,
-        truckLocationLong: 13.13,
-        truckLastCheck:'قبل ساعة' ,
-        truckLastLocation: 'القاهرة',
-        truckModel: '', truckYear: '', truckManufacturer: '', truckChassis: '', truckEngine: '', truckLicenseNumber: ''
-    ),
-    TruckModel(
-        truckNumber: 'LMN456',
-        truckId:"2",
-        truckStatus: "فى الصيانة",
-        truckLocationLat: 12.12,
-        truckLocationLong: 13.13,
-        truckLastCheck:'قبل ساعة' ,
-        truckLastLocation: 'القاهرة',
-        truckModel: '', truckYear: '', truckManufacturer: '', truckChassis: '', truckEngine: '', truckLicenseNumber: ''
-    ),
-  ];
+  // List<TruckModel> trucks =[
+  //   TruckModel(
+  //       truckNumber: 'ABC123',
+  //       truckId:"1",
+  //       truckStatus: "فى الصيانة",
+  //       truckLocationLat: 12.12,
+  //       truckLocationLong: 13.13,
+  //     truckLastCheck:'قبل ساعة' ,
+  //     truckLastLocation: 'القاهرة',
+  //       truckModel: '',
+  //       truckYear: '',
+  //       truckManufacturer: '',
+  //       truckChassis: '',
+  //       truckEngine: '',
+  //       truckLicenseNumber: '',
+  //       truckPhoneNumber: ''
+  //   ),
+  //   TruckModel(
+  //       truckNumber: 'XYZ789',
+  //       truckId:"2",
+  //       truckStatus: "فى الصيانة",
+  //       truckLocationLat: 12.12,
+  //       truckLocationLong: 13.13,
+  //       truckLastCheck:'قبل ساعة' ,
+  //       truckLastLocation: 'القاهرة',
+  //       truckModel: '', truckYear: '',
+  //       truckManufacturer: '',
+  //       truckChassis: '',
+  //       truckEngine: '',
+  //       truckLicenseNumber: '',
+  //       truckPhoneNumber: ''
+  //   ),
+  //   TruckModel(
+  //       truckNumber: 'LMN456',
+  //       truckId:"2",
+  //       truckStatus: "فى الصيانة",
+  //       truckLocationLat: 12.12,
+  //       truckLocationLong: 13.13,
+  //       truckLastCheck:'قبل ساعة' ,
+  //       truckLastLocation: 'القاهرة',
+  //       truckModel: '',
+  //       truckYear: '',
+  //       truckManufacturer: '',
+  //       truckChassis: '',
+  //       truckEngine: '',
+  //       truckLicenseNumber: '',
+  //       truckPhoneNumber: ''
+  //   ),
+  // ];
   TruckModel? currentTruck;
   void changeSelectedTruck(TruckModel? truck) {
     currentTruck=truck;
@@ -56,13 +74,32 @@ class TruckCubit extends Cubit<TruckStates> {
   {
     emit(GetTruckCollectionLoading());
     final result = await appRepository.getTruckCollection(
-        adminNumber:AppConstants.adminNumber??0,
-        languageId: 1); //delete spaces in password
+        adminNumber:AppConstants.userNumber??0,
+        languageId:AppConstants.languageId??2); //delete spaces in password
     result.fold((failure) {
       emit(GetTruckCollectionFail(failure.message));
     }, (getTruckCollectionResponse) {
       truckCollection=getTruckCollectionResponse.data;
       emit(GetTruckCollectionSuccess());
+    });
+  }
+
+  Future<void>installTruck()async
+  {
+    emit(InstallTruckLoading());
+    final result = await appRepository.installTruck(
+        userNumber:AppConstants.userNumber.toString()??"0",
+        token: AppConstants.accessToken,
+        deviceId: AppConstants.deviceId??"",
+        truckNumber: currentTruck!.truckNumber??"0",
+        truckId: currentTruck!.truckId??"0",
+        truckPhoneNumber: phoneNumberController.text??"0",
+        languageId:AppConstants.languageId??2);
+    result.fold((failure) {
+      emit(InstallTruckFail(failure.message));
+    }, (installTruckResponse) {
+      AppConstants.installedTruck=installTruckResponse.data;
+      emit(InstallTruckSuccess());
     });
   }
 }

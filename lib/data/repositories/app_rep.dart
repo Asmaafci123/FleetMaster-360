@@ -1,12 +1,18 @@
+import 'dart:convert';
+
 import 'package:dartz/dartz.dart';
 
 import '../../core/error/exceptions.dart';
 import '../../core/error/failure.dart';
-import '../../core/services/network/network.dart';
 import '../data_sources/local_data_source.dart';
 import '../data_sources/remote_data_source.dart';
+import '../data_sources/secure_storage.dart';
 import '../models/responses/get_all_risks/get_all_risks_response.dart';
 import '../models/responses/get_trcuk_list/get_truck_collection_response.dart';
+import '../models/responses/get_trips_response/get_trips_response.dart';
+import '../models/responses/truck_installation_response/truck_installation_response.dart';
+import '../models/truck_model/truck_model.dart';
+import '../services/network/network.dart';
 
 abstract class AppRepository {
   Future<Either<Failure, GetAllRisksResponseModel>> getAllRisks();
@@ -19,17 +25,42 @@ abstract class AppRepository {
     required int languageId,
     String? token,
   });
+
+  Future<Either<Failure,bool>> acceptTermsAndConditions({
+    required String userNumber,
+    required int languageId,
+    required bool isAdmin,
+    String? token,
+  });
+
+  Future<Either<Failure,InstallTruckResponseModel>> installTruck({
+    required String userNumber,
+    required int languageId,
+    required String truckNumber,
+    required String truckId,
+    required String truckPhoneNumber,
+    String? token,
+    required String deviceId
+  });
+
+  Future<Either<Failure,GetTripsResponseModel>> getTrips({
+    required String driverNumber,
+    required int languageId,
+    required String truckId,
+    String? token,
+  });
 }
 
 class AppRepositoryImpl extends AppRepository {
   final LocalDataSource localDataSource;
   final RemoteDataSource remoteDataSource;
   final NetworkInfo networkInfo;
-
+  final SecureStorage secureStorage;
   AppRepositoryImpl({
     required this.remoteDataSource,
     required this.localDataSource,
     required this.networkInfo,
+    required this.secureStorage,
   });
 
   @override
@@ -75,6 +106,77 @@ class AppRepositoryImpl extends AppRepository {
     try {
       String result = await remoteDataSource.getTermsAndConditions(
           languageId: languageId, token: token);
+      return Right(result);
+    } on ServerException catch (e) {
+      return Left(ServerFailure(e.message));
+    }
+  }
+
+  @override
+  Future<Either<Failure,bool>> acceptTermsAndConditions({
+    required String userNumber,
+    required int languageId,
+    required bool isAdmin,
+    String? token,
+  })async
+  {
+    if (await networkInfo.isConnected == false) {
+      return const Left(DeviceConnectivityFailure());
+    }
+    try {
+      bool result = await remoteDataSource.acceptTermsAndConditions(
+          languageId: languageId, token: token,userNumber: userNumber,isAdmin: isAdmin);
+      return Right(result);
+    } on ServerException catch (e) {
+      return Left(ServerFailure(e.message));
+    }
+  }
+
+  @override
+  Future<Either<Failure,InstallTruckResponseModel>> installTruck({
+    required String userNumber,
+    required int languageId,
+    required String truckNumber,
+    required String truckId,
+    required String truckPhoneNumber,
+    String? token,
+    required String deviceId
+  })async
+  {
+    if (await networkInfo.isConnected == false) {
+      return const Left(DeviceConnectivityFailure());
+    }
+    try {
+      InstallTruckResponseModel result = await remoteDataSource.installTruck(
+          languageId: languageId,
+          token: token,
+          userNumber: userNumber,
+          truckNumber: truckNumber,
+          truckId: truckId,
+          truckPhoneNumber: truckPhoneNumber,
+          deviceId: deviceId);
+      secureStorage.writeSecureData(
+          'installed truck', jsonEncode(result.toJson()));
+      return Right(result);
+    } on ServerException catch (e) {
+      return Left(ServerFailure(e.message));
+    }
+  }
+
+  @override
+  Future<Either<Failure,GetTripsResponseModel>> getTrips({
+    required String driverNumber,
+    required int languageId,
+    required String truckId,
+    String? token,
+  })async
+  {
+    if (await networkInfo.isConnected == false) {
+      return const Left(DeviceConnectivityFailure());
+    }
+    try {
+      GetTripsResponseModel result = await remoteDataSource.getTrips(
+          languageId: languageId, token: token,driverNumber: driverNumber,truckId: truckId);
       return Right(result);
     } on ServerException catch (e) {
       return Left(ServerFailure(e.message));

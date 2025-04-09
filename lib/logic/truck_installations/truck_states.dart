@@ -24,5 +24,16 @@ class GetTruckCollectionFail extends TruckStates{
 }
 
 
+class InstallTruckLoading extends TruckStates{}
+
+class InstallTruckSuccess extends TruckStates{}
+
+class InstallTruckFail extends TruckStates{
+  final String? message;
+
+  InstallTruckFail(this.message);
+}
+
+
 
 

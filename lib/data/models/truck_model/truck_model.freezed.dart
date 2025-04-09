@@ -46,6 +46,10 @@ mixin _$TruckModel {
   String? get truckEngine => throw _privateConstructorUsedError;
   @HiveField(12)
   String? get truckLicenseNumber => throw _privateConstructorUsedError;
+  @HiveField(13)
+  String? get truckPhoneNumber => throw _privateConstructorUsedError;
+  @HiveField(14)
+  String? get deviceId => throw _privateConstructorUsedError;
 
   /// Serializes this TruckModel to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
@@ -76,7 +80,9 @@ abstract class $TruckModelCopyWith<$Res> {
       @HiveField(9) String? truckManufacturer,
       @HiveField(10) String? truckChassis,
       @HiveField(11) String? truckEngine,
-      @HiveField(12) String? truckLicenseNumber});
+      @HiveField(12) String? truckLicenseNumber,
+      @HiveField(13) String? truckPhoneNumber,
+      @HiveField(14) String? deviceId});
 }
 
 /// @nodoc
@@ -107,6 +113,8 @@ class _$TruckModelCopyWithImpl<$Res, $Val extends TruckModel>
     Object? truckChassis = freezed,
     Object? truckEngine = freezed,
     Object? truckLicenseNumber = freezed,
+    Object? truckPhoneNumber = freezed,
+    Object? deviceId = freezed,
   }) {
     return _then(_value.copyWith(
       truckNumber: freezed == truckNumber
@@ -161,6 +169,14 @@ class _$TruckModelCopyWithImpl<$Res, $Val extends TruckModel>
           ? _value.truckLicenseNumber
           : truckLicenseNumber // ignore: cast_nullable_to_non_nullable
               as String?,
+      truckPhoneNumber: freezed == truckPhoneNumber
+          ? _value.truckPhoneNumber
+          : truckPhoneNumber // ignore: cast_nullable_to_non_nullable
+              as String?,
+      deviceId: freezed == deviceId
+          ? _value.deviceId
+          : deviceId // ignore: cast_nullable_to_non_nullable
+              as String?,
     ) as $Val);
   }
 }
@@ -186,7 +202,9 @@ abstract class _$$TruckModelImplCopyWith<$Res>
       @HiveField(9) String? truckManufacturer,
       @HiveField(10) String? truckChassis,
       @HiveField(11) String? truckEngine,
-      @HiveField(12) String? truckLicenseNumber});
+      @HiveField(12) String? truckLicenseNumber,
+      @HiveField(13) String? truckPhoneNumber,
+      @HiveField(14) String? deviceId});
 }
 
 /// @nodoc
@@ -215,6 +233,8 @@ class __$$TruckModelImplCopyWithImpl<$Res>
     Object? truckChassis = freezed,
     Object? truckEngine = freezed,
     Object? truckLicenseNumber = freezed,
+    Object? truckPhoneNumber = freezed,
+    Object? deviceId = freezed,
   }) {
     return _then(_$TruckModelImpl(
       truckNumber: freezed == truckNumber
@@ -269,6 +289,14 @@ class __$$TruckModelImplCopyWithImpl<$Res>
           ? _value.truckLicenseNumber
           : truckLicenseNumber // ignore: cast_nullable_to_non_nullable
               as String?,
+      truckPhoneNumber: freezed == truckPhoneNumber
+          ? _value.truckPhoneNumber
+          : truckPhoneNumber // ignore: cast_nullable_to_non_nullable
+              as String?,
+      deviceId: freezed == deviceId
+          ? _value.deviceId
+          : deviceId // ignore: cast_nullable_to_non_nullable
+              as String?,
     ));
   }
 }
@@ -289,7 +317,9 @@ class _$TruckModelImpl implements _TruckModel {
       @HiveField(9) required this.truckManufacturer,
       @HiveField(10) required this.truckChassis,
       @HiveField(11) required this.truckEngine,
-      @HiveField(12) required this.truckLicenseNumber});
+      @HiveField(12) required this.truckLicenseNumber,
+      @HiveField(13) required this.truckPhoneNumber,
+      @HiveField(14) required this.deviceId});
 
   factory _$TruckModelImpl.fromJson(Map<String, dynamic> json) =>
       _$$TruckModelImplFromJson(json);
@@ -333,10 +363,16 @@ class _$TruckModelImpl implements _TruckModel {
   @override
   @HiveField(12)
   final String? truckLicenseNumber;
+  @override
+  @HiveField(13)
+  final String? truckPhoneNumber;
+  @override
+  @HiveField(14)
+  final String? deviceId;
 
   @override
   String toString() {
-    return 'TruckModel(truckNumber: $truckNumber, truckId: $truckId, truckStatus: $truckStatus, truckLocationLat: $truckLocationLat, truckLocationLong: $truckLocationLong, truckLastCheck: $truckLastCheck, truckLastLocation: $truckLastLocation, truckModel: $truckModel, truckYear: $truckYear, truckManufacturer: $truckManufacturer, truckChassis: $truckChassis, truckEngine: $truckEngine, truckLicenseNumber: $truckLicenseNumber)';
+    return 'TruckModel(truckNumber: $truckNumber, truckId: $truckId, truckStatus: $truckStatus, truckLocationLat: $truckLocationLat, truckLocationLong: $truckLocationLong, truckLastCheck: $truckLastCheck, truckLastLocation: $truckLastLocation, truckModel: $truckModel, truckYear: $truckYear, truckManufacturer: $truckManufacturer, truckChassis: $truckChassis, truckEngine: $truckEngine, truckLicenseNumber: $truckLicenseNumber, truckPhoneNumber: $truckPhoneNumber, deviceId: $deviceId)';
   }
 
   @override
@@ -368,7 +404,11 @@ class _$TruckModelImpl implements _TruckModel {
             (identical(other.truckEngine, truckEngine) ||
                 other.truckEngine == truckEngine) &&
             (identical(other.truckLicenseNumber, truckLicenseNumber) ||
-                other.truckLicenseNumber == truckLicenseNumber));
+                other.truckLicenseNumber == truckLicenseNumber) &&
+            (identical(other.truckPhoneNumber, truckPhoneNumber) ||
+                other.truckPhoneNumber == truckPhoneNumber) &&
+            (identical(other.deviceId, deviceId) ||
+                other.deviceId == deviceId));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -387,7 +427,9 @@ class _$TruckModelImpl implements _TruckModel {
       truckManufacturer,
       truckChassis,
       truckEngine,
-      truckLicenseNumber);
+      truckLicenseNumber,
+      truckPhoneNumber,
+      deviceId);
 
   /// Create a copy of TruckModel
   /// with the given fields replaced by the non-null parameter values.
@@ -407,20 +449,21 @@ class _$TruckModelImpl implements _TruckModel {
 
 abstract class _TruckModel implements TruckModel {
   factory _TruckModel(
-          {@HiveField(0) required final String? truckNumber,
-          @HiveField(1) required final String? truckId,
-          @HiveField(2) required final String? truckStatus,
-          @HiveField(3) required final double? truckLocationLat,
-          @HiveField(4) required final double? truckLocationLong,
-          @HiveField(5) required final String? truckLastCheck,
-          @HiveField(6) required final String? truckLastLocation,
-          @HiveField(7) required final String? truckModel,
-          @HiveField(8) required final String? truckYear,
-          @HiveField(9) required final String? truckManufacturer,
-          @HiveField(10) required final String? truckChassis,
-          @HiveField(11) required final String? truckEngine,
-          @HiveField(12) required final String? truckLicenseNumber}) =
-      _$TruckModelImpl;
+      {@HiveField(0) required final String? truckNumber,
+      @HiveField(1) required final String? truckId,
+      @HiveField(2) required final String? truckStatus,
+      @HiveField(3) required final double? truckLocationLat,
+      @HiveField(4) required final double? truckLocationLong,
+      @HiveField(5) required final String? truckLastCheck,
+      @HiveField(6) required final String? truckLastLocation,
+      @HiveField(7) required final String? truckModel,
+      @HiveField(8) required final String? truckYear,
+      @HiveField(9) required final String? truckManufacturer,
+      @HiveField(10) required final String? truckChassis,
+      @HiveField(11) required final String? truckEngine,
+      @HiveField(12) required final String? truckLicenseNumber,
+      @HiveField(13) required final String? truckPhoneNumber,
+      @HiveField(14) required final String? deviceId}) = _$TruckModelImpl;
 
   factory _TruckModel.fromJson(Map<String, dynamic> json) =
       _$TruckModelImpl.fromJson;
@@ -464,6 +507,12 @@ abstract class _TruckModel implements TruckModel {
   @override
   @HiveField(12)
   String? get truckLicenseNumber;
+  @override
+  @HiveField(13)
+  String? get truckPhoneNumber;
+  @override
+  @HiveField(14)
+  String? get deviceId;
 
   /// Create a copy of TruckModel
   /// with the given fields replaced by the non-null parameter values.

@@ -1,7 +1,10 @@
 
 import 'package:flutter/material.dart';
+import 'package:fms/data/models/truck_model/truck_model.dart';
+import 'package:fms/logic/truck_installations/truck_cubit.dart';
 
 import '../../data/models/user_data_model/user_data_model.dart';
+import '../../data/models/user_model/user_model.dart';
 
 
 class AppConstants {
@@ -87,5 +90,10 @@ class AppConstants {
   static bool? termsAndConditionsAccept;
   static String? accessToken;
   static String? refreshToken;
-  static int? adminNumber;
+  static int? userNumber;
+  static TruckModel? installedTruck;
+  static String? termsAndConditions;
+  static UserModel? userModel;
+  static String? deviceId;
+  static int? languageId=2;
 }

@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:fms/core/constants/app_constants.dart';
 
 import '../../core/thems/app_colors.dart';
 
 class CustomDrawer extends StatelessWidget {
-  const CustomDrawer({super.key});
+  final bool? isAdmin;
+  const CustomDrawer({super.key, this.isAdmin});
 
   @override
   Widget build(BuildContext context) {
@@ -19,7 +21,7 @@ class CustomDrawer extends StatelessWidget {
               accountName: Padding(
                 padding: EdgeInsets.only(top: 5.h),
                 child: Text(
-                  "أحمد محمود",
+                  AppConstants.userModel?.userName??"",
                   style: TextStyle(
                       fontSize: 20.sp,
                       fontWeight: FontWeight.bold,
@@ -28,7 +30,7 @@ class CustomDrawer extends StatelessWidget {
                 ),
               ),
               accountEmail: Text(
-                "01026751344",
+                AppConstants.userModel?.userPhoneNumber??"",
                 style: TextStyle(
                     fontSize: 16.sp,
                     fontWeight: FontWeight.w500,
@@ -51,20 +53,20 @@ class CustomDrawer extends StatelessWidget {
               child: ListView(
                 padding: EdgeInsets.zero,
                 children: [
-                  _buildListTile(
+                  isAdmin!=true? _buildListTile(
                     icon: Icons.home_outlined,
                     text: "الصفحة الرئيسية",
                     color: AppColors.mainColor,
                     onTap: () {},
-                  ),
+                  ):SizedBox(),
                   _buildListTile(
                     icon: Icons.support_agent,
                     text: "الدعم الفني والمساعدة",
                     color: AppColors.mainColor,
                     onTap: () {},
                   ),
-                  Divider(thickness: 1.2),
-                  _buildExpansionTile(
+                  isAdmin!=true?Divider(thickness: 1.2):SizedBox(),
+                  isAdmin!=true? _buildExpansionTile(
                     icon: Icons.build,
                     text: "الصيانة",
                     color: Colors.orange.shade700,
@@ -82,9 +84,9 @@ class CustomDrawer extends StatelessWidget {
                         onTap: () {},
                       ),
                     ],
-                  ),
-                  Divider(thickness: 1.2),
-                  _buildExpansionTile(
+                  ):SizedBox(),
+                  isAdmin!=true? Divider(thickness: 1.2):SizedBox(),
+                  isAdmin!=true?_buildExpansionTile(
                     icon: Icons.directions_car,
                     text: "الرحلة الحالية",
                     color: Colors.teal.shade700,
@@ -102,8 +104,14 @@ class CustomDrawer extends StatelessWidget {
                         onTap: () {},
                       ),
                     ],
+                  ):SizedBox(),
+                  isAdmin!=true?Divider(thickness: 1.2):SizedBox(),
+                  _buildListTile(
+                    icon: Icons.notifications_none_sharp,
+                    text: "الاشعارات",
+                    color: Colors.grey.shade800,
+                    onTap: () {},
                   ),
-                  Divider(thickness: 1.2),
                   _buildListTile(
                     icon: Icons.article,
                     text: "الأحكام والشروط",

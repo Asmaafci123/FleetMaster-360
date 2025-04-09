@@ -33,6 +33,10 @@ class TruckModel with _$TruckModel{
     required final String? truckEngine,
     @HiveField(12)
     required final String? truckLicenseNumber,
+    @HiveField(13)
+    required final String? truckPhoneNumber,
+    @HiveField(14)
+    required final String? deviceId,
   }) = _TruckModel;
   factory  TruckModel.fromJson(Map<String, dynamic> json) => _$TruckModelFromJson(json);
 }

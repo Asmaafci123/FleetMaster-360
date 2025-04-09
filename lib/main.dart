@@ -4,36 +4,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:fms/core/config/routes.dart';
-import 'package:fms/presentation/screens/admin_login/admin_login_screen.dart';
-import 'package:fms/presentation/screens/home/home_screen.dart';
-import 'package:fms/presentation/screens/home/home_screen.dart';
-import 'package:fms/presentation/screens/loading/loading_screen.dart';
-import 'package:fms/presentation/screens/login/login_screen.dart';
-import 'package:fms/presentation/screens/maintenance/maintenance_screen.dart';
-import 'package:fms/presentation/screens/notification/notification_screen.dart';
 import 'package:fms/presentation/screens/on_Road/bloc/trip-bloc.dart';
-import 'package:fms/presentation/screens/precheck/precheck_screen.dart';
-import 'package:fms/presentation/screens/precheck_tools/precheck_tools_screen.dart';
 import 'package:fms/presentation/screens/splash/splash_screen.dart';
-import 'package:fms/presentation/screens/splsh/splash-screen.dart';
-import 'package:fms/presentation/screens/take5/dangers_screen.dart';
-import 'package:fms/presentation/screens/take5/take5_step1.dart';
-import 'package:fms/presentation/screens/take5/take5_step2.dart';
-import 'package:fms/presentation/screens/terms_and_conditions/terms_and_conditions_screen.dart';
-import 'package:fms/presentation/screens/time_line.dart';
-import 'package:fms/presentation/screens/truck_login/truck_login_screen.dart';
-import 'package:fms/presentation/screens/unloading/unloading_screen.dart';
-import 'package:fms/presentation/screens/waiting_plant/waiting_plant_screen.dart';
 import 'package:hive/hive.dart';
 import 'package:hive_flutter/adapters.dart';
-
 import 'core/constants/app_assets.dart';
-
 import 'data/models/risk_model/risk_model.dart';
 import 'injection_container.dart' as di;
 import 'logic/on_road/on_road_cubit.dart';
-import 'logic/truck_installations/truck_cubit.dart';
 class MyHttpOverrides extends HttpOverrides{
+
   @override
   HttpClient createHttpClient(SecurityContext? context){
     return super.createHttpClient(context)
@@ -80,7 +60,7 @@ class MyApp extends StatelessWidget {
             useMaterial3: true,
           ),
           onGenerateRoute: AppRoutes.onGenerateRoutes,
-          initialRoute:TruckSelectionScreen.routeName,
+          initialRoute:SplashScreen.routeName,
         ),
       ),
     );

@@ -22,8 +22,10 @@ GetTucksCollectionResponseModel _$GetTucksCollectionResponseModelFromJson(
 /// @nodoc
 mixin _$GetTucksCollectionResponseModel {
   @HiveField(0)
-  String get message => throw _privateConstructorUsedError;
+  bool get flag => throw _privateConstructorUsedError;
   @HiveField(1)
+  String get message => throw _privateConstructorUsedError;
+  @HiveField(2)
   List<TruckModel> get data => throw _privateConstructorUsedError;
 
   /// Serializes this GetTucksCollectionResponseModel to a JSON map.
@@ -45,7 +47,9 @@ abstract class $GetTucksCollectionResponseModelCopyWith<$Res> {
           GetTucksCollectionResponseModel>;
   @useResult
   $Res call(
-      {@HiveField(0) String message, @HiveField(1) List<TruckModel> data});
+      {@HiveField(0) bool flag,
+      @HiveField(1) String message,
+      @HiveField(2) List<TruckModel> data});
 }
 
 /// @nodoc
@@ -64,10 +68,15 @@ class _$GetTucksCollectionResponseModelCopyWithImpl<$Res,
   @pragma('vm:prefer-inline')
   @override
   $Res call({
+    Object? flag = null,
     Object? message = null,
     Object? data = null,
   }) {
     return _then(_value.copyWith(
+      flag: null == flag
+          ? _value.flag
+          : flag // ignore: cast_nullable_to_non_nullable
+              as bool,
       message: null == message
           ? _value.message
           : message // ignore: cast_nullable_to_non_nullable
@@ -90,7 +99,9 @@ abstract class _$$GetTucksCollectionResponseModelImplCopyWith<$Res>
   @override
   @useResult
   $Res call(
-      {@HiveField(0) String message, @HiveField(1) List<TruckModel> data});
+      {@HiveField(0) bool flag,
+      @HiveField(1) String message,
+      @HiveField(2) List<TruckModel> data});
 }
 
 /// @nodoc
@@ -108,10 +119,15 @@ class __$$GetTucksCollectionResponseModelImplCopyWithImpl<$Res>
   @pragma('vm:prefer-inline')
   @override
   $Res call({
+    Object? flag = null,
     Object? message = null,
     Object? data = null,
   }) {
     return _then(_$GetTucksCollectionResponseModelImpl(
+      flag: null == flag
+          ? _value.flag
+          : flag // ignore: cast_nullable_to_non_nullable
+              as bool,
       message: null == message
           ? _value.message
           : message // ignore: cast_nullable_to_non_nullable
@@ -129,8 +145,9 @@ class __$$GetTucksCollectionResponseModelImplCopyWithImpl<$Res>
 class _$GetTucksCollectionResponseModelImpl
     implements _GetTucksCollectionResponseModel {
   _$GetTucksCollectionResponseModelImpl(
-      {@HiveField(0) required this.message,
-      @HiveField(1) required final List<TruckModel> data})
+      {@HiveField(0) required this.flag,
+      @HiveField(1) required this.message,
+      @HiveField(2) required final List<TruckModel> data})
       : _data = data;
 
   factory _$GetTucksCollectionResponseModelImpl.fromJson(
@@ -139,10 +156,13 @@ class _$GetTucksCollectionResponseModelImpl
 
   @override
   @HiveField(0)
+  final bool flag;
+  @override
+  @HiveField(1)
   final String message;
   final List<TruckModel> _data;
   @override
-  @HiveField(1)
+  @HiveField(2)
   List<TruckModel> get data {
     if (_data is EqualUnmodifiableListView) return _data;
     // ignore: implicit_dynamic_type
@@ -151,7 +171,7 @@ class _$GetTucksCollectionResponseModelImpl
 
   @override
   String toString() {
-    return 'GetTucksCollectionResponseModel(message: $message, data: $data)';
+    return 'GetTucksCollectionResponseModel(flag: $flag, message: $message, data: $data)';
   }
 
   @override
@@ -159,6 +179,7 @@ class _$GetTucksCollectionResponseModelImpl
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is _$GetTucksCollectionResponseModelImpl &&
+            (identical(other.flag, flag) || other.flag == flag) &&
             (identical(other.message, message) || other.message == message) &&
             const DeepCollectionEquality().equals(other._data, _data));
   }
@@ -166,7 +187,7 @@ class _$GetTucksCollectionResponseModelImpl
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   int get hashCode => Object.hash(
-      runtimeType, message, const DeepCollectionEquality().hash(_data));
+      runtimeType, flag, message, const DeepCollectionEquality().hash(_data));
 
   /// Create a copy of GetTucksCollectionResponseModel
   /// with the given fields replaced by the non-null parameter values.
@@ -189,8 +210,9 @@ class _$GetTucksCollectionResponseModelImpl
 abstract class _GetTucksCollectionResponseModel
     implements GetTucksCollectionResponseModel {
   factory _GetTucksCollectionResponseModel(
-          {@HiveField(0) required final String message,
-          @HiveField(1) required final List<TruckModel> data}) =
+          {@HiveField(0) required final bool flag,
+          @HiveField(1) required final String message,
+          @HiveField(2) required final List<TruckModel> data}) =
       _$GetTucksCollectionResponseModelImpl;
 
   factory _GetTucksCollectionResponseModel.fromJson(Map<String, dynamic> json) =
@@ -198,9 +220,12 @@ abstract class _GetTucksCollectionResponseModel
 
   @override
   @HiveField(0)
-  String get message;
+  bool get flag;
   @override
   @HiveField(1)
+  String get message;
+  @override
+  @HiveField(2)
   List<TruckModel> get data;
 
   /// Create a copy of GetTucksCollectionResponseModel

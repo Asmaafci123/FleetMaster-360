@@ -1,6 +1,5 @@
 import 'package:hive/hive.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
-import '../driver_model/driver_model.dart';
 part 'user_data_model.freezed.dart';
 part 'user_data_model.g.dart';
 

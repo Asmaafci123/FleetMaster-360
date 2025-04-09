@@ -10,8 +10,10 @@ part 'get_truck_collection_response.g.dart';
 class GetTucksCollectionResponseModel with _$GetTucksCollectionResponseModel {
   factory GetTucksCollectionResponseModel({
     @HiveField(0)
-    required final String message,
+    required final bool flag,
     @HiveField(1)
+    required final String message,
+    @HiveField(2)
     required final List<TruckModel> data,
   }) = _GetTucksCollectionResponseModel;
   factory  GetTucksCollectionResponseModel.fromJson(Map<String, dynamic> json) => _$GetTucksCollectionResponseModelFromJson(json);

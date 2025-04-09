@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:fms/presentation/screens/selected_sub_trip/sub_trip_details_screen.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
 import '../../../../core/thems/app_colors.dart';
@@ -38,7 +39,7 @@ class TripCard extends StatelessWidget {
         return Colors.grey.shade400; // لون افتراضي للحالات غير المحددة
     }
   }
-  List<bool?> answers = List.filled(3, null);
+
   Widget tripStatusWidget(String status) {
     return Container(
       decoration: BoxDecoration(
@@ -269,162 +270,7 @@ class TripCard extends StatelessWidget {
             SizedBox(height: 20.h),
             ElevatedButton(
               onPressed: () {
-                showDialog(
-                  context: context,
-                  barrierDismissible: true,
-                  builder: (context) {
-                    return StatefulBuilder(
-                      builder: (context, setState) {
-                        return AlertDialog(
-                          backgroundColor:Colors.white,
-                          title: Center(
-                            child: Text(
-                              "استبيان الحالة الصحية",
-                              style: TextStyle(
-                                fontSize: 18.sp,
-                                fontWeight: FontWeight.w700,
-                                color: AppColors.mainColor,
-                                fontFamily: "Almarai",
-                              ),
-                            ),
-                          ),
-                          content: SizedBox(
-                            width: double.maxFinite,
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min, // يمنع التمدد الزائد
-                              children: [
-                                SizedBox(
-                                  height: 20.h,
-                                ),
-                                Row(
-                                  children: [
-                                    Spacer(),
-                                    Text("نعم",
-                                        style: TextStyle(
-                                            fontSize: 16.sp,
-                                            fontWeight: FontWeight.w600,
-                                            color: Colors.black,
-                                            fontFamily: "Almarai")),
-                                    SizedBox(width: 28.w),
-                                    Text("لا",
-                                        style: TextStyle(
-                                            fontSize: 16.sp,
-                                            fontWeight: FontWeight.w600,
-                                            color: Colors.black,
-                                            fontFamily: "Almarai")),
-                                    SizedBox(width: 18.w),
-                                  ],
-                                ),
-                                SizedBox(height: 10.h),
-                                ListView.separated(
-                                  shrinkWrap: true, // حل المشكلة الرئيسية
-                                  physics: NeverScrollableScrollPhysics(), // يمنع التمرير داخل الحوار
-                                  separatorBuilder: (context, index) => SizedBox(height: 12.h),
-                                  itemCount: 3,
-                                  itemBuilder: (context, index) {
-                                    return Row(
-                                      children: [
-                                        Expanded(
-                                          flex: 15,
-                                          child: Text(
-                                            "${index + 1}.هل تناولت اي ادوية دون الرجوع الي الادارة الطبية ؟ ",
-                                            style: TextStyle(
-                                              fontSize: 16.sp,
-                                              fontWeight: FontWeight.w700,
-                                              color: Colors.black,
-                                              fontFamily: "Almarai",
-                                            ),
-                                            maxLines: 8,
-                                          ),
-                                        ),
-                                        Spacer(),
-                                        Checkbox(
-                                          checkColor: Colors.green, // لون علامة الصح
-                                          fillColor: MaterialStateProperty.resolveWith<Color>(
-                                                (states) {
-                                              return Colors.white; // اللون الداخلي دائماً أبيض
-                                            },
-                                          ),
-                                          side: MaterialStateBorderSide.resolveWith(
-                                                (states) {
-                                              if (answers[index] == true) {
-                                                return BorderSide(color: Colors.green, width: 2.0); // تغيير لون الحدود عند التحديد
-                                              }
-                                              return BorderSide(color: Colors.grey, width: 1.0); // لون الحدود الافتراضي
-                                            },
-                                          ),
-                                          value: answers[index] == true,
-                                          onChanged: (value) {
-                                            setState(() {
-                                              answers[index] = true; // تسجيل "نعم"
-                                            });
-                                          },
-                                        ),
-                                        // SizedBox(width: 10.w),
-                                        Checkbox(
-                                          checkColor:AppColors.redColor, // لون علامة الصح
-                                          fillColor: MaterialStateProperty.resolveWith<Color>(
-                                                (states) {
-                                              return Colors.white; // اللون الداخلي دائماً أبيض
-                                            },
-                                          ),
-                                          side: MaterialStateBorderSide.resolveWith(
-                                                (states) {
-                                              if (answers[index] == false) {
-                                                return BorderSide(color:AppColors.redColor, width: 2.0); // تغيير لون الحدود عند التحديد
-                                              }
-                                              return BorderSide(color: Colors.grey, width: 1.0); // لون الحدود الافتراضي
-                                            },
-                                          ),
-                                          value: answers[index] == false,
-                                          onChanged: (value) {
-                                            setState(() {
-                                              answers[index] = false; // تسجيل "لا"
-                                            });
-                                          },
-                                        ),
-                                      ],
-                                    );
-                                  },
-                                ),
-                              ],
-                            ),
-                          ),
-                          actions: [
-                            TextButton(
-                              onPressed: () => Navigator.pop(context),
-                              child: Text("إلغاء",style: TextStyle(
-                                fontSize: 16.sp,
-                                fontWeight: FontWeight.w600,
-                                color: Colors.black,
-                                fontFamily: "Almarai",
-                              )),
-                            ),
-                            ElevatedButton(
-
-                              onPressed: () {
-                                Navigator.pop(context);
-                              },
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: Colors.green, // تغيير لون الخلفية
-                                padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 10.h), // تخصيص الحواف الداخلية
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(12.r), // زوايا مستديرة
-                                ),
-                              ),
-                              child: Text("تأكيد",style: TextStyle(
-                                fontSize: 16.sp,
-                                fontWeight: FontWeight.w600,
-                                color: Colors.white,
-                                fontFamily: "Almarai",
-                              ),),
-                            ),
-                          ],
-                        );
-                      },
-                    );
-                  },
-                );
+              Navigator.pushNamed(context, TripDetailsPage.routeName);
               },
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.mainColor,

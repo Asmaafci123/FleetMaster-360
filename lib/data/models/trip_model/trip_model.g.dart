@@ -8,16 +8,22 @@ part of 'trip_model.dart';
 
 _$TripModelImpl _$$TripModelImplFromJson(Map<String, dynamic> json) =>
     _$TripModelImpl(
-      shipmentNumber: json['shipmentNumber'] as String,
       truckNumber: json['truckNumber'] as String,
-      drivers: (json['drivers'] as List<dynamic>)
-          .map((e) => DriverModel.fromJson(e as Map<String, dynamic>))
+      truckId: json['truckId'] as String,
+      tripId: json['tripId'] as String,
+      loadingDriver: json['loadingDriver'] as String,
+      roadDriver: json['roadDriver'] as String,
+      subTrips: (json['subTrips'] as List<dynamic>)
+          .map((e) => SubTripModel.fromJson(e as Map<String, dynamic>))
           .toList(),
     );
 
 Map<String, dynamic> _$$TripModelImplToJson(_$TripModelImpl instance) =>
     <String, dynamic>{
-      'shipmentNumber': instance.shipmentNumber,
       'truckNumber': instance.truckNumber,
-      'drivers': instance.drivers,
+      'truckId': instance.truckId,
+      'tripId': instance.tripId,
+      'loadingDriver': instance.loadingDriver,
+      'roadDriver': instance.roadDriver,
+      'subTrips': instance.subTrips,
     };

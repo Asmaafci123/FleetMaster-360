@@ -15,7 +15,9 @@ import '../../../injection_container.dart';
 import '../../../utilis/dialogs/loading_dialog.dart';
 import '../../../utilis/dialogs/message_dialog.dart';
 import '../../widgets/custom_app_bar.dart';
+import '../../widgets/custom_drawer.dart';
 import '../../widgets/custom_text_field.dart';
+import '../user_login/user_login_screen.dart';
 
 class TruckSelectionScreen extends StatefulWidget {
   static const routeName = 'TruckSelectionScreen';
@@ -32,12 +34,9 @@ class _TruckSelectionScreenState extends State<TruckSelectionScreen> {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (context) => sl<TruckCubit>(),
+      create: (context) => sl<TruckCubit>()..getTruckCollection(),
       child: BlocConsumer<TruckCubit, TruckStates>(
         listener: (context, state) {
-          if (state is GetTruckCollectionLoading) {
-            loadingAlertDialog(context);
-          }
           if (state is GetTruckCollectionFail) {
             if (state.message == AppStrings.sessionHasBeenExpired.tr()) {
               showMessageDialog(
@@ -45,10 +44,9 @@ class _TruckSelectionScreenState extends State<TruckSelectionScreen> {
                   isSucceeded: false,
                   message: state.message,
                   onPressedOk: () {
-                   // logOut(context);
+                    // logOut(context);
                   });
-            }
-            else {
+            } else {
               showMessageDialog(
                 context: context,
                 isSucceeded: false,
@@ -58,175 +56,228 @@ class _TruckSelectionScreenState extends State<TruckSelectionScreen> {
             }
           }
 
+          if (state is InstallTruckLoading) {
+            loadingAlertDialog(context);
+          }
+
+          if (state is InstallTruckSuccess) {
+            Navigator.pushReplacement(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => UserLoginScreen(isAdmin: false,),
+                ));
+          }
+          if (state is InstallTruckFail) {
+            if (state.message == AppStrings.sessionHasBeenExpired.tr()) {
+              showMessageDialog(
+                  context: context,
+                  isSucceeded: false,
+                  message: state.message,
+                  onPressedOk: () {
+                    // logOut(context);
+                  });
+            } else {
+              showMessageDialog(
+                context: context,
+                isSucceeded: false,
+                message: state.message,
+                //onPressedOk: () => Navigator.pop(context),
+              );
+            }
+          }
         },
         builder: (context, state) {
-          var _cubit=TruckCubit.get(context);
+          var _cubit = TruckCubit.get(context);
+
           return Scaffold(
-            backgroundColor: Color(0xFFF9F9F9),
+            backgroundColor: Colors.white,
+            drawer: CustomDrawer(
+              isAdmin: true,
+            ),
             appBar: CustomAppBar(
                 title: "تسجيل الشاحنة",
-                onMenuPressed: null,
+                onMenuPressed: () {},
                 logout: true,
                 onNotificationPressed: null),
-            body: SingleChildScrollView(
-              padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 10.h),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('سجل بيانات الشاحنة:',
-                      style: TextStyle(
-                          fontSize: 20.sp,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.mainColor,
-                          fontFamily: "Almarai")),
-                  SizedBox(height: 10.h),
-                  MyTextFormField(
-                    controller: _cubit.phoneNumberController,
-                    label: "رقم الموبيل",
-                    errorText: _cubit.errorMessage ==
-                        "phone number isn't exit".tr()
-                        ? _cubit.errorMessage
-                        : null,
-                    prefixIcon: Icons.phone_enabled_outlined,
-                    inputFormatters: [
-                      FilteringTextInputFormatter.allow(
-                          RegExp("[0-9]")),
-                    ],
-                    validator: (String? value) {
-                      if (value!.isEmpty) return AppStrings.required.tr();
-                      return null;
-                    },
-                    keyboardType: TextInputType.number,
-                  ),
-                  SizedBox(height: 16.h),
-                  DropdownSearch<TruckModel>(
-                    popupProps: PopupProps.dialog(
-                      showSearchBox: true,
-                      fit: FlexFit.loose,
-                      searchFieldProps: TextFieldProps(
-                        decoration: InputDecoration(
-                          contentPadding: EdgeInsets.symmetric(
-                              vertical: 10.h, horizontal: 12.w),
-                          border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(10.r)),
-                          labelText: "الشاحنة",
-                          labelStyle: TextStyle(
-                              fontSize: 20.sp,
-                              fontWeight: FontWeight.w700,
-                              color: AppColors.mainColor,
-                              fontFamily: "Almarai"),
-                          hintText: "الشاحنة",
-                          hintStyle: TextStyle(
-                              fontSize: 20.sp,
-                              fontWeight: FontWeight.w700,
-                              color: AppColors.mainColor,
-                              fontFamily: "Almarai"),
-                        ),
+            body: state is GetTruckCollectionLoading
+                ? Scaffold(
+                    backgroundColor: Color(0xFFF9F9F9),
+                    body: Center(
+                      child: CircularProgressIndicator(
+                        color: AppColors.mainColor,
                       ),
                     ),
-                    items: TruckCubit.get(context).trucks,
-                    dropdownDecoratorProps: DropDownDecoratorProps(
-                      dropdownSearchDecoration: InputDecoration(
-                        hintText: "اختر رقم الشاحنة",
-                        labelText: "الشاحنة",
-                        labelStyle:  TextStyle(fontWeight: FontWeight.w600, fontSize: 14.sp,color: Colors.grey[600], fontFamily: "Almarai"),
-                        contentPadding: EdgeInsets.symmetric(
-                            vertical: 12.h, horizontal: 16.w),
-                        border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(8.r)),
-                        focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(8.r),
-                          borderSide: BorderSide(
-                              width: 1.5, color: AppColors.mainColor),
+                  )
+                : SingleChildScrollView(
+                    padding:
+                        EdgeInsets.symmetric(horizontal: 16.w, vertical: 10.h),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('سجل بيانات الشاحنة:',
+                            style: TextStyle(
+                                fontSize: 20.sp,
+                                fontWeight: FontWeight.w700,
+                                color: AppColors.mainColor,
+                                fontFamily: "Almarai")),
+                        SizedBox(height: 10.h),
+                        MyTextFormField(
+                          controller: _cubit.phoneNumberController,
+                          label: "رقم الموبيل",
+                          errorText: _cubit.errorMessage ==
+                                  "phone number isn't exit".tr()
+                              ? _cubit.errorMessage
+                              : null,
+                          prefixIcon: Icons.phone_enabled_outlined,
+                          inputFormatters: [
+                            FilteringTextInputFormatter.allow(RegExp("[0-9]")),
+                          ],
+                          validator: (String? value) {
+                            if (value!.isEmpty) return AppStrings.required.tr();
+                            return null;
+                          },
+                          keyboardType: TextInputType.number,
                         ),
-                        enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(8.r),
-                          borderSide: BorderSide(color:Colors.grey[400]!, width: 1.0),
-                        ),
-                      ),
-                    ),
-                    itemAsString: (item) => item.truckNumber ?? "",
-                    onChanged: (TruckModel? newValue) {
-                      // setState(() {
-                      //   selectedTruck = newValue;
-                      //   truckController.text = newValue ?? '';
-                      // });
-                      //TruckCubit.get(context).currentTruck=newValue;
-                      TruckCubit.get(context).changeSelectedTruck(newValue);
-                    },
-                    selectedItem: TruckCubit.get(context).currentTruck,
-                  ),
-                  SizedBox(height: 16.h),
-                  state is ChangeCurrentTruckSuccess
-                      ? FadeInUp(
-                          duration: Duration(milliseconds: 500),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              SizedBox(height: 20.h),
-                              Text('تفاصيل الشاحنة المختارة:',
-                                  style: TextStyle(
-                                      fontSize: 20.sp,
-                                      fontWeight: FontWeight.w800,
-                                      fontFamily: "Almarai",
-                                      color: AppColors.mainColor)),
-                              SizedBox(height: 10.h),
-                              Card(
-                                elevation: 3,
-                                color: Colors.white,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(12.r),
-                                ),
-                                child: Padding(
-                                  padding: EdgeInsets.all(16.0.w),
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      _truckDetailRow(
-                                          Icons.local_shipping,
-                                          'رقم الشاحنة',
-                                          TruckCubit.get(context)
-                                                  .currentTruck
-                                                  ?.truckNumber ??
-                                              ""),
-                                      _truckDetailRow(
-                                          Icons.check_circle,
-                                          'الحالة',
-                                          TruckCubit.get(context)
-                                                  .currentTruck
-                                                  ?.truckStatus ??
-                                              ""),
-                                      _truckDetailRow(
-                                          Icons.access_time,
-                                          'آخر فحص',
-                                          TruckCubit.get(context)
-                                                  .currentTruck
-                                                  ?.truckLastCheck ??
-                                              ""),
-                                      _truckDetailRow(
-                                          Icons.location_on,
-                                          'الموقع',
-                                          TruckCubit.get(context)
-                                                  .currentTruck
-                                                  ?.truckLastLocation ??
-                                              ""),
-                                    ],
-                                  ),
-                                ),
+                        SizedBox(height: 16.h),
+                        DropdownSearch<TruckModel>(
+                          popupProps: PopupProps.dialog(
+                            showSearchBox: true,
+                            fit: FlexFit.loose,
+                            searchFieldProps: TextFieldProps(
+                              decoration: InputDecoration(
+                                contentPadding: EdgeInsets.symmetric(
+                                    vertical: 10.h, horizontal: 12.w),
+                                border: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(10.r)),
+                                labelText: "الشاحنة",
+                                labelStyle: TextStyle(
+                                    fontSize: 20.sp,
+                                    fontWeight: FontWeight.w700,
+                                    color: AppColors.mainColor,
+                                    fontFamily: "Almarai"),
+                                hintText: "الشاحنة",
+                                hintStyle: TextStyle(
+                                    fontSize: 20.sp,
+                                    fontWeight: FontWeight.w700,
+                                    color: AppColors.mainColor,
+                                    fontFamily: "Almarai"),
                               ),
-                              SizedBox(height: 80.h),
-                              MainButton(
-                                title: "تسجيل",
-                                onPressed: () {},
-                              ),
-                            ],
+                            ),
                           ),
+                          items: TruckCubit.get(context).truckCollection,
+                          dropdownDecoratorProps: DropDownDecoratorProps(
+                            dropdownSearchDecoration: InputDecoration(
+                              hintText: "اختر رقم الشاحنة",
+                              labelText: "الشاحنة",
+                              labelStyle: TextStyle(
+                                  fontWeight: FontWeight.w600,
+                                  fontSize: 14.sp,
+                                  color: Colors.grey[600],
+                                  fontFamily: "Almarai"),
+                              contentPadding: EdgeInsets.symmetric(
+                                  vertical: 12.h, horizontal: 16.w),
+                              border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(8.r)),
+                              focusedBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(8.r),
+                                borderSide: BorderSide(
+                                    width: 1.5, color: AppColors.mainColor),
+                              ),
+                              enabledBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(8.r),
+                                borderSide: BorderSide(
+                                    color: Colors.grey[400]!, width: 1.0),
+                              ),
+                            ),
+                          ),
+                          itemAsString: (item) => item.truckNumber ?? "",
+                          onChanged: (TruckModel? newValue) {
+                            // setState(() {
+                            //   selectedTruck = newValue;
+                            //   truckController.text = newValue ?? '';
+                            // });
+                            //TruckCubit.get(context).currentTruck=newValue;
+                            TruckCubit.get(context)
+                                .changeSelectedTruck(newValue);
+                          },
+                          selectedItem: TruckCubit.get(context).currentTruck,
+                        ),
+                        SizedBox(height: 16.h),
+                        AnimatedSwitcher(
+                          duration: Duration(milliseconds: 500),
+                          transitionBuilder: (child, animation) =>
+                              FadeTransition(opacity: animation, child: child),
+                          child: _cubit.currentTruck != null
+                              ? Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    SizedBox(height: 20.h),
+                                    Text('تفاصيل الشاحنة المختارة:',
+                                        style: TextStyle(
+                                            fontSize: 20.sp,
+                                            fontWeight: FontWeight.w800,
+                                            fontFamily: "Almarai",
+                                            color: AppColors.mainColor)),
+                                    SizedBox(height: 10.h),
+                                    Card(
+                                      elevation: 3,
+                                      color: Colors.white,
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius:
+                                            BorderRadius.circular(12.r),
+                                      ),
+                                      child: Padding(
+                                        padding: EdgeInsets.all(16.0.w),
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            _truckDetailRow(
+                                                Icons.local_shipping,
+                                                'رقم الشاحنة',
+                                                TruckCubit.get(context)
+                                                        .currentTruck
+                                                        ?.truckNumber ??
+                                                    ""),
+                                            _truckDetailRow(
+                                                Icons.check_circle,
+                                                'الحالة',
+                                                TruckCubit.get(context)
+                                                        .currentTruck
+                                                        ?.truckStatus ??
+                                                    ""),
+                                            _truckDetailRow(
+                                                Icons.access_time,
+                                                'آخر فحص',
+                                                TruckCubit.get(context)
+                                                        .currentTruck
+                                                        ?.truckLastCheck ??
+                                                    ""),
+                                            _truckDetailRow(
+                                                Icons.location_on,
+                                                'الموقع',
+                                                TruckCubit.get(context)
+                                                        .currentTruck
+                                                        ?.truckLastLocation ??
+                                                    ""),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                    SizedBox(height: 80.h),
+                                    MainButton(
+                                      title: "تسجيل",
+                                      onPressed: () {
+                                        _cubit.installTruck();
+                                      },
+                                    ),
+                                  ],
+                                )
+                              : Center(child: _buildPlaceholder()),
                         )
-                      : Center(child: _buildPlaceholder()),
-                ],
-              ),
-            ),
+                      ],
+                    ),
+                  ),
           );
         },
       ),

@@ -6,8 +6,8 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import '../../widgets/custom_drawer.dart';
 import 'Widgets/trip_card.dart';
 
-class TripScreen extends StatelessWidget {
-  static const routeName = 'TripScreen';
+class TripsScreen extends StatelessWidget {
+  static const routeName = 'TripsScreen';
   final List<TripStep> steps = [
     TripStep("القاهرة ← الإسكندرية", "10:00 AM - 2:00 PM", [
       StepDetail("نقطة البداية", "10:00 AM"),
@@ -21,7 +21,7 @@ class TripScreen extends StatelessWidget {
     ]),
   ];
 
-  TripScreen({super.key});
+  TripsScreen({super.key});
 
   @override
   Widget build(BuildContext context) {

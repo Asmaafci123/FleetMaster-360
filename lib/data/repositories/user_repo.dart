@@ -1,28 +1,38 @@
+import 'dart:convert';
+
 import 'package:dartz/dartz.dart';
-import 'package:fms/data/models/responses/admin_login_response/admin_login_response.dart';
-import 'package:fms/data/models/responses/user_login_reponse/user_login_response.dart';
 import '../../core/error/exceptions.dart';
 import '../../core/error/failure.dart';
-import '../../core/services/network/network.dart';
 import '../data_sources/remote_data_source.dart';
 import '../data_sources/secure_storage.dart';
 import '../models/responses/get_assigned_trips/get_assigned_trips_response.dart';
 import '../models/responses/get_current_trip/get_current_trip_response.dart';
+import '../models/responses/get_user_info_response/get_user_info_response.dart';
+import '../models/responses/user_login_response/user_login_response.dart';
+import '../services/network/network.dart';
 
 abstract class UserRepository {
-  Future<Either<Failure, AdminLoginResponseModel>> loginAdmin(
-      {required int adminNumber,
+  Future<Either<Failure, UserLoginResponseModel>> loginUser(
+      {required int userNumber,
       required String password,
+      required String? deviceId,
+        required bool? isAdmin,
       required int languageId});
 
-  Future<Either<Failure, UserLoginResponseModel>> loginUser(
-      {required int driverNumber, required String password});
+  // Future<Either<Failure, UserLoginResponseModel>> loginUser(
+  //     {required int driverNumber, required String password, required int languageId});
 
   Future<Either<Failure, GetAssignedTripsResponseModel>> getAssignedTrips(
       {required int driverNumber});
 
   Future<Either<Failure, GetCurrentTripResponseModel>> getCurrentTrip(
       {required int driverNumber});
+
+
+  Future<Either<Failure, GetUserInfoResponseModel>>getUserInfo(
+      { required int userNumber,
+        required int languageId,
+        String? token,});
 }
 
 class UserRepositoryImpl extends UserRepository {
@@ -38,22 +48,29 @@ class UserRepositoryImpl extends UserRepository {
     required this.networkInfo,
   });
 
-  @override
-  Future<Either<Failure, UserLoginResponseModel>> loginUser(
-      {required int driverNumber, required String password}) async {
-    //check device connectivity
-    if (await networkInfo.isConnected == false) {
-      return const Left(DeviceConnectivityFailure());
-    }
-    try {
-      UserLoginResponseModel result = await remoteDataSource.loginUser(
-          driverNumber: driverNumber, password: password);
-      //  localDataSource.cacheUser(result.data.userAPIModel);
-      return Right(result);
-    } on ServerException catch (e) {
-      return Left(ServerFailure(e.message));
-    }
-  }
+  // @override
+  // Future<Either<Failure, UserLoginResponseModel>> loginUser(
+  //     {required int driverNumber, required String password, required int languageId}) async {
+  //   //check device connectivity
+  //   if (await networkInfo.isConnected == false) {
+  //     return const Left(DeviceConnectivityFailure());
+  //   }
+  //   try {
+  //     UserLoginResponseModel result = await remoteDataSource.loginUser(
+  //         driverNumber: driverNumber, password: password,languageId: languageId);
+  //     secureStorage.writeSecureData(
+  //         'driver id', result.data.userNumber.toString());
+  //     secureStorage.writeSecureData(
+  //         'driver accessToken', result.data.tokenModel.accessToken);
+  //     secureStorage.writeSecureData(
+  //         'driver user refreshToken', result.data.tokenModel.refreshToken);
+  //     secureStorage.writeSecureData('driver terms and conditions flag',
+  //         result.data.termsAndConditionsAccept.toString());
+  //     return Right(result);
+  //   } on ServerException catch (e) {
+  //     return Left(ServerFailure(e.message));
+  //   }
+  // }
 
   @override
   Future<Either<Failure, GetAssignedTripsResponseModel>> getAssignedTrips(
@@ -88,23 +105,55 @@ class UserRepositoryImpl extends UserRepository {
   }
 
   @override
-  Future<Either<Failure, AdminLoginResponseModel>> loginAdmin(
-      {required int adminNumber,
-      required String password,
-      required int languageId}) async {
+  Future<Either<Failure, UserLoginResponseModel>> loginUser(
+      {required int userNumber,
+        required String password,
+        required String? deviceId,
+        required bool? isAdmin,
+        required int languageId}) async {
     if (await networkInfo.isConnected == false) {
       return const Left(DeviceConnectivityFailure());
     }
     try {
-      AdminLoginResponseModel result = await remoteDataSource.loginAdmin(
-          adminNumber: adminNumber, password: password, languageId: languageId);
-      secureStorage.writeSecureData('admin id', result.data.userNumber.toString());
+      UserLoginResponseModel result = await remoteDataSource.loginUser(
+          userNumber:userNumber,
+          password: password,
+          languageId: languageId,
+          isAdmin: isAdmin,
+          deviceId: deviceId);
       secureStorage.writeSecureData(
-          'admin accessToken', result.data.tokenModel.accessToken);
+          'user Number', result.data.userNumber.toString());
       secureStorage.writeSecureData(
-          'admin user refreshToken', result.data.tokenModel.refreshToken);
-      secureStorage.writeSecureData('admin terms and conditions flag',
+          'accessToken', result.data.tokenModel.accessToken);
+      secureStorage.writeSecureData(
+          'refreshToken', result.data.tokenModel.refreshToken);
+      secureStorage.writeSecureData('terms and conditions flag',
           result.data.termsAndConditionsAccept.toString());
+      if(isAdmin==true)
+        {
+          secureStorage.writeSecureData('device id',deviceId);
+        }
+      return Right(result);
+    } on ServerException catch (e) {
+      return Left(ServerFailure(e.message));
+    }
+  }
+
+
+  @override
+  Future<Either<Failure, GetUserInfoResponseModel>>getUserInfo(
+      { required int userNumber,
+        required int languageId,
+        String? token,})async
+  {
+    if (await networkInfo.isConnected == false) {
+      return const Left(DeviceConnectivityFailure());
+    }
+    try {
+      GetUserInfoResponseModel result =
+      await remoteDataSource.getUserInfo(userNumber: userNumber,languageId: languageId,token: token);
+      secureStorage.writeSecureData(
+          'user model', jsonEncode(result.toJson()));
       return Right(result);
     } on ServerException catch (e) {
       return Left(ServerFailure(e.message));
