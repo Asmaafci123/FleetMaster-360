@@ -39,9 +39,9 @@ class UserCubit extends Cubit<UserStates> {
       errorMessage = failure.message;
       emit(LoginUserFail(failure.message));
     }, (adminResponse) {
-      //  AppConstants.user = userResponse.data.userAPIModel;
       AppConstants.termsAndConditionsAccept=adminResponse.data.termsAndConditionsAccept;
       AppConstants.userNumber=adminResponse.data.userNumber;
+      AppConstants.deviceId=info['deviceId'];
       emit(LoginUserSuccess());
     });
   }

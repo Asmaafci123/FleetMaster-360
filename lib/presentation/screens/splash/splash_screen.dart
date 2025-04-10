@@ -110,6 +110,7 @@ class _SplashScreenState extends State<SplashScreen> {
       'terms and conditions flag':termsAndConditionsAcceptFlag
     };
     final String cachedAdmin  = jsonEncode(savedUser);
+    print("device id : $deviceId");
     setState(() {
       if (userId == null ||
           accToken == null ||

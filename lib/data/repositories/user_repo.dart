@@ -129,6 +129,7 @@ class UserRepositoryImpl extends UserRepository {
           'refreshToken', result.data.tokenModel.refreshToken);
       secureStorage.writeSecureData('terms and conditions flag',
           result.data.termsAndConditionsAccept.toString());
+      print("device id : $deviceId");
       if(isAdmin==true)
         {
           secureStorage.writeSecureData('device id',deviceId);

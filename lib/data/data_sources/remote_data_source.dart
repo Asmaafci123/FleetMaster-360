@@ -28,7 +28,7 @@ abstract class RemoteDataSource {
       {required int userNumber,
       required String password,
       required String? deviceId,
-        required bool? isAdmin,
+      required bool? isAdmin,
       required int languageId});
 
   Future<GetTucksCollectionResponseModel> getTruckCollection({
@@ -56,15 +56,14 @@ abstract class RemoteDataSource {
     String? token,
   });
 
-  Future<InstallTruckResponseModel> installTruck({
-    required String userNumber,
-    required int languageId,
-    required String truckNumber,
-    required String truckId,
-    required String truckPhoneNumber,
-    String? token,
-    required String deviceId
-  });
+  Future<InstallTruckResponseModel> installTruck(
+      {required String userNumber,
+      required int languageId,
+      required String truckNumber,
+      required String truckId,
+      required String truckPhoneNumber,
+      String? token,
+      required String deviceId});
 
   Future<GetTripsResponseModel> getTrips({
     required String driverNumber,
@@ -197,40 +196,37 @@ class RemoteDataSourceImpl extends RemoteDataSource {
   @override
   Future<UserLoginResponseModel> loginUser(
       {required int userNumber,
-        required String password,
-        required String? deviceId,
-        required bool? isAdmin,
-        required int languageId}) async {
+      required String password,
+      required String? deviceId,
+      required bool? isAdmin,
+      required int languageId}) async {
     final http.Response response;
-    if(isAdmin==true)
-      {
-        response = await client.post(Uri.parse(AppEndpoints.adminLogin),
-            headers: {
-              'Content-Type': 'application/json',
+    if (isAdmin == true) {
+      response = await client.post(Uri.parse(AppEndpoints.adminLogin),
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: jsonEncode(
+            {
+              "userNumber": userNumber,
+              "password": password,
+              "languageId": languageId,
+              "deviceId": deviceId
             },
-            body: jsonEncode(
-              {
-                "userNumber": userNumber,
-                "password": password,
-                "languageId": languageId,
-                "deviceId": deviceId
-              },
-            ));
-      }
-    else
-      {
-        response = await client.post(Uri.parse(AppEndpoints.userLogin),
-            headers: {
-              'Content-Type': 'application/json',
+          ));
+    } else {
+      response = await client.post(Uri.parse(AppEndpoints.userLogin),
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: jsonEncode(
+            {
+              "userNumber": userNumber,
+              "password": password,
+              "languageId": languageId,
             },
-            body: jsonEncode(
-              {
-                "userNumber": userNumber,
-                "password": password,
-                "languageId": languageId,
-              },
-            ));
-      }
+          ));
+    }
 
     if (response.statusCode == 200) {
       Map<String, dynamic> result = jsonDecode(response.body);
@@ -396,8 +392,8 @@ class RemoteDataSourceImpl extends RemoteDataSource {
       {required String userNumber,
       required int languageId,
       required String truckNumber,
-        required String truckId,
-        required String truckPhoneNumber,
+      required String truckId,
+      required String truckPhoneNumber,
       String? token,
       required String deviceId}) async {
     final response = await client.post(Uri.parse(AppEndpoints.installTruck),
@@ -409,14 +405,14 @@ class RemoteDataSourceImpl extends RemoteDataSource {
           "userNumber": userNumber,
           "languageId": languageId,
           "truckNumber": truckNumber,
-          "truckId":truckId,
+          "truckId": truckId,
           "deviceId": deviceId,
           "truckPhoneNumber": truckPhoneNumber,
         }));
     if (response.statusCode == 200) {
       Map<String, dynamic> result = jsonDecode(response.body);
       InstallTruckResponseModel installTruckResponseModel =
-      InstallTruckResponseModel.fromJson(result);
+          InstallTruckResponseModel.fromJson(result);
       return installTruckResponseModel;
       return result['data'];
     } else if (response.statusCode == 401) {
