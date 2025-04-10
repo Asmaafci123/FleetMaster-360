@@ -135,7 +135,7 @@ class _AdminLoginScreenState extends State<UserLoginScreen> {
                           height: 20.h,
                         ),
                         Text(
-                          AppStrings.login.tr(),
+                          widget.isAdmin ? "تسجيل دخول الأدمن" : "تسجيل دخول السائق",
                           textAlign: TextAlign.center,
                           style: TextStyle(
                               fontSize: 24.sp,
@@ -163,8 +163,9 @@ class _AdminLoginScreenState extends State<UserLoginScreen> {
                                       RegExp("[0-9]")),
                                 ],
                                 validator: (String? value) {
-                                  if (value!.isEmpty)
+                                  if (value!.isEmpty) {
                                     return AppStrings.required.tr();
+                                  }
                                   return null;
                                 },
                                 keyboardType: TextInputType.number,

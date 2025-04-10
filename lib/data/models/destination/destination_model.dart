@@ -3,7 +3,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 part 'destination_model.freezed.dart';
 part 'destination_model.g.dart';
 
-@HiveType(typeId: 29) // unique id
+@HiveType(typeId: 29)
 @freezed
 class LocationModel with _$LocationModel{
   factory LocationModel({

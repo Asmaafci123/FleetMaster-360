@@ -30,7 +30,7 @@ class TruckSelectionScreen extends StatefulWidget {
 class _TruckSelectionScreenState extends State<TruckSelectionScreen> {
   String? selectedTruck;
   TextEditingController truckController = TextEditingController();
-
+  final _formKey = GlobalKey<FormState>();
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
@@ -121,88 +121,98 @@ class _TruckSelectionScreenState extends State<TruckSelectionScreen> {
                                 color: AppColors.mainColor,
                                 fontFamily: "Almarai")),
                         SizedBox(height: 10.h),
-                        MyTextFormField(
-                          controller: _cubit.phoneNumberController,
-                          label: "رقم الموبيل",
-                          errorText: _cubit.errorMessage ==
-                                  "phone number isn't exit".tr()
-                              ? _cubit.errorMessage
-                              : null,
-                          prefixIcon: Icons.phone_enabled_outlined,
-                          inputFormatters: [
-                            FilteringTextInputFormatter.allow(RegExp("[0-9]")),
-                          ],
-                          validator: (String? value) {
-                            if (value!.isEmpty) return AppStrings.required.tr();
-                            return null;
-                          },
-                          keyboardType: TextInputType.number,
-                        ),
-                        SizedBox(height: 16.h),
-                        DropdownSearch<TruckModel>(
-                          popupProps: PopupProps.dialog(
-                            showSearchBox: true,
-                            fit: FlexFit.loose,
-                            searchFieldProps: TextFieldProps(
-                              decoration: InputDecoration(
-                                contentPadding: EdgeInsets.symmetric(
-                                    vertical: 10.h, horizontal: 12.w),
-                                border: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(10.r)),
-                                labelText: "الشاحنة",
-                                labelStyle: TextStyle(
-                                    fontSize: 20.sp,
-                                    fontWeight: FontWeight.w700,
-                                    color: AppColors.mainColor,
-                                    fontFamily: "Almarai"),
-                                hintText: "الشاحنة",
-                                hintStyle: TextStyle(
-                                    fontSize: 20.sp,
-                                    fontWeight: FontWeight.w700,
-                                    color: AppColors.mainColor,
-                                    fontFamily: "Almarai"),
+                        Form(
+                          key: _formKey,
+                          child: Column(
+                            children: [
+                              MyTextFormField(
+                                controller: _cubit.phoneNumberController,
+                                label: "رقم الموبيل",
+                                errorText: _cubit.errorMessage ==
+                                        "phone number isn't exit".tr()
+                                    ? _cubit.errorMessage
+                                    : null,
+                                prefixIcon: Icons.phone_enabled_outlined,
+                                inputFormatters: [
+                                  FilteringTextInputFormatter.allow(RegExp("[0-9]")),
+                                ],
+                                validator: (String? value) {
+                                  if (value!.isEmpty) return AppStrings.required.tr();
+                                  if (!RegExp(r'^(010|011|012|015)[0-9]{8}$').hasMatch(value)) {
+                                    return "رقم الموبايل غير صحيح";
+                                  }
+                                  return null;
+                                },
+                                keyboardType: TextInputType.number,
                               ),
-                            ),
+                              SizedBox(height: 16.h),
+                              DropdownSearch<TruckModel>(
+                                popupProps: PopupProps.dialog(
+                                  showSearchBox: true,
+                                  fit: FlexFit.loose,
+                                  searchFieldProps: TextFieldProps(
+                                    decoration: InputDecoration(
+                                      contentPadding: EdgeInsets.symmetric(
+                                          vertical: 10.h, horizontal: 12.w),
+                                      border: OutlineInputBorder(
+                                          borderRadius: BorderRadius.circular(10.r)),
+                                      labelText: "الشاحنة",
+                                      labelStyle: TextStyle(
+                                          fontSize: 20.sp,
+                                          fontWeight: FontWeight.w700,
+                                          color: AppColors.mainColor,
+                                          fontFamily: "Almarai"),
+                                      hintText: "الشاحنة",
+                                      hintStyle: TextStyle(
+                                          fontSize: 20.sp,
+                                          fontWeight: FontWeight.w700,
+                                          color: AppColors.mainColor,
+                                          fontFamily: "Almarai"),
+                                    ),
+                                  ),
+                                ),
+                                items: TruckCubit.get(context).truckCollection,
+                                dropdownDecoratorProps: DropDownDecoratorProps(
+                                  dropdownSearchDecoration: InputDecoration(
+                                    hintText: "اختر رقم الشاحنة",
+                                    labelText: "الشاحنة",
+                                    labelStyle: TextStyle(
+                                        fontWeight: FontWeight.w600,
+                                        fontSize: 14.sp,
+                                        color: Colors.grey[600],
+                                        fontFamily: "Almarai"),
+                                    contentPadding: EdgeInsets.symmetric(
+                                        vertical: 12.h, horizontal: 16.w),
+                                    border: OutlineInputBorder(
+                                        borderRadius: BorderRadius.circular(8.r)),
+                                    focusedBorder: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(8.r),
+                                      borderSide: BorderSide(
+                                          width: 1.5, color: AppColors.mainColor),
+                                    ),
+                                    enabledBorder: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(8.r),
+                                      borderSide: BorderSide(
+                                          color: Colors.grey[400]!, width: 1.0),
+                                    ),
+                                  ),
+                                ),
+                                itemAsString: (item) => item.truckNumber ?? "",
+                                onChanged: (TruckModel? newValue) {
+                                  // setState(() {
+                                  //   selectedTruck = newValue;
+                                  //   truckController.text = newValue ?? '';
+                                  // });
+                                  //TruckCubit.get(context).currentTruck=newValue;
+                                  TruckCubit.get(context)
+                                      .changeSelectedTruck(newValue);
+                                },
+                                selectedItem: TruckCubit.get(context).currentTruck,
+                              ),
+                              SizedBox(height: 16.h),
+                            ],
                           ),
-                          items: TruckCubit.get(context).truckCollection,
-                          dropdownDecoratorProps: DropDownDecoratorProps(
-                            dropdownSearchDecoration: InputDecoration(
-                              hintText: "اختر رقم الشاحنة",
-                              labelText: "الشاحنة",
-                              labelStyle: TextStyle(
-                                  fontWeight: FontWeight.w600,
-                                  fontSize: 14.sp,
-                                  color: Colors.grey[600],
-                                  fontFamily: "Almarai"),
-                              contentPadding: EdgeInsets.symmetric(
-                                  vertical: 12.h, horizontal: 16.w),
-                              border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(8.r)),
-                              focusedBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(8.r),
-                                borderSide: BorderSide(
-                                    width: 1.5, color: AppColors.mainColor),
-                              ),
-                              enabledBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(8.r),
-                                borderSide: BorderSide(
-                                    color: Colors.grey[400]!, width: 1.0),
-                              ),
-                            ),
-                          ),
-                          itemAsString: (item) => item.truckNumber ?? "",
-                          onChanged: (TruckModel? newValue) {
-                            // setState(() {
-                            //   selectedTruck = newValue;
-                            //   truckController.text = newValue ?? '';
-                            // });
-                            //TruckCubit.get(context).currentTruck=newValue;
-                            TruckCubit.get(context)
-                                .changeSelectedTruck(newValue);
-                          },
-                          selectedItem: TruckCubit.get(context).currentTruck,
                         ),
-                        SizedBox(height: 16.h),
                         AnimatedSwitcher(
                           duration: Duration(milliseconds: 500),
                           transitionBuilder: (child, animation) =>
@@ -268,7 +278,11 @@ class _TruckSelectionScreenState extends State<TruckSelectionScreen> {
                                     MainButton(
                                       title: "تسجيل",
                                       onPressed: () {
-                                        _cubit.installTruck();
+                                        if(_formKey.currentState!.validate())
+                                          {
+                                            _cubit.installTruck();
+                                          }
+
                                       },
                                     ),
                                   ],
