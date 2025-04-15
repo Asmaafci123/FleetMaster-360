@@ -12,6 +12,7 @@ import 'package:animate_do/animate_do.dart'; // مكتبة للأنيميشن
 import '../../../core/constants/app_strings.dart';
 import '../../../core/thems/app_colors.dart';
 import '../../../injection_container.dart';
+import '../../../main.dart';
 import '../../../utilis/dialogs/loading_dialog.dart';
 import '../../../utilis/dialogs/message_dialog.dart';
 import '../../widgets/custom_app_bar.dart';
@@ -59,8 +60,8 @@ class _TruckSelectionScreenState extends State<TruckSelectionScreen> {
           if (state is InstallTruckLoading) {
             loadingAlertDialog(context);
           }
-
           if (state is InstallTruckSuccess) {
+           // initializeService();
             Navigator.pushReplacement(
                 context,
                 MaterialPageRoute(

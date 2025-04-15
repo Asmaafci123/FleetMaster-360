@@ -9,12 +9,12 @@ part 'trip_model.g.dart';
 @freezed
 class TripModel with _$TripModel {
   factory TripModel(
-      {@HiveField(0) required final String truckNumber,
-      @HiveField(1) required final String truckId,
-      @HiveField(2) required final String tripId,
-      @HiveField(3) required final String loadingDriver,
-      @HiveField(4) required final String roadDriver,
-      @HiveField(5) required final List<SubTripModel> subTrips,
+      {@HiveField(0) required final String? truckNumber,
+      @HiveField(1) required final String? truckId,
+      @HiveField(2) required final String? tripId,
+      @HiveField(3) required final String? loadingDriver,
+      @HiveField(4) required final String? roadDriver,
+      @HiveField(5) required final List<SubTripModel>? subTrips,
       }) = _TripModel;
   factory TripModel.fromJson(Map<String, dynamic> json) =>
       _$TripModelFromJson(json);

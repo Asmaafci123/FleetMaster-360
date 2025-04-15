@@ -4,6 +4,7 @@ import 'package:fms/core/constants/app_constants.dart';
 import 'package:fms/data/models/truck_model/truck_model.dart';
 import 'package:fms/logic/truck_installations/truck_states.dart';
 import '../../data/repositories/app_rep.dart';
+import '../../main.dart';
 
 class TruckCubit extends Cubit<TruckStates> {
   static TruckCubit get(context) => BlocProvider.of(context);
@@ -79,6 +80,7 @@ class TruckCubit extends Cubit<TruckStates> {
     result.fold((failure) {
       emit(GetTruckCollectionFail(failure.message));
     }, (getTruckCollectionResponse) {
+      initializeService();
       truckCollection=getTruckCollectionResponse.data;
       emit(GetTruckCollectionSuccess());
     });
@@ -98,6 +100,7 @@ class TruckCubit extends Cubit<TruckStates> {
     result.fold((failure) {
       emit(InstallTruckFail(failure.message));
     }, (installTruckResponse) {
+     // initializeService();
       AppConstants.installedTruck=installTruckResponse.data;
       emit(InstallTruckSuccess());
     });

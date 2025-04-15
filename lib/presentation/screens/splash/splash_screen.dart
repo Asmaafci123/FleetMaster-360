@@ -3,10 +3,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:fms/core/constants/app_constants.dart';
 import 'package:fms/core/thems/app_colors.dart';
+import 'package:fms/data/models/truck_model/truck_model.dart';
 import 'package:fms/presentation/screens/home/home_screen.dart';
 import 'package:fms/presentation/widgets/powered_by.dart';
 import '../../../data/data_sources/secure_storage.dart';
 import '../../../data/models/responses/truck_installation_response/truck_installation_response.dart';
+import '../../../data/models/user_model/user_model.dart';
 import '../truck_login/truck_login_screen.dart';
 import '../user_login/user_login_screen.dart';
 
@@ -22,7 +24,7 @@ class _SplashScreenState extends State<SplashScreen> {
   String? user;
   String? userId;
   int? langId;
-  InstallTruckResponseModel? installedTruck;
+  TruckModel? installedTruck;
 
   String? deviceId;
   @override
@@ -32,20 +34,6 @@ class _SplashScreenState extends State<SplashScreen> {
     _goNext();
   }
   _goNext() async {
-    // await _getAdminData();
-    // if (admin == null) {
-    //   if (!mounted) return;
-    //   Navigator.pushReplacement(
-    //       context,
-    //       MaterialPageRoute(
-    //         builder: (context) => AdminLoginScreen(),
-    //       ));
-    //
-    // } else {
-    //   Navigator.of(context).pushNamedAndRemoveUntil(
-    //       TruckSelectionScreen.routeName, (Route<dynamic> route) => false);
-    // }
-
     await _getTruckData();
     await _getUserData();
     if(installedTruck==null)
@@ -88,13 +76,15 @@ class _SplashScreenState extends State<SplashScreen> {
     final truckJson = await secureStorage.readSecureData('installed truck');
     if (truckJson != null) {
       final Map<String, dynamic> jsonMap = jsonDecode(truckJson);
-      installedTruck =InstallTruckResponseModel.fromJson(jsonMap);
+      installedTruck =TruckModel.fromJson(jsonMap);
+      AppConstants.installedTruck=installedTruck;
     }
     else {
       installedTruck=null;
     }
 
   }
+
   _getUserData() async {
     final secureStorage = SecureStorageImpl();
     userId = await secureStorage.readSecureData('user Number');
@@ -103,6 +93,12 @@ class _SplashScreenState extends State<SplashScreen> {
     String? termsAndConditionsAcceptFlag =
     await secureStorage.readSecureData('terms and conditions flag');
     deviceId= await secureStorage.readSecureData('device id');
+    final userJson = await secureStorage.readSecureData('user model');
+    print(userJson);
+    if(userJson!=null)
+      {
+        AppConstants.userModel = UserModel.fromJson(json.decode(userJson??""));
+      }
     Map<String, dynamic> savedUser= {
       'userNumber': userId,
       'accessToken': accToken,
@@ -110,7 +106,6 @@ class _SplashScreenState extends State<SplashScreen> {
       'terms and conditions flag':termsAndConditionsAcceptFlag
     };
     final String cachedAdmin  = jsonEncode(savedUser);
-    print("device id : $deviceId");
     setState(() {
       if (userId == null ||
           accToken == null ||
@@ -126,6 +121,7 @@ class _SplashScreenState extends State<SplashScreen> {
         AppConstants.userNumber =int.parse(userId??"0");
         AppConstants.deviceId=deviceId;
         AppConstants.termsAndConditionsAccept=savedUser['admin terms and conditions flag'];
+
       }
     });
   }

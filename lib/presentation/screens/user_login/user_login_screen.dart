@@ -23,7 +23,7 @@ class UserLoginScreen extends StatefulWidget {
   final bool isAdmin;
   static const routeName = 'AdminLoginScreen';
 
-  const UserLoginScreen({super.key,required this.isAdmin});
+  const UserLoginScreen({super.key, required this.isAdmin});
 
   @override
   State<UserLoginScreen> createState() => _AdminLoginScreenState();
@@ -52,36 +52,21 @@ class _AdminLoginScreenState extends State<UserLoginScreen> {
           }
           if (state is LoginUserSuccess) {
             Navigator.pop(context);
-            if (AppConstants.termsAndConditionsAccept == true) {
-
-              if(widget.isAdmin)
-              {
+            if (widget.isAdmin) {
+              UserCubit.get(context).getUserInfo();
+            } else {
+              if (AppConstants.termsAndConditionsAccept == true) {
                 Navigator.of(context).pushNamedAndRemoveUntil(
-                    TruckSelectionScreen.routeName,
-                        (Route<dynamic> route) => false);
+                    TripsScreen.routeName, (Route<dynamic> route) => false);
+              } else {
+                Navigator.of(context)
+                    .pushNamed(TermsAndConditionsScreen.routeName, arguments: {
+                  'navigationFrom': false,
+                  'isAdmin': false,
+                });
               }
-              else
-                {
-                  Navigator.of(context).pushNamedAndRemoveUntil(
-                      TripsScreen.routeName,
-                          (Route<dynamic> route) => false);
-                }
-            } else{
-              if(widget.isAdmin)
-                {
-                  UserCubit.get(context).getUserInfo();
-                }
-              else
-                {
-                  Navigator.of(context).pushNamed(TermsAndConditionsScreen.routeName,arguments: {
-                    'navigationFrom':false,
-                    'isAdmin': false,
-                  });
-                }
-
             }
           }
-
           if (state is GetUserInfoLoading) {
             loadingAlertDialog(context);
           }
@@ -95,11 +80,11 @@ class _AdminLoginScreenState extends State<UserLoginScreen> {
             if (AppConstants.termsAndConditionsAccept == true) {
               Navigator.of(context).pushNamedAndRemoveUntil(
                   TruckSelectionScreen.routeName,
-                      (Route<dynamic> route) => false);
-            } else{
-
-              Navigator.of(context).pushNamed(TermsAndConditionsScreen.routeName,arguments: {
-                'navigationFrom':false,
+                  (Route<dynamic> route) => false);
+            } else {
+              Navigator.of(context)
+                  .pushNamed(TermsAndConditionsScreen.routeName, arguments: {
+                'navigationFrom': false,
                 'isAdmin': true,
               });
             }
@@ -135,7 +120,9 @@ class _AdminLoginScreenState extends State<UserLoginScreen> {
                           height: 20.h,
                         ),
                         Text(
-                          widget.isAdmin ? "تسجيل دخول الأدمن" : "تسجيل دخول السائق",
+                          widget.isAdmin
+                              ? "تسجيل دخول الأدمن"
+                              : "تسجيل دخول السائق",
                           textAlign: TextAlign.center,
                           style: TextStyle(
                               fontSize: 24.sp,

@@ -21,17 +21,17 @@ TripModel _$TripModelFromJson(Map<String, dynamic> json) {
 /// @nodoc
 mixin _$TripModel {
   @HiveField(0)
-  String get truckNumber => throw _privateConstructorUsedError;
+  String? get truckNumber => throw _privateConstructorUsedError;
   @HiveField(1)
-  String get truckId => throw _privateConstructorUsedError;
+  String? get truckId => throw _privateConstructorUsedError;
   @HiveField(2)
-  String get tripId => throw _privateConstructorUsedError;
+  String? get tripId => throw _privateConstructorUsedError;
   @HiveField(3)
-  String get loadingDriver => throw _privateConstructorUsedError;
+  String? get loadingDriver => throw _privateConstructorUsedError;
   @HiveField(4)
-  String get roadDriver => throw _privateConstructorUsedError;
+  String? get roadDriver => throw _privateConstructorUsedError;
   @HiveField(5)
-  List<SubTripModel> get subTrips => throw _privateConstructorUsedError;
+  List<SubTripModel>? get subTrips => throw _privateConstructorUsedError;
 
   /// Serializes this TripModel to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
@@ -49,12 +49,12 @@ abstract class $TripModelCopyWith<$Res> {
       _$TripModelCopyWithImpl<$Res, TripModel>;
   @useResult
   $Res call(
-      {@HiveField(0) String truckNumber,
-      @HiveField(1) String truckId,
-      @HiveField(2) String tripId,
-      @HiveField(3) String loadingDriver,
-      @HiveField(4) String roadDriver,
-      @HiveField(5) List<SubTripModel> subTrips});
+      {@HiveField(0) String? truckNumber,
+      @HiveField(1) String? truckId,
+      @HiveField(2) String? tripId,
+      @HiveField(3) String? loadingDriver,
+      @HiveField(4) String? roadDriver,
+      @HiveField(5) List<SubTripModel>? subTrips});
 }
 
 /// @nodoc
@@ -72,38 +72,38 @@ class _$TripModelCopyWithImpl<$Res, $Val extends TripModel>
   @pragma('vm:prefer-inline')
   @override
   $Res call({
-    Object? truckNumber = null,
-    Object? truckId = null,
-    Object? tripId = null,
-    Object? loadingDriver = null,
-    Object? roadDriver = null,
-    Object? subTrips = null,
+    Object? truckNumber = freezed,
+    Object? truckId = freezed,
+    Object? tripId = freezed,
+    Object? loadingDriver = freezed,
+    Object? roadDriver = freezed,
+    Object? subTrips = freezed,
   }) {
     return _then(_value.copyWith(
-      truckNumber: null == truckNumber
+      truckNumber: freezed == truckNumber
           ? _value.truckNumber
           : truckNumber // ignore: cast_nullable_to_non_nullable
-              as String,
-      truckId: null == truckId
+              as String?,
+      truckId: freezed == truckId
           ? _value.truckId
           : truckId // ignore: cast_nullable_to_non_nullable
-              as String,
-      tripId: null == tripId
+              as String?,
+      tripId: freezed == tripId
           ? _value.tripId
           : tripId // ignore: cast_nullable_to_non_nullable
-              as String,
-      loadingDriver: null == loadingDriver
+              as String?,
+      loadingDriver: freezed == loadingDriver
           ? _value.loadingDriver
           : loadingDriver // ignore: cast_nullable_to_non_nullable
-              as String,
-      roadDriver: null == roadDriver
+              as String?,
+      roadDriver: freezed == roadDriver
           ? _value.roadDriver
           : roadDriver // ignore: cast_nullable_to_non_nullable
-              as String,
-      subTrips: null == subTrips
+              as String?,
+      subTrips: freezed == subTrips
           ? _value.subTrips
           : subTrips // ignore: cast_nullable_to_non_nullable
-              as List<SubTripModel>,
+              as List<SubTripModel>?,
     ) as $Val);
   }
 }
@@ -117,12 +117,12 @@ abstract class _$$TripModelImplCopyWith<$Res>
   @override
   @useResult
   $Res call(
-      {@HiveField(0) String truckNumber,
-      @HiveField(1) String truckId,
-      @HiveField(2) String tripId,
-      @HiveField(3) String loadingDriver,
-      @HiveField(4) String roadDriver,
-      @HiveField(5) List<SubTripModel> subTrips});
+      {@HiveField(0) String? truckNumber,
+      @HiveField(1) String? truckId,
+      @HiveField(2) String? tripId,
+      @HiveField(3) String? loadingDriver,
+      @HiveField(4) String? roadDriver,
+      @HiveField(5) List<SubTripModel>? subTrips});
 }
 
 /// @nodoc
@@ -138,38 +138,38 @@ class __$$TripModelImplCopyWithImpl<$Res>
   @pragma('vm:prefer-inline')
   @override
   $Res call({
-    Object? truckNumber = null,
-    Object? truckId = null,
-    Object? tripId = null,
-    Object? loadingDriver = null,
-    Object? roadDriver = null,
-    Object? subTrips = null,
+    Object? truckNumber = freezed,
+    Object? truckId = freezed,
+    Object? tripId = freezed,
+    Object? loadingDriver = freezed,
+    Object? roadDriver = freezed,
+    Object? subTrips = freezed,
   }) {
     return _then(_$TripModelImpl(
-      truckNumber: null == truckNumber
+      truckNumber: freezed == truckNumber
           ? _value.truckNumber
           : truckNumber // ignore: cast_nullable_to_non_nullable
-              as String,
-      truckId: null == truckId
+              as String?,
+      truckId: freezed == truckId
           ? _value.truckId
           : truckId // ignore: cast_nullable_to_non_nullable
-              as String,
-      tripId: null == tripId
+              as String?,
+      tripId: freezed == tripId
           ? _value.tripId
           : tripId // ignore: cast_nullable_to_non_nullable
-              as String,
-      loadingDriver: null == loadingDriver
+              as String?,
+      loadingDriver: freezed == loadingDriver
           ? _value.loadingDriver
           : loadingDriver // ignore: cast_nullable_to_non_nullable
-              as String,
-      roadDriver: null == roadDriver
+              as String?,
+      roadDriver: freezed == roadDriver
           ? _value.roadDriver
           : roadDriver // ignore: cast_nullable_to_non_nullable
-              as String,
-      subTrips: null == subTrips
+              as String?,
+      subTrips: freezed == subTrips
           ? _value._subTrips
           : subTrips // ignore: cast_nullable_to_non_nullable
-              as List<SubTripModel>,
+              as List<SubTripModel>?,
     ));
   }
 }
@@ -183,7 +183,7 @@ class _$TripModelImpl implements _TripModel {
       @HiveField(2) required this.tripId,
       @HiveField(3) required this.loadingDriver,
       @HiveField(4) required this.roadDriver,
-      @HiveField(5) required final List<SubTripModel> subTrips})
+      @HiveField(5) required final List<SubTripModel>? subTrips})
       : _subTrips = subTrips;
 
   factory _$TripModelImpl.fromJson(Map<String, dynamic> json) =>
@@ -191,26 +191,28 @@ class _$TripModelImpl implements _TripModel {
 
   @override
   @HiveField(0)
-  final String truckNumber;
+  final String? truckNumber;
   @override
   @HiveField(1)
-  final String truckId;
+  final String? truckId;
   @override
   @HiveField(2)
-  final String tripId;
+  final String? tripId;
   @override
   @HiveField(3)
-  final String loadingDriver;
+  final String? loadingDriver;
   @override
   @HiveField(4)
-  final String roadDriver;
-  final List<SubTripModel> _subTrips;
+  final String? roadDriver;
+  final List<SubTripModel>? _subTrips;
   @override
   @HiveField(5)
-  List<SubTripModel> get subTrips {
+  List<SubTripModel>? get subTrips {
+    final value = _subTrips;
+    if (value == null) return null;
     if (_subTrips is EqualUnmodifiableListView) return _subTrips;
     // ignore: implicit_dynamic_type
-    return EqualUnmodifiableListView(_subTrips);
+    return EqualUnmodifiableListView(value);
   }
 
   @override
@@ -263,12 +265,12 @@ class _$TripModelImpl implements _TripModel {
 
 abstract class _TripModel implements TripModel {
   factory _TripModel(
-          {@HiveField(0) required final String truckNumber,
-          @HiveField(1) required final String truckId,
-          @HiveField(2) required final String tripId,
-          @HiveField(3) required final String loadingDriver,
-          @HiveField(4) required final String roadDriver,
-          @HiveField(5) required final List<SubTripModel> subTrips}) =
+          {@HiveField(0) required final String? truckNumber,
+          @HiveField(1) required final String? truckId,
+          @HiveField(2) required final String? tripId,
+          @HiveField(3) required final String? loadingDriver,
+          @HiveField(4) required final String? roadDriver,
+          @HiveField(5) required final List<SubTripModel>? subTrips}) =
       _$TripModelImpl;
 
   factory _TripModel.fromJson(Map<String, dynamic> json) =
@@ -276,22 +278,22 @@ abstract class _TripModel implements TripModel {
 
   @override
   @HiveField(0)
-  String get truckNumber;
+  String? get truckNumber;
   @override
   @HiveField(1)
-  String get truckId;
+  String? get truckId;
   @override
   @HiveField(2)
-  String get tripId;
+  String? get tripId;
   @override
   @HiveField(3)
-  String get loadingDriver;
+  String? get loadingDriver;
   @override
   @HiveField(4)
-  String get roadDriver;
+  String? get roadDriver;
   @override
   @HiveField(5)
-  List<SubTripModel> get subTrips;
+  List<SubTripModel>? get subTrips;
 
   /// Create a copy of TripModel
   /// with the given fields replaced by the non-null parameter values.

@@ -1038,7 +1038,7 @@ class TripsWidgetState extends State<TripsWidget> {
     //     country: "Egypt",
     //     supportNo: "11",
     //     company: "Cement",
-    //     destination: "");
+    //     location_model: "");
     return BlocProvider(
       create: (context) => TripBloc(),
       child: Scaffold(

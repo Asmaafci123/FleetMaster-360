@@ -210,7 +210,7 @@
 //           googleApiKey: googleAPIKey,
 //           request: PolylineRequest(
 //             origin: PointLatLng(originLatitude, originLongitude),
-//             destination: PointLatLng(destLatitude, destLongitude),
+//             location_model: PointLatLng(destLatitude, destLongitude),
 //             mode: TravelMode.driving,
 //             wayPoints: [PolylineWayPoint(location: "Sabo, Yaba Lagos Nigeria")],
 //           ));

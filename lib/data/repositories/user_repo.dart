@@ -129,7 +129,6 @@ class UserRepositoryImpl extends UserRepository {
           'refreshToken', result.data.tokenModel.refreshToken);
       secureStorage.writeSecureData('terms and conditions flag',
           result.data.termsAndConditionsAccept.toString());
-      print("device id : $deviceId");
       if(isAdmin==true)
         {
           secureStorage.writeSecureData('device id',deviceId);
@@ -154,7 +153,7 @@ class UserRepositoryImpl extends UserRepository {
       GetUserInfoResponseModel result =
       await remoteDataSource.getUserInfo(userNumber: userNumber,languageId: languageId,token: token);
       secureStorage.writeSecureData(
-          'user model', jsonEncode(result.toJson()));
+          'user model', jsonEncode(result.data.toJson()));
       return Right(result);
     } on ServerException catch (e) {
       return Left(ServerFailure(e.message));

@@ -1,6 +1,6 @@
 import 'package:hive/hive.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
-import '../destination/destination_model.dart';
+import '../location_model/location_model.dart';
 part 'sub_trip.freezed.dart';
 part 'sub_trip.g.dart';
 
@@ -19,8 +19,8 @@ class SubTripModel with _$SubTripModel {
     @HiveField(8) required final String? toAddress,
     @HiveField(9) required final String? fromDate,
     @HiveField(10) required final String? toDate,
-    @HiveField(11) required final List<LocationModel> fromLocations,
-    @HiveField(12) required final List<LocationModel> toLocations,
+    @HiveField(11) required final List<LocationModel>? fromLocations,
+    @HiveField(12) required final List<LocationModel>? toLocations,
   }) = _SubTripModel;
   factory SubTripModel.fromJson(Map<String, dynamic> json) =>
       _$SubTripModelFromJson(json);

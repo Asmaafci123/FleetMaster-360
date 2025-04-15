@@ -3,7 +3,7 @@
 // ignore_for_file: type=lint
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
-part of 'destination_model.dart';
+part of 'location_model.dart';
 
 // **************************************************************************
 // FreezedGenerator
@@ -31,18 +31,14 @@ mixin _$LocationModel {
   @HiveField(4)
   String? get status => throw _privateConstructorUsedError;
   @HiveField(5)
-  String? get from => throw _privateConstructorUsedError;
+  String? get address => throw _privateConstructorUsedError;
   @HiveField(6)
-  String? get to => throw _privateConstructorUsedError;
+  String? get materialType => throw _privateConstructorUsedError;
   @HiveField(7)
-  String? get dateFrom => throw _privateConstructorUsedError;
+  double? get lat => throw _privateConstructorUsedError;
   @HiveField(8)
-  String? get dateTo => throw _privateConstructorUsedError;
+  double? get lng => throw _privateConstructorUsedError;
   @HiveField(9)
-  double? get latFrom => throw _privateConstructorUsedError;
-  @HiveField(10)
-  double? get latTo => throw _privateConstructorUsedError;
-  @HiveField(11)
   double? get qty => throw _privateConstructorUsedError;
 
   /// Serializes this LocationModel to a JSON map.
@@ -67,13 +63,11 @@ abstract class $LocationModelCopyWith<$Res> {
       @HiveField(2) String? recipientName,
       @HiveField(3) String? recipientPhoneNumber,
       @HiveField(4) String? status,
-      @HiveField(5) String? from,
-      @HiveField(6) String? to,
-      @HiveField(7) String? dateFrom,
-      @HiveField(8) String? dateTo,
-      @HiveField(9) double? latFrom,
-      @HiveField(10) double? latTo,
-      @HiveField(11) double? qty});
+      @HiveField(5) String? address,
+      @HiveField(6) String? materialType,
+      @HiveField(7) double? lat,
+      @HiveField(8) double? lng,
+      @HiveField(9) double? qty});
 }
 
 /// @nodoc
@@ -96,12 +90,10 @@ class _$LocationModelCopyWithImpl<$Res, $Val extends LocationModel>
     Object? recipientName = freezed,
     Object? recipientPhoneNumber = freezed,
     Object? status = freezed,
-    Object? from = freezed,
-    Object? to = freezed,
-    Object? dateFrom = freezed,
-    Object? dateTo = freezed,
-    Object? latFrom = freezed,
-    Object? latTo = freezed,
+    Object? address = freezed,
+    Object? materialType = freezed,
+    Object? lat = freezed,
+    Object? lng = freezed,
     Object? qty = freezed,
   }) {
     return _then(_value.copyWith(
@@ -125,29 +117,21 @@ class _$LocationModelCopyWithImpl<$Res, $Val extends LocationModel>
           ? _value.status
           : status // ignore: cast_nullable_to_non_nullable
               as String?,
-      from: freezed == from
-          ? _value.from
-          : from // ignore: cast_nullable_to_non_nullable
+      address: freezed == address
+          ? _value.address
+          : address // ignore: cast_nullable_to_non_nullable
               as String?,
-      to: freezed == to
-          ? _value.to
-          : to // ignore: cast_nullable_to_non_nullable
+      materialType: freezed == materialType
+          ? _value.materialType
+          : materialType // ignore: cast_nullable_to_non_nullable
               as String?,
-      dateFrom: freezed == dateFrom
-          ? _value.dateFrom
-          : dateFrom // ignore: cast_nullable_to_non_nullable
-              as String?,
-      dateTo: freezed == dateTo
-          ? _value.dateTo
-          : dateTo // ignore: cast_nullable_to_non_nullable
-              as String?,
-      latFrom: freezed == latFrom
-          ? _value.latFrom
-          : latFrom // ignore: cast_nullable_to_non_nullable
+      lat: freezed == lat
+          ? _value.lat
+          : lat // ignore: cast_nullable_to_non_nullable
               as double?,
-      latTo: freezed == latTo
-          ? _value.latTo
-          : latTo // ignore: cast_nullable_to_non_nullable
+      lng: freezed == lng
+          ? _value.lng
+          : lng // ignore: cast_nullable_to_non_nullable
               as double?,
       qty: freezed == qty
           ? _value.qty
@@ -171,13 +155,11 @@ abstract class _$$LocationModelImplCopyWith<$Res>
       @HiveField(2) String? recipientName,
       @HiveField(3) String? recipientPhoneNumber,
       @HiveField(4) String? status,
-      @HiveField(5) String? from,
-      @HiveField(6) String? to,
-      @HiveField(7) String? dateFrom,
-      @HiveField(8) String? dateTo,
-      @HiveField(9) double? latFrom,
-      @HiveField(10) double? latTo,
-      @HiveField(11) double? qty});
+      @HiveField(5) String? address,
+      @HiveField(6) String? materialType,
+      @HiveField(7) double? lat,
+      @HiveField(8) double? lng,
+      @HiveField(9) double? qty});
 }
 
 /// @nodoc
@@ -198,12 +180,10 @@ class __$$LocationModelImplCopyWithImpl<$Res>
     Object? recipientName = freezed,
     Object? recipientPhoneNumber = freezed,
     Object? status = freezed,
-    Object? from = freezed,
-    Object? to = freezed,
-    Object? dateFrom = freezed,
-    Object? dateTo = freezed,
-    Object? latFrom = freezed,
-    Object? latTo = freezed,
+    Object? address = freezed,
+    Object? materialType = freezed,
+    Object? lat = freezed,
+    Object? lng = freezed,
     Object? qty = freezed,
   }) {
     return _then(_$LocationModelImpl(
@@ -227,29 +207,21 @@ class __$$LocationModelImplCopyWithImpl<$Res>
           ? _value.status
           : status // ignore: cast_nullable_to_non_nullable
               as String?,
-      from: freezed == from
-          ? _value.from
-          : from // ignore: cast_nullable_to_non_nullable
+      address: freezed == address
+          ? _value.address
+          : address // ignore: cast_nullable_to_non_nullable
               as String?,
-      to: freezed == to
-          ? _value.to
-          : to // ignore: cast_nullable_to_non_nullable
+      materialType: freezed == materialType
+          ? _value.materialType
+          : materialType // ignore: cast_nullable_to_non_nullable
               as String?,
-      dateFrom: freezed == dateFrom
-          ? _value.dateFrom
-          : dateFrom // ignore: cast_nullable_to_non_nullable
-              as String?,
-      dateTo: freezed == dateTo
-          ? _value.dateTo
-          : dateTo // ignore: cast_nullable_to_non_nullable
-              as String?,
-      latFrom: freezed == latFrom
-          ? _value.latFrom
-          : latFrom // ignore: cast_nullable_to_non_nullable
+      lat: freezed == lat
+          ? _value.lat
+          : lat // ignore: cast_nullable_to_non_nullable
               as double?,
-      latTo: freezed == latTo
-          ? _value.latTo
-          : latTo // ignore: cast_nullable_to_non_nullable
+      lng: freezed == lng
+          ? _value.lng
+          : lng // ignore: cast_nullable_to_non_nullable
               as double?,
       qty: freezed == qty
           ? _value.qty
@@ -268,13 +240,11 @@ class _$LocationModelImpl implements _LocationModel {
       @HiveField(2) required this.recipientName,
       @HiveField(3) required this.recipientPhoneNumber,
       @HiveField(4) required this.status,
-      @HiveField(5) required this.from,
-      @HiveField(6) required this.to,
-      @HiveField(7) required this.dateFrom,
-      @HiveField(8) required this.dateTo,
-      @HiveField(9) required this.latFrom,
-      @HiveField(10) required this.latTo,
-      @HiveField(11) required this.qty});
+      @HiveField(5) required this.address,
+      @HiveField(6) required this.materialType,
+      @HiveField(7) required this.lat,
+      @HiveField(8) required this.lng,
+      @HiveField(9) required this.qty});
 
   factory _$LocationModelImpl.fromJson(Map<String, dynamic> json) =>
       _$$LocationModelImplFromJson(json);
@@ -296,29 +266,23 @@ class _$LocationModelImpl implements _LocationModel {
   final String? status;
   @override
   @HiveField(5)
-  final String? from;
+  final String? address;
   @override
   @HiveField(6)
-  final String? to;
+  final String? materialType;
   @override
   @HiveField(7)
-  final String? dateFrom;
+  final double? lat;
   @override
   @HiveField(8)
-  final String? dateTo;
+  final double? lng;
   @override
   @HiveField(9)
-  final double? latFrom;
-  @override
-  @HiveField(10)
-  final double? latTo;
-  @override
-  @HiveField(11)
   final double? qty;
 
   @override
   String toString() {
-    return 'LocationModel(customerName: $customerName, customerPhoneNumber: $customerPhoneNumber, recipientName: $recipientName, recipientPhoneNumber: $recipientPhoneNumber, status: $status, from: $from, to: $to, dateFrom: $dateFrom, dateTo: $dateTo, latFrom: $latFrom, latTo: $latTo, qty: $qty)';
+    return 'LocationModel(customerName: $customerName, customerPhoneNumber: $customerPhoneNumber, recipientName: $recipientName, recipientPhoneNumber: $recipientPhoneNumber, status: $status, address: $address, materialType: $materialType, lat: $lat, lng: $lng, qty: $qty)';
   }
 
   @override
@@ -335,13 +299,11 @@ class _$LocationModelImpl implements _LocationModel {
             (identical(other.recipientPhoneNumber, recipientPhoneNumber) ||
                 other.recipientPhoneNumber == recipientPhoneNumber) &&
             (identical(other.status, status) || other.status == status) &&
-            (identical(other.from, from) || other.from == from) &&
-            (identical(other.to, to) || other.to == to) &&
-            (identical(other.dateFrom, dateFrom) ||
-                other.dateFrom == dateFrom) &&
-            (identical(other.dateTo, dateTo) || other.dateTo == dateTo) &&
-            (identical(other.latFrom, latFrom) || other.latFrom == latFrom) &&
-            (identical(other.latTo, latTo) || other.latTo == latTo) &&
+            (identical(other.address, address) || other.address == address) &&
+            (identical(other.materialType, materialType) ||
+                other.materialType == materialType) &&
+            (identical(other.lat, lat) || other.lat == lat) &&
+            (identical(other.lng, lng) || other.lng == lng) &&
             (identical(other.qty, qty) || other.qty == qty));
   }
 
@@ -354,12 +316,10 @@ class _$LocationModelImpl implements _LocationModel {
       recipientName,
       recipientPhoneNumber,
       status,
-      from,
-      to,
-      dateFrom,
-      dateTo,
-      latFrom,
-      latTo,
+      address,
+      materialType,
+      lat,
+      lng,
       qty);
 
   /// Create a copy of LocationModel
@@ -385,13 +345,11 @@ abstract class _LocationModel implements LocationModel {
       @HiveField(2) required final String? recipientName,
       @HiveField(3) required final String? recipientPhoneNumber,
       @HiveField(4) required final String? status,
-      @HiveField(5) required final String? from,
-      @HiveField(6) required final String? to,
-      @HiveField(7) required final String? dateFrom,
-      @HiveField(8) required final String? dateTo,
-      @HiveField(9) required final double? latFrom,
-      @HiveField(10) required final double? latTo,
-      @HiveField(11) required final double? qty}) = _$LocationModelImpl;
+      @HiveField(5) required final String? address,
+      @HiveField(6) required final String? materialType,
+      @HiveField(7) required final double? lat,
+      @HiveField(8) required final double? lng,
+      @HiveField(9) required final double? qty}) = _$LocationModelImpl;
 
   factory _LocationModel.fromJson(Map<String, dynamic> json) =
       _$LocationModelImpl.fromJson;
@@ -413,24 +371,18 @@ abstract class _LocationModel implements LocationModel {
   String? get status;
   @override
   @HiveField(5)
-  String? get from;
+  String? get address;
   @override
   @HiveField(6)
-  String? get to;
+  String? get materialType;
   @override
   @HiveField(7)
-  String? get dateFrom;
+  double? get lat;
   @override
   @HiveField(8)
-  String? get dateTo;
+  double? get lng;
   @override
   @HiveField(9)
-  double? get latFrom;
-  @override
-  @HiveField(10)
-  double? get latTo;
-  @override
-  @HiveField(11)
   double? get qty;
 
   /// Create a copy of LocationModel

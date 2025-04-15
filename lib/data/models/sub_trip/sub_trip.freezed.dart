@@ -43,9 +43,9 @@ mixin _$SubTripModel {
   @HiveField(10)
   String? get toDate => throw _privateConstructorUsedError;
   @HiveField(11)
-  List<LocationModel> get fromLocations => throw _privateConstructorUsedError;
+  List<LocationModel>? get fromLocations => throw _privateConstructorUsedError;
   @HiveField(12)
-  List<LocationModel> get toLocations => throw _privateConstructorUsedError;
+  List<LocationModel>? get toLocations => throw _privateConstructorUsedError;
 
   /// Serializes this SubTripModel to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
@@ -75,8 +75,8 @@ abstract class $SubTripModelCopyWith<$Res> {
       @HiveField(8) String? toAddress,
       @HiveField(9) String? fromDate,
       @HiveField(10) String? toDate,
-      @HiveField(11) List<LocationModel> fromLocations,
-      @HiveField(12) List<LocationModel> toLocations});
+      @HiveField(11) List<LocationModel>? fromLocations,
+      @HiveField(12) List<LocationModel>? toLocations});
 }
 
 /// @nodoc
@@ -105,8 +105,8 @@ class _$SubTripModelCopyWithImpl<$Res, $Val extends SubTripModel>
     Object? toAddress = freezed,
     Object? fromDate = freezed,
     Object? toDate = freezed,
-    Object? fromLocations = null,
-    Object? toLocations = null,
+    Object? fromLocations = freezed,
+    Object? toLocations = freezed,
   }) {
     return _then(_value.copyWith(
       truckNumber: freezed == truckNumber
@@ -153,14 +153,14 @@ class _$SubTripModelCopyWithImpl<$Res, $Val extends SubTripModel>
           ? _value.toDate
           : toDate // ignore: cast_nullable_to_non_nullable
               as String?,
-      fromLocations: null == fromLocations
+      fromLocations: freezed == fromLocations
           ? _value.fromLocations
           : fromLocations // ignore: cast_nullable_to_non_nullable
-              as List<LocationModel>,
-      toLocations: null == toLocations
+              as List<LocationModel>?,
+      toLocations: freezed == toLocations
           ? _value.toLocations
           : toLocations // ignore: cast_nullable_to_non_nullable
-              as List<LocationModel>,
+              as List<LocationModel>?,
     ) as $Val);
   }
 }
@@ -185,8 +185,8 @@ abstract class _$$SubTripModelImplCopyWith<$Res>
       @HiveField(8) String? toAddress,
       @HiveField(9) String? fromDate,
       @HiveField(10) String? toDate,
-      @HiveField(11) List<LocationModel> fromLocations,
-      @HiveField(12) List<LocationModel> toLocations});
+      @HiveField(11) List<LocationModel>? fromLocations,
+      @HiveField(12) List<LocationModel>? toLocations});
 }
 
 /// @nodoc
@@ -213,8 +213,8 @@ class __$$SubTripModelImplCopyWithImpl<$Res>
     Object? toAddress = freezed,
     Object? fromDate = freezed,
     Object? toDate = freezed,
-    Object? fromLocations = null,
-    Object? toLocations = null,
+    Object? fromLocations = freezed,
+    Object? toLocations = freezed,
   }) {
     return _then(_$SubTripModelImpl(
       truckNumber: freezed == truckNumber
@@ -261,14 +261,14 @@ class __$$SubTripModelImplCopyWithImpl<$Res>
           ? _value.toDate
           : toDate // ignore: cast_nullable_to_non_nullable
               as String?,
-      fromLocations: null == fromLocations
+      fromLocations: freezed == fromLocations
           ? _value._fromLocations
           : fromLocations // ignore: cast_nullable_to_non_nullable
-              as List<LocationModel>,
-      toLocations: null == toLocations
+              as List<LocationModel>?,
+      toLocations: freezed == toLocations
           ? _value._toLocations
           : toLocations // ignore: cast_nullable_to_non_nullable
-              as List<LocationModel>,
+              as List<LocationModel>?,
     ));
   }
 }
@@ -288,8 +288,8 @@ class _$SubTripModelImpl implements _SubTripModel {
       @HiveField(8) required this.toAddress,
       @HiveField(9) required this.fromDate,
       @HiveField(10) required this.toDate,
-      @HiveField(11) required final List<LocationModel> fromLocations,
-      @HiveField(12) required final List<LocationModel> toLocations})
+      @HiveField(11) required final List<LocationModel>? fromLocations,
+      @HiveField(12) required final List<LocationModel>? toLocations})
       : _fromLocations = fromLocations,
         _toLocations = toLocations;
 
@@ -329,22 +329,26 @@ class _$SubTripModelImpl implements _SubTripModel {
   @override
   @HiveField(10)
   final String? toDate;
-  final List<LocationModel> _fromLocations;
+  final List<LocationModel>? _fromLocations;
   @override
   @HiveField(11)
-  List<LocationModel> get fromLocations {
+  List<LocationModel>? get fromLocations {
+    final value = _fromLocations;
+    if (value == null) return null;
     if (_fromLocations is EqualUnmodifiableListView) return _fromLocations;
     // ignore: implicit_dynamic_type
-    return EqualUnmodifiableListView(_fromLocations);
+    return EqualUnmodifiableListView(value);
   }
 
-  final List<LocationModel> _toLocations;
+  final List<LocationModel>? _toLocations;
   @override
   @HiveField(12)
-  List<LocationModel> get toLocations {
+  List<LocationModel>? get toLocations {
+    final value = _toLocations;
+    if (value == null) return null;
     if (_toLocations is EqualUnmodifiableListView) return _toLocations;
     // ignore: implicit_dynamic_type
-    return EqualUnmodifiableListView(_toLocations);
+    return EqualUnmodifiableListView(value);
   }
 
   @override
@@ -427,8 +431,8 @@ abstract class _SubTripModel implements SubTripModel {
           @HiveField(8) required final String? toAddress,
           @HiveField(9) required final String? fromDate,
           @HiveField(10) required final String? toDate,
-          @HiveField(11) required final List<LocationModel> fromLocations,
-          @HiveField(12) required final List<LocationModel> toLocations}) =
+          @HiveField(11) required final List<LocationModel>? fromLocations,
+          @HiveField(12) required final List<LocationModel>? toLocations}) =
       _$SubTripModelImpl;
 
   factory _SubTripModel.fromJson(Map<String, dynamic> json) =
@@ -469,10 +473,10 @@ abstract class _SubTripModel implements SubTripModel {
   String? get toDate;
   @override
   @HiveField(11)
-  List<LocationModel> get fromLocations;
+  List<LocationModel>? get fromLocations;
   @override
   @HiveField(12)
-  List<LocationModel> get toLocations;
+  List<LocationModel>? get toLocations;
 
   /// Create a copy of SubTripModel
   /// with the given fields replaced by the non-null parameter values.

@@ -11,3 +11,24 @@ class GetTripsFail extends HomeStates{
 
   GetTripsFail(this.message);
 }
+
+class GetSubTripDetailsLoading extends HomeStates{}
+
+class GetSubTripDetailsSuccess extends HomeStates{}
+
+class GetSubTripDetailsFail extends HomeStates{
+  final String? message;
+
+  GetSubTripDetailsFail(this.message);
+}
+
+
+class GetHealthQuestionsLoading extends HomeStates{}
+
+class  GetHealthQuestionsSuccess extends HomeStates{}
+
+class  GetHealthQuestionsFail extends HomeStates{
+  final String? message;
+
+  GetHealthQuestionsFail(this.message);
+}

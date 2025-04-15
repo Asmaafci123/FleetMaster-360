@@ -14,8 +14,9 @@ class AppEndpoints {
   static const String getTermsAndConditions= '$baseUrl/LoginAPI/GetTermsOfConditions';
   static const String acceptTermsAndConditions= '$baseUrl/LoginAPI/AcceptConditions';
   static const String installTruck= '$baseUrl/TruckAPI/assignTruck';
-  static const String getTrips= '$baseUrl/LoginAPI/GetTermsOfConditions';
+  static const String getTrips= '$baseUrl/DriverAPI/activeTripsSummary';
   static const String getUserInfo= '$baseUrl/LoginAPI/adminInfo';
+  static const String getSubTripDetails= '$baseUrl/DriverAPI/activetripDetails';
   static const String tripStarting = '$baseUrl/TripAPI/TripStarting';
   static const String sendTripUpdate = '$baseUrl/TripAPI/SendTripUpdate';
   static const String sendOfflineTripAllSteps = '$baseUrl/TripAPI/SendOfflineTripAllSteps';

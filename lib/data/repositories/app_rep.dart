@@ -8,6 +8,8 @@ import '../data_sources/local_data_source.dart';
 import '../data_sources/remote_data_source.dart';
 import '../data_sources/secure_storage.dart';
 import '../models/responses/get_all_risks/get_all_risks_response.dart';
+import '../models/responses/get_health_questions_response/get_health_question_response.dart';
+import '../models/responses/get_sub_trip_details_response/get_sub_trip_details_response.dart';
 import '../models/responses/get_trcuk_list/get_truck_collection_response.dart';
 import '../models/responses/get_trips_response/get_trips_response.dart';
 import '../models/responses/truck_installation_response/truck_installation_response.dart';
@@ -47,6 +49,23 @@ abstract class AppRepository {
     required String driverNumber,
     required int languageId,
     required String truckId,
+    String? token,
+  });
+
+  Future<Either<Failure,GetSubTripDetailsResponseModel>>getSubTripDetails({
+    required String userNumber,
+    required int languageId,
+    required String truckId,
+    required int tripId,
+    String? token,
+  });
+
+
+  Future<Either<Failure,GetHealthQuestionResponseModel>>getHealthQuestions({
+    required int userNumber,
+    required int languageId,
+    required String truckId,
+    required int tripId,
     String? token,
   });
 }
@@ -156,7 +175,7 @@ class AppRepositoryImpl extends AppRepository {
           truckPhoneNumber: truckPhoneNumber,
           deviceId: deviceId);
       secureStorage.writeSecureData(
-          'installed truck', jsonEncode(result.toJson()));
+          'installed truck', jsonEncode(result.data.toJson()));
       return Right(result);
     } on ServerException catch (e) {
       return Left(ServerFailure(e.message));
@@ -177,6 +196,48 @@ class AppRepositoryImpl extends AppRepository {
     try {
       GetTripsResponseModel result = await remoteDataSource.getTrips(
           languageId: languageId, token: token,driverNumber: driverNumber,truckId: truckId);
+      return Right(result);
+    } on ServerException catch (e) {
+      return Left(ServerFailure(e.message));
+    }
+  }
+
+  @override
+  Future<Either<Failure,GetSubTripDetailsResponseModel>>getSubTripDetails({
+    required String userNumber,
+    required int languageId,
+    required String truckId,
+    required int tripId,
+    String? token,
+  })async
+  {
+    if (await networkInfo.isConnected == false) {
+      return const Left(DeviceConnectivityFailure());
+    }
+    try {
+      GetSubTripDetailsResponseModel result = await remoteDataSource.getSubTripDetails(
+          languageId: languageId, token: token,truckId: truckId,userNumber: userNumber,tripId: tripId);
+      return Right(result);
+    } on ServerException catch (e) {
+      return Left(ServerFailure(e.message));
+    }
+  }
+
+  @override
+  Future<Either<Failure,GetHealthQuestionResponseModel>>getHealthQuestions({
+    required int userNumber,
+    required int languageId,
+    required String truckId,
+    required int tripId,
+    String? token,
+  })async
+  {
+    if (await networkInfo.isConnected == false) {
+      return const Left(DeviceConnectivityFailure());
+    }
+    try {
+      GetHealthQuestionResponseModel result = await remoteDataSource.getHealthQuestions(
+          languageId: languageId, token: token,truckId: truckId,userNumber: userNumber,tripId: tripId);
       return Right(result);
     } on ServerException catch (e) {
       return Left(ServerFailure(e.message));

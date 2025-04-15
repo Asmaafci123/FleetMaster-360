@@ -30,7 +30,7 @@ class DBHelper {
             'country TEXT,'
             'company TEXT,'
             'supportNo TEXT,'
-            'destination TEXT,'
+            'location_model TEXT,'
             'shipmentId TEXT)');
 
     await  db.execute(

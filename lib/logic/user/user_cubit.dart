@@ -23,17 +23,23 @@ class UserCubit extends Cubit<UserStates> {
   }
 
   String errorMessage = '';
-  String? deviceId;
+  String? deviceId="";
   Future<void> loginUser(bool isAdmin) async {
     emit(LoginUserLoading());
     final info = await deviceInfoService.getDeviceInfo();
+    StringBuffer deviceIdBuffer = StringBuffer();
+
+    info.forEach((key, value) {
+      deviceIdBuffer.writeln('$key: $value');
+    });
+     deviceId = deviceIdBuffer.toString();
     final result = await userRepository.loginUser(
         userNumber: int.parse(serialNumberController.text
             .split(" ")
             .join("")),
         isAdmin: isAdmin,//delete spaces in serial number
         password: passwordController.text.split(" ").join(""),
-        deviceId: info['deviceId'],
+        deviceId:deviceId,
         languageId: AppConstants.languageId??2); //delete spaces in password
     result.fold((failure) {
       errorMessage = failure.message;
@@ -58,6 +64,7 @@ class UserCubit extends Cubit<UserStates> {
       emit(GetUserInfoFail(failure.message));
     }, (getUserInfoResponse) {
       AppConstants.userModel=getUserInfoResponse.data;
+      print('userModel : ${AppConstants.userModel}');
       emit(GetUserInfoSuccess());
     });
   }

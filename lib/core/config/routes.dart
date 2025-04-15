@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../presentation/screens/driver_shipments/driver_shipments.dart';
 import '../../presentation/screens/home/home_screen.dart';
-import '../../presentation/screens/home/home_screen.dart';
 import '../../presentation/screens/loading/loading_screen.dart';
 import '../../presentation/screens/maintenance/maintenance_screen.dart';
 import '../../presentation/screens/notification/notification_screen.dart';
@@ -15,7 +14,6 @@ import '../../presentation/screens/take5/dangers_screen.dart';
 import '../../presentation/screens/take5/take5_step1.dart';
 import '../../presentation/screens/take5/take5_step2.dart';
 import '../../presentation/screens/terms_and_conditions/terms_and_conditions_screen.dart';
-import '../../presentation/screens/time_line.dart';
 import '../../presentation/screens/truck_login/truck_login_screen.dart';
 import '../../presentation/screens/unloading/unloading_screen.dart';
 import '../../presentation/screens/user_login/user_login_screen.dart';
@@ -47,10 +45,6 @@ class AppRoutes {
       case PreCheckToolsScreen.routeName:
         return _materialRoute(PreCheckToolsScreen(), PreCheckToolsScreen.routeName);
 
-      case TripTimelineScreen.routeName:
-        return _materialRoute(TripTimelineScreen(),TripTimelineScreen.routeName);
-
-
       case Take5Step1Screen.routeName:
         return _materialRoute(Take5Step1Screen(),Take5Step1Screen.routeName);
 
@@ -64,7 +58,7 @@ class AppRoutes {
         return _materialRoute(TripsScreen(),TripsScreen.routeName);
 
       case TripDetailsPage.routeName:
-        return _materialRoute(TripDetailsPage(),TripDetailsPage.routeName);
+        return _materialRoute(TripDetailsPage(tripId:settings.arguments as int,),TripDetailsPage.routeName);
 
       case WeightDetailsPage.routeName:
         return _materialRoute(WeightDetailsPage(),WeightDetailsPage.routeName);

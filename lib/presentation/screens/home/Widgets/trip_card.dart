@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:fms/data/models/sub_trip/sub_trip.dart';
 import 'package:fms/presentation/screens/selected_sub_trip/sub_trip_details_screen.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
 import '../../../../core/thems/app_colors.dart';
 class TripCard extends StatelessWidget {
-   TripCard({super.key});
+  final  SubTripModel subTrip;
+   const TripCard({super.key,required this.subTrip});
   Icon getTripStatusIcon(String status) {
     switch (status) {
       case "جاري النقل":
@@ -25,16 +27,12 @@ class TripCard extends StatelessWidget {
 
   Color getTripStatusColor(String status) {
     switch (status) {
-      case "جاري النقل":
+      case "لم يتم البدء بعد":
         return Colors.blue.shade300;
-      case "تم الوصول":
+      case "جاى النقل":
         return Colors.green.shade300;
       case "تم التسليم":
         return Colors.teal.shade400;
-      case "جارٍ التنفيذ":
-        return Colors.orange.shade300;
-      case "يوجد تأخير":
-        return Colors.red.shade400;
       default:
         return Colors.grey.shade400; // لون افتراضي للحالات غير المحددة
     }
@@ -103,7 +101,7 @@ class TripCard extends StatelessWidget {
                           width: 2.w,
                         ),
                         Text(
-                          "اسمنت",
+                          subTrip.material??"",
                           style: TextStyle(
                               fontSize: 12.sp,
                               fontWeight: FontWeight.w700,
@@ -130,7 +128,7 @@ class TripCard extends StatelessWidget {
                           width: 2.w,
                         ),
                         Text(
-                          "100 طن",
+                          "${ subTrip.quantity.toString()??""} طن",
                           style: TextStyle(
                               fontSize: 12.sp,
                               fontWeight: FontWeight.w700,
@@ -144,7 +142,7 @@ class TripCard extends StatelessWidget {
                 Spacer(),
                 Container(
                   decoration: BoxDecoration(
-                    color: getTripStatusColor("يوجد تأخير"),// خلفية بلون مميز
+                    color: getTripStatusColor(subTrip.status.toString()??""),// خلفية بلون مميز
                     borderRadius: BorderRadius.circular(12.r),
                     boxShadow: [  // إضافة ظل لتمييزه
                       BoxShadow(
@@ -158,10 +156,10 @@ class TripCard extends StatelessWidget {
                     padding: EdgeInsets.symmetric(vertical: 5.h, horizontal: 8.w),
                     child: Row(
                       children: [
-                        getTripStatusIcon("تم الوصول"),
+                        getTripStatusIcon(subTrip.status.toString()??""),
                         SizedBox(width: 5.w),
                         Text(
-                          "يوجد تأخير",
+                          subTrip.status.toString()??"",
                           style: TextStyle(
                             fontSize: 14.sp, // حجم خط أكبر
                             fontWeight: FontWeight.bold, // خط عريض
@@ -183,7 +181,7 @@ class TripCard extends StatelessWidget {
                   child: Column(
                     children: [
                       Text(
-                        "2/10/2025",
+                        subTrip.fromDate.toString()??"",
                         style: TextStyle(
                             fontSize: 12.sp,
                             fontWeight: FontWeight.w700,
@@ -193,7 +191,7 @@ class TripCard extends StatelessWidget {
                         textAlign: TextAlign.center,
                       ),
                       Text(
-                        "مصنع اسمنت اسيوط",
+                        subTrip.fromAddress.toString()??"",
                         style: TextStyle(
                             fontSize: 14.sp,
                             fontWeight: FontWeight.w700,
@@ -243,7 +241,7 @@ class TripCard extends StatelessWidget {
                   child: Column(
                     children: [
                       Text(
-                        "2/10/2025",
+                        subTrip.toDate.toString()??"",
                         style: TextStyle(
                             fontSize: 12.sp,
                             fontWeight: FontWeight.w700,
@@ -253,7 +251,7 @@ class TripCard extends StatelessWidget {
                         textAlign: TextAlign.center,
                       ),
                       Text(
-                        "مصنع اسمنت اسيوط",
+                        subTrip.toAddress.toString()??"",
                         style: TextStyle(
                             fontSize: 14.sp,
                             fontWeight: FontWeight.w700,
@@ -269,8 +267,8 @@ class TripCard extends StatelessWidget {
             ),
             SizedBox(height: 20.h),
             ElevatedButton(
-              onPressed: () {
-              Navigator.pushNamed(context, TripDetailsPage.routeName);
+              onPressed: subTrip.start!=1?null: () {
+              Navigator.pushNamed(context, TripDetailsPage.routeName,arguments: int.parse(subTrip.tripId??""));
               },
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.mainColor,
@@ -281,7 +279,7 @@ class TripCard extends StatelessWidget {
               ),
               child: Center(
                 child:Text(
-                  "ابدأ الرحلة",
+                  subTrip.start==0?"قيد الانتظار":subTrip.start==1?"ابدأ الرحلة":"الرحلة مكتملة",
                   style: TextStyle(
                     fontSize: 18.sp,
                     fontWeight: FontWeight.w400,

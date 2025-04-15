@@ -1,103 +1,181 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:fms/core/thems/app_colors.dart';
+import 'package:fms/logic/home/home_states.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
+import '../../../core/constants/app_constants.dart';
+import '../../../core/constants/app_strings.dart';
+import '../../../data/models/trip_model/trip_model.dart';
+import '../../../injection_container.dart';
+import '../../../logic/home/home_cubit.dart';
+import '../../../utilis/dialogs/message_dialog.dart';
 import '../../widgets/custom_drawer.dart';
 import 'Widgets/trip_card.dart';
 
 class TripsScreen extends StatelessWidget {
   static const routeName = 'TripsScreen';
-  final List<TripStep> steps = [
-    TripStep("القاهرة ← الإسكندرية", "10:00 AM - 2:00 PM", [
-      StepDetail("نقطة البداية", "10:00 AM"),
-      StepDetail("التوقف في طنطا", "11:30 AM"),
-      StepDetail("الوصول إلى الإسكندرية", "2:00 PM"),
-    ]),
-    TripStep("الإسكندرية ← بورسعيد", "3:00 PM - 6:00 PM", [
-      StepDetail("المغادرة من الإسكندرية", "3:00 PM"),
-      StepDetail("محطة استراحة", "4:30 PM"),
-      StepDetail("الوصول إلى بورسعيد", "6:00 PM"),
-    ]),
-  ];
-
-  TripsScreen({super.key});
+  const TripsScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.white,
-      drawer:const CustomDrawer(),
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        centerTitle: true,
-        title: Image(
-          image: AssetImage(
-            "assets/logo/app_bar_logo.png",
-          ),
-          height: 110.h,
-          width: 160.w,
-          fit: BoxFit.fill,
-        ),
-        actions: [
-          IconButton(
-            iconSize: 32.sp,
-            padding: EdgeInsets.all(12.sp),
-            icon: Icon(Icons.notifications_none_sharp,
-                color: AppColors.mainColor),
-            onPressed: () {
-              // فتح الإعدادات
-            },
-          ),
-        ],
-        leading: Builder(
-          builder: (context) {
-            return IconButton(
-              iconSize: 28.sp,
-              padding: EdgeInsets.symmetric(vertical: 10.h, horizontal: 2.w),
-              icon: Icon(Icons.menu),
-              onPressed: () {
-                Scaffold.of(context).openDrawer();
-              },
-            );
-          }
-        ),
-      ),
-      body: Padding(
-        padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 10.h),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              "مرحبًا، احمد محمود 👋",
-              style: TextStyle(
-                  fontSize: 24.sp,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.mainColor,
-                  fontFamily: "Almarai"),
-            ),
-            SizedBox(height: 10.h),
-            Expanded(
-              child: ListView.separated(
-                separatorBuilder: (context, index) => SizedBox(
-                  height: 5.h,
+    return BlocProvider(
+      create: (context) => sl<HomeCubit>()..getTrips(),
+      child: BlocConsumer<HomeCubit, HomeStates>(
+        listener: (context, state) {
+          if(state is GetTripsFail)
+            {
+              if (state.message == AppStrings.sessionHasBeenExpired.tr()) {
+                showMessageDialog(
+                    context: context,
+                    isSucceeded: false,
+                    message: state.message,
+                    onPressedOk: () {
+                      // logOut(context);
+                    });
+              } else {
+                showMessageDialog(
+                  context: context,
+                  isSucceeded: false,
+                  message: state.message,
+                  //onPressedOk: () => Navigator.pop(context),
+                );
+              }
+            }
+        },
+        builder: (context, state) {
+          var _cubit = HomeCubit.get(context);
+          return Scaffold(
+            backgroundColor: Colors.white,
+            drawer: CustomDrawer(),
+            appBar: AppBar(
+              backgroundColor: Colors.white,
+              centerTitle: true,
+              title: Image(
+                image: AssetImage(
+                  "assets/logo/app_bar_logo.png",
                 ),
-                //   padding: EdgeInsets.symmetric(vertical: 10.h,horizontal: 16.h),
-                itemCount: steps.length,
-                itemBuilder: (context, index) {
-                  return NewTripCard(trip: steps[index]);
-                },
+                height: 110.h,
+                width: 160.w,
+                fit: BoxFit.fill,
               ),
+              actions: [
+                IconButton(
+                  iconSize: 32.sp,
+                  padding: EdgeInsets.all(12.sp),
+                  icon: Icon(Icons.notifications_none_sharp,
+                      color: AppColors.mainColor),
+                  onPressed: () {
+                    // فتح الإعدادات
+                  },
+                ),
+              ],
+              leading: Builder(builder: (context) {
+                return IconButton(
+                  iconSize: 28.sp,
+                  padding:
+                      EdgeInsets.symmetric(vertical: 10.h, horizontal: 2.w),
+                  icon: Icon(Icons.menu),
+                  onPressed: () {
+                    Scaffold.of(context).openDrawer();
+                  },
+                );
+              }),
             ),
-          ],
-        ),
+            body: state is GetTripsLoading
+                ? Scaffold(
+                    backgroundColor: Color(0xFFF9F9F9),
+                    body: Center(
+                      child: CircularProgressIndicator(
+                        color: AppColors.mainColor,
+                      ),
+                    ),
+                  )
+                : Padding(
+                    padding:
+                        EdgeInsets.symmetric(horizontal: 16.w, vertical: 10.h),
+                    child: SizedBox.expand(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            "مرحبًا، ${AppConstants.userModel?.userName ?? ""} 👋",
+                            style: TextStyle(
+                                fontSize: 24.sp,
+                                fontWeight: FontWeight.bold,
+                                color: AppColors.mainColor,
+                                fontFamily: "Almarai"),
+                          ),
+                          SizedBox(height: 10.h),
+                          // _cubit.currentTrips.isNotEmpty
+                          //     ? Expanded(
+                          //         child: ListView.separated(
+                          //           separatorBuilder: (context, index) =>
+                          //               SizedBox(
+                          //             height: 5.h,
+                          //           ),
+                          //           //   padding: EdgeInsets.symmetric(vertical: 10.h,horizontal: 16.h),
+                          //           itemCount: _cubit.currentTrips.length,
+                          //           itemBuilder: (context, index) {
+                          //             return NewTripCard(
+                          //                 trip: _cubit.currentTrips[index]);
+                          //           },
+                          //         ),
+                          //       )
+                          //     :
+                          Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.center,
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Icon(
+                                        FontAwesomeIcons.truckFast,
+                                        color: AppColors.greyColor,
+                                        size: 50.sp,
+                                      ),
+                                      SizedBox(
+                                        height: 20.h,
+                                      ),
+                                      Text(
+                                        "لا يوجد رحلات حاليا",
+                                        style: TextStyle(
+                                            color: Colors.black,
+                                            fontSize: 30.sp,
+                                            fontWeight: FontWeight.w600,
+                                            fontFamily: "Almarai"),
+                                      ),
+                                      SizedBox(
+                                        height: 20.h,
+                                      ),
+                                      Text(
+                                        "انتظر حتى تعيين رحلة جديدة",
+                                        style: TextStyle(
+                                            color: AppColors.greyColor,
+                                            fontSize: 30.sp,
+                                            fontWeight: FontWeight.w600,
+                                            fontFamily: "Almarai"),
+                                      ),
+                                      SizedBox(
+                                        height: 30.h,
+                                      ),
+                                    ],
+                                  ),
+                                )
+                        ],
+                      ),
+                    ),
+                  ),
+          );
+        },
       ),
     );
   }
 }
 
 class NewTripCard extends StatelessWidget {
-  final TripStep trip;
+  final TripModel trip;
   const NewTripCard({super.key, required this.trip});
   @override
   Widget build(BuildContext context) {
@@ -114,12 +192,13 @@ class NewTripCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                Icon(Icons.confirmation_num, color:AppColors.greyColor, size: 22.sp),
+                Icon(Icons.confirmation_num,
+                    color: AppColors.greyColor, size: 22.sp),
                 SizedBox(
                   width: 10.w,
                 ),
                 Text(
-                  "رقم الرحلة:12345",
+                  "رقم الرحلة:${trip.tripId}",
                   style: TextStyle(
                       fontSize: 18.sp,
                       fontWeight: FontWeight.bold,
@@ -129,20 +208,20 @@ class NewTripCard extends StatelessWidget {
               ],
             ),
             SizedBox(
-             height: 5.h,
+              height: 5.h,
             ),
             Row(
               children: [
                 Icon(
                   FontAwesomeIcons.truckFast,
-                  color:AppColors.greyColor,
+                  color: AppColors.greyColor,
                   size: 20.sp,
                 ),
                 SizedBox(
                   width: 10.w,
                 ),
                 Text(
-                  "رقم الشاحنة : 123ع س د ",
+                  "رقم الشاحنة : ${trip.truckNumber}",
                   style: TextStyle(
                       fontSize: 18.sp,
                       fontWeight: FontWeight.bold,
@@ -162,8 +241,8 @@ class NewTripCard extends StatelessWidget {
               height: 10.h,
             ),
             Column(
-              children: trip.steps
-                  .map((step) => Row(
+              children: trip.subTrips!
+                  .map((subTrip) => Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Column(
@@ -179,29 +258,18 @@ class NewTripCard extends StatelessWidget {
                               ),
                             ],
                           ),
-                          SizedBox(width: 300.w, child: TripCard()),
+                          SizedBox(
+                              width: 300.w,
+                              child: TripCard(
+                                subTrip: subTrip,
+                              )),
                         ],
                       ))
                   .toList(),
-            ),
+            )
           ],
         ),
       ),
     );
   }
-}
-
-class TripStep {
-  final String title;
-  final String time;
-  final List<StepDetail> steps;
-
-  TripStep(this.title, this.time, this.steps);
-}
-
-class StepDetail {
-  final String name;
-  final String time;
-
-  StepDetail(this.name, this.time);
 }

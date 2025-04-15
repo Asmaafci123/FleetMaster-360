@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:geolocator/geolocator.dart';
+import 'package:permission_handler/permission_handler.dart';
 
 class LocationService {
   Future<void> checkPermission() async {
@@ -11,10 +12,23 @@ class LocationService {
       return Future.error('Location services are disabled.');
     }
     permission = await Geolocator.checkPermission();
+
     if (permission == LocationPermission.denied) {
       permission = await Geolocator.requestPermission();
       if (permission == LocationPermission.denied) {
         return Future.error('Location permissions are denied');
+      }
+    }
+    if (permission == LocationPermission.deniedForever) {
+      await openAppSettings(); // يفتح إعدادات التطبيق
+      return Future.error('❌ Location permission permanently denied.');
+    }
+
+    if (permission == LocationPermission.whileInUse) {
+      final bgPermission = await Permission.locationAlways.request();
+      if (bgPermission.isDenied || bgPermission.isPermanentlyDenied) {
+        await openAppSettings();
+        return Future.error('🔒 Background location permission denied.');
       }
     }
   }

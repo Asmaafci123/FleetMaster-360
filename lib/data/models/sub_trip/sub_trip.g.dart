@@ -19,11 +19,11 @@ _$SubTripModelImpl _$$SubTripModelImplFromJson(Map<String, dynamic> json) =>
       toAddress: json['toAddress'] as String?,
       fromDate: json['fromDate'] as String?,
       toDate: json['toDate'] as String?,
-      fromLocations: (json['fromLocations'] as List<dynamic>)
-          .map((e) => LocationModel.fromJson(e as Map<String, dynamic>))
+      fromLocations: (json['fromLocations'] as List<dynamic>?)
+          ?.map((e) => LocationModel.fromJson(e as Map<String, dynamic>))
           .toList(),
-      toLocations: (json['toLocations'] as List<dynamic>)
-          .map((e) => LocationModel.fromJson(e as Map<String, dynamic>))
+      toLocations: (json['toLocations'] as List<dynamic>?)
+          ?.map((e) => LocationModel.fromJson(e as Map<String, dynamic>))
           .toList(),
     );
 

@@ -8,17 +8,20 @@ import 'data/repositories/app_rep.dart';
 import 'data/repositories/user_repo.dart';
 import 'data/services/device_info_service/device_info_service.dart';
 import 'data/services/network/network.dart';
+import 'logic/home/home_cubit.dart';
 import 'logic/on_road/on_road_cubit.dart';
 import 'logic/take5/take5_cubit.dart';
 import 'logic/terms_and_conditions/terms_and_conditions_cubit.dart';
 import 'logic/truck_installations/truck_cubit.dart';
 import 'logic/user/user_cubit.dart';
 final sl = GetIt.instance;
+
 Future<void> init() async {
   sl.registerFactory(() => UserCubit(userRepository: sl(),deviceInfoService: sl()));
   sl.registerFactory(() => OnRoadCubit(appRepository: sl()));
   sl.registerFactory(() => Take5Cubit(appRepository: sl()));
   sl.registerFactory(() => TruckCubit(appRepository: sl()));
+  sl.registerFactory(() => HomeCubit(appRepository: sl()));
   sl.registerFactory(() => TermsAndConditionsCubit(appRepository: sl()));
   sl.registerLazySingleton<UserRepository>(() => UserRepositoryImpl(
       remoteDataSource: sl(),networkInfo:sl(),secureStorage: sl()));
