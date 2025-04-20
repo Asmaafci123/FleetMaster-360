@@ -9,11 +9,10 @@ part 'health_question_data_model.g.dart';
 
 @HiveType(typeId: 40)
 @freezed
-class HealthQuestionDataModel with _$HealthQuestionDataModel{
-  factory HealthQuestionDataModel({
-    @HiveField(0) required final String? screen ,
-    @HiveField(1)
+class QuestionDataModel with _$QuestionDataModel{
+  factory QuestionDataModel({
+    @HiveField(0)
     required final List<PreCheckQuestionModel>preCheckQuestions,
-  }) = _HealthQuestionDataModel;
-  factory  HealthQuestionDataModel.fromJson(Map<String, dynamic> json) => _$HealthQuestionDataModelFromJson(json);
+  }) = _QuestionDataModel;
+  factory  QuestionDataModel.fromJson(Map<String, dynamic> json) => _$QuestionDataModelFromJson(json);
 }

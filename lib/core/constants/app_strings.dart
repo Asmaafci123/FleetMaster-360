@@ -33,4 +33,5 @@ class AppStrings {
   static const String sessionHasBeenExpired="Something went wrong!";
   static const String continueT="Continue";
   static const String iAgree="I agree to these terms and conditions";
+  static const String pendingStatus="Pending";
 }

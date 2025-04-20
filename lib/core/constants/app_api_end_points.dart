@@ -17,6 +17,9 @@ class AppEndpoints {
   static const String getTrips= '$baseUrl/DriverAPI/activeTripsSummary';
   static const String getUserInfo= '$baseUrl/LoginAPI/adminInfo';
   static const String getSubTripDetails= '$baseUrl/DriverAPI/activetripDetails';
+  static const String getTools= '$baseUrl/TripAPI/toolsPreCheck';
+  static const String getPreCheckQuestions= '$baseUrl/TripAPI/getPreCheck';
+  static const String postToolsResult= '$baseUrl/TripAPI/postPreCheckAnswers';
   static const String tripStarting = '$baseUrl/TripAPI/TripStarting';
   static const String sendTripUpdate = '$baseUrl/TripAPI/SendTripUpdate';
   static const String sendOfflineTripAllSteps = '$baseUrl/TripAPI/SendOfflineTripAllSteps';

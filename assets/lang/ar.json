@@ -43,7 +43,6 @@
   "Logout": "تسجيل خروج",
   "Done": "تم",
   "Search Results": "نتائج البحث",
-  "Pending": "معلق",
   "Rejected": "مرفوض",
   "Succeeded": "تم بنجاح",
   "Failed": "خطأ",
@@ -86,5 +85,6 @@
   "Forget Password?": "هل نسيت كلمة المرور؟",
   "session has been expired!": "يرجى تسجيل الدخول مرة أخرى!",
   "Continue": "استمرار",
-  "I agree to these terms and conditions": "أوافق على هذه الشروط والأحكام"
+  "I agree to these terms and conditions": "أوافق على هذه الشروط والأحكام",
+  "Pending": "قيد الانتظار"
 }

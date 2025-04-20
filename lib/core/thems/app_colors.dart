@@ -12,6 +12,9 @@ class AppColors {
   static const Color redColor = Color(0xFFE9132F);
   static const Color yellowColor = Color(0xFFFFA115);
   static const Color greenColor = Color(0xff00ed51);
+  static const Color whiteColor = Color(0x0fffffff);
+  static const Color lightBlue=  Color(0xFFd3e3fd);
+
 
   static const MaterialColor materialMainColor = MaterialColor(
     _mainColorValue,

@@ -1,9 +1,13 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:fms/core/thems/app_colors.dart';
 import 'package:fms/data/models/precheck_question_model/preCheck_question_model.dart';
 import 'package:fms/data/models/sub_trip/sub_trip.dart';
 import 'package:fms/data/models/trip_model/trip_model.dart';
+import 'package:geolocator/geolocator.dart';
 import '../../core/constants/app_constants.dart';
 import '../../data/repositories/app_rep.dart';
+import '../../data/services/location/location.dart';
 import 'home_states.dart';
 
 class HomeCubit extends Cubit<HomeStates> {
@@ -12,51 +16,232 @@ class HomeCubit extends Cubit<HomeStates> {
 
   HomeCubit({required this.appRepository}) : super(InitialHomeState());
 
-  List<TripModel> currentTrips=[];
+  List<TripModel> currentTrips = [];
   Future<void> getTrips() async {
     emit(GetTripsLoading());
-    final result = await  appRepository.getTrips(
-        driverNumber: AppConstants.userNumber.toString() ,
-        truckId:  AppConstants.installedTruck?.truckId.toString()??"",
-        languageId: AppConstants.languageId??2);
+    final result = await appRepository.getTrips(
+        driverNumber: AppConstants.userNumber.toString(),
+        truckId: AppConstants.installedTruck?.truckId.toString() ?? "",
+        languageId: AppConstants.languageId ?? 2);
     result.fold((failure) {
       emit(GetTripsFail(failure.message));
     }, (getTripsResponse) {
-      currentTrips=getTripsResponse.data.trips;
-      AppConstants.userModel=getTripsResponse.data.driver;
+      currentTrips = getTripsResponse.data.trips;
+      AppConstants.userModel = getTripsResponse.data.driver;
       emit(GetTripsSuccess());
     });
   }
-SubTripModel? subTripModel;
+
+  SubTripModel? subTripModel;
   Future<void> getSubTripDetails(int tripId) async {
     emit(GetSubTripDetailsLoading());
-    final result = await  appRepository.getSubTripDetails(
-        userNumber: AppConstants.userNumber.toString() ,
-        truckId:  AppConstants.installedTruck?.truckId.toString()??"",
+    final result = await appRepository.getSubTripDetails(
+        userNumber: AppConstants.userNumber.toString(),
+        truckId: AppConstants.installedTruck?.truckId.toString() ?? "",
         tripId: tripId,
-        languageId: AppConstants.languageId??2);
+        languageId: AppConstants.languageId ?? 2);
     result.fold((failure) {
       emit(GetSubTripDetailsFail(failure.message));
     }, (getSubTripDetailsResponse) {
-      subTripModel=getSubTripDetailsResponse.data;
+      subTripModel = getSubTripDetailsResponse.data;
       emit(GetSubTripDetailsSuccess());
     });
   }
 
-  List<PreCheckQuestionModel>healthQuestions=[];
-
-  Future<void> getHealthQuestions(int tripId) async {
-    emit( GetHealthQuestionsLoading());
-    final result = await  appRepository.getHealthQuestions(
-        userNumber: AppConstants.userNumber??0,
-        truckId:  AppConstants.installedTruck?.truckNumber.toString()??"",
+  // List<PreCheckQuestionModel>healthQuestions=[];
+  //
+  // Future<void> getHealthQuestions(int tripId) async {
+  //   emit( GetHealthQuestionsLoading());
+  //   final result = await  appRepository.getHealthQuestions(
+  //       userNumber: AppConstants.userNumber??0,
+  //       truckId:  AppConstants.installedTruck?.truckNumber.toString()??"",
+  //       tripId: tripId,
+  //       languageId: AppConstants.languageId??2);
+  //   result.fold((failure) {
+  //     emit( GetHealthQuestionsFail(failure.message));
+  //   }, (getHealthQuestionsResponse) {
+  //    // healthQuestions=getHealthQuestionsResponse.data.preCheckQuestions;
+  //     emit( GetHealthQuestionsSuccess());
+  //   });
+  // }
+  List<PreCheckQuestionModel> tools = [];
+  List<PreCheckQuestionModel> firstAidKit = [];
+  Future<void> getTools(int tripId) async {
+    emit(GetToolsLoading());
+    final result = await appRepository.getTools(
+        userNumber: AppConstants.userNumber ?? 0,
+        truckId: AppConstants.installedTruck?.truckId.toString() ?? "",
         tripId: tripId,
-        languageId: AppConstants.languageId??2);
+        languageId: AppConstants.languageId ?? 2);
     result.fold((failure) {
-      emit( GetHealthQuestionsFail(failure.message));
-    }, (getHealthQuestionsResponse) {
-      healthQuestions=getHealthQuestionsResponse.data.preCheckQuestions;
-      emit( GetHealthQuestionsSuccess());
+      emit(GetToolsFail(failure.message));
+    }, (getToolsResponse) {
+      for (int i = 0; i < getToolsResponse.data.preCheckQuestions.length; i++) {
+        if (getToolsResponse.data.preCheckQuestions[i].questionCategory ==
+            "أدوات الأمان و العدة") {
+          tools.add(getToolsResponse.data.preCheckQuestions[i]);
+        } else {
+          firstAidKit.add(getToolsResponse.data.preCheckQuestions[i]);
+        }
+      }
+
+      emit(GetToolsSuccess());
+    });
+  }
+
+  Future<void> postToolsResult() async {
+    emit(PostToolsResultLoading());
+    var loc = LocationService();
+    await loc.checkPermission();
+    Position p = await loc.getCurrentLocation();
+    final result = await appRepository.postToolsResult(
+        userNumber: AppConstants.userNumber ?? 0,
+        truckId: AppConstants.installedTruck?.truckId.toString() ?? "",
+        tripId: AppConstants.currentSubTrip?.tripId ?? "",
+        date: DateTime.now(),
+        category: 2,
+        lat: p.latitude,
+        lng: p.longitude,
+        questionIds: [],
+        languageId: AppConstants.languageId ?? 2);
+    result.fold((failure) {
+      emit(PostToolsResultFail(failure.message));
+    }, (postToolsResultResponse) {
+      emit(PostToolsResultSuccess());
+    });
+  }
+
+  List<PreCheckQuestionModel> internalExamination = [];
+  List<PreCheckQuestionModel> externalExamination = [];
+  List<PreCheckQuestionModel> mechanics = [];
+  List answersInternal = [];
+  List answersExternal = [];
+  List answersMechanics = [];
+  int answeredInternalCount = 0;
+  int answeredExternalCount = 0;
+  int answeredMechanicsCount = 0;
+  List<int> falseQuestionsID = [];
+  List<Color> questionInternalColors=[];
+  List<Color> questionExternalColors=[];
+  List<Color> questionMechanicsColors=[];
+  Future<void> getPreCheckQuestions() async {
+    emit(GetPreCheckQuestionsLoading());
+    final result = await appRepository.getPreCheckQuestions(
+        userNumber: AppConstants.userNumber ?? 0,
+        truckId: AppConstants.installedTruck?.truckId.toString() ?? "",
+        tripId: AppConstants.currentSubTrip?.tripId ?? "",
+        languageId: AppConstants.languageId ?? 2);
+    result.fold((failure) {
+      emit(GetPreCheckQuestionsFail(failure.message));
+    }, (getPreCheckQuestionsResponse) {
+      for (int i = 0;
+          i < getPreCheckQuestionsResponse.data.preCheckQuestions.length;
+          i++) {
+        if (getPreCheckQuestionsResponse
+                .data.preCheckQuestions[i].questionCategory ==
+            "فحص خارجى") {
+          externalExamination
+              .add(getPreCheckQuestionsResponse.data.preCheckQuestions[i]);
+          questionExternalColors.add(Colors.black);
+        } else if (getPreCheckQuestionsResponse
+                .data.preCheckQuestions[i].questionCategory ==
+            "فحص داخلى") {
+          internalExamination
+              .add(getPreCheckQuestionsResponse.data.preCheckQuestions[i]);
+          questionInternalColors.add(Colors.black);
+        } else {
+          mechanics.add(getPreCheckQuestionsResponse.data.preCheckQuestions[i]);
+          questionMechanicsColors.add(Colors.black);
+        }
+      }
+      answersExternal = List.filled(externalExamination.length, null);
+      answersInternal = List.filled(internalExamination.length, null);
+      answersMechanics = List.filled(mechanics.length, null);
+      emit(GetPreCheckQuestionsSuccess());
+    });
+  }
+
+  void changeColors(List<int>indexes,int cat)
+  {
+    if (cat == 0) {
+     for(int i=0;i<questionInternalColors.length;i++)
+       {
+         for(int j=0;j<indexes.length;j++)
+           {
+             if(i==j)
+               {
+                 questionInternalColors[i]=AppColors.redColor;
+               }
+           }
+       }
+    } else if (cat == 1) {
+      for(int i=0;i<questionExternalColors.length;i++)
+      {
+        for(int j=0;j<indexes.length;j++)
+        {
+          if(i==j)
+          {
+            questionExternalColors[i]=AppColors.redColor;
+          }
+        }
+      }
+    } else {
+      for(int i=0;i<questionMechanicsColors.length;i++)
+      {
+        for(int j=0;j<indexes.length;j++)
+        {
+          if(i==j)
+          {
+            questionMechanicsColors[i]=AppColors.redColor;
+          }
+        }
+      }
+    }
+    emit(ChangeColorSuccess());
+  }
+
+  void changeAnswerValue(int cat, bool value,int index,int questionId) {
+    if (cat == 0) {
+      answersInternal[index]=value;
+      answeredInternalCount++;
+      questionInternalColors[index]=Colors.black;
+    } else if (cat == 1) {
+      answersExternal[index]=value;
+      answeredExternalCount++;
+      questionExternalColors[index]=Colors.black;
+    } else {
+      answersMechanics[index]=value;
+      answeredMechanicsCount++;
+      questionMechanicsColors[index]=Colors.black;
+    }
+    if(value==false)
+      {
+        falseQuestionsID.add(questionId);
+      }
+    emit(ChangeAnswerValueSuccess());
+  }
+
+
+
+  Future<void> postPreCheckResult() async {
+    emit(PostToolsResultLoading());
+    var loc = LocationService();
+    await loc.checkPermission();
+    Position p = await loc.getCurrentLocation();
+    final result = await appRepository.postPreCheckResult(
+        userNumber: AppConstants.userNumber ?? 0,
+        truckId: AppConstants.installedTruck?.truckId.toString() ?? "",
+        tripId: AppConstants.currentSubTrip?.tripId ?? "",
+        date: DateTime.now(),
+        category: 2,
+        lat: p.latitude,
+        lng: p.longitude,
+        questionIds: falseQuestionsID,
+        languageId: AppConstants.languageId ?? 2);
+    result.fold((failure) {
+      emit(PostToolsResultFail(failure.message));
+    }, (postPreCheckResultResponse) {
+      emit(PostToolsResultSuccess());
     });
   }
 }

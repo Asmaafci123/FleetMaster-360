@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:fms/core/constants/app_constants.dart';
 import 'package:fms/core/thems/app_colors.dart';
+import 'package:fms/data/models/sub_trip/sub_trip.dart';
 import 'package:fms/data/models/truck_model/truck_model.dart';
 import 'package:fms/presentation/screens/home/home_screen.dart';
 import 'package:fms/presentation/widgets/powered_by.dart';
@@ -28,84 +29,84 @@ class _SplashScreenState extends State<SplashScreen> {
 
   String? deviceId;
   @override
-  void initState()
-  {
+  void initState() {
     super.initState();
     _goNext();
   }
+
   _goNext() async {
     await _getTruckData();
     await _getUserData();
-    if(installedTruck==null)
-      {
-        if (user == null) {
-          if (!mounted) return;
-          Navigator.pushReplacement(
-              context,
-              MaterialPageRoute(
-                builder: (context) => UserLoginScreen(isAdmin: true,),
-              ));
-        }
-        else {
-            Navigator.of(context).pushNamedAndRemoveUntil(
-                TruckSelectionScreen.routeName, (Route<dynamic> route) => false);
-          }
+    if (installedTruck == null) {
+      if (user == null) {
+        if (!mounted) return;
+        Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(
+              builder: (context) => UserLoginScreen(
+                isAdmin: true,
+              ),
+            ));
+      } else {
+        Navigator.of(context).pushNamedAndRemoveUntil(
+            TruckSelectionScreen.routeName, (Route<dynamic> route) => false);
       }
-    else
-      {
-        if (user == null) {
-          if (!mounted) return;
-          Navigator.pushReplacement(
-              context,
-              MaterialPageRoute(
-                builder: (context) => UserLoginScreen(isAdmin:false,),
-              ));
-        }
-        else {
-          Navigator.of(context).pushNamedAndRemoveUntil(
-              TripsScreen.routeName, (Route<dynamic> route) => false);
-        }
+    } else {
+      if (user == null) {
+        if (!mounted) return;
+        Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(
+              builder: (context) => UserLoginScreen(
+                isAdmin: false,
+              ),
+            ));
+      } else {
+        Navigator.of(context).pushNamedAndRemoveUntil(
+            TripsScreen.routeName, (Route<dynamic> route) => false);
       }
+    }
   }
 
-
-
-  _getTruckData()async
-  {
+  _getTruckData() async {
     final secureStorage = SecureStorageImpl();
     final truckJson = await secureStorage.readSecureData('installed truck');
+    final currentSubTripJson =
+        await secureStorage.readSecureData('current sub trip');
     if (truckJson != null) {
       final Map<String, dynamic> jsonMap = jsonDecode(truckJson);
-      installedTruck =TruckModel.fromJson(jsonMap);
-      AppConstants.installedTruck=installedTruck;
+      installedTruck = TruckModel.fromJson(jsonMap);
+      if (currentSubTripJson != null) {
+        final Map<String, dynamic> jsonMapSubTrip =
+            jsonDecode(currentSubTripJson);
+        AppConstants.currentSubTrip = SubTripModel.fromJson(jsonMapSubTrip);
+      }
+      AppConstants.installedTruck = installedTruck;
+    } else {
+      installedTruck = null;
     }
-    else {
-      installedTruck=null;
-    }
-
   }
 
   _getUserData() async {
     final secureStorage = SecureStorageImpl();
     userId = await secureStorage.readSecureData('user Number');
-    String? accToken = await secureStorage.readSecureData( 'accessToken');
+    String? accToken = await secureStorage.readSecureData('accessToken');
     String? refToken = await secureStorage.readSecureData('refreshToken');
     String? termsAndConditionsAcceptFlag =
-    await secureStorage.readSecureData('terms and conditions flag');
-    deviceId= await secureStorage.readSecureData('device id');
+        await secureStorage.readSecureData('terms and conditions flag');
+    deviceId = await secureStorage.readSecureData('device id');
     final userJson = await secureStorage.readSecureData('user model');
     print(userJson);
-    if(userJson!=null)
-      {
-        AppConstants.userModel = UserModel.fromJson(json.decode(userJson??""));
-      }
-    Map<String, dynamic> savedUser= {
+    if (userJson != null) {
+      AppConstants.userModel = UserModel.fromJson(json.decode(userJson ?? ""));
+    }
+    Map<String, dynamic> savedUser = {
       'userNumber': userId,
       'accessToken': accToken,
       'refreshToken': refToken,
-      'terms and conditions flag':termsAndConditionsAcceptFlag
+      'terms and conditions flag': termsAndConditionsAcceptFlag
     };
-    final String cachedAdmin  = jsonEncode(savedUser);
+    final String cachedAdmin = jsonEncode(savedUser);
     setState(() {
       if (userId == null ||
           accToken == null ||
@@ -117,58 +118,57 @@ class _SplashScreenState extends State<SplashScreen> {
         user = cachedAdmin;
         AppConstants.accessToken = savedUser['accessToken'];
         AppConstants.refreshToken = savedUser['refreshToken'];
-       // AppConstants.adminNumber = int.parse(savedUser['adminNumber']);
-        AppConstants.userNumber =int.parse(userId??"0");
-        AppConstants.deviceId=deviceId;
-        AppConstants.termsAndConditionsAccept=savedUser['admin terms and conditions flag'];
-
+        // AppConstants.adminNumber = int.parse(savedUser['adminNumber']);
+        AppConstants.userNumber = int.parse(userId ?? "0");
+        AppConstants.deviceId = deviceId;
+        AppConstants.termsAndConditionsAccept =
+            savedUser['admin terms and conditions flag'];
       }
     });
   }
 
   @override
   Widget build(BuildContext context) {
-    return  Scaffold(
+    return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
-        child:  Column(
-          children: [
-            Center(
-              child: Hero(
-                tag: 'logo',
-                child: Image.asset(
-                  'assets/logo/fms_logo.png',
-                  height: 209.h,
-                  width: 275.w,
-                ),
+          child: Column(
+        children: [
+          Center(
+            child: Hero(
+              tag: 'logo',
+              child: Image.asset(
+                'assets/logo/fms_logo.png',
+                height: 209.h,
+                width: 275.w,
               ),
             ),
-            SizedBox(
-              height: 8.h,
-            ),
-            Text(
-             // version ??
-                  'unknown',
-              style: TextStyle(fontSize: 12.sp),
-            ),
-            Spacer(),
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: 50.w),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(6),
-                child: LinearProgressIndicator(
-                  color:AppColors.mainColor,
-                ),
+          ),
+          SizedBox(
+            height: 8.h,
+          ),
+          Text(
+            // version ??
+            'unknown',
+            style: TextStyle(fontSize: 12.sp),
+          ),
+          Spacer(),
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: 50.w),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(6),
+              child: LinearProgressIndicator(
+                color: AppColors.mainColor,
               ),
             ),
-            Spacer(),
-            PoweredByCEMEX(),
-            SizedBox(
-              height: 40.h,
-            )
-          ],
-        )
-      ),
+          ),
+          Spacer(),
+          PoweredByCEMEX(),
+          SizedBox(
+            height: 40.h,
+          )
+        ],
+      )),
     );
   }
 }

@@ -32,3 +32,42 @@ class  GetHealthQuestionsFail extends HomeStates{
 
   GetHealthQuestionsFail(this.message);
 }
+
+
+
+class GetToolsLoading extends HomeStates{}
+
+class  GetToolsSuccess extends HomeStates{}
+
+class  GetToolsFail extends HomeStates{
+  final String? message;
+
+  GetToolsFail(this.message);
+}
+
+
+class PostToolsResultLoading extends HomeStates{}
+
+class PostToolsResultSuccess extends HomeStates{}
+
+class  PostToolsResultFail extends HomeStates{
+  final String? message;
+
+  PostToolsResultFail(this.message);
+}
+
+
+
+class GetPreCheckQuestionsLoading extends HomeStates{}
+
+class  GetPreCheckQuestionsSuccess extends HomeStates{}
+
+class  GetPreCheckQuestionsFail extends HomeStates{
+  final String? message;
+
+  GetPreCheckQuestionsFail(this.message);
+}
+
+class  ChangeAnswerValueSuccess extends HomeStates{}
+
+class  ChangeColorSuccess extends HomeStates{}

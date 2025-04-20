@@ -1,5 +1,6 @@
 
 import 'package:flutter/material.dart';
+import 'package:fms/data/models/sub_trip/sub_trip.dart';
 import 'package:fms/data/models/truck_model/truck_model.dart';
 import 'package:fms/logic/truck_installations/truck_cubit.dart';
 
@@ -9,6 +10,7 @@ import '../../data/models/user_model/user_model.dart';
 
 class AppConstants {
   AppConstants._();
+
   static var scaffoldKey = GlobalKey<ScaffoldState>();
   static var navigatorKey = GlobalKey<NavigatorState>();
 
@@ -25,19 +27,19 @@ class AppConstants {
 //     fontWeight: FontWeight.w700,
 //   );
 
- // static final backgroundService = FlutterBackgroundService();
- //  static startBackgroundService() async {
- //    if(!await backgroundService.isRunning()){
- //      await backgroundService.startService();
- //    }
- //  }
- //  static sendDataToBackgroudnService(double distance) async {
- //    backgroundService.invoke('startTrip',{
- //      'trip':AppConstants.trip.toJson(),
- //      'user':AppConstants.user.toJson(),
- //      'distance':distance,
- //    });
- //  }
+  // static final backgroundService = FlutterBackgroundService();
+  //  static startBackgroundService() async {
+  //    if(!await backgroundService.isRunning()){
+  //      await backgroundService.startService();
+  //    }
+  //  }
+  //  static sendDataToBackgroudnService(double distance) async {
+  //    backgroundService.invoke('startTrip',{
+  //      'trip':AppConstants.trip.toJson(),
+  //      'user':AppConstants.user.toJson(),
+  //      'distance':distance,
+  //    });
+  //  }
 
   // static stopService()async
   // {
@@ -50,24 +52,25 @@ class AppConstants {
   static DateTime? startPreCheckDateTime;
   static DateTime? startStepOneDateTime;
   static DateTime? startStepTwoDateTime;
-  static String lastAndroidMobileVersion='';
-  static String lastIOSMobileVersion='';
+  static String lastAndroidMobileVersion = '';
+  static String lastIOSMobileVersion = '';
   static String shipmentId = '';
   static UserDataModel? userDataRef;
   static String TAG = 'azhar >>>>>>';
-  static String  APP_NAME = 'journeyhazard';
+  static String APP_NAME = 'journeyhazard';
+
 // URL
   static String baseUrl = "http://20.86.97.165/hazard/api";
   static String loginUrl = baseUrl + '/Shipment/Update';
-  static String addHazard = baseUrl +'/DriverFeedback/Add';
+  static String addHazard = baseUrl + '/DriverFeedback/Add';
   static String doneHazard = baseUrl + '/ShipmentRisk/Update';
-  static String completeShipmentUrl = baseUrl +'/Shipment/Complete';
-  static String allRiskUrl = baseUrl +'/Shipment/AllRisk';
-  static String allCountriesUrl = baseUrl +'/risk/CountryList';
-  static String MobileSupportUrl = baseUrl +'/Risk/SupportByCountry';
-  static String JobSiteRiskUrl = baseUrl +'/JobsiteRisk/GetJobsites';
-  static String JobSiteRiskListUrl = baseUrl +'/JobsiteRisk/GetRiskByJobsite';
-  static String destinationsUrl=baseUrl +'/risk/Destination';
+  static String completeShipmentUrl = baseUrl + '/Shipment/Complete';
+  static String allRiskUrl = baseUrl + '/Shipment/AllRisk';
+  static String allCountriesUrl = baseUrl + '/risk/CountryList';
+  static String MobileSupportUrl = baseUrl + '/Risk/SupportByCountry';
+  static String JobSiteRiskUrl = baseUrl + '/JobsiteRisk/GetJobsites';
+  static String JobSiteRiskListUrl = baseUrl + '/JobsiteRisk/GetRiskByJobsite';
+  static String destinationsUrl = baseUrl + '/risk/Destination';
 
 
   static String FONT_FAMILY = 'Almarai';
@@ -95,5 +98,6 @@ class AppConstants {
   static String? termsAndConditions;
   static UserModel? userModel;
   static String? deviceId;
-  static int? languageId=2;
+  static int? languageId = 2;
+  static SubTripModel? currentSubTrip;
 }

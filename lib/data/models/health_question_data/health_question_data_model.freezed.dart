@@ -14,64 +14,53 @@ T _$identity<T>(T value) => value;
 final _privateConstructorUsedError = UnsupportedError(
     'It seems like you constructed your class using `MyClass._()`. This constructor is only meant to be used by freezed and you are not supposed to need it nor use it.\nPlease check the documentation here for more information: https://github.com/rrousselGit/freezed#adding-getters-and-methods-to-our-models');
 
-HealthQuestionDataModel _$HealthQuestionDataModelFromJson(
-    Map<String, dynamic> json) {
-  return _HealthQuestionDataModel.fromJson(json);
+QuestionDataModel _$QuestionDataModelFromJson(Map<String, dynamic> json) {
+  return _QuestionDataModel.fromJson(json);
 }
 
 /// @nodoc
-mixin _$HealthQuestionDataModel {
+mixin _$QuestionDataModel {
   @HiveField(0)
-  String? get screen => throw _privateConstructorUsedError;
-  @HiveField(1)
   List<PreCheckQuestionModel> get preCheckQuestions =>
       throw _privateConstructorUsedError;
 
-  /// Serializes this HealthQuestionDataModel to a JSON map.
+  /// Serializes this QuestionDataModel to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
 
-  /// Create a copy of HealthQuestionDataModel
+  /// Create a copy of QuestionDataModel
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
-  $HealthQuestionDataModelCopyWith<HealthQuestionDataModel> get copyWith =>
+  $QuestionDataModelCopyWith<QuestionDataModel> get copyWith =>
       throw _privateConstructorUsedError;
 }
 
 /// @nodoc
-abstract class $HealthQuestionDataModelCopyWith<$Res> {
-  factory $HealthQuestionDataModelCopyWith(HealthQuestionDataModel value,
-          $Res Function(HealthQuestionDataModel) then) =
-      _$HealthQuestionDataModelCopyWithImpl<$Res, HealthQuestionDataModel>;
+abstract class $QuestionDataModelCopyWith<$Res> {
+  factory $QuestionDataModelCopyWith(
+          QuestionDataModel value, $Res Function(QuestionDataModel) then) =
+      _$QuestionDataModelCopyWithImpl<$Res, QuestionDataModel>;
   @useResult
-  $Res call(
-      {@HiveField(0) String? screen,
-      @HiveField(1) List<PreCheckQuestionModel> preCheckQuestions});
+  $Res call({@HiveField(0) List<PreCheckQuestionModel> preCheckQuestions});
 }
 
 /// @nodoc
-class _$HealthQuestionDataModelCopyWithImpl<$Res,
-        $Val extends HealthQuestionDataModel>
-    implements $HealthQuestionDataModelCopyWith<$Res> {
-  _$HealthQuestionDataModelCopyWithImpl(this._value, this._then);
+class _$QuestionDataModelCopyWithImpl<$Res, $Val extends QuestionDataModel>
+    implements $QuestionDataModelCopyWith<$Res> {
+  _$QuestionDataModelCopyWithImpl(this._value, this._then);
 
   // ignore: unused_field
   final $Val _value;
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of HealthQuestionDataModel
+  /// Create a copy of QuestionDataModel
   /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
-    Object? screen = freezed,
     Object? preCheckQuestions = null,
   }) {
     return _then(_value.copyWith(
-      screen: freezed == screen
-          ? _value.screen
-          : screen // ignore: cast_nullable_to_non_nullable
-              as String?,
       preCheckQuestions: null == preCheckQuestions
           ? _value.preCheckQuestions
           : preCheckQuestions // ignore: cast_nullable_to_non_nullable
@@ -81,42 +70,32 @@ class _$HealthQuestionDataModelCopyWithImpl<$Res,
 }
 
 /// @nodoc
-abstract class _$$HealthQuestionDataModelImplCopyWith<$Res>
-    implements $HealthQuestionDataModelCopyWith<$Res> {
-  factory _$$HealthQuestionDataModelImplCopyWith(
-          _$HealthQuestionDataModelImpl value,
-          $Res Function(_$HealthQuestionDataModelImpl) then) =
-      __$$HealthQuestionDataModelImplCopyWithImpl<$Res>;
+abstract class _$$QuestionDataModelImplCopyWith<$Res>
+    implements $QuestionDataModelCopyWith<$Res> {
+  factory _$$QuestionDataModelImplCopyWith(_$QuestionDataModelImpl value,
+          $Res Function(_$QuestionDataModelImpl) then) =
+      __$$QuestionDataModelImplCopyWithImpl<$Res>;
   @override
   @useResult
-  $Res call(
-      {@HiveField(0) String? screen,
-      @HiveField(1) List<PreCheckQuestionModel> preCheckQuestions});
+  $Res call({@HiveField(0) List<PreCheckQuestionModel> preCheckQuestions});
 }
 
 /// @nodoc
-class __$$HealthQuestionDataModelImplCopyWithImpl<$Res>
-    extends _$HealthQuestionDataModelCopyWithImpl<$Res,
-        _$HealthQuestionDataModelImpl>
-    implements _$$HealthQuestionDataModelImplCopyWith<$Res> {
-  __$$HealthQuestionDataModelImplCopyWithImpl(
-      _$HealthQuestionDataModelImpl _value,
-      $Res Function(_$HealthQuestionDataModelImpl) _then)
+class __$$QuestionDataModelImplCopyWithImpl<$Res>
+    extends _$QuestionDataModelCopyWithImpl<$Res, _$QuestionDataModelImpl>
+    implements _$$QuestionDataModelImplCopyWith<$Res> {
+  __$$QuestionDataModelImplCopyWithImpl(_$QuestionDataModelImpl _value,
+      $Res Function(_$QuestionDataModelImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of HealthQuestionDataModel
+  /// Create a copy of QuestionDataModel
   /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
-    Object? screen = freezed,
     Object? preCheckQuestions = null,
   }) {
-    return _then(_$HealthQuestionDataModelImpl(
-      screen: freezed == screen
-          ? _value.screen
-          : screen // ignore: cast_nullable_to_non_nullable
-              as String?,
+    return _then(_$QuestionDataModelImpl(
       preCheckQuestions: null == preCheckQuestions
           ? _value._preCheckQuestions
           : preCheckQuestions // ignore: cast_nullable_to_non_nullable
@@ -127,22 +106,18 @@ class __$$HealthQuestionDataModelImplCopyWithImpl<$Res>
 
 /// @nodoc
 @JsonSerializable()
-class _$HealthQuestionDataModelImpl implements _HealthQuestionDataModel {
-  _$HealthQuestionDataModelImpl(
-      {@HiveField(0) required this.screen,
-      @HiveField(1)
+class _$QuestionDataModelImpl implements _QuestionDataModel {
+  _$QuestionDataModelImpl(
+      {@HiveField(0)
       required final List<PreCheckQuestionModel> preCheckQuestions})
       : _preCheckQuestions = preCheckQuestions;
 
-  factory _$HealthQuestionDataModelImpl.fromJson(Map<String, dynamic> json) =>
-      _$$HealthQuestionDataModelImplFromJson(json);
+  factory _$QuestionDataModelImpl.fromJson(Map<String, dynamic> json) =>
+      _$$QuestionDataModelImplFromJson(json);
 
-  @override
-  @HiveField(0)
-  final String? screen;
   final List<PreCheckQuestionModel> _preCheckQuestions;
   @override
-  @HiveField(1)
+  @HiveField(0)
   List<PreCheckQuestionModel> get preCheckQuestions {
     if (_preCheckQuestions is EqualUnmodifiableListView)
       return _preCheckQuestions;
@@ -152,62 +127,57 @@ class _$HealthQuestionDataModelImpl implements _HealthQuestionDataModel {
 
   @override
   String toString() {
-    return 'HealthQuestionDataModel(screen: $screen, preCheckQuestions: $preCheckQuestions)';
+    return 'QuestionDataModel(preCheckQuestions: $preCheckQuestions)';
   }
 
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
-            other is _$HealthQuestionDataModelImpl &&
-            (identical(other.screen, screen) || other.screen == screen) &&
+            other is _$QuestionDataModelImpl &&
             const DeepCollectionEquality()
                 .equals(other._preCheckQuestions, _preCheckQuestions));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode => Object.hash(runtimeType, screen,
-      const DeepCollectionEquality().hash(_preCheckQuestions));
+  int get hashCode => Object.hash(
+      runtimeType, const DeepCollectionEquality().hash(_preCheckQuestions));
 
-  /// Create a copy of HealthQuestionDataModel
+  /// Create a copy of QuestionDataModel
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   @pragma('vm:prefer-inline')
-  _$$HealthQuestionDataModelImplCopyWith<_$HealthQuestionDataModelImpl>
-      get copyWith => __$$HealthQuestionDataModelImplCopyWithImpl<
-          _$HealthQuestionDataModelImpl>(this, _$identity);
+  _$$QuestionDataModelImplCopyWith<_$QuestionDataModelImpl> get copyWith =>
+      __$$QuestionDataModelImplCopyWithImpl<_$QuestionDataModelImpl>(
+          this, _$identity);
 
   @override
   Map<String, dynamic> toJson() {
-    return _$$HealthQuestionDataModelImplToJson(
+    return _$$QuestionDataModelImplToJson(
       this,
     );
   }
 }
 
-abstract class _HealthQuestionDataModel implements HealthQuestionDataModel {
-  factory _HealthQuestionDataModel(
-          {@HiveField(0) required final String? screen,
-          @HiveField(1)
+abstract class _QuestionDataModel implements QuestionDataModel {
+  factory _QuestionDataModel(
+          {@HiveField(0)
           required final List<PreCheckQuestionModel> preCheckQuestions}) =
-      _$HealthQuestionDataModelImpl;
+      _$QuestionDataModelImpl;
 
-  factory _HealthQuestionDataModel.fromJson(Map<String, dynamic> json) =
-      _$HealthQuestionDataModelImpl.fromJson;
+  factory _QuestionDataModel.fromJson(Map<String, dynamic> json) =
+      _$QuestionDataModelImpl.fromJson;
 
   @override
   @HiveField(0)
-  String? get screen;
-  @override
-  @HiveField(1)
   List<PreCheckQuestionModel> get preCheckQuestions;
 
-  /// Create a copy of HealthQuestionDataModel
+  /// Create a copy of QuestionDataModel
   /// with the given fields replaced by the non-null parameter values.
   @override
   @JsonKey(includeFromJson: false, includeToJson: false)
-  _$$HealthQuestionDataModelImplCopyWith<_$HealthQuestionDataModelImpl>
-      get copyWith => throw _privateConstructorUsedError;
+  _$$QuestionDataModelImplCopyWith<_$QuestionDataModelImpl> get copyWith =>
+      throw _privateConstructorUsedError;
 }

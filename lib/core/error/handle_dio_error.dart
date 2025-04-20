@@ -18,7 +18,7 @@ class Errors {
   static BaseError handleDioError(DioException error) {
     print('DioException Type: ${error.type}');
     print('DioException Message: ${error.message}');
-    print('Response Data: ${error.response?.data}');
+    print('Response data_info_model: ${error.response?.data}');
     print('Status Code: ${error.response?.statusCode}');
 
     if (error.type == DioExceptionType.unknown) {
