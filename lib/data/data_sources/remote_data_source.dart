@@ -13,6 +13,8 @@ import '../models/responses/get_sub_trip_details_response/get_sub_trip_details_r
 import '../models/responses/get_tools_response/get_tools_response.dart';
 import '../models/responses/get_trcuk_list/get_truck_collection_response.dart';
 import '../models/responses/get_trips_response/get_trips_response.dart';
+import '../models/responses/get_truck_faults_response/get_truck_faults_response.dart';
+import '../models/responses/get_truck_maintenance_result_response/get_truck_maintenance_result_response.dart';
 import '../models/responses/get_user_info_response/get_user_info_response.dart';
 import '../models/responses/post_tools_result_response/post_tools_result_response.dart';
 import '../models/responses/truck_installation_response/truck_installation_response.dart';
@@ -129,6 +131,37 @@ abstract class RemoteDataSource {
     required double lng,
     required int category,
     required DateTime date,
+    String? token,
+  });
+
+  Future<GetTruckFaultsResponseModel> getTruckFaults({
+    required int userNumber,
+    required int languageId,
+    required String truckId,
+    required String tripId,
+    required double lat,
+    required double lng,
+    String? token,
+  });
+
+  Future<GetTruckMaintenanceResultResponseModel> getTruckMaintenanceResult({
+    required int userNumber,
+    required int languageId,
+    required String truckId,
+    required String tripId,
+    required double lat,
+    required double lng,
+    String? token,
+  });
+
+  Future<String> sendLoadingDriverComment({
+    required int userNumber,
+    required int languageId,
+    required String truckId,
+    required String tripId,
+    required double lat,
+    required double lng,
+    required String loadingDriverComment,
     String? token,
   });
 }
@@ -685,8 +718,7 @@ class RemoteDataSourceImpl extends RemoteDataSource {
     required int category,
     required DateTime date,
     String? token,
-  })async
-  {
+  }) async {
     final response = await client.post(Uri.parse(AppEndpoints.postToolsResult),
         headers: {
           'Content-Type': 'application/json',
@@ -698,17 +730,17 @@ class RemoteDataSourceImpl extends RemoteDataSource {
             "truckId": truckId,
             "tripId": tripId,
             "languageId": languageId,
-            "questionIds":questionIds,
-            "lat":lat,
-            "lng":lng,
-            "category":category,
-            "date":date.toIso8601String(),
+            "questionIds": questionIds,
+            "lat": lat,
+            "lng": lng,
+            "category": category,
+            "date": date.toIso8601String(),
           },
         ));
     if (response.statusCode == 200) {
       Map<String, dynamic> result = jsonDecode(response.body);
       PostToolsResultResponseModel postToolsResultResponseModel =
-      PostToolsResultResponseModel.fromJson(result);
+          PostToolsResultResponseModel.fromJson(result);
       return postToolsResultResponseModel;
     } else if (response.statusCode == 401) {
       await refreshUserToken(languageId);
@@ -741,26 +773,26 @@ class RemoteDataSourceImpl extends RemoteDataSource {
     required String truckId,
     required String tripId,
     String? token,
-  })async
-  {
-    final response = await client.post(Uri.parse(AppEndpoints.getPreCheckQuestions),
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': 'Bearer $token',
-        },
-        body: jsonEncode(
-          {
-            "userNumber": userNumber,
-            "truckId": truckId,
-            "tripId": tripId,
-            "languageId": languageId,
-          },
-        ));
+  }) async {
+    final response =
+        await client.post(Uri.parse(AppEndpoints.getPreCheckQuestions),
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': 'Bearer $token',
+            },
+            body: jsonEncode(
+              {
+                "userNumber": userNumber,
+                "truckId": truckId,
+                "tripId": tripId,
+                "languageId": languageId,
+              },
+            ));
 
     if (response.statusCode == 200) {
       Map<String, dynamic> result = jsonDecode(response.body);
       GetPreCheckQuestionsResponseModel getPreCheckQuestionsResponseModel =
-      GetPreCheckQuestionsResponseModel.fromJson(result);
+          GetPreCheckQuestionsResponseModel.fromJson(result);
       return getPreCheckQuestionsResponseModel;
     } else if (response.statusCode == 401) {
       await refreshUserToken(languageId);
@@ -781,9 +813,8 @@ class RemoteDataSourceImpl extends RemoteDataSource {
     }
   }
 
-
   @override
-  Future<PostToolsResultResponseModel>postPreCheckResult({
+  Future<PostToolsResultResponseModel> postPreCheckResult({
     required int userNumber,
     required int languageId,
     required String truckId,
@@ -794,8 +825,7 @@ class RemoteDataSourceImpl extends RemoteDataSource {
     required int category,
     required DateTime date,
     String? token,
-  })async
-  {
+  }) async {
     final response = await client.post(Uri.parse(AppEndpoints.postToolsResult),
         headers: {
           'Content-Type': 'application/json',
@@ -807,28 +837,17 @@ class RemoteDataSourceImpl extends RemoteDataSource {
             "truckId": truckId,
             "tripId": tripId,
             "languageId": languageId,
-            "questionIds":questionIds,
-            "lat":lat,
-            "lng":lng,
-            "category":category,
-            "date":date.toIso8601String(),
+            "questionIds": questionIds,
+            "lat": lat,
+            "lng": lng,
+            "category": category,
+            "date": date.toIso8601String(),
           },
         ));
-    print(    {
-      "userNumber": userNumber,
-      "truckId": truckId,
-      "tripId": tripId,
-      "languageId": languageId,
-      "questionIds":questionIds,
-      "lat":lat,
-      "lng":lng,
-      "category":category,
-      "date":date.toIso8601String(),
-    });
     if (response.statusCode == 200) {
       Map<String, dynamic> result = jsonDecode(response.body);
       PostToolsResultResponseModel postToolsResultResponseModel =
-      PostToolsResultResponseModel.fromJson(result);
+          PostToolsResultResponseModel.fromJson(result);
       return postToolsResultResponseModel;
     } else if (response.statusCode == 401) {
       await refreshUserToken(languageId);
@@ -844,6 +863,180 @@ class RemoteDataSourceImpl extends RemoteDataSource {
         date: date,
         token: AppConstants.accessToken,
       );
+    } else {
+      Map<String, dynamic> result = jsonDecode(response.body);
+      if (result.isNotEmpty && result['message'] != null) {
+        throw ServerException(result['message']);
+      } else {
+        throw ServerException(AppStrings.someThingWentWrong.tr());
+      }
+    }
+  }
+
+  @override
+  Future<GetTruckFaultsResponseModel> getTruckFaults({
+    required int userNumber,
+    required int languageId,
+    required String truckId,
+    required String tripId,
+    required double lat,
+    required double lng,
+    String? token,
+  }) async {
+    final response = await client.post(Uri.parse(AppEndpoints.getMalFunctions),
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token',
+        },
+        body: jsonEncode(
+          {
+            "userNumber": userNumber,
+            "truckId": truckId,
+            "tripId": tripId,
+            "languageId": languageId,
+            "lat": lat,
+            "lng": lng,
+          },
+        ));
+    if (response.statusCode == 200) {
+      Map<String, dynamic> result = jsonDecode(response.body);
+      GetTruckFaultsResponseModel getTruckFaultsResponseModel =
+          GetTruckFaultsResponseModel.fromJson(result);
+      return getTruckFaultsResponseModel;
+    } else if (response.statusCode == 401) {
+      await refreshUserToken(languageId);
+      return getTruckFaults(
+        userNumber: userNumber,
+        languageId: languageId,
+        truckId: truckId,
+        tripId: tripId,
+        lat: lat,
+        lng: lng,
+        token: AppConstants.accessToken,
+      );
+    } else {
+      Map<String, dynamic> result = jsonDecode(response.body);
+      if (result.isNotEmpty && result['message'] != null) {
+        throw ServerException(result['message']);
+      } else {
+        throw ServerException(AppStrings.someThingWentWrong.tr());
+      }
+    }
+  }
+
+  @override
+  Future<GetTruckMaintenanceResultResponseModel> getTruckMaintenanceResult({
+    required int userNumber,
+    required int languageId,
+    required String truckId,
+    required String tripId,
+    required double lat,
+    required double lng,
+    String? token,
+  }) async {
+    final response =
+        await client.post(Uri.parse(AppEndpoints.getTruckMaintenanceResult),
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': 'Bearer $token',
+            },
+            body: jsonEncode(
+              {
+                "userNumber": userNumber,
+                "truckId": truckId,
+                "tripId": tripId,
+                "languageId": languageId,
+                "lat": lat,
+                "lng": lng,
+              },
+            ));
+    print({
+      "userNumber": userNumber,
+      "truckId": truckId,
+      "tripId": tripId,
+      "languageId": languageId,
+      "lat": lat,
+      "lng": lng,
+    });
+    print(response.body);
+    if (response.statusCode == 200) {
+      Map<String, dynamic> result = jsonDecode(response.body);
+      GetTruckMaintenanceResultResponseModel
+          getTruckMaintenanceResultResponseModel =
+          GetTruckMaintenanceResultResponseModel.fromJson(result);
+      return getTruckMaintenanceResultResponseModel;
+    } else if (response.statusCode == 401) {
+      await refreshUserToken(languageId);
+      return getTruckMaintenanceResult(
+        userNumber: userNumber,
+        languageId: languageId,
+        truckId: truckId,
+        tripId: tripId,
+        lat: lat,
+        lng: lng,
+        token: AppConstants.accessToken,
+      );
+    } else {
+      Map<String, dynamic> result = jsonDecode(response.body);
+      if (result.isNotEmpty && result['message'] != null) {
+        throw ServerException(result['message']);
+      } else {
+        throw ServerException(AppStrings.someThingWentWrong.tr());
+      }
+    }
+  }
+
+  @override
+  Future<String> sendLoadingDriverComment({
+    required int userNumber,
+    required int languageId,
+    required String truckId,
+    required String tripId,
+    required double lat,
+    required double lng,
+    required String loadingDriverComment,
+    String? token,
+  }) async {
+    final response =
+        await client.post(Uri.parse(AppEndpoints.sendLoadingDriverComment),
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': 'Bearer $token',
+            },
+            body: jsonEncode(
+              {
+                "userNumber": userNumber,
+                "truckId": truckId,
+                "tripId": tripId,
+                "languageId": languageId,
+                "lat": lat,
+                "lng": lng,
+                "loadingDriverComment": loadingDriverComment
+              },
+            ));
+print( {
+  "userNumber": userNumber,
+  "truckId": truckId,
+  "tripId": tripId,
+  "languageId": languageId,
+  "lat": lat,
+  "lng": lng,
+  "loadingDriverComment": loadingDriverComment
+},);
+    if (response.statusCode == 200) {
+      Map<String, dynamic> result = jsonDecode(response.body);
+      return result['data'];
+    } else if (response.statusCode == 401) {
+      await refreshUserToken(languageId);
+      return sendLoadingDriverComment(
+          userNumber: userNumber,
+          languageId: languageId,
+          truckId: truckId,
+          tripId: tripId,
+          lat: lat,
+          lng: lng,
+          token: AppConstants.accessToken,
+          loadingDriverComment: loadingDriverComment);
     } else {
       Map<String, dynamic> result = jsonDecode(response.body);
       if (result.isNotEmpty && result['message'] != null) {

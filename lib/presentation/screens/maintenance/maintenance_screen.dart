@@ -1,59 +1,120 @@
 import 'dart:async';
+import 'dart:convert';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:fms/presentation/screens/maintenance/widgets/time_unit.dart';
+import 'package:fms/core/constants/app_strings.dart';
+import 'package:fms/logic/truck_faults/truck_faults_cubit.dart';
+import 'package:fms/presentation/screens/maintenance/widgets/time_widget.dart';
 import 'package:fms/presentation/screens/maintenance/widgets/truck_issues.dart';
+import 'package:fms/presentation/screens/precheck/precheck_screen.dart';
+import '../../../core/constants/app_constants.dart';
 import '../../../core/thems/app_colors.dart';
+import '../../../data/models/truck_model/truck_model.dart';
+import '../../../logic/truck_faults/truck_faults_states.dart';
+import '../../../utilis/dialogs/loading_dialog.dart';
+import '../../../utilis/dialogs/message_dialog.dart';
 import '../../widgets/custom_app_bar.dart';
+import 'package:web_socket_channel/web_socket_channel.dart';
+import '../../widgets/custom_drawer.dart';
+import '../home/home_screen.dart';
+import '../loading/loading_screen.dart';
+
 class CarInspectionScreen extends StatefulWidget {
   static const routeName = 'CarInspectionScreen';
+
+  const CarInspectionScreen({super.key});
   @override
   _CarInspectionScreenState createState() => _CarInspectionScreenState();
 }
 
 class _CarInspectionScreenState extends State<CarInspectionScreen> {
-  int _remainingTime = 300;
+  late WebSocketChannel channel;
+  bool inMaintenance = true;
   late Timer _timer;
-
-  List<Map<String, dynamic>> truckIssues = [
-    {
-      "title": "ضغط الإطارات منخفض",
-      "severity": "متوسط",
-      "color": Colors.orange
-    },
-    {
-      "title": "زيت المحرك يحتاج تبديل",
-      "severity": "خطير",
-      "color": Colors.red
-    },
-    {
-      "title": "نظام المكابح يحتاج فحص",
-      "severity": "حرج",
-      "color": Colors.redAccent
-    },
-    {"title": "بطارية ضعيفة", "severity": "متوسط", "color": Colors.orange},
-  ];
-
+  int _seconds = 0;
+  bool isReplaced = false;
+  String? newTruckId;
+  TruckModel? replacedTruck;
   @override
   void initState() {
     super.initState();
-    _startTimer();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      TruckFaultsCubit.get(context).getTruckFaults();
+    });
+    startTimer();
+    //setupWebSocket();
   }
 
-  void _startTimer() {
-    _timer = Timer.periodic(Duration(seconds: 1), (timer) {
-      if (_remainingTime > 0) {
-        setState(() {
-          _remainingTime--;
-        });
-      } else {
-        _timer.cancel();
+  void setupWebSocket() {
+    final url = Uri.parse(
+      'wss://more4u.cemex.com.eg/WebSocketPerUser/api/Notification/send-notification'
+      '?truckId=${AppConstants.installedTruck!.truckId!}&userNumber=${AppConstants.userNumber}',
+    );
+    channel = WebSocketChannel.connect(url);
+    channel.stream.listen((message) {
+      print('Received message: $message');
+      try {
+        final data = jsonDecode(message);
+        if (data['status'] == 'maintenance_done') {
+          stopTimer();
+          setState(() {
+            inMaintenance = false;
+          });
+        } else if (data['status'] == 'replaced') {
+          stopTimer();
+          setState(() {
+            inMaintenance = false;
+            isReplaced = true;
+            replacedTruck = TruckModel.fromJson(data['truck']);
+          });
+          Navigator.of(context).pushReplacementNamed(TripsScreen.routeName);
+        }
+      } catch (e) {
+        if (message.contains('maintenance_done')) {
+          stopTimer();
+          setState(() {
+            inMaintenance = false;
+          });
+          Navigator.of(context).pushReplacementNamed(PreCheckScreen.routeName);
+        }
       }
     });
   }
+
+  void startTimer() {
+    _timer = Timer.periodic(Duration(seconds: 1), (timer) {
+      if (inMaintenance) {
+        setState(() {
+          _seconds++;
+        });
+      } else {
+        timer.cancel();
+      }
+    });
+  }
+
+  void loadStartTime() async {
+    if (AppConstants.maintenanceStartDateTime != null) {
+      final now = DateTime.now();
+      final difference =
+          now.difference(AppConstants.maintenanceStartDateTime!).inSeconds;
+      setState(() {
+        _seconds = difference;
+      });
+    }
+    startTimer();
+  }
+
+  void stopTimer() {
+    _timer.cancel();
+  }
+
   @override
   void dispose() {
-    _timer.cancel();
+    stopTimer();
+    channel.sink.close();
     super.dispose();
   }
 
@@ -66,99 +127,121 @@ class _CarInspectionScreenState extends State<CarInspectionScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.white,
-      appBar:CustomAppBar(title:"حالة الشاحنة",onMenuPressed:(){},onNotificationPressed:(){}),
-      body: Padding(
-        padding: EdgeInsets.symmetric(vertical: 20.h, horizontal: 16.w),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
+    return BlocConsumer<TruckFaultsCubit, MalFunctionsStates>(
+      listener: (context, state) {
+        // TODO: implement listener
+        if (state is GetTruckMaintenanceResultLoading) {
+          loadingAlertDialog(context);
+        }
+        if (state is GetTruckMaintenanceResultSuccess) {
+          Navigator.pop(context);
+          showMessageDialog(
+              context: context,
+              message: state.message,
+              isSucceeded: true,
+              onPressedOk: () {
+                if (state.message ==
+                    AppStrings.theMaintenanceHasBeenCompleted.tr()) {
+                  Navigator.of(context).pushNamed(PreCheckScreen.routeName);
+                } else if (state.message ==
+                    AppStrings.theTruckHasBeenReplaced.tr()) {
+                  Navigator.of(context).pushNamed(TripsScreen.routeName);
+                } else {
+                  Navigator.pop(context);
+                }
+              });
+        }
+        if (state is GetTruckMaintenanceResultFail) {
+          Navigator.pop(context);
+          Navigator.of(context).pushNamed(WeightDetailsPage.routeName);
+          // showMessageDialog(
+          //     context: context, message: state.message, isSucceeded: false);
+        }
+      },
+      builder: (context, state) {
+        var _cubit = TruckFaultsCubit.get(context);
+        return Scaffold(
+          backgroundColor: Colors.white,
+          drawer: CustomDrawer(),
+          appBar: CustomAppBar(
+              title: "حالة الشاحنة",
+              onMenuPressed: () {},
+              onNotificationPressed: () {}),
+          body: Padding(
+            padding: EdgeInsets.symmetric(vertical: 20.h, horizontal: 16.w),
+            child: state is GetMalFunctionsLoading
+                ? Scaffold(
+                    backgroundColor: AppColors.whiteColor,
+                    body: Center(
+                      child: CircularProgressIndicator(
+                        color: AppColors.mainColor,
+                      ),
+                    ),
+                  )
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      SizedBox(height: 20.h),
+                      TimeWidget(
+                        seconds: _seconds,
+                      ),
+                      // SizedBox(height: 20.h),
+                      // CircularProgressIndicator(
+                      //   valueColor: AlwaysStoppedAnimation(getTimerColor()),
+                      //   strokeWidth: 8,
+                      // ),
 
-            // Row(
-            //   children: [
-            //     Icon(Icons.build,color: AppColors.mainColor,size: 18.sp,),
-            //     SizedBox(width: 5.w,),
-            //     Text(
-            //       "الصيانة الدورية تضمن سلامتك وسلامة الشاحنة",
-            //       style: TextStyle(
-            //         fontSize: 16.sp,
-            //         fontWeight: FontWeight.w700,
-            //         fontFamily: "Almarai",
-            //         color: AppColors.mainColor,
-            //       ),
-            //     ),
-            //   ],
-            // ),
-            SizedBox(height: 20.h),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                TimeUnit(value:_remainingTime ~/ 3600,unit:  "ساعة",dividerFlag:  true),
-                SizedBox(width: 16.w),
-                TimeUnit(value:_remainingTime % 3600 ~/ 60,unit:  "دقيقة",dividerFlag:  true),
-                SizedBox(width: 16.w),
-                TimeUnit(value:_remainingTime % 60,unit:  "ثانية", dividerFlag: false),
-              ],
-            ),
-            SizedBox(height: 20.h),
-            CircularProgressIndicator(
-              valueColor: AlwaysStoppedAnimation(getTimerColor()),
-              strokeWidth: 8,
-            ),
-
-            SizedBox(height: 30.h),
-
-            Row(
-              children: [
-                Text(
-                  "اعطال الشاحنة",
-                  style: TextStyle(
-                    fontSize: 22.sp,
-                    fontWeight: FontWeight.bold,
-                    fontFamily: "Almarai",
-                    color:AppColors.mainColor,
+                      SizedBox(height: 40.h),
+                      Row(
+                        children: [
+                          Text(
+                            "اعطال الشاحنة",
+                            style: TextStyle(
+                              fontSize: 22.sp,
+                              fontWeight: FontWeight.bold,
+                              fontFamily: "Almarai",
+                              color: AppColors.mainColor,
+                            ),
+                          ),
+                          Spacer()
+                        ],
+                      ),
+                      SizedBox(height: 10.h),
+                      Expanded(
+                        child: TruckIssues(
+                          truckFaults: _cubit.truckFaults,
+                        ),
+                      ),
+                      ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          foregroundColor: Colors
+                              .pinkAccent, //change background color of button
+                          backgroundColor:
+                              AppColors.mainColor, //change text color of button
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(15.r),
+                          ),
+                          elevation: 10.0,
+                        ),
+                        onPressed: () {
+                          _cubit.getTruckMaintenanceResult();
+                        },
+                        child: Padding(
+                          padding: EdgeInsets.symmetric(
+                              horizontal: 20.w, vertical: 10.h),
+                          child: Text("تحديث البيانات",
+                              style: TextStyle(
+                                  fontSize: 20.sp,
+                                  fontWeight: FontWeight.w800,
+                                  color: Colors.white,
+                                  fontFamily: "Almarai")),
+                        ),
+                      ),
+                    ],
                   ),
-                ),
-                Spacer()
-              ],
-            ),
-            SizedBox(height: 10.h),
-
-            Expanded(
-              child: TruckIssues(truckIssues: truckIssues,),
-            ),
-            //
-            // Expanded(
-            //     child: Image(
-            //         image: AssetImage("assets/images/maintenence_truck.jpg"))),
-            // SizedBox(height: 10),
-
-            ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                foregroundColor:
-                    Colors.pinkAccent, //change background color of button
-                backgroundColor:
-                    AppColors.mainColor, //change text color of button
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(15.r),
-                ),
-                elevation: 10.0,
-              ),
-              onPressed: () {},
-              child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 10.h),
-                child: Text("تحديث البيانات",
-                    style: TextStyle(
-                        fontSize: 20.sp,
-                        fontWeight: FontWeight.w800,
-                        color: Colors.white,
-                        fontFamily: "Almarai")),
-              ),
-            ),
-          ],
-        ),
-      ),
+          ),
+        );
+      },
     );
   }
 }

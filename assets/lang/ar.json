@@ -86,5 +86,8 @@
   "session has been expired!": "يرجى تسجيل الدخول مرة أخرى!",
   "Continue": "استمرار",
   "I agree to these terms and conditions": "أوافق على هذه الشروط والأحكام",
-  "Pending": "قيد الانتظار"
+  "Pending": "قيد الانتظار",
+  "The maintenance has been completed.": "تم الانتهاء من الصيانة",
+  "The truck has been replaced with another one.": "تم استبدال الشاحنة بشاحنة أخرى",
+  "The truck is still under maintenance.": "الشاحنة لا تزال تحت الصيانة."
 }

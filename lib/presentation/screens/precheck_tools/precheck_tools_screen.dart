@@ -102,7 +102,7 @@ class _PreCheckToolsScreenState extends State<PreCheckToolsScreen> {
                               ? MaintenanceTools(
                                   tools: _cubit.tools,
                                 )
-                              : FirstAidKit(),
+                              : FirstAidKit(firstAidKit: _cubit.firstAidKit,),
                           SizedBox(height: 20.h),
                           ElevatedButton.icon(
                             onPressed: () {

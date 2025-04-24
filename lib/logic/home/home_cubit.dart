@@ -168,9 +168,10 @@ class HomeCubit extends Cubit<HomeStates> {
        {
          for(int j=0;j<indexes.length;j++)
            {
-             if(i==j)
+             if(i==indexes[j])
                {
                  questionInternalColors[i]=AppColors.redColor;
+                 break;
                }
            }
        }
@@ -179,9 +180,10 @@ class HomeCubit extends Cubit<HomeStates> {
       {
         for(int j=0;j<indexes.length;j++)
         {
-          if(i==j)
+          if(i==indexes[j])
           {
             questionExternalColors[i]=AppColors.redColor;
+            break;
           }
         }
       }
@@ -190,9 +192,10 @@ class HomeCubit extends Cubit<HomeStates> {
       {
         for(int j=0;j<indexes.length;j++)
         {
-          if(i==j)
+          if(i==indexes[j])
           {
             questionMechanicsColors[i]=AppColors.redColor;
+            break;
           }
         }
       }
@@ -202,16 +205,22 @@ class HomeCubit extends Cubit<HomeStates> {
 
   void changeAnswerValue(int cat, bool value,int index,int questionId) {
     if (cat == 0) {
+      if(answersInternal[index]==null) {
+        answeredInternalCount++;
+      }
       answersInternal[index]=value;
-      answeredInternalCount++;
       questionInternalColors[index]=Colors.black;
     } else if (cat == 1) {
+      if(  answersExternal[index]==null) {
+        answeredExternalCount++;
+      }
       answersExternal[index]=value;
-      answeredExternalCount++;
       questionExternalColors[index]=Colors.black;
     } else {
+      if(answersMechanics[index]==null) {
+        answeredMechanicsCount++;
+      }
       answersMechanics[index]=value;
-      answeredMechanicsCount++;
       questionMechanicsColors[index]=Colors.black;
     }
     if(value==false)

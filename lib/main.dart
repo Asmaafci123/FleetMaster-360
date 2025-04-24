@@ -1,94 +1,3 @@
-// import 'dart:async';
-// import 'dart:io';
-// import 'package:easy_localization/easy_localization.dart';
-// import 'package:flutter/material.dart';
-// import 'package:flutter_background_service/flutter_background_service.dart';
-// import 'package:flutter_bloc/flutter_bloc.dart';
-// import 'package:flutter_screenutil/flutter_screenutil.dart';
-// import 'package:fms/core/config/routes.dart';
-// import 'package:fms/core/thems/app_colors.dart';
-// import 'package:fms/presentation/screens/on_Road/bloc/trip-bloc.dart';
-// import 'package:fms/presentation/screens/splash/splash_screen.dart';
-// import 'package:geolocator/geolocator.dart';
-// import 'package:hive/hive.dart';
-// import 'package:hive_flutter/adapters.dart';
-// import 'core/constants/app_assets.dart';
-// import 'data/models/risk_model/risk_model.dart';
-// import 'data/services/background/background_service.dart';
-// import 'injection_container.dart' as di;
-// import 'logic/on_road/on_road_cubit.dart';
-// import 'package:flutter_background_service_android/flutter_background_service_android.dart';
-// class MyHttpOverrides extends HttpOverrides{
-//
-//   @override
-//   HttpClient createHttpClient(SecurityContext? context){
-//     return super.createHttpClient(context)
-//       ..badCertificateCallback = (X509Certificate cert, String host, int port)=> true;
-//   }
-// }
-//
-// void main() async{
-//   WidgetsFlutterBinding.ensureInitialized();
-//   HttpOverrides.global = MyHttpOverrides();
-//   await di.init();
-//   await Hive.initFlutter();
-//   await Hive.openBox<RiskModel>('All Risks');
-//   await initializeService();
-//   runApp(
-//       EasyLocalization(
-//       path: AppAssets.appTranslations,
-//       supportedLocales: const [
-//         Locale('en'),
-//         Locale('ar'),
-//       ],
-//       fallbackLocale: const Locale('en'),
-//       startLocale: const Locale('ar'),
-//       child: const MyApp()));
-// }
-//
-// class MyApp extends StatefulWidget {
-//   const MyApp({super.key});
-//
-//   @override
-//   State<MyApp> createState() => _MyAppState();
-// }
-//
-// class _MyAppState extends State<MyApp> {
-//   @override
-//   void initState() {
-//     super.initState();
-//   }
-//
-//
-//   @override
-//   Widget build(BuildContext context) {
-//     return  MultiBlocProvider(
-//       providers: [
-//         BlocProvider<TripBloc>(
-//           create: (BuildContext context) => TripBloc(),
-//         ),
-//         BlocProvider<OnRoadCubit>(create: (context) => di.sl<OnRoadCubit>()),
-//       ],
-//       child: ScreenUtilInit(
-//         child: MaterialApp(
-//           localizationsDelegates: context.localizationDelegates,
-//           supportedLocales: context.supportedLocales,
-//           locale: context.locale,
-//           debugShowCheckedModeBanner: false,
-//           title: 'FMS',
-//           theme: ThemeData(
-//             colorScheme: ColorScheme.fromSeed(seedColor: AppColors.mainColor),
-//             useMaterial3: true,
-//           ),
-//           onGenerateRoute: AppRoutes.onGenerateRoutes,
-//           initialRoute:SplashScreen.routeName,
-//         ),
-//       ),
-//     );
-//   }
-// }
-
-
 
 import 'dart:async';
 import 'dart:convert';
@@ -109,6 +18,7 @@ import 'package:fms/core/constants/app_constants.dart';
 import 'package:fms/core/thems/app_colors.dart';
 import 'package:fms/data/models/truck_model/truck_model.dart';
 import 'package:fms/data/models/user_model/user_model.dart';
+import 'package:fms/presentation/screens/loading/loading_screen.dart';
 import 'package:fms/presentation/screens/on_Road/bloc/trip-bloc.dart';
 import 'package:fms/presentation/screens/splash/splash_screen.dart';
 import 'package:geolocator/geolocator.dart';
@@ -124,9 +34,12 @@ import 'data/models/risk_model/risk_model.dart';
 import 'data/models/trip_model/trip_model.dart';
 import 'data/services/location/location.dart';
 import 'injection_container.dart' as di;
+import 'logic/loading/loading_cubit.dart';
 import 'logic/on_road/on_road_cubit.dart';
 import 'package:http/http.dart' as http;
 import 'package:flutter_background_service_android/flutter_background_service_android.dart';
+
+import 'logic/truck_faults/truck_faults_cubit.dart';
 class MyHttpOverrides extends HttpOverrides{
   @override
   HttpClient createHttpClient(SecurityContext? context){
@@ -222,7 +135,7 @@ void onStart(ServiceInstance service) async {
   service.on('stopService').listen((event) {
     service.stopSelf();
   });
-  final secureStorage = SecureStorageImpl();// 1. أنشئ التخزين
+  final secureStorage = SecureStorageImpl();
   TruckModel? currentTruck;
   final truckJson = await  secureStorage.readSecureData('installed truck');// 2. اقرأ البيانات
   if (truckJson != null) {
@@ -284,11 +197,6 @@ void onStart(ServiceInstance service) async {
           ),
         );
 
-        // if you don't using custom notification, uncomment this
-        // service.setForegroundNotificationInfo(
-        //   title: "My App Service",
-        //   content: "Updated at ${DateTime.now()}",
-        // );
       }
     }
   });
@@ -336,6 +244,8 @@ class _MyAppState extends State<MyApp> {
           create: (BuildContext context) => TripBloc(),
         ),
         BlocProvider<OnRoadCubit>(create: (context) => di.sl<OnRoadCubit>()),
+        BlocProvider<LoadingCubit>(create: (context) => di.sl<LoadingCubit>()),
+        BlocProvider<TruckFaultsCubit>(create: (context) => di.sl<TruckFaultsCubit>()),
       ],
       child: ScreenUtilInit(
         child: MaterialApp(
@@ -349,7 +259,7 @@ class _MyAppState extends State<MyApp> {
             useMaterial3: true,
           ),
           onGenerateRoute: AppRoutes.onGenerateRoutes,
-          initialRoute: SplashScreen.routeName,
+          initialRoute:SplashScreen.routeName,
         ),
       ),
     );

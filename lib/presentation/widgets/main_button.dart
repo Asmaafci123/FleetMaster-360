@@ -24,7 +24,7 @@ class MainButton extends StatelessWidget {
           ),
           onPressed:onPressed,
           child:  Text(title, style:TextStyle(
-              fontSize: 20.sp,
+              fontSize:16.sp,
               fontWeight: FontWeight.w700,
               color: Colors.white,
               fontFamily: "Almarai")

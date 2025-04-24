@@ -3,7 +3,6 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:fms/presentation/screens/home/Widgets/parent_tip_info.dart';
 import 'package:fms/presentation/screens/home/Widgets/trip_card.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-
 import '../../../../core/thems/app_colors.dart';
 import '../../../../data/models/trip_model/trip_model.dart';
 class ParentTrip extends StatelessWidget {
@@ -30,7 +29,7 @@ class ParentTrip extends StatelessWidget {
                 SizedBox(
                   width: 10.w,
                 ),
-                ParentTipInfo(info:    "رقم الرحلة:${trip.tripId}",),
+                ParentTipInfo(info: "رقم الرحلة:${trip.tripId}",),
               ],
             ),
             SizedBox(

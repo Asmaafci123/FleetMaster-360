@@ -22,5 +22,8 @@
   "session has been expired!": "session has been expired!",
   "Continue": "Continue",
   "I agree to these terms and conditions": "I agree to these terms and conditions",
-  "Pending": "Pending"
+  "Pending": "Pending",
+  "The maintenance has been completed.": "The maintenance has been completed.",
+  "The truck has been replaced with another one.":"The truck has been replaced with another one.",
+  "The truck is still under maintenance.":  "The truck is still under maintenance."
 }

@@ -100,4 +100,5 @@ class AppConstants {
   static String? deviceId;
   static int? languageId = 2;
   static SubTripModel? currentSubTrip;
+  static DateTime? maintenanceStartDateTime;
 }

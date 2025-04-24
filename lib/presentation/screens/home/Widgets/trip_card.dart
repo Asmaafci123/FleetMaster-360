@@ -47,7 +47,7 @@ class TripCard extends StatelessWidget {
                 AddressAndDateInfo(date: subTrip.toDate.toString()??"",address:   subTrip.toAddress.toString()??"",),
               ],
             ),
-            SizedBox(height: 10.h),
+            SizedBox(height: 20.h),
             ElevatedButton(
               onPressed: subTrip.start!=1?null: () {
               Navigator.pushNamed(context, TripDetailsPage.routeName,arguments: int.parse(subTrip.tripId??""));

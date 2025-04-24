@@ -35,15 +35,16 @@ showMessageDialog({
                           Text(
                             isSucceeded ? 'Succeeded'.tr() :message=="there is no notes".tr()||message=="there is no dangers".tr()?"warning".tr(): 'Failed'.tr(),
                             style: TextStyle(
-                              fontWeight: FontWeight.bold,
                               fontSize: 18.sp,
+                              fontWeight: FontWeight.bold,
+                              fontFamily: "Almarai",
                               color: isSucceeded ? AppColors.mainColor :  AppColors.redColor,
                             ),
                           ),
                           Text(
                             message==AppStrings.processIsWrongTripIsNotExit.tr()?"حدث تعديل فى بيانات الرحلة":message??'',
                             textAlign: TextAlign.center,
-                            style: TextStyle(fontSize: 18.sp,fontFamily: 'Roboto'),
+                            style: TextStyle(fontSize: 18.sp,fontFamily:  "Almarai"),
                             overflow: TextOverflow.ellipsis,
                             softWrap: true,
                             maxLines: 3,
@@ -68,7 +69,7 @@ showMessageDialog({
                                   child: Text(
                                     message=="there is no notes".tr()||message=="there is no dangers".tr()?"next".tr():"Ok".tr(),
                                     style: TextStyle(
-                                        color: Colors.white, fontSize: 16.sp),
+                                        color: Colors.white, fontSize: 16.sp,fontFamily:  "Almarai"),
                                   ),
                                 ),
                               ),
@@ -88,7 +89,7 @@ showMessageDialog({
                                   child: Text(
                                     "back".tr(),
                                     style: TextStyle(
-                                        color: Colors.white, fontSize: 16.sp),
+                                        color: Colors.white, fontSize: 16.sp,fontFamily:  "Almarai"),
                                   ),
                                 ),
                               ):Container(),

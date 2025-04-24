@@ -11,9 +11,10 @@ import '../models/responses/get_sub_trip_details_response/get_sub_trip_details_r
 import '../models/responses/get_tools_response/get_tools_response.dart';
 import '../models/responses/get_trcuk_list/get_truck_collection_response.dart';
 import '../models/responses/get_trips_response/get_trips_response.dart';
+import '../models/responses/get_truck_faults_response/get_truck_faults_response.dart';
+import '../models/responses/get_truck_maintenance_result_response/get_truck_maintenance_result_response.dart';
 import '../models/responses/post_tools_result_response/post_tools_result_response.dart';
 import '../models/responses/truck_installation_response/truck_installation_response.dart';
-
 import '../services/network/network.dart';
 
 abstract class AppRepository {
@@ -107,6 +108,37 @@ abstract class AppRepository {
     required double lng,
     required int category,
     required DateTime date,
+    String? token,
+  });
+
+  Future<Either<Failure, GetTruckFaultsResponseModel>>getTruckFaults({
+    required int userNumber,
+    required int languageId,
+    required String truckId,
+    required String tripId,
+    required double lat,
+    required double lng,
+    String? token,
+  });
+
+  Future<Either<Failure, GetTruckMaintenanceResultResponseModel>>getTruckMaintenanceResult({
+    required int userNumber,
+    required int languageId,
+    required String truckId,
+    required String tripId,
+    required double lat,
+    required double lng,
+    String? token,
+  });
+
+  Future<Either<Failure, String>>sendLoadingDriverComment({
+    required int userNumber,
+    required int languageId,
+    required String truckId,
+    required String tripId,
+    required double lat,
+    required double lng,
+    required String loadingDriverComment,
     String? token,
   });
 }
@@ -378,7 +410,6 @@ class AppRepositoryImpl extends AppRepository {
     }
   }
 
-
   @override
   Future<Either<Failure, PostToolsResultResponseModel>> postPreCheckResult({
     required int userNumber,
@@ -397,17 +428,111 @@ class AppRepositoryImpl extends AppRepository {
     }
     try {
       PostToolsResultResponseModel result =
-      await remoteDataSource.postPreCheckResult(
+          await remoteDataSource.postPreCheckResult(
+              languageId: languageId,
+              token: token,
+              truckId: truckId,
+              userNumber: userNumber,
+              questionIds: questionIds,
+              lat: lat,
+              lng: lng,
+              category: category,
+              date: date,
+              tripId: tripId);
+      return Right(result);
+    } on ServerException catch (e) {
+      return Left(ServerFailure(e.message));
+    }
+  }
+
+  @override
+  Future<Either<Failure, GetTruckFaultsResponseModel>> getTruckFaults({
+    required int userNumber,
+    required int languageId,
+    required String truckId,
+    required String tripId,
+    required double lat,
+    required double lng,
+    String? token,
+  }) async {
+    if (await networkInfo.isConnected == false) {
+      return const Left(DeviceConnectivityFailure());
+    }
+    try {
+      GetTruckFaultsResponseModel result =
+          await remoteDataSource.getTruckFaults(
+              languageId: languageId,
+              token: token,
+              truckId: truckId,
+              userNumber: userNumber,
+              lat: lat,
+              lng: lng,
+              tripId: tripId);
+      secureStorage.writeSecureData(
+          'maintenance start time',result.data.startTime?.toIso8601String());
+      return Right(result);
+    } on ServerException catch (e) {
+      return Left(ServerFailure(e.message));
+    }
+  }
+
+  @override
+  Future<Either<Failure, GetTruckMaintenanceResultResponseModel>>getTruckMaintenanceResult({
+    required int userNumber,
+    required int languageId,
+    required String truckId,
+    required String tripId,
+    required double lat,
+    required double lng,
+    String? token,
+  })async
+  {
+    if (await networkInfo.isConnected == false) {
+      return const Left(DeviceConnectivityFailure());
+    }
+    try {
+      GetTruckMaintenanceResultResponseModel result =
+      await remoteDataSource.getTruckMaintenanceResult(
           languageId: languageId,
           token: token,
           truckId: truckId,
           userNumber: userNumber,
-          questionIds: questionIds,
           lat: lat,
           lng: lng,
-          category: category,
-          date: date,
           tripId: tripId);
+      return Right(result);
+    } on ServerException catch (e) {
+      return Left(ServerFailure(e.message));
+    }
+  }
+
+
+  @override
+  Future<Either<Failure, String>>sendLoadingDriverComment({
+    required int userNumber,
+    required int languageId,
+    required String truckId,
+    required String tripId,
+    required double lat,
+    required double lng,
+    required String loadingDriverComment,
+    String? token,
+  })async
+  {
+    if (await networkInfo.isConnected == false) {
+      return const Left(DeviceConnectivityFailure());
+    }
+    try {
+      String result =
+      await remoteDataSource.sendLoadingDriverComment(
+          languageId: languageId,
+          token: token,
+          truckId: truckId,
+          userNumber: userNumber,
+          lat: lat,
+          lng: lng,
+          tripId: tripId,
+      loadingDriverComment: loadingDriverComment);
       return Right(result);
     } on ServerException catch (e) {
       return Left(ServerFailure(e.message));

@@ -34,4 +34,6 @@ class AppStrings {
   static const String continueT="Continue";
   static const String iAgree="I agree to these terms and conditions";
   static const String pendingStatus="Pending";
+  static const String theMaintenanceHasBeenCompleted="The maintenance has been completed.";
+  static const String theTruckHasBeenReplaced="The truck has been replaced with another one.";
 }

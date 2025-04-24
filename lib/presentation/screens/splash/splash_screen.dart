@@ -96,6 +96,9 @@ class _SplashScreenState extends State<SplashScreen> {
         await secureStorage.readSecureData('terms and conditions flag');
     deviceId = await secureStorage.readSecureData('device id');
     final userJson = await secureStorage.readSecureData('user model');
+    final startTime=await secureStorage.readSecureData('maintenance start time');
+
+    AppConstants.maintenanceStartDateTime= DateTime.parse(startTime??DateTime.now().toString());
     print(userJson);
     if (userJson != null) {
       AppConstants.userModel = UserModel.fromJson(json.decode(userJson ?? ""));

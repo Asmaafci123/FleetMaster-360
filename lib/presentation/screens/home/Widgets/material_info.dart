@@ -19,7 +19,7 @@ class MaterialInfo extends StatelessWidget {
           children: [
             Icon(FontAwesomeIcons.truckFast, color: AppColors.mainColor,size: 14.sp,),
             SizedBox(
-              width: 2.w,
+              width: 5.w,
             ),
             Text(
               material,

@@ -11,6 +11,6 @@ part 'data_info_model.g.dart';
 class DataInfoModel with _$DataInfoModel {
   factory DataInfoModel ({
     @HiveField(0) required final String route,
-  }) = _DataInfoModel ;
+  }) = _DataInfoModel;
   factory  DataInfoModel.fromJson(Map<String, dynamic> json) => _$DataInfoModelFromJson(json);
 }

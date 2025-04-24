@@ -4,13 +4,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:fms/core/constants/app_strings.dart';
+import 'package:fms/presentation/screens/maintenance/maintenance_screen.dart';
 import 'package:fms/presentation/screens/precheck/widgets/precheck_question.dart';
 import '../../../core/thems/app_colors.dart';
 import '../../../injection_container.dart';
 import '../../../logic/home/home_cubit.dart';
 import '../../../logic/home/home_states.dart';
 import '../../widgets/custom_app_bar.dart';
+import '../../widgets/custom_drawer.dart';
 import '../../widgets/main_button.dart';
+import '../loading/loading_screen.dart';
 
 class PreCheckScreen extends StatefulWidget {
   static const routeName = 'PreCheckScreen';
@@ -26,12 +29,14 @@ class _PreCheckScreenState extends State<PreCheckScreen> {
   List<int> validateAnswers(List answers) {
     List<int> invalidIndexes = [];
     for (int i = 0; i < answers.length; i++) {
-      if (answers[i] != true && answers[i] != false) {
-        invalidIndexes.add(i + 1);
+      if (answers[i]==null) {
+        invalidIndexes.add(i);
       }
     }
     return invalidIndexes;
   }
+
+
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
@@ -51,6 +56,7 @@ class _PreCheckScreenState extends State<PreCheckScreen> {
           var _cubit = HomeCubit.get(context);
           return Scaffold(
               backgroundColor: Colors.white,
+              drawer: CustomDrawer(),
               appBar: CustomAppBar(
                   title: AppStrings.preCheck.tr(),
                   onMenuPressed: () {},
@@ -70,12 +76,11 @@ class _PreCheckScreenState extends State<PreCheckScreen> {
                         )
                       : Column(
                           children: [
-                            // ✅ نص توضيحي مع أيقونة تحذيرية
                             Row(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Icon(
-                                  Icons.warning, // أيقونة تعبيرية عن الفحص
+                                  Icons.warning,
                                   color: Colors.orangeAccent,
                                   size: 24.sp,
                                 ),
@@ -205,10 +210,10 @@ class _PreCheckScreenState extends State<PreCheckScreen> {
                                                 width: 5.w,
                                               ),
                                               Text(
-                                                  'تمت الاجابه على ${_cubit.answeredInternalCount}  من  ${_cubit.internalExamination.length}',
+                                                  'تمت الاجابة على ${_cubit.answeredInternalCount}  من  ${_cubit.internalExamination.length}',
                                                   textAlign: TextAlign.center,
                                                   style: TextStyle(
-                                                      fontSize: 20.sp,
+                                                      fontSize: 16.sp,
                                                       fontWeight:
                                                           FontWeight.w800,
                                                       color: AppColors.redColor,
@@ -259,7 +264,7 @@ class _PreCheckScreenState extends State<PreCheckScreen> {
                                             height: 10.h,
                                           ),
                                           SizedBox(
-                                            height: 300.h,
+                                            height: 260.h,
                                             child: Scrollbar(
                                               thumbVisibility: true,
                                               child: ListView.separated(
@@ -280,9 +285,9 @@ class _PreCheckScreenState extends State<PreCheckScreen> {
                                                                         18.sp,
                                                                     fontWeight:
                                                                         FontWeight
-                                                                            .w800,
-                                                                    color: Colors
-                                                                        .black,
+                                                                            .w600,
+                                                                    color:_cubit
+                                                                        . questionInternalColors[index],
                                                                     fontFamily:
                                                                         "Almarai")),
                                                             Expanded(
@@ -295,12 +300,12 @@ class _PreCheckScreenState extends State<PreCheckScreen> {
                                                                     "",
                                                                 style: TextStyle(
                                                                     fontSize:
-                                                                        16.sp,
+                                                                        14.sp,
                                                                     fontWeight:
                                                                         FontWeight
-                                                                            .w600,
-                                                                    color: Colors
-                                                                        .black,
+                                                                            .w500,
+                                                                    color:_cubit
+                                                                        . questionInternalColors[index],
                                                                     fontFamily:
                                                                         "Almarai"),
                                                                 maxLines: 3,
@@ -497,7 +502,7 @@ class _PreCheckScreenState extends State<PreCheckScreen> {
                                                     ],
                                                   );
                                                 },
-                                                separatorBuilder:(context, index) =>SizedBox(height: 2.h,) ,
+                                                separatorBuilder:(context, index) =>SizedBox(height: 0.h,) ,
                                                 itemCount: _cubit
                                                     .internalExamination.length,
                                               ),
@@ -508,11 +513,16 @@ class _PreCheckScreenState extends State<PreCheckScreen> {
                                           ),
                                           MainButton(
                                               onPressed: () {
-                                                if (validateAnswers(_cubit.answersInternal).isEmpty) {
+                                                List<int>missed=[];
+                                                missed=validateAnswers(_cubit.answersInternal);
+                                                if(missed.isEmpty)
+                                                {
                                                   setState(() {
                                                     activeStep = 1;
                                                   });
-                                                } else {
+                                                }
+                                                else
+                                                {
                                                   ScaffoldMessenger.of(context).showSnackBar(
                                                     SnackBar(
                                                       content: Text("من فضلك جاوب على كل الأسئلة",
@@ -525,8 +535,8 @@ class _PreCheckScreenState extends State<PreCheckScreen> {
                                                       backgroundColor:AppColors.redColor,
                                                     ),
                                                   );
+                                                  _cubit.changeColors(missed, 0);
                                                 }
-
                                               },
                                               title: "next".tr()),
                                         ],
@@ -551,11 +561,11 @@ class _PreCheckScreenState extends State<PreCheckScreen> {
                                                     width: 5.w,
                                                   ),
                                                   Text(
-                                                      'تمت الاجابه على ${_cubit.answeredExternalCount} ${_cubit.externalExamination.length}',
+                                                      'تمت الاجابه على ${_cubit.answeredExternalCount} من ${_cubit.externalExamination.length}',
                                                       textAlign:
                                                           TextAlign.center,
                                                       style: TextStyle(
-                                                          fontSize: 20.sp,
+                                                          fontSize: 16.sp,
                                                           fontWeight:
                                                               FontWeight.w800,
                                                           color: AppColors
@@ -612,244 +622,247 @@ class _PreCheckScreenState extends State<PreCheckScreen> {
                                                 height: 10.h,
                                               ),
                                               SizedBox(
-                                                height: 320.h,
-                                                child: ListView.separated(
-                                                  shrinkWrap: true,
-                                                  itemBuilder:
-                                                      (context, index) {
-                                                    return Row(
-                                                      children: [
-                                                        Expanded(
-                                                          flex: 7,
-                                                          child: Row(
-                                                            crossAxisAlignment:
-                                                                CrossAxisAlignment
-                                                                    .start,
-                                                            children: [
-                                                              Text(
-                                                                  "${index + 1} .",
-                                                                  style: TextStyle(
-                                                                      fontSize:
-                                                                          18.sp,
-                                                                      fontWeight:
-                                                                          FontWeight
-                                                                              .w800,
-                                                                      color: _cubit.questionInternalColors[index],
-                                                                      fontFamily:
-                                                                          "Almarai")),
-                                                              Expanded(
-                                                                flex: 7,
-                                                                child: Text(
-                                                                  _cubit.externalExamination[index]
-                                                                          .questionName ??
-                                                                      "",
-                                                                  style: TextStyle(
-                                                                      fontSize:
-                                                                          16.sp,
-                                                                      fontWeight:
-                                                                          FontWeight
-                                                                              .w600,
-                                                                      color: _cubit.questionInternalColors[index],
-                                                                      fontFamily:
-                                                                          "Almarai"),
-                                                                  maxLines: 3,
+                                                height: 260.h,
+                                                child: Scrollbar(
+                                                  thumbVisibility: true,
+                                                  child: ListView.separated(
+                                                    shrinkWrap: true,
+                                                    itemBuilder:
+                                                        (context, index) {
+                                                      return Row(
+                                                        children: [
+                                                          Expanded(
+                                                            flex: 7,
+                                                            child: Row(
+                                                              crossAxisAlignment:
+                                                                  CrossAxisAlignment
+                                                                      .start,
+                                                              children: [
+                                                                Text(
+                                                                    "${index + 1} .",
+                                                                    style: TextStyle(
+                                                                        fontSize:
+                                                                            16.sp,
+                                                                        fontWeight:
+                                                                            FontWeight
+                                                                                .w600,
+                                                                        color: _cubit.questionExternalColors[index],
+                                                                        fontFamily:
+                                                                            "Almarai")),
+                                                                Expanded(
+                                                                  flex: 7,
+                                                                  child: Text(
+                                                                    _cubit.externalExamination[index]
+                                                                            .questionName ??
+                                                                        "",
+                                                                    style: TextStyle(
+                                                                        fontSize:
+                                                                            14.sp,
+                                                                        fontWeight:
+                                                                            FontWeight
+                                                                                .w500,
+                                                                        color: _cubit.questionExternalColors[index],
+                                                                        fontFamily:
+                                                                            "Almarai"),
+                                                                    maxLines: 3,
+                                                                  ),
                                                                 ),
-                                                              ),
-                                                            ],
+                                                              ],
+                                                            ),
                                                           ),
-                                                        ),
-                                                        Spacer(),
-                                                        Checkbox(
-                                                          checkColor: _cubit
-                                                              .answersExternal[
-                                                          index] ==
-                                                              _cubit
-                                                                  .externalExamination[
-                                                              index]
-                                                                  .questionNAnswers![
-                                                              0]
-                                                                  .answerValue
-                                                              ? (_cubit
-                                                              .externalExamination[
-                                                          index]
-                                                              .questionNAnswers![
-                                                          0]
-                                                              .answerValue ==
-                                                              true
-                                                              ? Colors.green
-                                                              : AppColors
-                                                              .redColor)
-                                                              : Colors
-                                                              .grey,
-                                                          fillColor:
-                                                          MaterialStateProperty
-                                                              .resolveWith<
-                                                              Color>(
-                                                                (states) {
-                                                              return Colors
-                                                                  .white; // اللون الداخلي دائماً أبيض
-                                                            },
-                                                          ),
-                                                          side:
-                                                          MaterialStateBorderSide
-                                                              .resolveWith(
-                                                                (states) {
-                                                              bool isSelected = _cubit
-                                                                  .answersExternal[
-                                                              index] ==
-                                                                  _cubit
-                                                                      .externalExamination[
-                                                                  index]
-                                                                      .questionNAnswers![
-                                                                  0]
-                                                                      .answerValue;
+                                                          Spacer(),
+                                                          Checkbox(
+                                                            checkColor: _cubit
+                                                                .answersExternal[
+                                                            index] ==
+                                                                _cubit
+                                                                    .externalExamination[
+                                                                index]
+                                                                    .questionNAnswers![
+                                                                0]
+                                                                    .answerValue
+                                                                ? (_cubit
+                                                                .externalExamination[
+                                                            index]
+                                                                .questionNAnswers![
+                                                            0]
+                                                                .answerValue ==
+                                                                true
+                                                                ? Colors.green
+                                                                : AppColors
+                                                                .redColor)
+                                                                : Colors
+                                                                .grey,
+                                                            fillColor:
+                                                            MaterialStateProperty
+                                                                .resolveWith<
+                                                                Color>(
+                                                                  (states) {
+                                                                return Colors
+                                                                    .white; // اللون الداخلي دائماً أبيض
+                                                              },
+                                                            ),
+                                                            side:
+                                                            MaterialStateBorderSide
+                                                                .resolveWith(
+                                                                  (states) {
+                                                                bool isSelected = _cubit
+                                                                    .answersExternal[
+                                                                index] ==
+                                                                    _cubit
+                                                                        .externalExamination[
+                                                                    index]
+                                                                        .questionNAnswers![
+                                                                    0]
+                                                                        .answerValue;
 
-                                                              Color sideColor = _cubit
-                                                                  .externalExamination[
-                                                              index]
-                                                                  .questionNAnswers![
-                                                              0]
-                                                                  .answerValue ==
-                                                                  true
-                                                                  ? Colors.green
-                                                                  : AppColors
-                                                                  .redColor;
+                                                                Color sideColor = _cubit
+                                                                    .externalExamination[
+                                                                index]
+                                                                    .questionNAnswers![
+                                                                0]
+                                                                    .answerValue ==
+                                                                    true
+                                                                    ? Colors.green
+                                                                    : AppColors
+                                                                    .redColor;
 
-                                                              return BorderSide(
-                                                                color: isSelected
-                                                                    ? sideColor
-                                                                    : Colors.grey,
-                                                                width: isSelected
-                                                                    ? 2.0
-                                                                    : 1.0,
-                                                              );
-                                                            },
-                                                          ),
-                                                          value: _cubit
-                                                              .answersExternal[
-                                                          index] ==
-                                                              _cubit
-                                                                  .externalExamination[
-                                                              index]
-                                                                  .questionNAnswers![
-                                                              0]
-                                                                  .answerValue,
-                                                          onChanged: (value) {
-                                                            _cubit.changeAnswerValue(
-                                                                1,
+                                                                return BorderSide(
+                                                                  color: isSelected
+                                                                      ? sideColor
+                                                                      : Colors.grey,
+                                                                  width: isSelected
+                                                                      ? 2.0
+                                                                      : 1.0,
+                                                                );
+                                                              },
+                                                            ),
+                                                            value: _cubit
+                                                                .answersExternal[
+                                                            index] ==
                                                                 _cubit
                                                                     .externalExamination[
                                                                 index]
                                                                     .questionNAnswers![
                                                                 0]
                                                                     .answerValue,
-                                                                index,
-                                                                _cubit
-                                                                    .externalExamination[
-                                                                index]
-                                                                    .questionId ??
-                                                                    0);
-                                                          },
-                                                        ),
-                                                        SizedBox(width: 10.w),
-                                                        Checkbox(
-                                                          checkColor: _cubit
-                                                              .answersExternal[
-                                                          index] ==
-                                                              _cubit
-                                                                  .externalExamination[
-                                                              index]
-                                                                  .questionNAnswers![
-                                                              1]
-                                                                  .answerValue
-                                                              ? (_cubit
-                                                              .externalExamination[
-                                                          index]
-                                                              .questionNAnswers![
-                                                          1]
-                                                              .answerValue ==
-                                                              true
-                                                              ? Colors.green
-                                                              : AppColors
-                                                              .redColor)
-                                                              : Colors.grey,
-                                                          fillColor:
-                                                          MaterialStateProperty
-                                                              .resolveWith<
-                                                              Color>(
-                                                                (states) {
-                                                              return Colors
-                                                                  .white; // اللون الداخلي دائماً أبيض
-                                                            },
-                                                          ),
-                                                          side:
-                                                          MaterialStateBorderSide
-                                                              .resolveWith(
-                                                                (states) {
-                                                              bool isSelected = _cubit
-                                                                  .answersExternal[
-                                                              index] ==
+                                                            onChanged: (value) {
+                                                              _cubit.changeAnswerValue(
+                                                                  1,
                                                                   _cubit
                                                                       .externalExamination[
                                                                   index]
                                                                       .questionNAnswers![
-                                                                  1]
-                                                                      .answerValue;
-
-                                                              Color sideColor = _cubit
-                                                                  .externalExamination[
-                                                              index]
-                                                                  .questionNAnswers![
-                                                              1]
-                                                                  .answerValue ==
-                                                                  true
-                                                                  ? Colors.green
-                                                                  : AppColors
-                                                                  .redColor;
-
-                                                              return BorderSide(
-                                                                color: isSelected
-                                                                    ? sideColor
-                                                                    : Colors.grey,
-                                                                width: isSelected
-                                                                    ? 2.0
-                                                                    : 1.0,
-                                                              );
+                                                                  0]
+                                                                      .answerValue,
+                                                                  index,
+                                                                  _cubit
+                                                                      .externalExamination[
+                                                                  index]
+                                                                      .questionId ??
+                                                                      0);
                                                             },
                                                           ),
-                                                          value: _cubit
-                                                              .answersExternal[
-                                                          index] ==
-                                                              _cubit
-                                                                  .externalExamination[
-                                                              index]
-                                                                  .questionNAnswers![
-                                                              1]
-                                                                  .answerValue,
-                                                          onChanged: (value) {
-                                                            _cubit.changeAnswerValue(
-                                                                1,
+                                                          SizedBox(width: 10.w),
+                                                          Checkbox(
+                                                            checkColor: _cubit
+                                                                .answersExternal[
+                                                            index] ==
+                                                                _cubit
+                                                                    .externalExamination[
+                                                                index]
+                                                                    .questionNAnswers![
+                                                                1]
+                                                                    .answerValue
+                                                                ? (_cubit
+                                                                .externalExamination[
+                                                            index]
+                                                                .questionNAnswers![
+                                                            1]
+                                                                .answerValue ==
+                                                                true
+                                                                ? Colors.green
+                                                                : AppColors
+                                                                .redColor)
+                                                                : Colors.grey,
+                                                            fillColor:
+                                                            MaterialStateProperty
+                                                                .resolveWith<
+                                                                Color>(
+                                                                  (states) {
+                                                                return Colors
+                                                                    .white; // اللون الداخلي دائماً أبيض
+                                                              },
+                                                            ),
+                                                            side:
+                                                            MaterialStateBorderSide
+                                                                .resolveWith(
+                                                                  (states) {
+                                                                bool isSelected = _cubit
+                                                                    .answersExternal[
+                                                                index] ==
+                                                                    _cubit
+                                                                        .externalExamination[
+                                                                    index]
+                                                                        .questionNAnswers![
+                                                                    1]
+                                                                        .answerValue;
+
+                                                                Color sideColor = _cubit
+                                                                    .externalExamination[
+                                                                index]
+                                                                    .questionNAnswers![
+                                                                1]
+                                                                    .answerValue ==
+                                                                    true
+                                                                    ? Colors.green
+                                                                    : AppColors
+                                                                    .redColor;
+
+                                                                return BorderSide(
+                                                                  color: isSelected
+                                                                      ? sideColor
+                                                                      : Colors.grey,
+                                                                  width: isSelected
+                                                                      ? 2.0
+                                                                      : 1.0,
+                                                                );
+                                                              },
+                                                            ),
+                                                            value: _cubit
+                                                                .answersExternal[
+                                                            index] ==
                                                                 _cubit
                                                                     .externalExamination[
                                                                 index]
                                                                     .questionNAnswers![
                                                                 1]
                                                                     .answerValue,
-                                                                index,
-                                                                _cubit
-                                                                    .externalExamination[
-                                                                index]
-                                                                    .questionId ??
-                                                                    0);
-                                                          },
-                                                        ),
-                                                      ],
-                                                    );
-                                                  },
-                                                  separatorBuilder:(context, index) =>SizedBox(height: 2.h,) ,
-                                                  itemCount: _cubit
-                                                      .externalExamination
-                                                      .length,
+                                                            onChanged: (value) {
+                                                              _cubit.changeAnswerValue(
+                                                                  1,
+                                                                  _cubit
+                                                                      .externalExamination[
+                                                                  index]
+                                                                      .questionNAnswers![
+                                                                  1]
+                                                                      .answerValue,
+                                                                  index,
+                                                                  _cubit
+                                                                      .externalExamination[
+                                                                  index]
+                                                                      .questionId ??
+                                                                      0);
+                                                            },
+                                                          ),
+                                                        ],
+                                                      );
+                                                    },
+                                                    separatorBuilder:(context, index) =>SizedBox(height: 2.h,) ,
+                                                    itemCount: _cubit
+                                                        .externalExamination
+                                                        .length,
+                                                  ),
                                                 ),
                                               ),
                                               Row(
@@ -889,7 +902,7 @@ class _PreCheckScreenState extends State<PreCheckScreen> {
                                                                   backgroundColor:AppColors.redColor,
                                                                 ),
                                                               );
-                                                              _cubit.changeColors(missed, 0);
+                                                              _cubit.changeColors(missed, 1);
                                                             }
                                                         },
                                                         title: "next".tr()),
@@ -921,7 +934,7 @@ class _PreCheckScreenState extends State<PreCheckScreen> {
                                                       textAlign:
                                                           TextAlign.center,
                                                       style: TextStyle(
-                                                          fontSize: 20.sp,
+                                                          fontSize: 16.sp,
                                                           fontWeight:
                                                               FontWeight.w800,
                                                           color: AppColors
@@ -976,244 +989,245 @@ class _PreCheckScreenState extends State<PreCheckScreen> {
                                                 height: 10.h,
                                               ),
                                               SizedBox(
-                                                height: 320.h,
-                                                child: ListView.builder(
-                                                  shrinkWrap: true,
-                                                  itemBuilder:
-                                                      (context, index) {
-                                                    return Row(
-                                                      children: [
-                                                        Expanded(
-                                                          flex: 7,
-                                                          child: Row(
-                                                            crossAxisAlignment:
-                                                                CrossAxisAlignment
-                                                                    .start,
-                                                            children: [
-                                                              Text(
-                                                                  "${index + 1} .",
-                                                                  style: TextStyle(
-                                                                      fontSize:
-                                                                          18.sp,
-                                                                      fontWeight:
-                                                                          FontWeight
-                                                                              .w800,
-                                                                      color: Colors
-                                                                          .black,
-                                                                      fontFamily:
-                                                                          "Almarai")),
-                                                              Expanded(
-                                                                flex: 7,
-                                                                child: Text(
-                                                                  _cubit.mechanics[index]
-                                                                          .questionName ??
-                                                                      "",
-                                                                  style: TextStyle(
-                                                                      fontSize:
-                                                                          16.sp,
-                                                                      fontWeight:
-                                                                          FontWeight
-                                                                              .w600,
-                                                                      color: Colors
-                                                                          .black,
-                                                                      fontFamily:
-                                                                          "Almarai"),
-                                                                  maxLines: 3,
+                                                height: 280.h,
+                                                child: Scrollbar(
+                                                  thumbVisibility: true,
+                                                  child: ListView.builder(
+                                                    shrinkWrap: true,
+                                                    itemBuilder:
+                                                        (context, index) {
+                                                      return Row(
+                                                        children: [
+                                                          Expanded(
+                                                            flex: 7,
+                                                            child: Row(
+                                                              crossAxisAlignment:
+                                                                  CrossAxisAlignment
+                                                                      .start,
+                                                              children: [
+                                                                Text(
+                                                                    "${index + 1} .",
+                                                                    style: TextStyle(
+                                                                        fontSize:
+                                                                            16.sp,
+                                                                        fontWeight:
+                                                                            FontWeight
+                                                                                .w600,
+                                                                        color: _cubit.questionMechanicsColors[index],
+                                                                        fontFamily:
+                                                                            "Almarai")),
+                                                                Expanded(
+                                                                  flex: 7,
+                                                                  child: Text(
+                                                                    _cubit.mechanics[index]
+                                                                            .questionName ??
+                                                                        "",
+                                                                    style: TextStyle(
+                                                                        fontSize:
+                                                                            14.sp,
+                                                                        fontWeight:
+                                                                            FontWeight
+                                                                                .w500,
+                                                                        color: _cubit.questionMechanicsColors[index],
+                                                                        fontFamily:
+                                                                            "Almarai"),
+                                                                    maxLines: 3,
+                                                                  ),
                                                                 ),
-                                                              ),
-                                                            ],
+                                                              ],
+                                                            ),
                                                           ),
-                                                        ),
-                                                        Spacer(),
-                                                        Checkbox(
-                                                          checkColor: _cubit
-                                                              .answersMechanics[
-                                                          index] ==
-                                                              _cubit
-                                                                  .mechanics[
-                                                              index]
-                                                                  .questionNAnswers![
-                                                              0]
-                                                                  .answerValue
-                                                              ? (_cubit
-                                                              .mechanics[
-                                                          index]
-                                                              .questionNAnswers![
-                                                          0]
-                                                              .answerValue ==
-                                                              true
-                                                              ? Colors.green
-                                                              : AppColors
-                                                              .redColor)
-                                                              : Colors
-                                                              .grey,
-                                                          fillColor:
-                                                          MaterialStateProperty
-                                                              .resolveWith<
-                                                              Color>(
-                                                                (states) {
-                                                              return Colors
-                                                                  .white; // اللون الداخلي دائماً أبيض
-                                                            },
-                                                          ),
-                                                          side:
-                                                          MaterialStateBorderSide
-                                                              .resolveWith(
-                                                                (states) {
-                                                              bool isSelected = _cubit
-                                                                  .answersMechanics[
-                                                              index] ==
-                                                                  _cubit
-                                                                      .mechanics[
-                                                                  index]
-                                                                      .questionNAnswers![
-                                                                  0]
-                                                                      .answerValue;
+                                                          Spacer(),
+                                                          Checkbox(
+                                                            checkColor: _cubit
+                                                                .answersMechanics[
+                                                            index] ==
+                                                                _cubit
+                                                                    .mechanics[
+                                                                index]
+                                                                    .questionNAnswers![
+                                                                0]
+                                                                    .answerValue
+                                                                ? (_cubit
+                                                                .mechanics[
+                                                            index]
+                                                                .questionNAnswers![
+                                                            0]
+                                                                .answerValue ==
+                                                                true
+                                                                ? Colors.green
+                                                                : AppColors
+                                                                .redColor)
+                                                                : Colors
+                                                                .grey,
+                                                            fillColor:
+                                                            MaterialStateProperty
+                                                                .resolveWith<
+                                                                Color>(
+                                                                  (states) {
+                                                                return Colors
+                                                                    .white; // اللون الداخلي دائماً أبيض
+                                                              },
+                                                            ),
+                                                            side:
+                                                            MaterialStateBorderSide
+                                                                .resolveWith(
+                                                                  (states) {
+                                                                bool isSelected = _cubit
+                                                                    .answersMechanics[
+                                                                index] ==
+                                                                    _cubit
+                                                                        .mechanics[
+                                                                    index]
+                                                                        .questionNAnswers![
+                                                                    0]
+                                                                        .answerValue;
 
-                                                              Color sideColor = _cubit
-                                                                  .mechanics[
-                                                              index]
-                                                                  .questionNAnswers![
-                                                              0]
-                                                                  .answerValue ==
-                                                                  true
-                                                                  ? Colors.green
-                                                                  : AppColors
-                                                                  .redColor;
+                                                                Color sideColor = _cubit
+                                                                    .mechanics[
+                                                                index]
+                                                                    .questionNAnswers![
+                                                                0]
+                                                                    .answerValue ==
+                                                                    true
+                                                                    ? Colors.green
+                                                                    : AppColors
+                                                                    .redColor;
 
-                                                              return BorderSide(
-                                                                color: isSelected
-                                                                    ? sideColor
-                                                                    : Colors.grey,
-                                                                width: isSelected
-                                                                    ? 2.0
-                                                                    : 1.0,
-                                                              );
-                                                            },
-                                                          ),
-                                                          value: _cubit
-                                                              .answersMechanics[
-                                                          index] ==
-                                                              _cubit
-                                                                  .mechanics[
-                                                              index]
-                                                                  .questionNAnswers![
-                                                              0]
-                                                                  .answerValue,
-                                                          onChanged: (value) {
-                                                            _cubit.changeAnswerValue(
-                                                                2,
+                                                                return BorderSide(
+                                                                  color: isSelected
+                                                                      ? sideColor
+                                                                      : Colors.grey,
+                                                                  width: isSelected
+                                                                      ? 2.0
+                                                                      : 1.0,
+                                                                );
+                                                              },
+                                                            ),
+                                                            value: _cubit
+                                                                .answersMechanics[
+                                                            index] ==
                                                                 _cubit
                                                                     .mechanics[
                                                                 index]
                                                                     .questionNAnswers![
                                                                 0]
                                                                     .answerValue,
-                                                                index,
-                                                                _cubit
-                                                                    .mechanics[
-                                                                index]
-                                                                    .questionId ??
-                                                                    0);
-                                                          },
-                                                        ),
-                                                        SizedBox(width: 10.w),
-                                                        Checkbox(
-                                                          checkColor: _cubit
-                                                              .answersMechanics[
-                                                          index] ==
-                                                              _cubit
-                                                                  .mechanics[
-                                                              index]
-                                                                  .questionNAnswers![
-                                                              1]
-                                                                  .answerValue
-                                                              ? (_cubit
-                                                              .mechanics[
-                                                          index]
-                                                              .questionNAnswers![
-                                                          1]
-                                                              .answerValue ==
-                                                              true
-                                                              ? Colors.green
-                                                              : AppColors
-                                                              .redColor)
-                                                              : Colors.grey,
-                                                          fillColor:
-                                                          MaterialStateProperty
-                                                              .resolveWith<
-                                                              Color>(
-                                                                (states) {
-                                                              return Colors
-                                                                  .white; // اللون الداخلي دائماً أبيض
-                                                            },
-                                                          ),
-                                                          side:
-                                                          MaterialStateBorderSide
-                                                              .resolveWith(
-                                                                (states) {
-                                                              bool isSelected = _cubit
-                                                                  .answersMechanics[
-                                                              index] ==
+                                                            onChanged: (value) {
+                                                              _cubit.changeAnswerValue(
+                                                                  2,
                                                                   _cubit
                                                                       .mechanics[
                                                                   index]
                                                                       .questionNAnswers![
-                                                                  1]
-                                                                      .answerValue;
-
-                                                              Color sideColor = _cubit
-                                                                  .mechanics[
-                                                              index]
-                                                                  .questionNAnswers![
-                                                              1]
-                                                                  .answerValue ==
-                                                                  true
-                                                                  ? Colors.green
-                                                                  : AppColors
-                                                                  .redColor;
-
-                                                              return BorderSide(
-                                                                color: isSelected
-                                                                    ? sideColor
-                                                                    : Colors.grey,
-                                                                width: isSelected
-                                                                    ? 2.0
-                                                                    : 1.0,
-                                                              );
+                                                                  0]
+                                                                      .answerValue,
+                                                                  index,
+                                                                  _cubit
+                                                                      .mechanics[
+                                                                  index]
+                                                                      .questionId ??
+                                                                      0);
                                                             },
                                                           ),
-                                                          value: _cubit
-                                                              .answersMechanics[
-                                                          index] ==
-                                                              _cubit
-                                                                  .mechanics[
-                                                              index]
-                                                                  .questionNAnswers![
-                                                              1]
-                                                                  .answerValue,
-                                                          onChanged: (value) {
-                                                            _cubit.changeAnswerValue(
-                                                                2,
+                                                          SizedBox(width: 10.w),
+                                                          Checkbox(
+                                                            checkColor: _cubit
+                                                                .answersMechanics[
+                                                            index] ==
+                                                                _cubit
+                                                                    .mechanics[
+                                                                index]
+                                                                    .questionNAnswers![
+                                                                1]
+                                                                    .answerValue
+                                                                ? (_cubit
+                                                                .mechanics[
+                                                            index]
+                                                                .questionNAnswers![
+                                                            1]
+                                                                .answerValue ==
+                                                                true
+                                                                ? Colors.green
+                                                                : AppColors
+                                                                .redColor)
+                                                                : Colors.grey,
+                                                            fillColor:
+                                                            MaterialStateProperty
+                                                                .resolveWith<
+                                                                Color>(
+                                                                  (states) {
+                                                                return Colors
+                                                                    .white; // اللون الداخلي دائماً أبيض
+                                                              },
+                                                            ),
+                                                            side:
+                                                            MaterialStateBorderSide
+                                                                .resolveWith(
+                                                                  (states) {
+                                                                bool isSelected = _cubit
+                                                                    .answersMechanics[
+                                                                index] ==
+                                                                    _cubit
+                                                                        .mechanics[
+                                                                    index]
+                                                                        .questionNAnswers![
+                                                                    1]
+                                                                        .answerValue;
+
+                                                                Color sideColor = _cubit
+                                                                    .mechanics[
+                                                                index]
+                                                                    .questionNAnswers![
+                                                                1]
+                                                                    .answerValue ==
+                                                                    true
+                                                                    ? Colors.green
+                                                                    : AppColors
+                                                                    .redColor;
+
+                                                                return BorderSide(
+                                                                  color: isSelected
+                                                                      ? sideColor
+                                                                      : Colors.grey,
+                                                                  width: isSelected
+                                                                      ? 2.0
+                                                                      : 1.0,
+                                                                );
+                                                              },
+                                                            ),
+                                                            value: _cubit
+                                                                .answersMechanics[
+                                                            index] ==
                                                                 _cubit
                                                                     .mechanics[
                                                                 index]
                                                                     .questionNAnswers![
                                                                 1]
                                                                     .answerValue,
-                                                                index,
-                                                                _cubit
-                                                                    .mechanics[
-                                                                index]
-                                                                    .questionId ??
-                                                                    0);
-                                                          },
-                                                        ),
-                                                      ],
-                                                    );
-                                                  },
-                                                  itemCount:
-                                                      _cubit.mechanics.length,
+                                                            onChanged: (value) {
+                                                              _cubit.changeAnswerValue(
+                                                                  2,
+                                                                  _cubit
+                                                                      .mechanics[
+                                                                  index]
+                                                                      .questionNAnswers![
+                                                                  1]
+                                                                      .answerValue,
+                                                                  index,
+                                                                  _cubit
+                                                                      .mechanics[
+                                                                  index]
+                                                                      .questionId ??
+                                                                      0);
+                                                            },
+                                                          ),
+                                                        ],
+                                                      );
+                                                    },
+                                                    itemCount:
+                                                        _cubit.mechanics.length,
+                                                  ),
                                                 ),
                                               ),
                                               Row(
@@ -1229,24 +1243,27 @@ class _PreCheckScreenState extends State<PreCheckScreen> {
                                                   ),
                                                   Spacer(),
                                                   Flexible(child: MainButton(
-                                                      onPressed: () {
-                                                        if (validateAnswers(_cubit.answersMechanics).isEmpty) {
-                                                          _cubit.postPreCheckResult();
-                                                        } else {
-                                                          ScaffoldMessenger.of(context).showSnackBar(
-                                                            SnackBar(
-                                                              content: Text("من فضلك جاوب على كل الأسئلة",
-                                                                  style: TextStyle(
-                                                                      fontSize: 16.sp,
-                                                                      fontWeight:
-                                                                      FontWeight.w600,
-                                                                      color: Colors.white,
-                                                                      fontFamily: "Almarai")),
-                                                              backgroundColor:AppColors.redColor,
-                                                            ),
-                                                          );
-                                                        }
-                                                      },
+                                                      // onPressed: () {
+                                                      //   if (validateAnswers(_cubit.answersMechanics).isEmpty) {
+                                                      //     _cubit.postPreCheckResult();
+                                                      //   } else {
+                                                      //     ScaffoldMessenger.of(context).showSnackBar(
+                                                      //       SnackBar(
+                                                      //         content: Text("من فضلك جاوب على كل الأسئلة",
+                                                      //             style: TextStyle(
+                                                      //                 fontSize: 16.sp,
+                                                      //                 fontWeight:
+                                                      //                 FontWeight.w600,
+                                                      //                 color: Colors.white,
+                                                      //                 fontFamily: "Almarai")),
+                                                      //         backgroundColor:AppColors.redColor,
+                                                      //       ),
+                                                      //     );
+                                                      //   }
+                                                      // },
+                                                    onPressed: (){
+                                                      Navigator.pushNamed(context,WeightDetailsPage.routeName);
+                                                    },
                                                       title: "ارسال"))
                                                 ],
                                               )

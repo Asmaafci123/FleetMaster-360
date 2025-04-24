@@ -1,13 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:fms/core/thems/app_colors.dart';
+
+import '../../../../data/models/truck_faults_model/truck_faults_model.dart';
 class TruckIssues extends StatelessWidget {
-  final   List<Map<String, dynamic>> truckIssues;
-  const TruckIssues({super.key,required this.truckIssues});
+  final  List<TruckFaultsModel>truckFaults;
+  const TruckIssues({super.key,required this.truckFaults});
 
   @override
   Widget build(BuildContext context) {
     return  ListView.builder(
-      itemCount: truckIssues.length,
+      itemCount: truckFaults.length,
       itemBuilder: (context, index) {
         return Card(
           elevation: 4,
@@ -32,7 +35,7 @@ class TruckIssues extends StatelessWidget {
                     color: Colors.white,
                     shape: BoxShape.circle,
                   ),
-                  child: Icon(Icons.warning, color: truckIssues[index]['color'], size: 30),
+                  child: Icon(Icons.warning, color:truckFaults[index].severityLevel==1?AppColors.redColor:Colors.orange, size: 30),
                 ),
                 SizedBox(width: 16),
                 Expanded(
@@ -40,7 +43,7 @@ class TruckIssues extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                          truckIssues[index]['title'],
+                          truckFaults[index].shortDescription??"",
                           style: TextStyle(
                               fontSize:14.sp,
                               fontWeight: FontWeight.w600,
@@ -49,7 +52,7 @@ class TruckIssues extends StatelessWidget {
                       ),
                       SizedBox(height: 4.h),
                       Text(
-                          "مستوى الخطورة: ${truckIssues[index]['severity']}",
+                          truckFaults[index].longDescription??"",
                           style: TextStyle(
                               fontSize:12.sp,
                               fontWeight: FontWeight.w400,

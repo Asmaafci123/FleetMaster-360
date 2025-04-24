@@ -1,17 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-class FirstAidKit extends StatefulWidget {
 
-  const FirstAidKit({super.key});
+import '../../../../data/models/precheck_question_model/preCheck_question_model.dart';
+import 'first_aid_kit_item.dart';
 
-  @override
-  State<FirstAidKit> createState() => _FirstAidKitState();
-}
-
-class _FirstAidKitState extends State<FirstAidKit> {
-  List<String>cat1=["قطن طبي","رباط ضاغط","غطاء عيون ","قطن طبي","رباط ضاغط","غطاء عيون ","قطن طبي","رباط ضاغط","غطاء عيون ","قطن طبي","رباط ضاغط","غطاء عيون "];
-
-  List<String>cat2=["قطن طبي","رباط ضاغط","غطاء عيون ","قطن طبي","رباط ضاغط","غطاء عيون "];
+class FirstAidKit extends StatelessWidget {
+  final List<PreCheckQuestionModel> firstAidKit;
+  const FirstAidKit({super.key,required this.firstAidKit});
 
   @override
   Widget build(BuildContext context) {
@@ -19,7 +14,7 @@ class _FirstAidKitState extends State<FirstAidKit> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          "يرجى التأكد من محتويات شنطة الإسعافات الأولية قبل التحرك لضمان السلامة. 🚛🩹" ,
+          "يرجى التأكد من محتويات شنطة الإسعافات الأولية قبل التحرك لضمان السلامة. 🚛🩹",
           style: TextStyle(
               fontWeight: FontWeight.w600,
               fontSize: 16.sp,
@@ -49,7 +44,7 @@ class _FirstAidKitState extends State<FirstAidKit> {
             ),
             elevation: 10,
             child: Padding(
-              padding:  EdgeInsets.fromLTRB(8.w,10.h, 8.w, 10.h),
+              padding: EdgeInsets.fromLTRB(8.w, 10.h, 8.w, 10.h),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
@@ -63,38 +58,18 @@ class _FirstAidKitState extends State<FirstAidKit> {
                   Divider(),
                   SizedBox(height: 8.h),
                   Column(
-                    children: List.generate(cat1.length,
-                            (index)=>Padding(
-                          padding:
-                          const EdgeInsets.symmetric(vertical: 4),
-                          child: Row(
-                            children: [
-                              Icon(Icons.check_circle_outline,
-                                  color: Colors.green, size: 16.sp),
-                              SizedBox(width: 6.w),
-                              Expanded(
-                                child: Text(
-                                  cat1[index],
-                                  style: TextStyle(
-                                      fontSize: 14.sp,
-                                      fontWeight:
-                                      FontWeight.normal,
-                                      color: Colors.black,
-                                      fontFamily: "Almarai"),
-                                  maxLines: 3,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ),
-                            ],
-                          ),
-                        )),
+                    children: List.generate(
+                        firstAidKit.length,
+                        (index) => Padding(
+                              padding: EdgeInsets.symmetric(vertical: 4.h),
+                              child: FirstAidKitItem(item: firstAidKit[index],)
+                            )),
                   ),
                 ],
               ),
             ),
           ),
         )
-
       ],
     );
   }
