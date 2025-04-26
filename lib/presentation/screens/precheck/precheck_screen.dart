@@ -1262,6 +1262,7 @@ class _PreCheckScreenState extends State<PreCheckScreen> {
                                                       //   }
                                                       // },
                                                     onPressed: (){
+                                                   //   Navigator.pushNamed(context,CarInspectionScreen.routeName);
                                                       Navigator.pushNamed(context,WeightDetailsPage.routeName);
                                                     },
                                                       title: "ارسال"))

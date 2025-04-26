@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
@@ -31,6 +32,7 @@ class _WeightDetailsPageState extends State<WeightDetailsPage> {
   late WebSocketChannel channel;
 
   late LoadingCubit loadingCubit;
+  Timer? _pingTimer;
 
   @override
   void initState() {
@@ -41,46 +43,67 @@ class _WeightDetailsPageState extends State<WeightDetailsPage> {
 
   void setupWebSocket() {
     final url = Uri.parse(
-      'wss://more4u.cemex.com.eg/WebSocketPerUser/api/Notification/send-notification'
-      '?truckId=${AppConstants.installedTruck?.truckId}&userNumber=${AppConstants.userNumber}',
+      'wss://more4u.cemex.com.eg/FLMWebApi/ws?truckId=${AppConstants.installedTruck!.truckId!}&userNumber=${AppConstants.userNumber}',
     );
     channel = WebSocketChannel.connect(url);
-    channel.stream.listen((message) {
-      print('Received message: $message');
+    _pingTimer = Timer.periodic(Duration(seconds: 10), (_) {
       try {
-        final data = jsonDecode(message);
-        switch (data['status']) {
-          case 'empty_weight_started':
-            final startTime = DateTime.parse(data['time']);
-            loadingCubit.setEmptyStartTime(startTime);
-            break;
-          case 'empty_weight_ended':
-            final endTime = DateTime.parse(data['time']);
-            final emptyTruckWight = double.parse(data['weight_value']);
-            loadingCubit.setEmptyEndTime(endTime, emptyTruckWight);
-            break;
-
-          case 'gross_weight_started':
-            final startTime = DateTime.parse(data['time']);
-            loadingCubit.setGrossStartTime(startTime);
-            break;
-
-          case 'gross_weight_ended':
-            final endTime = DateTime.parse(data['time']);
-            final grossTruckWight = double.parse(data['weight']);
-            loadingCubit.setGrossEndTime(endTime, grossTruckWight);
-            break;
-        }
+        channel.sink.add(jsonEncode({'type': 'ping'}));
+        print('📡 Ping sent');
       } catch (e) {
-        print("Error parsing WebSocket message: $e");
-        // fallback check لو الرسالة مش JSON نظيف
-        if (message.contains('empty_weight_started')) {
-          // handle manually
-        }
+        print('❌ Error sending ping: $e');
       }
     });
+    channel.stream.listen(
+          (message) {
+        print('Received message: $message');
+        try {
+          final data = jsonDecode(message);
+          switch (data['status']) {
+            case 'empty_weight_started':
+              final startTime = DateTime.parse(data['time']);
+              loadingCubit.setEmptyStartTime(startTime);
+              break;
+            case 'empty_weight_ended':
+              final endTime = DateTime.parse(data['time']);
+              final emptyTruckWight = double.parse(data["Weight_value"]);
+              loadingCubit.setEmptyEndTime(endTime, emptyTruckWight);
+              break;
+            case 'gross_weight_started':
+              final startTime = DateTime.parse(data['time']);
+              loadingCubit.setGrossStartTime(startTime);
+              break;
+            case 'gross_weight_ended':
+              final endTime = DateTime.parse(data['time']);
+              final grossTruckWight = double.parse(data["Weight_value"]);
+              loadingCubit.setGrossEndTime(endTime, grossTruckWight);
+              break;
+          }
+        } catch (e) {
+          print("Error parsing WebSocket message: $e");
+        }
+      },
+      onDone: () {
+        print('❌ WebSocket connection closed.');
+        Future.delayed(Duration(seconds: 5), () {
+          setupWebSocket();
+        });
+      },
+      onError: (error) {
+        print('❌ WebSocket error: $error');
+      },
+    );
+
   }
 
+
+  String formatTime(String timeFromServer)
+  {
+
+    final DateTime parsedTime = DateTime.parse(timeFromServer);
+    final String formattedTime = DateFormat('yyyy-MM-dd – HH:mm').format(parsedTime);
+   return formattedTime;
+  }
   @override
   Widget build(BuildContext context) {
     return BlocConsumer<LoadingCubit, LoadingStates>(
@@ -128,8 +151,13 @@ class _WeightDetailsPageState extends State<WeightDetailsPage> {
         }
         if(state is SendLoadingDriverCommentFail)
           {
-            showMessageDialog(
-                context: context, message: state.message, isSucceeded: false);
+            // showMessageDialog(
+            //     context: context, message: state.message, isSucceeded: false);
+            Navigator.pushNamedAndRemoveUntil(
+              context,
+              WaitingPlantScreen.routeName,
+                  (Route<dynamic> route) => false, // أو شرط معين
+            );
           }
         if(state is SendLoadingDriverCommentSuccess)
           {
@@ -217,18 +245,16 @@ class _WeightDetailsPageState extends State<WeightDetailsPage> {
                         startTime:
                             LoadingCubit.get(context).emptyStartTime == null
                                 ? "--:--"
-                                : LoadingCubit.get(context)
+                                :formatTime( LoadingCubit.get(context)
                                     .emptyStartTime
-                                    .toString(),
+                                    .toString()),
                         endIcon: Icons.access_time_filled,
                         endTime: LoadingCubit.get(context).emptyEndTime == null
                             ? "--:--"
-                            : LoadingCubit.get(context).emptyEndTime.toString(),
+                            : formatTime(LoadingCubit.get(context).emptyEndTime.toString()),
                         isDisabled:
-                            state is SetEmptyStartTimeSuccess ? false : true,
-                        isCompleted: state is SetEmptyEndTimeSuccess
-                            ? true
-                            : false, // غير نشط بعد
+                        LoadingCubit.get(context).emptyStartTime==null ?true:false,
+                        isCompleted: LoadingCubit.get(context).emptyEndTime!=null ?true:false, // غير نشط بعد
                       ),
                       SizedBox(height: 12.h),
                       WeightCard(
@@ -245,17 +271,16 @@ class _WeightDetailsPageState extends State<WeightDetailsPage> {
                         startTime:
                             LoadingCubit.get(context).grossStartTime == null
                                 ? "--:--"
-                                : LoadingCubit.get(context)
+                                : formatTime(LoadingCubit.get(context)
                                     .grossStartTime
-                                    .toString(),
+                                    .toString()),
                         endIcon: Icons.access_time_filled,
                         endTime: LoadingCubit.get(context).grossEndTime == null
                             ? "--:--"
-                            : LoadingCubit.get(context).grossEndTime.toString(),
-                        isDisabled:
-                            state is SetGrossStartTimeSuccess ? false : true,
-                        isCompleted:
-                            state is SetGrossEndTimeSuccess ? true : false,
+                            : formatTime(LoadingCubit.get(context).grossEndTime.toString()),
+                          isDisabled:
+                          LoadingCubit.get(context).grossStartTime==null ?true:false,
+                          isCompleted: LoadingCubit.get(context).grossEndTime!=null ?true:false,
                       ),
                       Spacer(),
                       MainButton(

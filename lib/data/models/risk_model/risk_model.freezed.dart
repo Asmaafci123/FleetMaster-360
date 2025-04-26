@@ -38,7 +38,7 @@ mixin _$RiskModel {
   dynamic get active => throw _privateConstructorUsedError;
   @HiveField(8)
   String? get comment => throw _privateConstructorUsedError;
-  @HiveField(8)
+  @HiveField(9)
   String? get riskLevel => throw _privateConstructorUsedError;
 
   /// Serializes this RiskModel to a JSON map.
@@ -66,7 +66,7 @@ abstract class $RiskModelCopyWith<$Res> {
       @HiveField(6) double? distance,
       @HiveField(7) dynamic active,
       @HiveField(8) String? comment,
-      @HiveField(8) String? riskLevel});
+      @HiveField(9) String? riskLevel});
 }
 
 /// @nodoc
@@ -158,7 +158,7 @@ abstract class _$$RiskModelImplCopyWith<$Res>
       @HiveField(6) double? distance,
       @HiveField(7) dynamic active,
       @HiveField(8) String? comment,
-      @HiveField(8) String? riskLevel});
+      @HiveField(9) String? riskLevel});
 }
 
 /// @nodoc
@@ -243,7 +243,7 @@ class _$RiskModelImpl implements _RiskModel {
       @HiveField(6) this.distance,
       @HiveField(7) this.active,
       @HiveField(8) this.comment,
-      @HiveField(8) this.riskLevel});
+      @HiveField(9) this.riskLevel});
 
   factory _$RiskModelImpl.fromJson(Map<String, dynamic> json) =>
       _$$RiskModelImplFromJson(json);
@@ -276,7 +276,7 @@ class _$RiskModelImpl implements _RiskModel {
   @HiveField(8)
   final String? comment;
   @override
-  @HiveField(8)
+  @HiveField(9)
   final String? riskLevel;
 
   @override
@@ -345,7 +345,7 @@ abstract class _RiskModel implements RiskModel {
       @HiveField(6) final double? distance,
       @HiveField(7) final dynamic active,
       @HiveField(8) final String? comment,
-      @HiveField(8) final String? riskLevel}) = _$RiskModelImpl;
+      @HiveField(9) final String? riskLevel}) = _$RiskModelImpl;
 
   factory _RiskModel.fromJson(Map<String, dynamic> json) =
       _$RiskModelImpl.fromJson;
@@ -378,7 +378,7 @@ abstract class _RiskModel implements RiskModel {
   @HiveField(8)
   String? get comment;
   @override
-  @HiveField(8)
+  @HiveField(9)
   String? get riskLevel;
 
   /// Create a copy of RiskModel

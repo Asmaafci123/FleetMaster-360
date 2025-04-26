@@ -30,4 +30,15 @@ class OnRoadBreakdownTimerUpdated extends OnRoadStates{}
 class OnRoadBreakdownDurationUpdated extends OnRoadStates{}
 
 
+class GetStopOptionsLoading extends OnRoadStates{}
+
+class GetStopOptionsSuccess extends OnRoadStates{}
+
+class GetStopOptionsFail extends OnRoadStates{
+  final String? message;
+
+  GetStopOptionsFail(this.message);
+}
+
+
 

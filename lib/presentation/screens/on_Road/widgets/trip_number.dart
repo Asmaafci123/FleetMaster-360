@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:fms/core/constants/app_constants.dart';
 import 'package:fms/core/thems/app_colors.dart';
 class TripNumber extends StatelessWidget {
   const TripNumber({super.key});
@@ -17,7 +18,7 @@ class TripNumber extends StatelessWidget {
         SizedBox(
           height: 4,
         ),
-        Text("3",style: TextStyle(
+        Text(AppConstants.currentParentTrip?.subTrips?.length.toString()??"",style: TextStyle(
             fontSize: 20.sp,
             fontWeight: FontWeight.w700,
             color: Colors.orange[300],

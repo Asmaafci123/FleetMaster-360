@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:fms/core/constants/app_constants.dart';
 import 'package:fms/presentation/screens/on_Road/widgets/trip_number.dart';
 import 'destinations_group.dart';
 import 'distance_time_trip.dart';
@@ -47,7 +48,7 @@ class TripInfo extends StatelessWidget {
                         children: [
                           DistanceTimeTrip(
                             title:"الرحلة",
-                            value:"321657",
+                            value:AppConstants.currentParentTrip?.tripId??"",
                           ),
                           SizedBox(
                             width: 15.w,

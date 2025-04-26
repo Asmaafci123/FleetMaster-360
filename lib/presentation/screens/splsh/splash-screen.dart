@@ -95,20 +95,6 @@ class SplashWidgetState extends State<SplashWidget> {
               bloc: _splashBloc,
               listener: (context, state) {
                 if (state is SplashSuccessState) {
-                  // print('${state.goToLoginPage}, ${state.goToHomePage}');
-                  if (state.goToSafetDestinationsPage) {
-                    // Navigator.pushReplacementNamed(
-                    //     context, SafetyDestinationsPage.routeName,
-                    //     arguments: state.userData);
-                  }
-                  if (state.goToLoginPage) {
-                    // Navigator.pushReplacementNamed(
-                    //     context, LoginWidget.routeName);
-                  }
-                  if (state.goToMobilePage) {
-                    // Navigator.pushReplacementNamed(
-                    //     context, SendMobileWidget.routeName);
-                  }
                   if (state.goToHomePage) {
                     Navigator.pushReplacementNamed(
                         context, TripsWidget.routeName,

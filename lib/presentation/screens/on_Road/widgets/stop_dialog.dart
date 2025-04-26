@@ -17,6 +17,27 @@ class StopDialog extends StatefulWidget {
 
 class _StopDialogState extends State<StopDialog> {
 
+
+  Color hexToColor(String hex) {
+    hex = hex.replaceAll('#', '');
+    if (hex.length == 6) {
+      hex = 'FF$hex'; // add opacity if not included
+    }
+    return Color(int.parse(hex, radix: 16));
+  }
+
+
+  IconData? getIconFromName(String name) {
+    const iconMap = {
+      "block": Icons.block,
+      "sunny": Icons.wb_sunny,
+      "coffee": Icons.local_cafe,
+      "warning": Icons.warning,
+      // زوّد اللي انت عايزه هنا
+    };
+    return iconMap[name];
+  }
+
   @override
   Widget build(BuildContext context) {
     return BlocConsumer<OnRoadCubit,OnRoadStates>(
@@ -32,7 +53,7 @@ class _StopDialogState extends State<StopDialog> {
                 title: Center(
                     child: Padding(
                       padding: EdgeInsets.symmetric(vertical: 10.h),
-                      child: Text(OnRoadCubit.get(context).selectedStopOption!["label"],
+                      child: Text(OnRoadCubit.get(context).selectedStopOption?.label??"",
                           style: TextStyle(
                               fontSize: 20.sp,
                               fontWeight: FontWeight.w800,
@@ -89,20 +110,20 @@ class _StopDialogState extends State<StopDialog> {
             mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              ...OnRoadCubit.get(context).stopOptions.map((option) =>
+              ...OnRoadCubit.get(context).stopOptionsDynamic.map((option) =>
                   ListTile(
-                    leading: Icon(option['icon'], color: option['color']),
-                    title: Text(option['label'],
+                    leading: Icon(getIconFromName(option.iconBath??"") ?? Icons.help_outline, color:hexToColor(option.color??"")),
+                    title: Text(option.label??"",
                         style: TextStyle(
                             fontSize: 16.sp,
                             fontWeight: FontWeight.w400,
                             color: Colors.black,
                             fontFamily: "Almarai")),
-                    trailing: OnRoadCubit.get(context).selectedStopOption?['id'] == option['id']
+                    trailing: OnRoadCubit.get(context).selectedStopOption?.id== option.id
                         ? Icon(Icons.check_circle, color: Colors.green)
                         : null,
                     onTap: () {
-                      OnRoadCubit.get(context).changeSelectedStopOption(option);
+                     OnRoadCubit.get(context).changeSelectedStopOption(option);
                     },
                   )),
               SizedBox(height: 16.h),

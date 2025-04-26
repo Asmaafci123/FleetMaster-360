@@ -23,7 +23,7 @@ class SplashRepositoryImplementation {
     print("1");
     print("++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++");
     LocationPermission permission = await Geolocator.checkPermission();
-    if (permission == LocationPermission.denied) {
+    if (permission == LocationPermission.always) {
       permission = await Geolocator.requestPermission();
       Position position = await Geolocator.getCurrentPosition(desiredAccuracy: LocationAccuracy.high);
       print("++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++");
@@ -43,14 +43,14 @@ class SplashRepositoryImplementation {
         "Risk_ID": 0,
         "Risk_AR": 2344,
         "Risk_EN": "nohaaaaaaa",
-        "Lat":27.156915287110404,
-        "Long":31.24498919111418,
+        "Lat": 27.15895,
+        "Long": 31.2439333,
         "Comment": "01-02-3009",
         "Active": false,
         "Shipment_ID": null,
         "MobileNumber": "+201026751344",
         "country": "Egypt",
-        "Company": "assiut",
+        "Company": "Safety",
         "Destination": ""};
       final response = await CoreRepository.request(url:AppConstants. allRiskUrl, method: HttpMethod.POST, converter: null, data:userData);
       if (response.hasDataOnly) {

@@ -9,6 +9,7 @@ import '../models/responses/get_all_risks/get_all_risks_response.dart';
 import '../models/responses/get_assigned_trips/get_assigned_trips_response.dart';
 import '../models/responses/get_current_trip/get_current_trip_response.dart';
 import '../models/responses/get_precheck_questions_response/get_precheck_questions_response.dart';
+import '../models/responses/get_stop_options_response/get_stop_options_response.dart';
 import '../models/responses/get_sub_trip_details_response/get_sub_trip_details_response.dart';
 import '../models/responses/get_tools_response/get_tools_response.dart';
 import '../models/responses/get_trcuk_list/get_truck_collection_response.dart';
@@ -163,6 +164,10 @@ abstract class RemoteDataSource {
     required double lng,
     required String loadingDriverComment,
     String? token,
+  });
+  Future<GetStopOptionsResponseModel> getStopOptions({
+    required int languageId,
+   String? token,
   });
 }
 
@@ -1014,15 +1019,6 @@ class RemoteDataSourceImpl extends RemoteDataSource {
                 "loadingDriverComment": loadingDriverComment
               },
             ));
-print( {
-  "userNumber": userNumber,
-  "truckId": truckId,
-  "tripId": tripId,
-  "languageId": languageId,
-  "lat": lat,
-  "lng": lng,
-  "loadingDriverComment": loadingDriverComment
-},);
     if (response.statusCode == 200) {
       Map<String, dynamic> result = jsonDecode(response.body);
       return result['data'];
@@ -1037,6 +1033,44 @@ print( {
           lng: lng,
           token: AppConstants.accessToken,
           loadingDriverComment: loadingDriverComment);
+    } else {
+      Map<String, dynamic> result = jsonDecode(response.body);
+      if (result.isNotEmpty && result['message'] != null) {
+        throw ServerException(result['message']);
+      } else {
+        throw ServerException(AppStrings.someThingWentWrong.tr());
+      }
+    }
+  }
+
+  @override
+  Future<GetStopOptionsResponseModel> getStopOptions({
+    required int languageId,
+    String? token,
+  })async
+  {
+    final response =
+    await client.post(Uri.parse(AppEndpoints.getStopOptions),
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token',
+        },
+        body: jsonEncode(
+          {
+            "languageId": languageId,
+          },
+        ));
+    if (response.statusCode == 200) {
+      Map<String, dynamic> result = jsonDecode(response.body);
+      GetStopOptionsResponseModel
+      getStopOptionsResponseModel=
+      GetStopOptionsResponseModel.fromJson(result);
+      return getStopOptionsResponseModel;
+    } else if (response.statusCode == 401) {
+      await refreshUserToken(languageId);
+      return getStopOptions(
+          languageId: languageId,
+          token: AppConstants.accessToken,);
     } else {
       Map<String, dynamic> result = jsonDecode(response.body);
       if (result.isNotEmpty && result['message'] != null) {

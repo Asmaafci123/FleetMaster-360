@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:fms/core/constants/app_constants.dart';
+import 'package:fms/data/models/stop_option_model/stop_option_model.dart';
 import '../../data/models/risk_model/risk_model.dart';
 import '../../data/repositories/app_rep.dart';
 import 'on_road_state.dart';
@@ -63,11 +65,24 @@ class OnRoadCubit extends Cubit<OnRoadStates> {
     },
   ];
 
-  Map<String, dynamic>? selectedStopOption;
+  List<StopOptionModel>stopOptionsDynamic=[];
+  Future<void>getStopOptions()async
+  {
+    emit(GetStopOptionsLoading());
+    final result = await appRepository.getStopOptions(languageId: AppConstants.languageId??2);//delete spaces in password
+    result.fold((failure) {
+      emit(GetStopOptionsFail(failure.message));
+    },(getStopOptions){
+      stopOptionsDynamic=getStopOptions.data??[];
+      emit(GetStopOptionsSuccess());
+    });
+  }
+
+  StopOptionModel? selectedStopOption;
   Timer? _timer;
   Duration elapsedTime = Duration.zero;
 
-  void changeSelectedStopOption(Map<String, dynamic> option)
+  void changeSelectedStopOption(StopOptionModel option)
   {
     _timer?.cancel();
     elapsedTime = Duration.zero;

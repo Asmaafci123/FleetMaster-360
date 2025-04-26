@@ -25,7 +25,7 @@ class RiskModel with _$RiskModel  {
      final dynamic active,
     @HiveField(8)
      final String? comment,
-    @HiveField(8)
+    @HiveField(9)
    final String? riskLevel,
   }) = _RiskModel;
   factory  RiskModel.fromJson(Map<String, dynamic> json) => _$RiskModelFromJson(json);

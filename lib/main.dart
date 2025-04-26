@@ -21,6 +21,7 @@ import 'package:fms/data/models/user_model/user_model.dart';
 import 'package:fms/presentation/screens/loading/loading_screen.dart';
 import 'package:fms/presentation/screens/on_Road/bloc/trip-bloc.dart';
 import 'package:fms/presentation/screens/splash/splash_screen.dart';
+import 'package:fms/presentation/screens/splsh/splash-screen.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:hive/hive.dart';
 import 'package:hive_flutter/adapters.dart';

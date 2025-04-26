@@ -7,6 +7,7 @@ import '../data_sources/remote_data_source.dart';
 import '../data_sources/secure_storage.dart';
 import '../models/responses/get_all_risks/get_all_risks_response.dart';
 import '../models/responses/get_precheck_questions_response/get_precheck_questions_response.dart';
+import '../models/responses/get_stop_options_response/get_stop_options_response.dart';
 import '../models/responses/get_sub_trip_details_response/get_sub_trip_details_response.dart';
 import '../models/responses/get_tools_response/get_tools_response.dart';
 import '../models/responses/get_trcuk_list/get_truck_collection_response.dart';
@@ -139,6 +140,11 @@ abstract class AppRepository {
     required double lat,
     required double lng,
     required String loadingDriverComment,
+    String? token,
+  });
+
+  Future<Either<Failure, GetStopOptionsResponseModel>>getStopOptions({
+    required int languageId,
     String? token,
   });
 }
@@ -533,6 +539,27 @@ class AppRepositoryImpl extends AppRepository {
           lng: lng,
           tripId: tripId,
       loadingDriverComment: loadingDriverComment);
+      return Right(result);
+    } on ServerException catch (e) {
+      return Left(ServerFailure(e.message));
+    }
+  }
+
+  @override
+  Future<Either<Failure, GetStopOptionsResponseModel>>getStopOptions({
+    required int languageId,
+    String? token,
+  })async
+  {
+    if (await networkInfo.isConnected == false) {
+      return const Left(DeviceConnectivityFailure());
+    }
+    try {
+      GetStopOptionsResponseModel result =
+      await remoteDataSource.getStopOptions(
+          languageId: languageId,
+          token: token,
+      );
       return Right(result);
     } on ServerException catch (e) {
       return Left(ServerFailure(e.message));

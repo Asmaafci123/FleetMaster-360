@@ -27,6 +27,7 @@ class HomeCubit extends Cubit<HomeStates> {
       emit(GetTripsFail(failure.message));
     }, (getTripsResponse) {
       currentTrips = getTripsResponse.data.trips;
+      AppConstants.currentParentTrip=currentTrips[0];
       AppConstants.userModel = getTripsResponse.data.driver;
       emit(GetTripsSuccess());
     });
@@ -44,6 +45,7 @@ class HomeCubit extends Cubit<HomeStates> {
       emit(GetSubTripDetailsFail(failure.message));
     }, (getSubTripDetailsResponse) {
       subTripModel = getSubTripDetailsResponse.data;
+      AppConstants.currentSubTrip=subTripModel;
       emit(GetSubTripDetailsSuccess());
     });
   }

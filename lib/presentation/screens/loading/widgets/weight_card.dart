@@ -29,22 +29,21 @@ class WeightCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     Color cardColor = isCompleted ? Colors.green[50]! : Colors.white;
-    Color textColor = isDisabled ? Colors.grey : AppColors.mainColor;
-    Color iconColor = isDisabled ? Colors.grey : AppColors.mainColor;
-    double opacity = isDisabled ? 0.5 : 1.0;
+    Color textColor = (isDisabled && !isCompleted) ? Colors.grey : AppColors.mainColor;
+    Color iconColor = (isDisabled && !isCompleted) ? Colors.grey : AppColors.mainColor;
+    double opacity = (isDisabled && !isCompleted) ? 0.5 : 1.0;
     return Opacity(
-      opacity: opacity, // جعل الوزن القائم باهتاً
+      opacity: opacity,
       child: Card(
         elevation: 10,
         color: cardColor,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
         shadowColor: AppColors.greyColor.withOpacity(0.2),
         child: Padding(
-          padding: EdgeInsets.symmetric(vertical: 16.h, horizontal: 20.w),
+          padding: EdgeInsets.symmetric(vertical: 10.h, horizontal: 20.w),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // ✅ العنوان مع أيقونة
               Row(
                 children: [
                   Icon(mainIcon, color: iconColor, size: 26.sp),
@@ -84,33 +83,69 @@ class WeightCard extends StatelessWidget {
                 ],
               ),
               SizedBox(height: 10.h),
-
-              // ✅ توقيت البداية والنهاية مع أيقونات
               Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Row(
-                    children: [
-                      Icon(startIcon, color: iconColor, size: 20.sp),
-                      SizedBox(width: 5.w),
-                      Text(
-                        "بداية: $startTime",
-                        style: TextStyle(fontSize: 16.sp, color: textColor, fontFamily: "Almarai"),
-                      ),
-                    ],
-                  ),
-                  Row(
-                    children: [
-                      Icon(endIcon, color: iconColor, size: 20.sp),
-                      SizedBox(width: 5.w),
-                      Text(
-                        "نهاية: $endTime",
-                        style: TextStyle(fontSize: 16.sp, color: textColor, fontFamily: "Almarai",),
-                      ),
-                    ],
+                  Icon(startIcon, color: iconColor, size: 20.sp),
+                  SizedBox(width: 5.w),
+                  Flexible(
+                    child: Text(
+                      "بداية: $startTime",
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: 16.sp, color: textColor, fontFamily: "Almarai"),
+                    ),
                   ),
                 ],
               ),
+              SizedBox(height: 10.h),
+              Row(
+                children: [
+                  Icon(endIcon, color: iconColor, size: 20.sp),
+                  SizedBox(width: 5.w),
+                  Flexible(
+                    child: Text(
+                      "نهاية: $endTime",
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: 16.sp, color: textColor, fontFamily: "Almarai"),
+                    ),
+                  ),
+                ],
+              ),
+              // Row(
+              //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              //   children: [
+              //     Expanded(
+              //       child: Row(
+              //         children: [
+              //           Icon(startIcon, color: iconColor, size: 20.sp),
+              //           SizedBox(width: 5.w),
+              //           Flexible(
+              //             child: Text(
+              //               "بداية: $startTime",
+              //               overflow: TextOverflow.ellipsis,
+              //               style: TextStyle(fontSize: 16.sp, color: textColor, fontFamily: "Almarai"),
+              //             ),
+              //           ),
+              //         ],
+              //       ),
+              //     ),
+              //     SizedBox(width: 10.w),
+              //     Expanded(
+              //       child: Row(
+              //         children: [
+              //           Icon(endIcon, color: iconColor, size: 20.sp),
+              //           SizedBox(width: 5.w),
+              //           Flexible(
+              //             child: Text(
+              //               "نهاية: $endTime",
+              //               overflow: TextOverflow.ellipsis,
+              //               style: TextStyle(fontSize: 16.sp, color: textColor, fontFamily: "Almarai"),
+              //             ),
+              //           ),
+              //         ],
+              //       ),
+              //     ),
+              //   ],
+              // ),
             ],
           ),
         ),

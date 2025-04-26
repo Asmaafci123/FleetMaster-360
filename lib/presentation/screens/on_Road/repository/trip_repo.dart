@@ -139,6 +139,8 @@ class TripRepositoryImplementation implements TripRepository {
       final _data = RemoteResultModel<int>.fromJson(res);
 
       if (_data.flag) {
+        print("###############################################################");
+        print(_data);
         return Result(data: _data);
       } else {
         return Result(error: CustomError(message: _data.message), data: null);
@@ -197,9 +199,6 @@ class TripRepositoryImplementation implements TripRepository {
       converter: null,
       data: json.encode(list.isEmpty ? [newRisk.toJson()] : list),  // ✅ Safe encoding
     );
-print("@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@");
-    print(response.data);
-    print("@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@");
     if (response.hasDataOnly) {
       final res = response.data;
       final _data = RemoteResultModel<int>.fromJson(res);
@@ -254,14 +253,18 @@ print("@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@");
       company: userData?.company ?? "Unknown",
     );
 
-
+    print("***************************************************************");
+    print(newRisk.toJson());
+    print("***************************************************************");
     final response = await CoreRepository.request(
       url: AppConstants.addHazard,
       method: HttpMethod.DELETE,  // ✅ Use DELETE method
       converter: null,
       data: newRisk.toJson(),
     );
-
+    print("++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++");
+    print(response);
+    print("++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++");
     if (response.hasDataOnly) {
       final res = response.data;
       final _data = RemoteResultModel<int>.fromJson(res);

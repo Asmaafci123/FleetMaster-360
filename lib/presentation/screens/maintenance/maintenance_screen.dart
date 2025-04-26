@@ -37,6 +37,7 @@ class _CarInspectionScreenState extends State<CarInspectionScreen> {
   bool isReplaced = false;
   String? newTruckId;
   TruckModel? replacedTruck;
+  Timer? _pingTimer;
   @override
   void initState() {
     super.initState();
@@ -44,43 +45,62 @@ class _CarInspectionScreenState extends State<CarInspectionScreen> {
       TruckFaultsCubit.get(context).getTruckFaults();
     });
     startTimer();
-    //setupWebSocket();
+    setupWebSocket();
   }
 
   void setupWebSocket() {
     final url = Uri.parse(
-      'wss://more4u.cemex.com.eg/WebSocketPerUser/api/Notification/send-notification'
-      '?truckId=${AppConstants.installedTruck!.truckId!}&userNumber=${AppConstants.userNumber}',
+      'wss://more4u.cemex.com.eg/FLMWebApi/ws?truckId=${AppConstants.installedTruck!.truckId!}&userNumber=${AppConstants.userNumber}',
     );
+    // final url = Uri.parse(
+    //   'wss://more4u.cemex.com.eg/FLMWebApi/ws?userNumber=14811&truckId=1',
+    // );
     channel = WebSocketChannel.connect(url);
-    channel.stream.listen((message) {
-      print('Received message: $message');
+    _pingTimer = Timer.periodic(Duration(seconds: 10), (_) {
       try {
-        final data = jsonDecode(message);
-        if (data['status'] == 'maintenance_done') {
-          stopTimer();
-          setState(() {
-            inMaintenance = false;
-          });
-        } else if (data['status'] == 'replaced') {
-          stopTimer();
-          setState(() {
-            inMaintenance = false;
-            isReplaced = true;
-            replacedTruck = TruckModel.fromJson(data['truck']);
-          });
-          Navigator.of(context).pushReplacementNamed(TripsScreen.routeName);
-        }
+        channel.sink.add(jsonEncode({'type': 'ping'}));
+        print('📡 Ping sent');
       } catch (e) {
-        if (message.contains('maintenance_done')) {
-          stopTimer();
-          setState(() {
-            inMaintenance = false;
-          });
-          Navigator.of(context).pushReplacementNamed(PreCheckScreen.routeName);
-        }
+        print('❌ Error sending ping: $e');
       }
     });
+    channel.stream.listen(
+          (message) {
+        print('✅ WebSocket Connected. First message received: $message');
+        try {
+          final data = jsonDecode(message);
+          if (data['status'] == 'maintenance_done') {
+            stopTimer();
+            setState(() {
+              inMaintenance = false;
+            });
+            Navigator.of(context).pushReplacementNamed(PreCheckScreen.routeName);
+          } else if (data['status'] == 'replaced') {
+            stopTimer();
+            setState(() {
+              inMaintenance = false;
+              isReplaced = true;
+              replacedTruck = TruckModel.fromJson(data['truck']);
+            });
+            Navigator.of(context).pushReplacementNamed(TripsScreen.routeName);
+          }
+        } catch (e) {
+          if (message.contains('maintenance_done')) {
+            stopTimer();
+            setState(() {
+              inMaintenance = false;
+            });
+            Navigator.of(context).pushReplacementNamed(PreCheckScreen.routeName);
+          }
+        }
+      },
+      onDone: () {
+        print('❌ WebSocket connection closed.');
+      },
+      onError: (error) {
+        print('❌ WebSocket error: $error');
+      },
+    );
   }
 
   void startTimer() {

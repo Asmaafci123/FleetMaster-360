@@ -72,7 +72,7 @@ class AppRoutes {
 
 
       case UnloadingScreen.routeName:
-        return _materialRoute(UnloadingScreen(),CarInspectionScreen.routeName);
+        return _materialRoute(UnloadingScreen(),UnloadingScreen.routeName);
 
       case WaitingPlantScreen.routeName:
         return _materialRoute(WaitingPlantScreen(),WaitingPlantScreen.routeName);

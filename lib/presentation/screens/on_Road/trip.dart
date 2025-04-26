@@ -516,6 +516,7 @@ class TripsWidgetState extends State<TripsWidget> {
   Future _speak(_newVoiceText) async {
     if (_newVoiceText != null) {
       if (_newVoiceText.isNotEmpty) {
+        await flutterTts?.setLanguage("ar");
         for (int i = 0; i < 2; i++) {
           await flutterTts?.awaitSpeakCompletion(true);
           await flutterTts?.speak(_newVoiceText);
@@ -551,7 +552,7 @@ class TripsWidgetState extends State<TripsWidget> {
     return record;
   }
 
-  show({required String message, required String title, required bool flag}) {
+  show({required String message, required String title, required bool flag,FutureOr<Null> Function()? computation}) {
     AlertDialog alert = AlertDialog(
       title: Center(
           child: Text(
@@ -574,9 +575,13 @@ class TripsWidgetState extends State<TripsWidget> {
     showDialog(
       context: context,
       builder: (BuildContext context) {
-        Future.delayed(Duration(seconds: 2), () {
-          Navigator.of(context).pop();
-        });
+        Future.delayed(Duration(seconds: 2),
+            //    () {
+         // Navigator.of(context).pop();
+
+        //}
+          computation
+        );
         return alert;
       },
     );
@@ -1132,6 +1137,11 @@ class TripsWidgetState extends State<TripsWidget> {
                     show(
                         message: "addHazarMessage",
                         flag: true,
+                        computation: ()
+                        {
+                          Navigator.of(context).pop();
+                          OnRoadCubit.get(context).changeSelectedIndex(2);
+                        },
                         title: "successTitle");
                   }
                   if (state is TripCompletedState) {
