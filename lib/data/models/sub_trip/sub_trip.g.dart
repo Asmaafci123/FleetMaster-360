@@ -3,6 +3,80 @@
 part of 'sub_trip.dart';
 
 // **************************************************************************
+// TypeAdapterGenerator
+// **************************************************************************
+
+class SubTripModelAdapter extends TypeAdapter<SubTripModel> {
+  @override
+  final int typeId = 29;
+
+  @override
+  SubTripModel read(BinaryReader reader) {
+    final numOfFields = reader.readByte();
+    final fields = <int, dynamic>{
+      for (int i = 0; i < numOfFields; i++) reader.readByte(): reader.read(),
+    };
+    return SubTripModel(
+      truckNumber: fields[0] as String?,
+      truckId: fields[1] as String,
+      tripId: fields[2] as String?,
+      material: fields[3] as String?,
+      quantity: fields[4] as double?,
+      status: fields[5] as String?,
+      start: fields[6] as int?,
+      fromAddress: fields[7] as String?,
+      toAddress: fields[8] as String?,
+      fromDate: fields[9] as String?,
+      toDate: fields[10] as String?,
+      fromLocations: (fields[11] as List?)?.cast<LocationModel>(),
+      toLocations: (fields[12] as List?)?.cast<LocationModel>(),
+    );
+  }
+
+  @override
+  void write(BinaryWriter writer, SubTripModel obj) {
+    writer
+      ..writeByte(13)
+      ..writeByte(0)
+      ..write(obj.truckNumber)
+      ..writeByte(1)
+      ..write(obj.truckId)
+      ..writeByte(2)
+      ..write(obj.tripId)
+      ..writeByte(3)
+      ..write(obj.material)
+      ..writeByte(4)
+      ..write(obj.quantity)
+      ..writeByte(5)
+      ..write(obj.status)
+      ..writeByte(6)
+      ..write(obj.start)
+      ..writeByte(7)
+      ..write(obj.fromAddress)
+      ..writeByte(8)
+      ..write(obj.toAddress)
+      ..writeByte(9)
+      ..write(obj.fromDate)
+      ..writeByte(10)
+      ..write(obj.toDate)
+      ..writeByte(11)
+      ..write(obj.fromLocations)
+      ..writeByte(12)
+      ..write(obj.toLocations);
+  }
+
+  @override
+  int get hashCode => typeId.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is SubTripModelAdapter &&
+          runtimeType == other.runtimeType &&
+          typeId == other.typeId;
+}
+
+// **************************************************************************
 // JsonSerializableGenerator
 // **************************************************************************
 

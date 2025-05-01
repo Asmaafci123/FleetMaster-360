@@ -398,7 +398,7 @@ class _PreCheckScreenState extends State<PreCheckScreen> {
                                                                       index]
                                                                   .questionNAnswers![
                                                                       0]
-                                                                  .answerValue,
+                                                                  .answerValue??false,
                                                               index,
                                                               _cubit
                                                                       .internalExamination[
@@ -490,7 +490,7 @@ class _PreCheckScreenState extends State<PreCheckScreen> {
                                                                       index]
                                                                   .questionNAnswers![
                                                                       1]
-                                                                  .answerValue,
+                                                                  .answerValue??false,
                                                               index,
                                                               _cubit
                                                                       .internalExamination[
@@ -754,7 +754,7 @@ class _PreCheckScreenState extends State<PreCheckScreen> {
                                                                   index]
                                                                       .questionNAnswers![
                                                                   0]
-                                                                      .answerValue,
+                                                                      .answerValue??false,
                                                                   index,
                                                                   _cubit
                                                                       .externalExamination[
@@ -846,7 +846,7 @@ class _PreCheckScreenState extends State<PreCheckScreen> {
                                                                   index]
                                                                       .questionNAnswers![
                                                                   1]
-                                                                      .answerValue,
+                                                                      .answerValue??false,
                                                                   index,
                                                                   _cubit
                                                                       .externalExamination[
@@ -1121,7 +1121,7 @@ class _PreCheckScreenState extends State<PreCheckScreen> {
                                                                   index]
                                                                       .questionNAnswers![
                                                                   0]
-                                                                      .answerValue,
+                                                                      .answerValue??false,
                                                                   index,
                                                                   _cubit
                                                                       .mechanics[
@@ -1213,7 +1213,7 @@ class _PreCheckScreenState extends State<PreCheckScreen> {
                                                                   index]
                                                                       .questionNAnswers![
                                                                   1]
-                                                                      .answerValue,
+                                                                      .answerValue??false,
                                                                   index,
                                                                   _cubit
                                                                       .mechanics[

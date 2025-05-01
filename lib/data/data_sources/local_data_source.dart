@@ -1,6 +1,7 @@
 
 
 import 'package:fms/data/models/risk_model/risk_model.dart';
+import 'package:fms/data/models/stop_model/stop_model.dart';
 
 import '../../core/constants/keys.dart';
 import 'boxs.dart';
@@ -14,8 +15,8 @@ abstract class LocalDataSource {
   // Future<void> cacheTrip(Trip trip);
   // Trip? getCachedTrip();
   //
-  // Future<void> cacheTakeFiveSurvey(TakeFiveSurvey takeFiveSurvey);
-  // TakeFiveSurvey? getCachedTakeFiveSurvey();
+  Future<void> cacheStopStartTime(StopModel stopModel);
+  StopModel?  getStopStartTime();
 
   // Future<void> cacheDrivers(List<Driver> drivers);
   // List<Driver>? getCachedDrivers();
@@ -24,7 +25,7 @@ abstract class LocalDataSource {
   //
   // String cacheAllTripStepsModel(AllTripStepsModel allTripStepsModel);
   // AllTripStepsModel? getCachedAllTripStepsModel();
-  // void clearCollection();
+   void clearCollection();
   //
   // Future<void> cacheStartShowViolationsDateTime(DateTime? date);
   // Future<void> cacheStartPreCheckDateTime(DateTime? date);
@@ -78,6 +79,20 @@ class LocalDataSourceImpl implements LocalDataSource {
   //   print(TakeFiveSurvey.fromJson(box.get(takeFiveSurveyKey)));
   // }
 
+  @override
+  Future<void>cacheStopStartTime(StopModel stopModel) async {
+    final box = Boxes.getStopModel();
+    await box.put(stopModelKey, stopModel);
+    // final cachedModel = box.get(stopModelKey);
+    // print(cachedModel);
+  }
+
+  @override
+  StopModel? getStopStartTime() {
+    final box = Boxes.getStopModel();
+    return box.get(stopModelKey);
+  }
+
   // @override
   // TakeFiveSurvey? getCachedTakeFiveSurvey() {
   //   final box = Boxes.getTakeFiveBox();
@@ -89,6 +104,7 @@ class LocalDataSourceImpl implements LocalDataSource {
   //     return TakeFiveSurvey.fromJson(json);
   //   }
   // }
+
   @override
   Future<void> cacheAllRisks(List<RiskModel>allRisks ) async {
     final box = Boxes.getAllRisks();
@@ -179,17 +195,11 @@ class LocalDataSourceImpl implements LocalDataSource {
   //   }
   // }
 
-  // @override
-  // void clearCollection(){
-  //   final box = Boxes.getTakeFiveBox();
-  //   final box1 = Boxes.getStartPreCheckDate();
-  //   final box2 = Boxes.getStartStepOneDate();
-  //   final box3= Boxes.getStartStepTwoDate();
-  //   box.delete(collectionKey);
-  //   box1.delete(startPreCheckDateKey);
-  //   box2.delete(startStepOneDateKey);
-  //   box3.delete(startStepTwoDateKey);
-  // }
+  @override
+  void clearCollection(){
+    final box = Boxes.getStopModel();
+    box.delete(stopModelKey);
+  }
   //
   // @override
   // Future<void> cacheStartShowViolationsDateTime(DateTime? date) async {

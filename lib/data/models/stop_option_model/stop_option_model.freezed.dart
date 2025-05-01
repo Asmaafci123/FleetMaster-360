@@ -26,7 +26,7 @@ mixin _$StopOptionModel {
   String? get label => throw _privateConstructorUsedError;
   @HiveField(2)
   String? get iconBath => throw _privateConstructorUsedError;
-  @HiveField(2)
+  @HiveField(3)
   String? get color => throw _privateConstructorUsedError;
 
   /// Serializes this StopOptionModel to a JSON map.
@@ -49,7 +49,7 @@ abstract class $StopOptionModelCopyWith<$Res> {
       {@HiveField(0) String? id,
       @HiveField(1) String? label,
       @HiveField(2) String? iconBath,
-      @HiveField(2) String? color});
+      @HiveField(3) String? color});
 }
 
 /// @nodoc
@@ -105,7 +105,7 @@ abstract class _$$StopOptionModelImplCopyWith<$Res>
       {@HiveField(0) String? id,
       @HiveField(1) String? label,
       @HiveField(2) String? iconBath,
-      @HiveField(2) String? color});
+      @HiveField(3) String? color});
 }
 
 /// @nodoc
@@ -154,7 +154,7 @@ class _$StopOptionModelImpl implements _StopOptionModel {
       {@HiveField(0) required this.id,
       @HiveField(1) required this.label,
       @HiveField(2) required this.iconBath,
-      @HiveField(2) required this.color});
+      @HiveField(3) required this.color});
 
   factory _$StopOptionModelImpl.fromJson(Map<String, dynamic> json) =>
       _$$StopOptionModelImplFromJson(json);
@@ -169,7 +169,7 @@ class _$StopOptionModelImpl implements _StopOptionModel {
   @HiveField(2)
   final String? iconBath;
   @override
-  @HiveField(2)
+  @HiveField(3)
   final String? color;
 
   @override
@@ -215,7 +215,7 @@ abstract class _StopOptionModel implements StopOptionModel {
       {@HiveField(0) required final String? id,
       @HiveField(1) required final String? label,
       @HiveField(2) required final String? iconBath,
-      @HiveField(2) required final String? color}) = _$StopOptionModelImpl;
+      @HiveField(3) required final String? color}) = _$StopOptionModelImpl;
 
   factory _StopOptionModel.fromJson(Map<String, dynamic> json) =
       _$StopOptionModelImpl.fromJson;
@@ -230,7 +230,7 @@ abstract class _StopOptionModel implements StopOptionModel {
   @HiveField(2)
   String? get iconBath;
   @override
-  @HiveField(2)
+  @HiveField(3)
   String? get color;
 
   /// Create a copy of StopOptionModel

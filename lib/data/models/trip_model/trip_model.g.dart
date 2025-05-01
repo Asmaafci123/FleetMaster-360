@@ -3,6 +3,59 @@
 part of 'trip_model.dart';
 
 // **************************************************************************
+// TypeAdapterGenerator
+// **************************************************************************
+
+class TripModelAdapter extends TypeAdapter<TripModel> {
+  @override
+  final int typeId = 7;
+
+  @override
+  TripModel read(BinaryReader reader) {
+    final numOfFields = reader.readByte();
+    final fields = <int, dynamic>{
+      for (int i = 0; i < numOfFields; i++) reader.readByte(): reader.read(),
+    };
+    return TripModel(
+      truckNumber: fields[0] as String?,
+      truckId: fields[1] as String?,
+      tripId: fields[2] as String?,
+      loadingDriver: fields[3] as String?,
+      roadDriver: fields[4] as String?,
+      subTrips: (fields[5] as List?)?.cast<SubTripModel>(),
+    );
+  }
+
+  @override
+  void write(BinaryWriter writer, TripModel obj) {
+    writer
+      ..writeByte(6)
+      ..writeByte(0)
+      ..write(obj.truckNumber)
+      ..writeByte(1)
+      ..write(obj.truckId)
+      ..writeByte(2)
+      ..write(obj.tripId)
+      ..writeByte(3)
+      ..write(obj.loadingDriver)
+      ..writeByte(4)
+      ..write(obj.roadDriver)
+      ..writeByte(5)
+      ..write(obj.subTrips);
+  }
+
+  @override
+  int get hashCode => typeId.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is TripModelAdapter &&
+          runtimeType == other.runtimeType &&
+          typeId == other.typeId;
+}
+
+// **************************************************************************
 // JsonSerializableGenerator
 // **************************************************************************
 

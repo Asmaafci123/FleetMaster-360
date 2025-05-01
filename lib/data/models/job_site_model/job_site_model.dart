@@ -21,7 +21,7 @@ class JobSiteModel with _$JobSiteModel {
     required final  String image,
   @HiveField(6)
   required final  String riskAr,
-    @HiveField(6)
+    @HiveField(7)
     required final  String riskEn,
   }) = _JobSiteModel;
   factory  JobSiteModel.fromJson(Map<String, dynamic> json) => _$JobSiteModelFromJson(json);

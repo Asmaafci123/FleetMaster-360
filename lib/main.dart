@@ -32,6 +32,7 @@ import 'core/constants/app_assets.dart';
 import 'data/data_sources/secure_storage.dart';
 import 'data/models/responses/truck_installation_response/truck_installation_response.dart';
 import 'data/models/risk_model/risk_model.dart';
+import 'data/models/stop_model/stop_model.dart';
 import 'data/models/trip_model/trip_model.dart';
 import 'data/services/location/location.dart';
 import 'injection_container.dart' as di;
@@ -202,15 +203,16 @@ void onStart(ServiceInstance service) async {
     }
   });
 }
-
 void main() async{
   WidgetsFlutterBinding.ensureInitialized();
   HttpOverrides.global = MyHttpOverrides();
-  await Firebase.initializeApp();//why 2 times
+  await Firebase.initializeApp();
   FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
   await di.init();
   await Hive.initFlutter();
+  Hive.registerAdapter(StopModelAdapter());
   await Hive.openBox<RiskModel>('All Risks');
+  await Hive.openBox<StopModel>('stop model');
 //  await initializeService();
  // initializeBackgroundService();
   runApp(

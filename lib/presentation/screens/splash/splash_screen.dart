@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:fms/core/constants/app_constants.dart';
 import 'package:fms/core/thems/app_colors.dart';
+import 'package:fms/data/data_sources/local_data_source.dart';
 import 'package:fms/data/models/sub_trip/sub_trip.dart';
 import 'package:fms/data/models/truck_model/truck_model.dart';
 import 'package:fms/presentation/screens/home/home_screen.dart';
@@ -89,6 +90,7 @@ class _SplashScreenState extends State<SplashScreen> {
 
   _getUserData() async {
     final secureStorage = SecureStorageImpl();
+    final localDataSource = LocalDataSourceImpl();
     userId = await secureStorage.readSecureData('user Number');
     String? accToken = await secureStorage.readSecureData('accessToken');
     String? refToken = await secureStorage.readSecureData('refreshToken');
@@ -97,8 +99,8 @@ class _SplashScreenState extends State<SplashScreen> {
     deviceId = await secureStorage.readSecureData('device id');
     final userJson = await secureStorage.readSecureData('user model');
     final startTime=await secureStorage.readSecureData('maintenance start time');
-
     AppConstants.maintenanceStartDateTime= DateTime.parse(startTime??DateTime.now().toString());
+    AppConstants.stopModel=localDataSource.getStopStartTime();
     print(userJson);
     if (userJson != null) {
       AppConstants.userModel = UserModel.fromJson(json.decode(userJson ?? ""));

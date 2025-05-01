@@ -1,44 +1,119 @@
 abstract class OnRoadStates {}
 
-class InitialOnRoadState extends OnRoadStates{}
+class InitialOnRoadState extends OnRoadStates {}
 
-class GetAllRisksLoading extends OnRoadStates{}
+class GetAllRisksLoading extends OnRoadStates {}
 
-class GetAllRisksSuccess extends OnRoadStates{}
+class GetAllRisksSuccess extends OnRoadStates {}
 
-class GetAllRisksFail extends OnRoadStates{
+class GetAllRisksFail extends OnRoadStates {
   final String? message;
 
   GetAllRisksFail(this.message);
 }
 
-class ChangeSelectedIndexSuccess extends OnRoadStates{}
+class ChangeSelectedIndexSuccess extends OnRoadStates {}
 
-class ChangeSelectedStopOptionSuccess extends OnRoadStates{}
+class ChangeSelectedStopOptionSuccess extends OnRoadStates {}
 
-class StopTimerSuccess extends OnRoadStates{}
+class StopTimerSuccess extends OnRoadStates {}
 
-class UpdateStopTimerSuccess extends OnRoadStates{}
-class OnRoadBreakdownReasonUpdated extends OnRoadStates{}
+class UpdateStopTimerSuccess extends OnRoadStates {}
+class UpdateMaintenanceTimerSuccess extends OnRoadStates {}
+class OnRoadBreakdownReasonUpdated extends OnRoadStates {}
 
-class OnRoadBreakdownSolutionUpdated extends OnRoadStates{}
-class OnRoadBreakdownStarted extends OnRoadStates{}
+class OnRoadBreakdownSolutionUpdated extends OnRoadStates {}
 
-class OnRoadBreakdownEnded extends OnRoadStates{}
+class OnRoadBreakdownStarted extends OnRoadStates {}
 
-class OnRoadBreakdownTimerUpdated extends OnRoadStates{}
-class OnRoadBreakdownDurationUpdated extends OnRoadStates{}
+class OnRoadBreakdownEnded extends OnRoadStates {}
 
+class OnRoadBreakdownTimerUpdated extends OnRoadStates {}
 
-class GetStopOptionsLoading extends OnRoadStates{}
+class OnRoadBreakdownDurationUpdated extends OnRoadStates {}
 
-class GetStopOptionsSuccess extends OnRoadStates{}
+class GetStopOptionsLoading extends OnRoadStates {}
 
-class GetStopOptionsFail extends OnRoadStates{
+class GetStopOptionsSuccess extends OnRoadStates {}
+
+class GetStopOptionsFail extends OnRoadStates {
   final String? message;
 
   GetStopOptionsFail(this.message);
 }
 
+class SendStopDataLoading extends OnRoadStates {}
 
+class SendStopDataSuccess extends OnRoadStates {}
+
+class SendStopDataFail extends OnRoadStates {
+  final String? message;
+
+  SendStopDataFail(this.message);
+}
+
+class GetFuelDataLoading extends OnRoadStates {}
+
+class GetFuelDataSuccess extends OnRoadStates {}
+
+class GetFuelDataFail extends OnRoadStates {
+  final String? message;
+
+  GetFuelDataFail(this.message);
+}
+class ChangeSelectedGasStationSuccess extends OnRoadStates {}
+
+class ChangeSelectedCashPaymentMethodSuccess extends OnRoadStates {}
+
+
+class SendFuelDataLoading extends OnRoadStates {}
+
+class SendFuelDataSuccess extends OnRoadStates {}
+
+class SendFuelDataFail extends OnRoadStates {
+  final String? message;
+
+  SendFuelDataFail(this.message);
+}
+
+class SelectImagesNumberOfKilometersSuccess extends OnRoadStates {}
+
+
+
+class SendStopStartTimeLoading extends OnRoadStates {}
+
+class SendStopStartTimeSuccess extends OnRoadStates {}
+
+class SendStopStartTimeFail extends OnRoadStates {
+  final String? message;
+
+  SendStopStartTimeFail(this.message);
+}
+
+
+class GetMaintenanceDataLoading extends OnRoadStates {}
+
+class GetMaintenanceDataSuccess extends OnRoadStates {}
+
+class GetMaintenanceDataFail extends OnRoadStates {
+  final String? message;
+
+  GetMaintenanceDataFail(this.message);
+}
+
+
+class ChangeSelectedCauseOfTruckFailureSuccess extends OnRoadStates {}
+
+class ChangeSelectedWayToDealWithTruckBreakdownsSuccess extends OnRoadStates {}
+
+
+class SendStopEndTimeLoading extends OnRoadStates {}
+
+class SendStopEndTimeSuccess extends OnRoadStates {}
+
+class SendStopEndTimeFail extends OnRoadStates {
+  final String? message;
+
+  SendStopEndTimeFail(this.message);
+}
 

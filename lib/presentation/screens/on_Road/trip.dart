@@ -5,6 +5,7 @@ import 'dart:io' show Directory, Platform;
 import 'package:animated_bottom_navigation_bar/animated_bottom_navigation_bar.dart';
 import 'package:carousel_slider/carousel_slider.dart';
 import 'package:curved_navigation_bar/curved_navigation_bar.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_animarker/core/ripple_marker.dart';
@@ -17,9 +18,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:fms/core/constants/keys.dart';
 import 'package:fms/core/thems/app_colors.dart';
+import 'package:fms/data/models/stop_model/stop_model.dart';
 import 'package:fms/presentation/screens/on_Road/widgets/fuel_dialog.dart';
 import 'package:fms/presentation/screens/on_Road/widgets/maintenance_dialog.dart';
 import 'package:fms/presentation/screens/on_Road/widgets/stop_dialog.dart';
+import 'package:fms/presentation/screens/on_Road/widgets/stop_dialog_info.dart';
 import 'package:fms/presentation/screens/on_Road/widgets/trip_info.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
@@ -27,6 +30,8 @@ import 'package:geolocator/geolocator.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../../core/constants/app_constants.dart';
+import '../../../core/constants/app_strings.dart';
+import '../../../data/data_sources/local_data_source.dart';
 import '../../../data/data_sources/sqlite.dart';
 import '../../../data/models/job_site_model/job_site_model.dart';
 import '../../../data/models/risk_model/risk_model.dart';
@@ -34,7 +39,10 @@ import '../../../data/models/user_data_model/user_data_model.dart';
 import '../../../logic/on_road/on_road_cubit.dart';
 import '../../../logic/on_road/on_road_state.dart';
 import '../../../utilis/dialogs/loading_dialog.dart';
+import '../../../utilis/dialogs/message_dialog.dart';
+import '../../helper.dart';
 import '../../widgets/custom_app_bar.dart';
+import '../maintenance/widgets/time_unit.dart';
 import 'bloc/job_site_bloc.dart';
 import 'bloc/risk_bloc.dart';
 import 'bloc/trip-bloc.dart';
@@ -134,82 +142,17 @@ class TripsWidgetState extends State<TripsWidget> {
   JobSiteModel? selectedJobSite;
   int initPage = 0;
   int lastIndex = 0;
+  bool _hasStarted = false;
   CarouselSliderController buttonCarouselController =
       CarouselSliderController();
   final _formKey = GlobalKey<FormState>();
   GlobalKey<CurvedNavigationBarState> _bottomNavigationKey = GlobalKey();
   int _selectedIndex = 2;
   RippleMarker? tuckMarker;
-
-  List<dynamic> steps = [
-    {
-      "distance": {"text": "45 m", "value": 45},
-      "duration": {"text": "1 min", "value": 37},
-      "end_location": {"lat": 27.1667312, "lng": 31.01524199999999},
-      "html_instructions": "Head <b>south</b>",
-      "polyline": {"points": "oaydDauh|DlAX"},
-      "start_location": {"lat": 27.1671231, "lng": 31.0153657},
-      "travel_mode": "WALKING"
-    },
-    {
-      "distance": {"text": "69 m", "value": 69},
-      "duration": {"text": "1 min", "value": 56},
-      "end_location": {"lat": 27.1665815, "lng": 31.0159193},
-      "html_instructions": "Turn <b>left</b>",
-      "maneuver": "turn-left",
-      "polyline": {"points": "a_ydDgth|D\\gC"},
-      "start_location": {"lat": 27.1667312, "lng": 31.01524199999999},
-      "travel_mode": "WALKING"
-    },
-    {
-      "distance": {"text": "0.3 km", "value": 271},
-      "duration": {"text": "4 mins", "value": 212},
-      "end_location": {"lat": 27.1688817, "lng": 31.0168065},
-      "html_instructions": "Turn <b>left</b>",
-      "maneuver": "turn-left",
-      "polyline": {"points": "c~xdDoxh|DgAYuA[OEUGICaAUUGMCYGEAMOcBi@EC"},
-      "start_location": {"lat": 27.1665815, "lng": 31.0159193},
-      "travel_mode": "WALKING"
-    },
-    {
-      "distance": {"text": "0.6 km", "value": 583},
-      "duration": {"text": "8 mins", "value": 457},
-      "end_location": {"lat": 27.1723396, "lng": 31.0195312},
-      "html_instructions": "Turn <b>right</b>",
-      "maneuver": "turn-right",
-      "polyline": {
-        "points":
-            "olydDa~h|DCEAC?C?GLs@Je@\\oBBOBK?M?AAKCGCCEAEAa@KeAWUGKCkDy@iCm@cAWsEgA"
-      },
-      "start_location": {"lat": 27.1688817, "lng": 31.0168065},
-      "travel_mode": "WALKING"
-    },
-    {
-      "distance": {"text": "0.3 km", "value": 258},
-      "duration": {"text": "4 mins", "value": 210},
-      "end_location": {"lat": 27.1721629, "lng": 31.0219875},
-      "html_instructions": "Slight <b>right</b>",
-      "maneuver": "turn-slight-right",
-      "polyline": {"points": "cbzdDaoi|DKECCCA?C?A?E@GnAwGYsD"},
-      "start_location": {"lat": 27.1723396, "lng": 31.0195312},
-      "travel_mode": "WALKING"
-    },
-    {
-      "distance": {"text": "8.3 km", "value": 8251},
-      "duration": {"text": "1 hour 49 mins", "value": 6568},
-      "end_location": {"lat": 27.1878605, "lng": 31.0989681},
-      "html_instructions":
-          "Slight <b>left</b> onto <b>Kharga - Asyuit Rd</b><div style=\"font-size:0.9em\">Destination will be on the left</div>",
-      "maneuver": "turn-slight-left",
-      "polyline": {
-        "points":
-            "_azdDm~i|DSQo@i@{@u@]Wo@i@o@m@m@k@][{@u@{AuAaAy@q@k@WUsAiAwAmA}@y@QOw@u@k@k@]_@W[k@q@g@m@]e@kB{Bq@{@aBsBu@aAoCiDmA{Ak@w@Y[c@g@w@aAi@s@aAkA_AmAWc@Wi@Qg@Mc@Kc@EWGg@Ku@Iq@s@kGE[[sCAQUmBi@iEe@{DWcCIs@]oCS}AAMEg@EUUoBm@sES}Ac@gDYwBOoAYyCW_CY_CEk@EcAAY?KAM@_@@S?YA[Du@HcC@q@T{ID_BNaGHaCd@qPHkC@U?GFgBRoHFuB`@{M@q@D{@LeEb@mMBsA?]AQ?SE]Gu@Gc@Qu@Me@]iAc@eAq@aBMYM]YcAGUGYKk@M_AGs@Gm@QeDgAmSSyDMkBImAG}AEkBCm@C_A?a@?i@@iAB_E@{DB_ADwG@{BBaA@u@Ds@D}@JaAJwALkAHuADk@B}@@s@?]BcB?uA@wA@oA@yB@oAF]A{BA_@?_@G_@A[BkB?m@?w@@aA?u@AyAC_AK_AKo@Ic@a@}ACKy@sBcA}Bw@eBy@mBY}@Kg@GWS{@"
-      },
-      "start_location": {"lat": 27.1721629, "lng": 31.0219875},
-      "travel_mode": "WALKING"
-    }
-  ];
-
+  bool isSpeak = false;
+  int remainingTime = DateTime.now()
+      .difference(AppConstants.stopModel?.startTime ?? DateTime.now())
+      .inSeconds;
   double getBearing(LatLng start, LatLng end) {
     return Geolocator.bearingBetween(
       start.latitude,
@@ -219,47 +162,145 @@ class TripsWidgetState extends State<TripsWidget> {
     );
   }
 
-  // العنصر الافتراضي المختار
   @override
   void initState() {
-    // method for convert assets
+    final localDataSource = LocalDataSourceImpl();
+    final data = localDataSource.getStopStartTime();
+    AppConstants.stopModel = data;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      print("###########################################");
+      print(AppConstants.stopModel);
+      print("###########################################");
+      if (AppConstants.stopModel != null) {
+        OnRoadCubit.get(context).startMaintenanceTimer();
+        showGeneralDialog(
+          context: context,
+          barrierDismissible: false,
+          barrierLabel: "",
+          transitionDuration: Duration(milliseconds: 500),
+          pageBuilder: (context, animation, secondaryAnimation) {
+            final cubit = OnRoadCubit.get(context);
+            return IntrinsicHeight(
+              child: FadeTransition(
+                opacity: animation,
+                child: ScaleTransition(
+                  scale: Tween<double>(begin: 0.8, end: 1.0).animate(
+                    CurvedAnimation(
+                      parent: animation,
+                      curve: Curves.easeOutBack,
+                    ),
+                  ),
+                  child: BlocBuilder<OnRoadCubit, OnRoadStates>(
+                    builder: (context, state) {
+                      var cubit = OnRoadCubit.get(context);
+                      return AlertDialog(
+                        title: Center(
+                          child: Padding(
+                            padding: EdgeInsets.symmetric(vertical: 10.h),
+                            child: Text(
+                              "العطل قيد التنفيذ",
+                              style: TextStyle(
+                                fontSize: 20.sp,
+                                fontWeight: FontWeight.w800,
+                                color: AppColors.mainColor,
+                                fontFamily: "Almarai",
+                              ),
+                            ),
+                          ),
+                        ),
+                        content: SingleChildScrollView(
+                          child: Column(
+                            children: [
+                              Column(
+                                children: [
+                                  Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      TimeUnit(
+                                        value: (cubit.elapsedTimeMaintenance
+                                                .inSeconds) ~/
+                                            3600,
+                                        unit: "ساعة",
+                                        dividerFlag: true,
+                                      ),
+                                      SizedBox(width: 16.w),
+                                      TimeUnit(
+                                        value: (cubit.elapsedTimeMaintenance
+                                                .inSeconds) ~/
+                                            60,
+                                        unit: "دقيقة",
+                                        dividerFlag: true,
+                                      ),
+                                      SizedBox(width: 16.w),
+                                      TimeUnit(
+                                        value: (cubit.elapsedTimeMaintenance
+                                                .inSeconds) %
+                                            60,
+                                        unit: "ثانية",
+                                        dividerFlag: false,
+                                      ),
+                                    ],
+                                  ),
+                                  SizedBox(height: 20.h),
+                                ],
+                              ),
+                              SizedBox(height: 20.h),
+                              Divider(
+                                indent: 40.w,
+                                endIndent: 40.w,
+                                color: AppColors.greyColor,
+                                thickness: 0.3,
+                              ),
+                              SizedBox(height: 20.h),
+                              StopDialogInfo(
+                                title: "📌 سبب العطل:",
+                                value: AppConstants.stopModel?.causeOfFailure ??
+                                    "",
+                              ),
+                              StopDialogInfo(
+                                title: "🛠️ طريقة التعامل:",
+                                value: AppConstants.stopModel?.wayOfDeal ?? "",
+                              ),
+                              StopDialogInfo(
+                                title: "📝 ملاحظات:",
+                                value: AppConstants
+                                        .stopModel!.driverComment!.isNotEmpty
+                                    ? AppConstants.stopModel!.driverComment!
+                                    : "لا توجد ملاحظات",
+                              ),
+                              SizedBox(height: 20.h),
+                              ElevatedButton(
+                                onPressed: () {
+                                  cubit.sendStopEndTime("Maintenance");
+                                },
+                                child: Text(
+                                  "✅  إنهاء الصيانة",
+                                  style: TextStyle(
+                                      fontFamily: "Almarai", fontSize: 14.sp),
+                                ),
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: Colors.green,
+                                  foregroundColor: Colors.white,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ),
+            );
+          },
+        );
+      }
+    });
     setSourceAndDestinationIcons();
     setInitialLocation();
     initializeTts();
-    // _eventChannel = eventChannel.receiveBroadcastStream().listen(
-    //       (event) {
-    //     print('eventChannel ::$event');
-    //     final eventParameters = <String, dynamic>{};
-    //
-    //     if (event != null && event is String) {
-    //       event.split(',~').forEach((e) {
-    //         var createPairList = e.split('=');
-    //         eventParameters[createPairList[0]] = createPairList[1];
-    //       });
-    //     }
-    //
-    //     if (eventParameters[EventTypes.androidType] == EventTypes.button &&
-    //         (eventParameters['keyCode'] != '25' &&
-    //             eventParameters['keyCode'] != '24')) {
-    //       print('BUTTON: ${eventParameters['keyCode']}');
-    //       if (index == 0) {
-    //         addNewRisk();
-    //         index++;
-    //       } else {
-    //         index = 0;
-    //       }
-    //     } else if (eventParameters[EventTypes.androidType] == EventTypes.axis) {
-    //       print('AXIS: $eventParameters');
-    //     } else if (eventParameters[EventTypes.androidType] == EventTypes.dpad) {
-    //       print('DPAD: $eventParameters');
-    //     }
-    //   },
-    // );
-    // _bloc.add(GetTripEvent());
-    // Dispatch the event to fetch trip data
     _bloc.add(GetTripEvent());
     super.initState();
-
     //startIt();
     // positionStream = Geolocator.getPositionStream().listen((Position position) {
     //   print("location in 500m: $position");
@@ -347,33 +388,23 @@ class TripsWidgetState extends State<TripsWidget> {
       _center = LatLng(
           currentLocation?.latitude ?? 0, currentLocation?.longitude ?? 0);
       //updatePinOnMap();
-      var pinPosition = LatLng(
-          currentLocation?.latitude ?? 0, currentLocation?.longitude ?? 0);
-      markers.removeWhere((marker) => marker.markerId.value == 'truck');
-      markers.add(
-        RippleMarker(
-          markerId: MarkerId('truck'),
-          position: LatLng(
-              currentLocation?.latitude ?? 0, currentLocation?.longitude ?? 0),
-          icon: bitmapDescriptorBlue!,
-          rotation: bearing,
-          anchor: Offset(0.5, 0.5),
-          infoWindow: InfoWindow(title: "الشاحنة تتحرك"),
-        ),
-      );
+      // var pinPosition = LatLng(
+      //     currentLocation?.latitude ?? 0, currentLocation?.longitude ?? 0);
+      // markers.removeWhere((marker) => marker.markerId.value == 'truck');
+      // markers.add(
+      //   RippleMarker(
+      //     markerId: MarkerId('truck'),
+      //     position: LatLng(
+      //         currentLocation?.latitude ?? 0, currentLocation?.longitude ?? 0),
+      //     icon: bitmapDescriptorBlue!,
+      //     rotation: bearing,
+      //     anchor: Offset(0.5, 0.5),
+      //     infoWindow: InfoWindow(title: "الشاحنة تتحرك"),
+      //   ),
+      // );
+      // polylineCoordinates2.clear();
+      // _addPolyline();
 
-      polylineCoordinates2.clear();
-      for (var step in steps) {
-        polylineCoordinates2.add(LatLng(
-          step['start_location']['lat'],
-          step['start_location']['lng'],
-        ));
-        polylineCoordinates2.add(LatLng(
-          step['end_location']['lat'],
-          step['end_location']['lng'],
-        ));
-      }
-      _addPolyline();
       _bloc.add(GetTripEvent());
     }, onError: (error) {
       print("Error in position stream: $error");
@@ -381,18 +412,18 @@ class TripsWidgetState extends State<TripsWidget> {
   }
 
   Set<Polyline> _polylines = {};
-  void _addPolyline() {
-    _polylines.add(
-      Polyline(
-        polylineId: PolylineId("route"),
-        points: polylineCoordinates2,
-        color: Colors.blue, // لون الخط
-        width: 5, // سمك الخط
-      ),
-    );
-
-    setState(() {});
-  }
+  // void _addPolyline() {
+  //   _polylines.add(
+  //     Polyline(
+  //       polylineId: PolylineId("route"),
+  //       points: polylineCoordinates2,
+  //       color: Colors.blue, // لون الخط
+  //       width: 5, // سمك الخط
+  //     ),
+  //   );
+  //
+  //   setState(() {});
+  // }
   // getUser() async {
   //   final driverDataDB =  await DBHelper.getData('driver_data');
   //   if(driverDataDB.isNotEmpty) userData=  UserModel.fromJson(driverDataDB.first);
@@ -404,20 +435,19 @@ class TripsWidgetState extends State<TripsWidget> {
     flutterTts?.setStartHandler(
       () {
         ttsState = TtsState.playing;
+        isSpeak = true;
       },
     );
-
     flutterTts?.setCompletionHandler(() {
       ttsState = TtsState.stopped;
+      isSpeak = false;
     });
-
     flutterTts?.setCancelHandler(() {
       ttsState = TtsState.stopped;
     });
     flutterTts?.setErrorHandler((msg) {
       ttsState = TtsState.stopped;
     });
-
     setTtsLanguage();
     flutterTts?.setVolume(1);
     flutterTts?.setSpeechRate(0.6);
@@ -437,11 +467,9 @@ class TripsWidgetState extends State<TripsWidget> {
                     : currentLang == 'es'
                         ? "es-ES"
                         : "ar";
-    print(lang);
     flutterTts?.setLanguage('ar');
   }
 
-// convert asset images to BitmapDescriptor
   setSourceAndDestinationIcons() async {
     bitmapDescriptorRed = await BitmapDescriptor.fromAssetImage(
       ImageConfiguration(devicePixelRatio: 2.0),
@@ -457,7 +485,6 @@ class TripsWidgetState extends State<TripsWidget> {
     );
   }
 
-// get current location and update camera position
   void setInitialLocation() async {
     LocationPermission permission = await Geolocator.checkPermission();
     if (permission == LocationPermission.denied) {
@@ -496,7 +523,6 @@ class TripsWidgetState extends State<TripsWidget> {
   }
 
   addNewRisk() {
-    // await record();
     _bloc.add(AddHazarEvent());
   }
 
@@ -516,11 +542,13 @@ class TripsWidgetState extends State<TripsWidget> {
   Future _speak(_newVoiceText) async {
     if (_newVoiceText != null) {
       if (_newVoiceText.isNotEmpty) {
+        isSpeak = true;
         await flutterTts?.setLanguage("ar");
         for (int i = 0; i < 2; i++) {
           await flutterTts?.awaitSpeakCompletion(true);
           await flutterTts?.speak(_newVoiceText);
         }
+        isSpeak = false;
       }
     }
   }
@@ -552,7 +580,11 @@ class TripsWidgetState extends State<TripsWidget> {
     return record;
   }
 
-  show({required String message, required String title, required bool flag,FutureOr<Null> Function()? computation}) {
+  show(
+      {required String message,
+      required String title,
+      required bool flag,
+      FutureOr<Null> Function()? computation}) {
     AlertDialog alert = AlertDialog(
       title: Center(
           child: Text(
@@ -575,13 +607,13 @@ class TripsWidgetState extends State<TripsWidget> {
     showDialog(
       context: context,
       builder: (BuildContext context) {
-        Future.delayed(Duration(seconds: 2),
+        Future.delayed(
+            Duration(seconds: 2),
             //    () {
-         // Navigator.of(context).pop();
+            // Navigator.of(context).pop();
 
-        //}
-          computation
-        );
+            //}
+            computation);
         return alert;
       },
     );
@@ -924,7 +956,6 @@ class TripsWidgetState extends State<TripsWidget> {
                                                       CarouselPageChangedReason
                                                           .timed &&
                                                   index < lastIndex) {
-                                                // _speak('risk 0');
                                                 text = (currentLang == 'en')
                                                     ? imgList.first.riskEn
                                                     : imgList.first.riskAr;
@@ -1048,7 +1079,8 @@ class TripsWidgetState extends State<TripsWidget> {
       create: (context) => TripBloc(),
       child: Scaffold(
           backgroundColor: Colors.white,
-          appBar:CustomAppBar(title:"",onMenuPressed:(){},onNotificationPressed:(){}),
+          appBar: CustomAppBar(
+              title: "", onMenuPressed: () {}, onNotificationPressed: () {}),
           body: SafeArea(
             child: Container(
               child: BlocListener<TripBloc, BaseTripState>(
@@ -1133,12 +1165,11 @@ class TripsWidgetState extends State<TripsWidget> {
                         title: "successTitle");
                   }
                   if (state is AddRiskSaveState) {
-                   // Navigator.of(context).pop();
+                    // Navigator.of(context).pop();
                     show(
                         message: "addHazarMessage",
                         flag: true,
-                        computation: ()
-                        {
+                        computation: () {
                           Navigator.of(context).pop();
                           OnRoadCubit.get(context).changeSelectedIndex(2);
                         },
@@ -1226,7 +1257,7 @@ class TripsWidgetState extends State<TripsWidget> {
                           mapId: _controller.future.then(
                               (value) => value.mapId), //Grab Google Map Id
                           rippleRadius:
-                              0.5, //[0,1.0] range, how big is the circle
+                              0, //[0,1.0] range, how big is the circle
                           rippleColor:
                               Colors.red, // Color of fade ripple circle
                           rippleDuration:
@@ -1244,7 +1275,7 @@ class TripsWidgetState extends State<TripsWidget> {
                             indoorViewEnabled: true,
                             trafficEnabled: true,
                             mapType: _currentMapType,
-                            myLocationEnabled: false,
+                            myLocationEnabled: true,
                             tiltGesturesEnabled: true,
                             compassEnabled: false,
                             rotateGesturesEnabled: true,
@@ -1567,17 +1598,122 @@ class TripsWidgetState extends State<TripsWidget> {
           floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
           bottomNavigationBar: BlocConsumer<OnRoadCubit, OnRoadStates>(
             listener: (context, state) {
-              if(state is ChangeSelectedIndexSuccess)
-                {
-
-                }
-              if(state is StopTimerSuccess)
-              {
-                Navigator.pop(context);
+              if (state is ChangeSelectedIndexSuccess) {}
+              if (state is UpdateStopTimerSuccess) {}
+              if (state is UpdateMaintenanceTimerSuccess) {}
+              if (state is StopTimerSuccess) {
+                OnRoadCubit.get(context).sendStopData();
               }
-              if(state is UpdateStopTimerSuccess)
-              {
+              // if (state is GetStopOptionsLoading) {
+              //   loadingAlertDialog(context);
+              // }
+              // if (state is GetStopOptionsSuccess) {
+              //   Navigator.pop(context);
+              // }
+              if (state is SendStopDataLoading) {
+                loadingAlertDialog(context);
+              }
+              if (state is SendStopDataFail) {
+                Navigator.pop(context);
+                if (state.message == AppStrings.sessionHasBeenExpired.tr()) {
+                  showMessageDialog(
+                      context: context,
+                      isSucceeded: false,
+                      message: state.message,
+                      onPressedOk: () {
+                        // logOut(context);
+                      });
+                } else {
+                  showMessageDialog(
+                    context: context,
+                    isSucceeded: false,
+                    message: state.message,
+                    onPressedOk: () => Navigator.pop(context),
+                  );
+                }
+              }
+              if (state is SendStopDataSuccess) {
+                Navigator.of(context).pop();
+                Navigator.of(context).pop();
+              }
 
+              // if (state is GetFuelDataLoading) {
+              //   loadingAlertDialog(context);
+              // }
+              if (state is GetFuelDataFail) {
+                Navigator.pop(context);
+                if (state.message == AppStrings.sessionHasBeenExpired.tr()) {
+                  showMessageDialog(
+                      context: context,
+                      isSucceeded: false,
+                      message: state.message,
+                      onPressedOk: () {
+                        // logOut(context);
+                      });
+                } else {
+                  showMessageDialog(
+                    context: context,
+                    isSucceeded: false,
+                    message: state.message,
+                    onPressedOk: () => Navigator.pop(context),
+                  );
+                }
+              }
+              //
+              // if (state is GetFuelDataSuccess) {
+              //   Navigator.of(context).pop();
+              // }
+              if (state is SelectImagesNumberOfKilometersSuccess) {}
+              if (state is SendFuelDataLoading) {
+                loadingAlertDialog(context);
+              }
+              if (state is SendFuelDataSuccess) {
+                Navigator.of(context).pop();
+              }
+              if (state is SendFuelDataFail) {
+                Navigator.pop(context);
+                if (state.message == AppStrings.sessionHasBeenExpired.tr()) {
+                  showMessageDialog(
+                      context: context,
+                      isSucceeded: false,
+                      message: state.message,
+                      onPressedOk: () {
+                        // logOut(context);
+                      });
+                } else {
+                  showMessageDialog(
+                    context: context,
+                    isSucceeded: false,
+                    message: state.message,
+                    onPressedOk: () => Navigator.pop(context),
+                  );
+                }
+              }
+              if (state is SendStopEndTimeLoading) {
+                loadingAlertDialog(context);
+              }
+              if (state is SendStopEndTimeSuccess) {
+                Navigator.of(context).pop();
+                Navigator.of(context).pop();
+              }
+              if (state is SendStopEndTimeFail) {
+                Navigator.pop(context);
+                if (state.message == AppStrings.sessionHasBeenExpired.tr()) {
+                  showMessageDialog(
+                      context: context,
+                      isSucceeded: false,
+                      message: state.message,
+                      onPressedOk: () {
+                        // logOut(context);
+                      });
+                } else {
+                  showMessageDialog(
+                    context: context,
+                    isSucceeded: false,
+                    message: state.message,
+                    onPressedOk: () => Navigator.pop(context),
+                  );
+                }
               }
             },
             builder: (context, state) {
@@ -1593,8 +1729,10 @@ class TripsWidgetState extends State<TripsWidget> {
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Icon(Icons.local_gas_station,
-                            size: OnRoadCubit.get(context).selectedIndex  == 0 ? 40 : 30,
-                            color: OnRoadCubit.get(context).selectedIndex  == 0
+                            size: OnRoadCubit.get(context).selectedIndex == 0
+                                ? 40
+                                : 30,
+                            color: OnRoadCubit.get(context).selectedIndex == 0
                                 ? AppColors.redColor
                                 : Colors.black),
                         Text(
@@ -1614,8 +1752,10 @@ class TripsWidgetState extends State<TripsWidget> {
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Icon(Icons.build,
-                            size: OnRoadCubit.get(context).selectedIndex  == 1 ? 40 : 30,
-                            color: OnRoadCubit.get(context).selectedIndex  == 1
+                            size: OnRoadCubit.get(context).selectedIndex == 1
+                                ? 40
+                                : 30,
+                            color: OnRoadCubit.get(context).selectedIndex == 1
                                 ? AppColors.redColor
                                 : Colors.black),
                         Text(
@@ -1635,7 +1775,9 @@ class TripsWidgetState extends State<TripsWidget> {
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Icon(Icons.route,
-                            size: OnRoadCubit.get(context).selectedIndex == 2 ? 40 : 30,
+                            size: OnRoadCubit.get(context).selectedIndex == 2
+                                ? 40
+                                : 30,
                             color: OnRoadCubit.get(context).selectedIndex == 2
                                 ? AppColors.redColor
                                 : Colors.black),
@@ -1655,13 +1797,19 @@ class TripsWidgetState extends State<TripsWidget> {
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Icon(Icons.warning_amber,  size: OnRoadCubit.get(context).selectedIndex == 3 ? 40 : 30,
+                        Icon(Icons.warning_amber,
+                            size: OnRoadCubit.get(context).selectedIndex == 3
+                                ? 40
+                                : 30,
                             color: OnRoadCubit.get(context).selectedIndex == 3
                                 ? AppColors.redColor
                                 : Colors.black),
                         Text(
                           "خطر",
-                          style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, fontFamily: "Almarai"),
+                          style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w500,
+                              fontFamily: "Almarai"),
                           overflow: TextOverflow.ellipsis,
                         ),
                       ],
@@ -1673,8 +1821,10 @@ class TripsWidgetState extends State<TripsWidget> {
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Icon(Icons.block,
-                            size: OnRoadCubit.get(context).selectedIndex  == 4 ? 40 : 30,
-                            color:OnRoadCubit.get(context).selectedIndex  == 4
+                            size: OnRoadCubit.get(context).selectedIndex == 4
+                                ? 40
+                                : 30,
+                            color: OnRoadCubit.get(context).selectedIndex == 4
                                 ? AppColors.redColor
                                 : Colors.black),
                         Text(
@@ -1689,10 +1839,16 @@ class TripsWidgetState extends State<TripsWidget> {
                     ),
                   ),
                 ],
-                index: OnRoadCubit.get(context).selectedIndex,
-                onTap: (index) {
+                index: isSpeak ? 2 : OnRoadCubit.get(context).selectedIndex,
+                onTap: (index) async {
+                  if (isSpeak) {
+                    //_bottomNavigationKey.currentState?.setPage(OnRoadCubit.get(context).selectedIndex);
+                    OnRoadCubit.get(context).changeSelectedIndex(2);
+                    return;
+                  }
                   OnRoadCubit.get(context).changeSelectedIndex(index);
-                    if (OnRoadCubit.get(context).selectedIndex == 0) {
+                  if (OnRoadCubit.get(context).selectedIndex == 0) {
+                    OnRoadCubit.get(context).getFuelData().then((_) {
                       showDialog(
                         context: context,
                         barrierDismissible: true,
@@ -1700,8 +1856,10 @@ class TripsWidgetState extends State<TripsWidget> {
                       ).then((_) {
                         OnRoadCubit.get(context).changeSelectedIndex(2);
                       });
-                    } else if (OnRoadCubit.get(context).selectedIndex == 1) {
-                      // change to maintenance
+                    });
+                  } else if (OnRoadCubit.get(context).selectedIndex == 1) {
+                    // change to maintenance
+                    OnRoadCubit.get(context).getMaintenanceData().then((_) {
                       showDialog(
                         context: context,
                         barrierDismissible: true,
@@ -1709,19 +1867,19 @@ class TripsWidgetState extends State<TripsWidget> {
                       ).then((_) {
                         OnRoadCubit.get(context).changeSelectedIndex(2);
                       });
-                    }
-                    else if (OnRoadCubit.get(context).selectedIndex == 3) {
-                      addNewRisk();
-                    }
-                    else if (OnRoadCubit.get(context).selectedIndex == 4) {
-                      showDialog(
-                        context: context,
-                        barrierDismissible: true,
-                        builder: (context) => StopDialog(),
-                      ).then((_) {
-                        OnRoadCubit.get(context).changeSelectedIndex(2);
-                      });
-                    }
+                    });
+                  } else if (OnRoadCubit.get(context).selectedIndex == 3) {
+                    addNewRisk();
+                  } else if (OnRoadCubit.get(context).selectedIndex == 4) {
+                    await OnRoadCubit.get(context).getStopOptions();
+                    showDialog(
+                      context: context,
+                      barrierDismissible: true,
+                      builder: (context) => StopDialog(),
+                    ).then((_) {
+                      OnRoadCubit.get(context).changeSelectedIndex(2);
+                    });
+                  }
                 },
               );
             },

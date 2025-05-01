@@ -9,26 +9,28 @@ class LocationService {
 
     serviceEnabled = await Geolocator.isLocationServiceEnabled();
     if (!serviceEnabled) {
-      return Future.error('Location services are disabled.');
+      throw Exception('Location services are disabled.');
     }
+
     permission = await Geolocator.checkPermission();
 
     if (permission == LocationPermission.denied) {
       permission = await Geolocator.requestPermission();
       if (permission == LocationPermission.denied) {
-        return Future.error('Location permissions are denied');
+        throw Exception('Location permissions are denied.');
       }
     }
+
     if (permission == LocationPermission.deniedForever) {
-      await openAppSettings(); // يفتح إعدادات التطبيق
-      return Future.error('❌ Location permission permanently denied.');
+      await openAppSettings();
+      throw Exception('Location permission permanently denied. Please enable it from settings.');
     }
 
     if (permission == LocationPermission.whileInUse) {
       final bgPermission = await Permission.locationAlways.request();
       if (bgPermission.isDenied || bgPermission.isPermanentlyDenied) {
         await openAppSettings();
-        return Future.error('🔒 Background location permission denied.');
+        throw Exception('Background location permission denied. Please enable it from settings.');
       }
     }
   }

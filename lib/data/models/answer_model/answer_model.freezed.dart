@@ -23,7 +23,7 @@ mixin _$AnswerModel {
   @HiveField(0)
   String? get answerName => throw _privateConstructorUsedError;
   @HiveField(1)
-  bool get answerValue => throw _privateConstructorUsedError;
+  bool? get answerValue => throw _privateConstructorUsedError;
 
   /// Serializes this AnswerModel to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
@@ -41,7 +41,8 @@ abstract class $AnswerModelCopyWith<$Res> {
           AnswerModel value, $Res Function(AnswerModel) then) =
       _$AnswerModelCopyWithImpl<$Res, AnswerModel>;
   @useResult
-  $Res call({@HiveField(0) String? answerName, @HiveField(1) bool answerValue});
+  $Res call(
+      {@HiveField(0) String? answerName, @HiveField(1) bool? answerValue});
 }
 
 /// @nodoc
@@ -60,17 +61,17 @@ class _$AnswerModelCopyWithImpl<$Res, $Val extends AnswerModel>
   @override
   $Res call({
     Object? answerName = freezed,
-    Object? answerValue = null,
+    Object? answerValue = freezed,
   }) {
     return _then(_value.copyWith(
       answerName: freezed == answerName
           ? _value.answerName
           : answerName // ignore: cast_nullable_to_non_nullable
               as String?,
-      answerValue: null == answerValue
+      answerValue: freezed == answerValue
           ? _value.answerValue
           : answerValue // ignore: cast_nullable_to_non_nullable
-              as bool,
+              as bool?,
     ) as $Val);
   }
 }
@@ -83,7 +84,8 @@ abstract class _$$AnswerModelImplCopyWith<$Res>
       __$$AnswerModelImplCopyWithImpl<$Res>;
   @override
   @useResult
-  $Res call({@HiveField(0) String? answerName, @HiveField(1) bool answerValue});
+  $Res call(
+      {@HiveField(0) String? answerName, @HiveField(1) bool? answerValue});
 }
 
 /// @nodoc
@@ -100,17 +102,17 @@ class __$$AnswerModelImplCopyWithImpl<$Res>
   @override
   $Res call({
     Object? answerName = freezed,
-    Object? answerValue = null,
+    Object? answerValue = freezed,
   }) {
     return _then(_$AnswerModelImpl(
       answerName: freezed == answerName
           ? _value.answerName
           : answerName // ignore: cast_nullable_to_non_nullable
               as String?,
-      answerValue: null == answerValue
+      answerValue: freezed == answerValue
           ? _value.answerValue
           : answerValue // ignore: cast_nullable_to_non_nullable
-              as bool,
+              as bool?,
     ));
   }
 }
@@ -130,7 +132,7 @@ class _$AnswerModelImpl implements _AnswerModel {
   final String? answerName;
   @override
   @HiveField(1)
-  final bool answerValue;
+  final bool? answerValue;
 
   @override
   String toString() {
@@ -171,7 +173,7 @@ class _$AnswerModelImpl implements _AnswerModel {
 abstract class _AnswerModel implements AnswerModel {
   factory _AnswerModel(
       {@HiveField(0) required final String? answerName,
-      @HiveField(1) required final bool answerValue}) = _$AnswerModelImpl;
+      @HiveField(1) required final bool? answerValue}) = _$AnswerModelImpl;
 
   factory _AnswerModel.fromJson(Map<String, dynamic> json) =
       _$AnswerModelImpl.fromJson;
@@ -181,7 +183,7 @@ abstract class _AnswerModel implements AnswerModel {
   String? get answerName;
   @override
   @HiveField(1)
-  bool get answerValue;
+  bool? get answerValue;
 
   /// Create a copy of AnswerModel
   /// with the given fields replaced by the non-null parameter values.

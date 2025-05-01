@@ -23,7 +23,13 @@ class AppEndpoints {
   static const String getMalFunctions= '$baseUrl/TripAPI/truckFaults';
   static const String getTruckMaintenanceResult= '$baseUrl/TripAPI/getTruckMaintenanceResult';
   static const String sendLoadingDriverComment= '$baseUrl/TripAPI/sendLoadingDriverComment';
-  static const String getStopOptions= '$baseUrl/TripAPI/sendLoadingDriverComment';
+  static const String getStopOptions= '$baseUrl/TripAPI/getStopOptions';
+  static const String getFuelData= '$baseUrl/TripAPI/getFuelData';
+  static const String sendFuelData= '$baseUrl/TripAPI/sendFuelData';
+  static const String getMaintenanceData= '$baseUrl/TripAPI/getMaintenanceData';
+  static const String sendStopData= '$baseUrl/TripAPI/sendStopData';
+  static const String sendStartMaintenance= '$baseUrl/TripAPI/startMaintenance';
+  static const String sendEndMaintenance= '$baseUrl/TripAPI/endMaintenance';
   static const String tripStarting = '$baseUrl/TripAPI/TripStarting';
   static const String sendTripUpdate = '$baseUrl/TripAPI/SendTripUpdate';
   static const String sendOfflineTripAllSteps = '$baseUrl/TripAPI/SendOfflineTripAllSteps';

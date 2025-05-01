@@ -34,7 +34,7 @@ mixin _$JobSiteModel {
   String get image => throw _privateConstructorUsedError;
   @HiveField(6)
   String get riskAr => throw _privateConstructorUsedError;
-  @HiveField(6)
+  @HiveField(7)
   String get riskEn => throw _privateConstructorUsedError;
 
   /// Serializes this JobSiteModel to a JSON map.
@@ -61,7 +61,7 @@ abstract class $JobSiteModelCopyWith<$Res> {
       @HiveField(4) String jobSiteAr,
       @HiveField(5) String image,
       @HiveField(6) String riskAr,
-      @HiveField(6) String riskEn});
+      @HiveField(7) String riskEn});
 }
 
 /// @nodoc
@@ -141,7 +141,7 @@ abstract class _$$JobSiteModelImplCopyWith<$Res>
       @HiveField(4) String jobSiteAr,
       @HiveField(5) String image,
       @HiveField(6) String riskAr,
-      @HiveField(6) String riskEn});
+      @HiveField(7) String riskEn});
 }
 
 /// @nodoc
@@ -214,7 +214,7 @@ class _$JobSiteModelImpl implements _JobSiteModel {
       @HiveField(4) required this.jobSiteAr,
       @HiveField(5) required this.image,
       @HiveField(6) required this.riskAr,
-      @HiveField(6) required this.riskEn});
+      @HiveField(7) required this.riskEn});
 
   factory _$JobSiteModelImpl.fromJson(Map<String, dynamic> json) =>
       _$$JobSiteModelImplFromJson(json);
@@ -241,7 +241,7 @@ class _$JobSiteModelImpl implements _JobSiteModel {
   @HiveField(6)
   final String riskAr;
   @override
-  @HiveField(6)
+  @HiveField(7)
   final String riskEn;
 
   @override
@@ -297,7 +297,7 @@ abstract class _JobSiteModel implements JobSiteModel {
       @HiveField(4) required final String jobSiteAr,
       @HiveField(5) required final String image,
       @HiveField(6) required final String riskAr,
-      @HiveField(6) required final String riskEn}) = _$JobSiteModelImpl;
+      @HiveField(7) required final String riskEn}) = _$JobSiteModelImpl;
 
   factory _JobSiteModel.fromJson(Map<String, dynamic> json) =
       _$JobSiteModelImpl.fromJson;
@@ -324,7 +324,7 @@ abstract class _JobSiteModel implements JobSiteModel {
   @HiveField(6)
   String get riskAr;
   @override
-  @HiveField(6)
+  @HiveField(7)
   String get riskEn;
 
   /// Create a copy of JobSiteModel

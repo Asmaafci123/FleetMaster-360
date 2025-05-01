@@ -3,6 +3,47 @@
 part of 'truck_faults_data_model.dart';
 
 // **************************************************************************
+// TypeAdapterGenerator
+// **************************************************************************
+
+class TruckFaultsDataModelAdapter extends TypeAdapter<TruckFaultsDataModel> {
+  @override
+  final int typeId = 57;
+
+  @override
+  TruckFaultsDataModel read(BinaryReader reader) {
+    final numOfFields = reader.readByte();
+    final fields = <int, dynamic>{
+      for (int i = 0; i < numOfFields; i++) reader.readByte(): reader.read(),
+    };
+    return TruckFaultsDataModel(
+      startTime: fields[0] as DateTime?,
+      truckFaults: (fields[1] as List).cast<TruckFaultsModel>(),
+    );
+  }
+
+  @override
+  void write(BinaryWriter writer, TruckFaultsDataModel obj) {
+    writer
+      ..writeByte(2)
+      ..writeByte(0)
+      ..write(obj.startTime)
+      ..writeByte(1)
+      ..write(obj.truckFaults);
+  }
+
+  @override
+  int get hashCode => typeId.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is TruckFaultsDataModelAdapter &&
+          runtimeType == other.runtimeType &&
+          typeId == other.typeId;
+}
+
+// **************************************************************************
 // JsonSerializableGenerator
 // **************************************************************************
 

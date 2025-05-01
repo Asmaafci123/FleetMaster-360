@@ -104,6 +104,14 @@ class _WeightDetailsPageState extends State<WeightDetailsPage> {
     final String formattedTime = DateFormat('yyyy-MM-dd – HH:mm').format(parsedTime);
    return formattedTime;
   }
+
+  @override
+  void dispose() {
+    channel.sink.close();
+    _pingTimer?.cancel();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     return BlocConsumer<LoadingCubit, LoadingStates>(
