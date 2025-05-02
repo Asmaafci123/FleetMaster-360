@@ -21,7 +21,7 @@ QuestionDataModel _$QuestionDataModelFromJson(Map<String, dynamic> json) {
 /// @nodoc
 mixin _$QuestionDataModel {
   @HiveField(0)
-  List<PreCheckQuestionModel> get preCheckQuestions =>
+  List<QuestionModel> get preCheckQuestions =>
       throw _privateConstructorUsedError;
 
   /// Serializes this QuestionDataModel to a JSON map.
@@ -40,7 +40,7 @@ abstract class $QuestionDataModelCopyWith<$Res> {
           QuestionDataModel value, $Res Function(QuestionDataModel) then) =
       _$QuestionDataModelCopyWithImpl<$Res, QuestionDataModel>;
   @useResult
-  $Res call({@HiveField(0) List<PreCheckQuestionModel> preCheckQuestions});
+  $Res call({@HiveField(0) List<QuestionModel> preCheckQuestions});
 }
 
 /// @nodoc
@@ -64,7 +64,7 @@ class _$QuestionDataModelCopyWithImpl<$Res, $Val extends QuestionDataModel>
       preCheckQuestions: null == preCheckQuestions
           ? _value.preCheckQuestions
           : preCheckQuestions // ignore: cast_nullable_to_non_nullable
-              as List<PreCheckQuestionModel>,
+              as List<QuestionModel>,
     ) as $Val);
   }
 }
@@ -77,7 +77,7 @@ abstract class _$$QuestionDataModelImplCopyWith<$Res>
       __$$QuestionDataModelImplCopyWithImpl<$Res>;
   @override
   @useResult
-  $Res call({@HiveField(0) List<PreCheckQuestionModel> preCheckQuestions});
+  $Res call({@HiveField(0) List<QuestionModel> preCheckQuestions});
 }
 
 /// @nodoc
@@ -99,7 +99,7 @@ class __$$QuestionDataModelImplCopyWithImpl<$Res>
       preCheckQuestions: null == preCheckQuestions
           ? _value._preCheckQuestions
           : preCheckQuestions // ignore: cast_nullable_to_non_nullable
-              as List<PreCheckQuestionModel>,
+              as List<QuestionModel>,
     ));
   }
 }
@@ -108,17 +108,16 @@ class __$$QuestionDataModelImplCopyWithImpl<$Res>
 @JsonSerializable()
 class _$QuestionDataModelImpl implements _QuestionDataModel {
   _$QuestionDataModelImpl(
-      {@HiveField(0)
-      required final List<PreCheckQuestionModel> preCheckQuestions})
+      {@HiveField(0) required final List<QuestionModel> preCheckQuestions})
       : _preCheckQuestions = preCheckQuestions;
 
   factory _$QuestionDataModelImpl.fromJson(Map<String, dynamic> json) =>
       _$$QuestionDataModelImplFromJson(json);
 
-  final List<PreCheckQuestionModel> _preCheckQuestions;
+  final List<QuestionModel> _preCheckQuestions;
   @override
   @HiveField(0)
-  List<PreCheckQuestionModel> get preCheckQuestions {
+  List<QuestionModel> get preCheckQuestions {
     if (_preCheckQuestions is EqualUnmodifiableListView)
       return _preCheckQuestions;
     // ignore: implicit_dynamic_type
@@ -164,7 +163,7 @@ class _$QuestionDataModelImpl implements _QuestionDataModel {
 abstract class _QuestionDataModel implements QuestionDataModel {
   factory _QuestionDataModel(
           {@HiveField(0)
-          required final List<PreCheckQuestionModel> preCheckQuestions}) =
+          required final List<QuestionModel> preCheckQuestions}) =
       _$QuestionDataModelImpl;
 
   factory _QuestionDataModel.fromJson(Map<String, dynamic> json) =
@@ -172,7 +171,7 @@ abstract class _QuestionDataModel implements QuestionDataModel {
 
   @override
   @HiveField(0)
-  List<PreCheckQuestionModel> get preCheckQuestions;
+  List<QuestionModel> get preCheckQuestions;
 
   /// Create a copy of QuestionDataModel
   /// with the given fields replaced by the non-null parameter values.

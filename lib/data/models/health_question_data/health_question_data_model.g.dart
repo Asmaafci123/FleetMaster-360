@@ -17,7 +17,7 @@ class QuestionDataModelAdapter extends TypeAdapter<QuestionDataModel> {
       for (int i = 0; i < numOfFields; i++) reader.readByte(): reader.read(),
     };
     return QuestionDataModel(
-      preCheckQuestions: (fields[0] as List).cast<PreCheckQuestionModel>(),
+      preCheckQuestions: (fields[0] as List).cast<QuestionModel>(),
     );
   }
 
@@ -48,7 +48,7 @@ _$QuestionDataModelImpl _$$QuestionDataModelImplFromJson(
         Map<String, dynamic> json) =>
     _$QuestionDataModelImpl(
       preCheckQuestions: (json['preCheckQuestions'] as List<dynamic>)
-          .map((e) => PreCheckQuestionModel.fromJson(e as Map<String, dynamic>))
+          .map((e) => QuestionModel.fromJson(e as Map<String, dynamic>))
           .toList(),
     );
 

@@ -63,7 +63,8 @@ class _TripDetailsPageState extends State<TripDetailsPage> {
                 title: "تفاصيل الرحلة",
                 onMenuPressed: () {},
                 onNotificationPressed: () {}),
-            body: state is GetSubTripDetailsLoading
+            body: (state is GetSubTripDetailsLoading ||
+                    _cubit.subTripModel == null)
                 ? Scaffold(
                     backgroundColor: Color(0xFFF9F9F9),
                     body: Center(

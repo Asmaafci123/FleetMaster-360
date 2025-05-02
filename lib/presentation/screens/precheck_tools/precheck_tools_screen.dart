@@ -106,14 +106,14 @@ class _PreCheckToolsScreenState extends State<PreCheckToolsScreen> {
                           SizedBox(height: 20.h),
                           ElevatedButton.icon(
                             onPressed: () {
-                              setState(() {
-                                nextWidget = 1;
-                              });
-                              if(nextWidget==1)
-                                {
-                                  _cubit.postToolsResult();
-                             //     Navigator.pushNamed(context,PreCheckScreen.routeName);
-                                }
+                              if (nextWidget == 0) {
+                                setState(() {
+                                  nextWidget = 1;
+                                });
+                              } else if (nextWidget == 1) {
+                                _cubit.postToolsResult(); // أول ضغطة فقط
+                                Navigator.pushNamed(context, PreCheckScreen.routeName); // الضغطة التالية
+                              }
                             },
                             // icon: Icon(Icons.add, color: Colors.white,size: 20.sp,),
                             label: Text("التالى",

@@ -16,12 +16,14 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:fms/core/config/routes.dart';
 import 'package:fms/core/constants/app_constants.dart';
 import 'package:fms/core/thems/app_colors.dart';
+import 'package:fms/data/models/take5_data_model/take5_data_model.dart';
 import 'package:fms/data/models/truck_model/truck_model.dart';
 import 'package:fms/data/models/user_model/user_model.dart';
 import 'package:fms/presentation/screens/loading/loading_screen.dart';
 import 'package:fms/presentation/screens/on_Road/bloc/trip-bloc.dart';
 import 'package:fms/presentation/screens/splash/splash_screen.dart';
 import 'package:fms/presentation/screens/splsh/splash-screen.dart';
+import 'package:fms/presentation/screens/take5/dangers_screen.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:hive/hive.dart';
 import 'package:hive_flutter/adapters.dart';
@@ -211,8 +213,10 @@ void main() async{
   await di.init();
   await Hive.initFlutter();
   Hive.registerAdapter(StopModelAdapter());
+  Hive.registerAdapter(Take5DataModelAdapter());
   await Hive.openBox<RiskModel>('All Risks');
   await Hive.openBox<StopModel>('stop model');
+  await Hive.openBox<Take5DataModel>('take5 master data model');
 //  await initializeService();
  // initializeBackgroundService();
   runApp(

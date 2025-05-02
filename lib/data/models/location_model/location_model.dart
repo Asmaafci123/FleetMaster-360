@@ -7,16 +7,17 @@ part 'location_model.g.dart';
 @freezed
 class LocationModel with _$LocationModel{
   factory LocationModel({
-    @HiveField(0) required final String? customerName,
-    @HiveField(1) required final String? customerPhoneNumber,
-    @HiveField(2) required final String? recipientName,
-    @HiveField(3) required final String? recipientPhoneNumber,
-    @HiveField(4) required final String? status,
-    @HiveField(5) required final String? address,
-    @HiveField(6) required final String? materialType,
-    @HiveField(7) required final double? lat,
-    @HiveField(8) required final double? lng,
-    @HiveField(9) required final double? qty,
+    @HiveField(0) required final int? tripLocationId,
+    @HiveField(1) required final String? customerName,
+    @HiveField(2) required final String? customerPhoneNumber,
+    @HiveField(3) required final String? recipientName,
+    @HiveField(4) required final String? recipientPhoneNumber,
+    @HiveField(5) required final String? status,
+    @HiveField(6) required final String? address,
+    @HiveField(7) required final String? materialType,
+    @HiveField(8) required final double? lat,
+    @HiveField(9) required final double? lng,
+    @HiveField(10) required final double? qty,
   }) = _LocationModel;
   factory LocationModel.fromJson(Map<String, dynamic> json) =>
       _$LocationModelFromJson(json);

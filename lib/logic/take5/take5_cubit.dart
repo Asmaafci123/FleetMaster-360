@@ -1,5 +1,8 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:fms/data/models/onsite_risk_model/onsite_risk_model.dart';
+import 'package:fms/data/models/question_model/question_model.dart';
 import 'package:fms/logic/take5/take5_state.dart';
+import '../../core/constants/app_constants.dart';
 import '../../data/repositories/app_rep.dart';
 
 class Take5Cubit extends Cubit<Take5States> {
@@ -7,26 +10,42 @@ class Take5Cubit extends Cubit<Take5States> {
   final AppRepository appRepository;
 
   Take5Cubit({required this.appRepository}) : super(InitialTake5State());
-  String? selectedType;
-  String? selectedRisk;
+  String? selectedCategory;
+  OnSiteRiskModel? selectedRisk;
+  List<OnSiteRiskModel> onsiteRisks=[];
+  List<QuestionModel>step1=[];
+  List<QuestionModel>step2=[];
 
-  Map<String, List<String>> riskCategories = {
-    'صحي': ['رفع الأحمال', 'التعرض للمواد الكيميائية'],
-    'ميكانيكي': ['عطل الآلة', 'سطح زلق'],
-    'بيئي': ['حرارة شديدة', 'أمطار غزيرة'],
-  };
+  Future<void>getTake5Data()async
+  {
+    emit(GetTake5DataLoading());
+    final result = await appRepository.getTake5Data(
+        languageId: AppConstants.languageId ?? 2,
+        userNumber: AppConstants.userNumber ?? 0,
+        token: AppConstants.accessToken,
+        tripId: AppConstants.currentSubTrip?.tripId??"",
+        truckId: AppConstants.installedTruck?.truckId??"",
+        tripLocationId: 1
+    );
+    result.fold((failure) {
+      emit(GetTake5DataFail(failure.message));
+    }, (getTake5DataResponse) {
+      step1=getTake5DataResponse.data?.stepOne??[];
+      step2=getTake5DataResponse.data?.stepTwo??[];
+      onsiteRisks=getTake5DataResponse.data?.onSiteRisks??[];
+      for(int i=0;i<onsiteRisks.length;i++)
+      {
+        onsiteRisksCategories.add(onsiteRisks[i].category);
+      }
 
-  Map<String, List<String>> riskSolutions = {
-    'رفع الأحمال': ['ارتداء معدات السلامة', 'تجنب التحميل الزائد'],
-    'التعرض للمواد الكيميائية': [
-      'استخدام القفازات',
-      'العمل في منطقة جيدة التهوية'
-    ],
-    'عطل الآلة': ['الصيانة الدورية', 'تدريب على الإيقاف الطارئ'],
-    'سطح زلق': ['استخدام الحصائر المضادة للانزلاق', 'ارتداء أحذية مناسبة'],
-    'حرارة شديدة': ['البقاء مرطبًا', 'ارتداء ملابس مقاومة للحرارة'],
-    'أمطار غزيرة': ['استخدام ملابس مضادة للماء', 'القيادة بحذر'],
-  };
+      emit(GetTake5DataSuccess());
+    });
+  }
+
+
+  List<String>onsiteRisksCategories=[];
+  List<String>waysToDealWithOnSiteRisk=[];
+  List<OnSiteRiskModel> onSiteRisksBasedOnCategory=[];
 
   List<String> selectedSolutions = [];
 
@@ -39,7 +58,7 @@ class Take5Cubit extends Cubit<Take5States> {
         'solutions': List<String>.from(selectedSolutions),
       });
       selectedRisk = null;
-      selectedType=null;
+      selectedCategory=null;
       selectedSolutions.clear();
     }
     emit(AddSiteRiskSuccess());
@@ -51,10 +70,27 @@ class Take5Cubit extends Cubit<Take5States> {
   }
 
 
-  void changeRiskType(String? value) {
-    selectedType = value;
+
+
+  void changeSelectedRiskCategory(String? value) {
+    selectedCategory = value;
     selectedRisk = null;
-     selectedSolutions.clear();
-    emit(ChangeSiteRiskTypeSuccess());
+    selectedSolutions.clear();
+    onSiteRisksBasedOnCategory.clear();
+    for(int i=0;i<onsiteRisks.length;i++)
+      {
+        if(onsiteRisks[i].category==value)
+          {
+            onSiteRisksBasedOnCategory.add(onsiteRisks[i]);
+          }
+      }
+    emit(ChangeOnSiteRiskCategorySuccess());
   }
+
+  void changeSelectedRisk(OnSiteRiskModel? value) {
+    selectedRisk =value;
+    selectedSolutions.clear();
+    emit(ChangeOnSiteRiskSuccess());
+  }
+
 }

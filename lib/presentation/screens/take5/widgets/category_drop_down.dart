@@ -2,13 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../core/thems/app_colors.dart';
-class RisksDropDown extends StatelessWidget {
+class CategoryDropDown extends StatelessWidget {
 
   final String?hint;
   final String?value;
   final List<String>? items;
   final Function(String?) onChanged;
-  const RisksDropDown({super.key,required this.hint,required this.value,required this.items,required this.onChanged});
+  const CategoryDropDown({super.key,required this.hint,required this.value,required this.items,required this.onChanged});
 
   @override
   Widget build(BuildContext context) {

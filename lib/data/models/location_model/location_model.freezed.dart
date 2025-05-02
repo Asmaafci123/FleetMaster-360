@@ -21,24 +21,26 @@ LocationModel _$LocationModelFromJson(Map<String, dynamic> json) {
 /// @nodoc
 mixin _$LocationModel {
   @HiveField(0)
-  String? get customerName => throw _privateConstructorUsedError;
+  int? get tripLocationId => throw _privateConstructorUsedError;
   @HiveField(1)
-  String? get customerPhoneNumber => throw _privateConstructorUsedError;
+  String? get customerName => throw _privateConstructorUsedError;
   @HiveField(2)
-  String? get recipientName => throw _privateConstructorUsedError;
+  String? get customerPhoneNumber => throw _privateConstructorUsedError;
   @HiveField(3)
-  String? get recipientPhoneNumber => throw _privateConstructorUsedError;
+  String? get recipientName => throw _privateConstructorUsedError;
   @HiveField(4)
-  String? get status => throw _privateConstructorUsedError;
+  String? get recipientPhoneNumber => throw _privateConstructorUsedError;
   @HiveField(5)
-  String? get address => throw _privateConstructorUsedError;
+  String? get status => throw _privateConstructorUsedError;
   @HiveField(6)
-  String? get materialType => throw _privateConstructorUsedError;
+  String? get address => throw _privateConstructorUsedError;
   @HiveField(7)
-  double? get lat => throw _privateConstructorUsedError;
+  String? get materialType => throw _privateConstructorUsedError;
   @HiveField(8)
-  double? get lng => throw _privateConstructorUsedError;
+  double? get lat => throw _privateConstructorUsedError;
   @HiveField(9)
+  double? get lng => throw _privateConstructorUsedError;
+  @HiveField(10)
   double? get qty => throw _privateConstructorUsedError;
 
   /// Serializes this LocationModel to a JSON map.
@@ -58,16 +60,17 @@ abstract class $LocationModelCopyWith<$Res> {
       _$LocationModelCopyWithImpl<$Res, LocationModel>;
   @useResult
   $Res call(
-      {@HiveField(0) String? customerName,
-      @HiveField(1) String? customerPhoneNumber,
-      @HiveField(2) String? recipientName,
-      @HiveField(3) String? recipientPhoneNumber,
-      @HiveField(4) String? status,
-      @HiveField(5) String? address,
-      @HiveField(6) String? materialType,
-      @HiveField(7) double? lat,
-      @HiveField(8) double? lng,
-      @HiveField(9) double? qty});
+      {@HiveField(0) int? tripLocationId,
+      @HiveField(1) String? customerName,
+      @HiveField(2) String? customerPhoneNumber,
+      @HiveField(3) String? recipientName,
+      @HiveField(4) String? recipientPhoneNumber,
+      @HiveField(5) String? status,
+      @HiveField(6) String? address,
+      @HiveField(7) String? materialType,
+      @HiveField(8) double? lat,
+      @HiveField(9) double? lng,
+      @HiveField(10) double? qty});
 }
 
 /// @nodoc
@@ -85,6 +88,7 @@ class _$LocationModelCopyWithImpl<$Res, $Val extends LocationModel>
   @pragma('vm:prefer-inline')
   @override
   $Res call({
+    Object? tripLocationId = freezed,
     Object? customerName = freezed,
     Object? customerPhoneNumber = freezed,
     Object? recipientName = freezed,
@@ -97,6 +101,10 @@ class _$LocationModelCopyWithImpl<$Res, $Val extends LocationModel>
     Object? qty = freezed,
   }) {
     return _then(_value.copyWith(
+      tripLocationId: freezed == tripLocationId
+          ? _value.tripLocationId
+          : tripLocationId // ignore: cast_nullable_to_non_nullable
+              as int?,
       customerName: freezed == customerName
           ? _value.customerName
           : customerName // ignore: cast_nullable_to_non_nullable
@@ -150,16 +158,17 @@ abstract class _$$LocationModelImplCopyWith<$Res>
   @override
   @useResult
   $Res call(
-      {@HiveField(0) String? customerName,
-      @HiveField(1) String? customerPhoneNumber,
-      @HiveField(2) String? recipientName,
-      @HiveField(3) String? recipientPhoneNumber,
-      @HiveField(4) String? status,
-      @HiveField(5) String? address,
-      @HiveField(6) String? materialType,
-      @HiveField(7) double? lat,
-      @HiveField(8) double? lng,
-      @HiveField(9) double? qty});
+      {@HiveField(0) int? tripLocationId,
+      @HiveField(1) String? customerName,
+      @HiveField(2) String? customerPhoneNumber,
+      @HiveField(3) String? recipientName,
+      @HiveField(4) String? recipientPhoneNumber,
+      @HiveField(5) String? status,
+      @HiveField(6) String? address,
+      @HiveField(7) String? materialType,
+      @HiveField(8) double? lat,
+      @HiveField(9) double? lng,
+      @HiveField(10) double? qty});
 }
 
 /// @nodoc
@@ -175,6 +184,7 @@ class __$$LocationModelImplCopyWithImpl<$Res>
   @pragma('vm:prefer-inline')
   @override
   $Res call({
+    Object? tripLocationId = freezed,
     Object? customerName = freezed,
     Object? customerPhoneNumber = freezed,
     Object? recipientName = freezed,
@@ -187,6 +197,10 @@ class __$$LocationModelImplCopyWithImpl<$Res>
     Object? qty = freezed,
   }) {
     return _then(_$LocationModelImpl(
+      tripLocationId: freezed == tripLocationId
+          ? _value.tripLocationId
+          : tripLocationId // ignore: cast_nullable_to_non_nullable
+              as int?,
       customerName: freezed == customerName
           ? _value.customerName
           : customerName // ignore: cast_nullable_to_non_nullable
@@ -235,54 +249,58 @@ class __$$LocationModelImplCopyWithImpl<$Res>
 @JsonSerializable()
 class _$LocationModelImpl implements _LocationModel {
   _$LocationModelImpl(
-      {@HiveField(0) required this.customerName,
-      @HiveField(1) required this.customerPhoneNumber,
-      @HiveField(2) required this.recipientName,
-      @HiveField(3) required this.recipientPhoneNumber,
-      @HiveField(4) required this.status,
-      @HiveField(5) required this.address,
-      @HiveField(6) required this.materialType,
-      @HiveField(7) required this.lat,
-      @HiveField(8) required this.lng,
-      @HiveField(9) required this.qty});
+      {@HiveField(0) required this.tripLocationId,
+      @HiveField(1) required this.customerName,
+      @HiveField(2) required this.customerPhoneNumber,
+      @HiveField(3) required this.recipientName,
+      @HiveField(4) required this.recipientPhoneNumber,
+      @HiveField(5) required this.status,
+      @HiveField(6) required this.address,
+      @HiveField(7) required this.materialType,
+      @HiveField(8) required this.lat,
+      @HiveField(9) required this.lng,
+      @HiveField(10) required this.qty});
 
   factory _$LocationModelImpl.fromJson(Map<String, dynamic> json) =>
       _$$LocationModelImplFromJson(json);
 
   @override
   @HiveField(0)
-  final String? customerName;
+  final int? tripLocationId;
   @override
   @HiveField(1)
-  final String? customerPhoneNumber;
+  final String? customerName;
   @override
   @HiveField(2)
-  final String? recipientName;
+  final String? customerPhoneNumber;
   @override
   @HiveField(3)
-  final String? recipientPhoneNumber;
+  final String? recipientName;
   @override
   @HiveField(4)
-  final String? status;
+  final String? recipientPhoneNumber;
   @override
   @HiveField(5)
-  final String? address;
+  final String? status;
   @override
   @HiveField(6)
-  final String? materialType;
+  final String? address;
   @override
   @HiveField(7)
-  final double? lat;
+  final String? materialType;
   @override
   @HiveField(8)
-  final double? lng;
+  final double? lat;
   @override
   @HiveField(9)
+  final double? lng;
+  @override
+  @HiveField(10)
   final double? qty;
 
   @override
   String toString() {
-    return 'LocationModel(customerName: $customerName, customerPhoneNumber: $customerPhoneNumber, recipientName: $recipientName, recipientPhoneNumber: $recipientPhoneNumber, status: $status, address: $address, materialType: $materialType, lat: $lat, lng: $lng, qty: $qty)';
+    return 'LocationModel(tripLocationId: $tripLocationId, customerName: $customerName, customerPhoneNumber: $customerPhoneNumber, recipientName: $recipientName, recipientPhoneNumber: $recipientPhoneNumber, status: $status, address: $address, materialType: $materialType, lat: $lat, lng: $lng, qty: $qty)';
   }
 
   @override
@@ -290,6 +308,8 @@ class _$LocationModelImpl implements _LocationModel {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is _$LocationModelImpl &&
+            (identical(other.tripLocationId, tripLocationId) ||
+                other.tripLocationId == tripLocationId) &&
             (identical(other.customerName, customerName) ||
                 other.customerName == customerName) &&
             (identical(other.customerPhoneNumber, customerPhoneNumber) ||
@@ -311,6 +331,7 @@ class _$LocationModelImpl implements _LocationModel {
   @override
   int get hashCode => Object.hash(
       runtimeType,
+      tripLocationId,
       customerName,
       customerPhoneNumber,
       recipientName,
@@ -340,49 +361,53 @@ class _$LocationModelImpl implements _LocationModel {
 
 abstract class _LocationModel implements LocationModel {
   factory _LocationModel(
-      {@HiveField(0) required final String? customerName,
-      @HiveField(1) required final String? customerPhoneNumber,
-      @HiveField(2) required final String? recipientName,
-      @HiveField(3) required final String? recipientPhoneNumber,
-      @HiveField(4) required final String? status,
-      @HiveField(5) required final String? address,
-      @HiveField(6) required final String? materialType,
-      @HiveField(7) required final double? lat,
-      @HiveField(8) required final double? lng,
-      @HiveField(9) required final double? qty}) = _$LocationModelImpl;
+      {@HiveField(0) required final int? tripLocationId,
+      @HiveField(1) required final String? customerName,
+      @HiveField(2) required final String? customerPhoneNumber,
+      @HiveField(3) required final String? recipientName,
+      @HiveField(4) required final String? recipientPhoneNumber,
+      @HiveField(5) required final String? status,
+      @HiveField(6) required final String? address,
+      @HiveField(7) required final String? materialType,
+      @HiveField(8) required final double? lat,
+      @HiveField(9) required final double? lng,
+      @HiveField(10) required final double? qty}) = _$LocationModelImpl;
 
   factory _LocationModel.fromJson(Map<String, dynamic> json) =
       _$LocationModelImpl.fromJson;
 
   @override
   @HiveField(0)
-  String? get customerName;
+  int? get tripLocationId;
   @override
   @HiveField(1)
-  String? get customerPhoneNumber;
+  String? get customerName;
   @override
   @HiveField(2)
-  String? get recipientName;
+  String? get customerPhoneNumber;
   @override
   @HiveField(3)
-  String? get recipientPhoneNumber;
+  String? get recipientName;
   @override
   @HiveField(4)
-  String? get status;
+  String? get recipientPhoneNumber;
   @override
   @HiveField(5)
-  String? get address;
+  String? get status;
   @override
   @HiveField(6)
-  String? get materialType;
+  String? get address;
   @override
   @HiveField(7)
-  double? get lat;
+  String? get materialType;
   @override
   @HiveField(8)
-  double? get lng;
+  double? get lat;
   @override
   @HiveField(9)
+  double? get lng;
+  @override
+  @HiveField(10)
   double? get qty;
 
   /// Create a copy of LocationModel

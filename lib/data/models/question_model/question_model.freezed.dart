@@ -3,7 +3,7 @@
 // ignore_for_file: type=lint
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
-part of 'preCheck_question_model.dart';
+part of 'question_model.dart';
 
 // **************************************************************************
 // FreezedGenerator
@@ -14,13 +14,12 @@ T _$identity<T>(T value) => value;
 final _privateConstructorUsedError = UnsupportedError(
     'It seems like you constructed your class using `MyClass._()`. This constructor is only meant to be used by freezed and you are not supposed to need it nor use it.\nPlease check the documentation here for more information: https://github.com/rrousselGit/freezed#adding-getters-and-methods-to-our-models');
 
-PreCheckQuestionModel _$PreCheckQuestionModelFromJson(
-    Map<String, dynamic> json) {
-  return _PreCheckQuestionModel.fromJson(json);
+QuestionModel _$QuestionModelFromJson(Map<String, dynamic> json) {
+  return _QuestionModel.fromJson(json);
 }
 
 /// @nodoc
-mixin _$PreCheckQuestionModel {
+mixin _$QuestionModel {
   @HiveField(0)
   int? get questionId => throw _privateConstructorUsedError;
   @HiveField(1)
@@ -30,21 +29,21 @@ mixin _$PreCheckQuestionModel {
   @HiveField(3)
   String? get questionCategory => throw _privateConstructorUsedError;
 
-  /// Serializes this PreCheckQuestionModel to a JSON map.
+  /// Serializes this QuestionModel to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
 
-  /// Create a copy of PreCheckQuestionModel
+  /// Create a copy of QuestionModel
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
-  $PreCheckQuestionModelCopyWith<PreCheckQuestionModel> get copyWith =>
+  $QuestionModelCopyWith<QuestionModel> get copyWith =>
       throw _privateConstructorUsedError;
 }
 
 /// @nodoc
-abstract class $PreCheckQuestionModelCopyWith<$Res> {
-  factory $PreCheckQuestionModelCopyWith(PreCheckQuestionModel value,
-          $Res Function(PreCheckQuestionModel) then) =
-      _$PreCheckQuestionModelCopyWithImpl<$Res, PreCheckQuestionModel>;
+abstract class $QuestionModelCopyWith<$Res> {
+  factory $QuestionModelCopyWith(
+          QuestionModel value, $Res Function(QuestionModel) then) =
+      _$QuestionModelCopyWithImpl<$Res, QuestionModel>;
   @useResult
   $Res call(
       {@HiveField(0) int? questionId,
@@ -54,17 +53,16 @@ abstract class $PreCheckQuestionModelCopyWith<$Res> {
 }
 
 /// @nodoc
-class _$PreCheckQuestionModelCopyWithImpl<$Res,
-        $Val extends PreCheckQuestionModel>
-    implements $PreCheckQuestionModelCopyWith<$Res> {
-  _$PreCheckQuestionModelCopyWithImpl(this._value, this._then);
+class _$QuestionModelCopyWithImpl<$Res, $Val extends QuestionModel>
+    implements $QuestionModelCopyWith<$Res> {
+  _$QuestionModelCopyWithImpl(this._value, this._then);
 
   // ignore: unused_field
   final $Val _value;
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of PreCheckQuestionModel
+  /// Create a copy of QuestionModel
   /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
@@ -96,12 +94,11 @@ class _$PreCheckQuestionModelCopyWithImpl<$Res,
 }
 
 /// @nodoc
-abstract class _$$PreCheckQuestionModelImplCopyWith<$Res>
-    implements $PreCheckQuestionModelCopyWith<$Res> {
-  factory _$$PreCheckQuestionModelImplCopyWith(
-          _$PreCheckQuestionModelImpl value,
-          $Res Function(_$PreCheckQuestionModelImpl) then) =
-      __$$PreCheckQuestionModelImplCopyWithImpl<$Res>;
+abstract class _$$QuestionModelImplCopyWith<$Res>
+    implements $QuestionModelCopyWith<$Res> {
+  factory _$$QuestionModelImplCopyWith(
+          _$QuestionModelImpl value, $Res Function(_$QuestionModelImpl) then) =
+      __$$QuestionModelImplCopyWithImpl<$Res>;
   @override
   @useResult
   $Res call(
@@ -112,15 +109,14 @@ abstract class _$$PreCheckQuestionModelImplCopyWith<$Res>
 }
 
 /// @nodoc
-class __$$PreCheckQuestionModelImplCopyWithImpl<$Res>
-    extends _$PreCheckQuestionModelCopyWithImpl<$Res,
-        _$PreCheckQuestionModelImpl>
-    implements _$$PreCheckQuestionModelImplCopyWith<$Res> {
-  __$$PreCheckQuestionModelImplCopyWithImpl(_$PreCheckQuestionModelImpl _value,
-      $Res Function(_$PreCheckQuestionModelImpl) _then)
+class __$$QuestionModelImplCopyWithImpl<$Res>
+    extends _$QuestionModelCopyWithImpl<$Res, _$QuestionModelImpl>
+    implements _$$QuestionModelImplCopyWith<$Res> {
+  __$$QuestionModelImplCopyWithImpl(
+      _$QuestionModelImpl _value, $Res Function(_$QuestionModelImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of PreCheckQuestionModel
+  /// Create a copy of QuestionModel
   /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
@@ -130,7 +126,7 @@ class __$$PreCheckQuestionModelImplCopyWithImpl<$Res>
     Object? questionNAnswers = freezed,
     Object? questionCategory = freezed,
   }) {
-    return _then(_$PreCheckQuestionModelImpl(
+    return _then(_$QuestionModelImpl(
       questionId: freezed == questionId
           ? _value.questionId
           : questionId // ignore: cast_nullable_to_non_nullable
@@ -153,16 +149,16 @@ class __$$PreCheckQuestionModelImplCopyWithImpl<$Res>
 
 /// @nodoc
 @JsonSerializable()
-class _$PreCheckQuestionModelImpl implements _PreCheckQuestionModel {
-  _$PreCheckQuestionModelImpl(
+class _$QuestionModelImpl implements _QuestionModel {
+  _$QuestionModelImpl(
       {@HiveField(0) required this.questionId,
       @HiveField(1) required this.questionName,
       @HiveField(2) required final List<AnswerModel>? questionNAnswers,
       @HiveField(3) required this.questionCategory})
       : _questionNAnswers = questionNAnswers;
 
-  factory _$PreCheckQuestionModelImpl.fromJson(Map<String, dynamic> json) =>
-      _$$PreCheckQuestionModelImplFromJson(json);
+  factory _$QuestionModelImpl.fromJson(Map<String, dynamic> json) =>
+      _$$QuestionModelImplFromJson(json);
 
   @override
   @HiveField(0)
@@ -188,14 +184,14 @@ class _$PreCheckQuestionModelImpl implements _PreCheckQuestionModel {
 
   @override
   String toString() {
-    return 'PreCheckQuestionModel(questionId: $questionId, questionName: $questionName, questionNAnswers: $questionNAnswers, questionCategory: $questionCategory)';
+    return 'QuestionModel(questionId: $questionId, questionName: $questionName, questionNAnswers: $questionNAnswers, questionCategory: $questionCategory)';
   }
 
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
-            other is _$PreCheckQuestionModelImpl &&
+            other is _$QuestionModelImpl &&
             (identical(other.questionId, questionId) ||
                 other.questionId == questionId) &&
             (identical(other.questionName, questionName) ||
@@ -211,33 +207,32 @@ class _$PreCheckQuestionModelImpl implements _PreCheckQuestionModel {
   int get hashCode => Object.hash(runtimeType, questionId, questionName,
       const DeepCollectionEquality().hash(_questionNAnswers), questionCategory);
 
-  /// Create a copy of PreCheckQuestionModel
+  /// Create a copy of QuestionModel
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   @pragma('vm:prefer-inline')
-  _$$PreCheckQuestionModelImplCopyWith<_$PreCheckQuestionModelImpl>
-      get copyWith => __$$PreCheckQuestionModelImplCopyWithImpl<
-          _$PreCheckQuestionModelImpl>(this, _$identity);
+  _$$QuestionModelImplCopyWith<_$QuestionModelImpl> get copyWith =>
+      __$$QuestionModelImplCopyWithImpl<_$QuestionModelImpl>(this, _$identity);
 
   @override
   Map<String, dynamic> toJson() {
-    return _$$PreCheckQuestionModelImplToJson(
+    return _$$QuestionModelImplToJson(
       this,
     );
   }
 }
 
-abstract class _PreCheckQuestionModel implements PreCheckQuestionModel {
-  factory _PreCheckQuestionModel(
+abstract class _QuestionModel implements QuestionModel {
+  factory _QuestionModel(
           {@HiveField(0) required final int? questionId,
           @HiveField(1) required final String? questionName,
           @HiveField(2) required final List<AnswerModel>? questionNAnswers,
           @HiveField(3) required final String? questionCategory}) =
-      _$PreCheckQuestionModelImpl;
+      _$QuestionModelImpl;
 
-  factory _PreCheckQuestionModel.fromJson(Map<String, dynamic> json) =
-      _$PreCheckQuestionModelImpl.fromJson;
+  factory _QuestionModel.fromJson(Map<String, dynamic> json) =
+      _$QuestionModelImpl.fromJson;
 
   @override
   @HiveField(0)
@@ -252,10 +247,10 @@ abstract class _PreCheckQuestionModel implements PreCheckQuestionModel {
   @HiveField(3)
   String? get questionCategory;
 
-  /// Create a copy of PreCheckQuestionModel
+  /// Create a copy of QuestionModel
   /// with the given fields replaced by the non-null parameter values.
   @override
   @JsonKey(includeFromJson: false, includeToJson: false)
-  _$$PreCheckQuestionModelImplCopyWith<_$PreCheckQuestionModelImpl>
-      get copyWith => throw _privateConstructorUsedError;
+  _$$QuestionModelImplCopyWith<_$QuestionModelImpl> get copyWith =>
+      throw _privateConstructorUsedError;
 }

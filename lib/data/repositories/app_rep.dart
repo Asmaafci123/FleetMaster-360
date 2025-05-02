@@ -12,6 +12,7 @@ import '../models/responses/get_maintenance_data_reponse/get_maintenance_data_re
 import '../models/responses/get_precheck_questions_response/get_precheck_questions_response.dart';
 import '../models/responses/get_stop_options_response/get_stop_options_response.dart';
 import '../models/responses/get_sub_trip_details_response/get_sub_trip_details_response.dart';
+import '../models/responses/get_take5_response/get_take5_response.dart';
 import '../models/responses/get_tools_response/get_tools_response.dart';
 import '../models/responses/get_trcuk_list/get_truck_collection_response.dart';
 import '../models/responses/get_trips_response/get_trips_response.dart';
@@ -155,19 +156,6 @@ abstract class AppRepository {
     String? token,
   });
 
-  Future<Either<Failure, SendStopDataResponseModel>> sendStopData({
-    required int userNumber,
-    required int languageId,
-    required String truckId,
-    required String tripId,
-    required double lat,
-    required double lng,
-    required DateTime startDate,
-    required DateTime endDate,
-    required int stopOptionId,
-    String? token,
-  });
-
   Future<Either<Failure, GetFuelDataResponse>> getFuelData({
     required int userNumber,
     required int languageId,
@@ -226,6 +214,15 @@ abstract class AppRepository {
     required int languageId,
     required String truckId,
     required String tripId,
+    String? token,
+  });
+
+  Future<Either<Failure,GetTake5ResponseModel>>getTake5Data({
+    required int userNumber,
+    required int languageId,
+    required String truckId,
+    required String tripId,
+    required int tripLocationId,
     String? token,
   });
 }
@@ -644,41 +641,6 @@ class AppRepositoryImpl extends AppRepository {
   }
 
   @override
-  Future<Either<Failure, SendStopDataResponseModel>> sendStopData({
-    required int userNumber,
-    required int languageId,
-    required String truckId,
-    required String tripId,
-    required double lat,
-    required double lng,
-    required DateTime startDate,
-    required DateTime endDate,
-    required int stopOptionId,
-    String? token,
-  }) async {
-    if (await networkInfo.isConnected == false) {
-      return const Left(DeviceConnectivityFailure());
-    }
-    try {
-      SendStopDataResponseModel result = await remoteDataSource.sendStopData(
-          languageId: languageId,
-          token: token,
-          userNumber: userNumber,
-          truckId: truckId,
-          tripId: tripId,
-          lat: lat,
-          lng: lng,
-          startDate: startDate,
-          stopOptionId: stopOptionId,
-
-          endDate: endDate);
-      return Right(result);
-    } on ServerException catch (e) {
-      return Left(ServerFailure(e.message));
-    }
-  }
-
-  @override
   Future<Either<Failure, GetFuelDataResponse>> getFuelData({
     required int userNumber,
     required int languageId,
@@ -840,6 +802,33 @@ class AppRepositoryImpl extends AppRepository {
         truckId:truckId,
         tripId: tripId,
       );
+      return Right(result);
+    } on ServerException catch (e) {
+      return Left(ServerFailure(e.message));
+    }
+  }
+
+
+  @override
+  Future<Either<Failure,GetTake5ResponseModel>>getTake5Data({
+    required int userNumber,
+    required int languageId,
+    required String truckId,
+    required String tripId,
+    required int tripLocationId,
+    String? token,
+  })async
+  {
+    try {
+      GetTake5ResponseModel result = await remoteDataSource.getTake5Data(
+        languageId: languageId,
+        token: token,
+        userNumber: userNumber,
+        truckId:truckId,
+        tripLocationId: tripLocationId,
+        tripId: tripId,
+      );
+      localDataSource.cacheTake5MasterData(result.data);
       return Right(result);
     } on ServerException catch (e) {
       return Left(ServerFailure(e.message));

@@ -17,42 +17,45 @@ class LocationModelAdapter extends TypeAdapter<LocationModel> {
       for (int i = 0; i < numOfFields; i++) reader.readByte(): reader.read(),
     };
     return LocationModel(
-      customerName: fields[0] as String?,
-      customerPhoneNumber: fields[1] as String?,
-      recipientName: fields[2] as String?,
-      recipientPhoneNumber: fields[3] as String?,
-      status: fields[4] as String?,
-      address: fields[5] as String?,
-      materialType: fields[6] as String?,
-      lat: fields[7] as double?,
-      lng: fields[8] as double?,
-      qty: fields[9] as double?,
+      tripLocationId: fields[0] as int?,
+      customerName: fields[1] as String?,
+      customerPhoneNumber: fields[2] as String?,
+      recipientName: fields[3] as String?,
+      recipientPhoneNumber: fields[4] as String?,
+      status: fields[5] as String?,
+      address: fields[6] as String?,
+      materialType: fields[7] as String?,
+      lat: fields[8] as double?,
+      lng: fields[9] as double?,
+      qty: fields[10] as double?,
     );
   }
 
   @override
   void write(BinaryWriter writer, LocationModel obj) {
     writer
-      ..writeByte(10)
+      ..writeByte(11)
       ..writeByte(0)
-      ..write(obj.customerName)
+      ..write(obj.tripLocationId)
       ..writeByte(1)
-      ..write(obj.customerPhoneNumber)
+      ..write(obj.customerName)
       ..writeByte(2)
-      ..write(obj.recipientName)
+      ..write(obj.customerPhoneNumber)
       ..writeByte(3)
-      ..write(obj.recipientPhoneNumber)
+      ..write(obj.recipientName)
       ..writeByte(4)
-      ..write(obj.status)
+      ..write(obj.recipientPhoneNumber)
       ..writeByte(5)
-      ..write(obj.address)
+      ..write(obj.status)
       ..writeByte(6)
-      ..write(obj.materialType)
+      ..write(obj.address)
       ..writeByte(7)
-      ..write(obj.lat)
+      ..write(obj.materialType)
       ..writeByte(8)
-      ..write(obj.lng)
+      ..write(obj.lat)
       ..writeByte(9)
+      ..write(obj.lng)
+      ..writeByte(10)
       ..write(obj.qty);
   }
 
@@ -73,6 +76,7 @@ class LocationModelAdapter extends TypeAdapter<LocationModel> {
 
 _$LocationModelImpl _$$LocationModelImplFromJson(Map<String, dynamic> json) =>
     _$LocationModelImpl(
+      tripLocationId: (json['tripLocationId'] as num?)?.toInt(),
       customerName: json['customerName'] as String?,
       customerPhoneNumber: json['customerPhoneNumber'] as String?,
       recipientName: json['recipientName'] as String?,
@@ -87,6 +91,7 @@ _$LocationModelImpl _$$LocationModelImplFromJson(Map<String, dynamic> json) =>
 
 Map<String, dynamic> _$$LocationModelImplToJson(_$LocationModelImpl instance) =>
     <String, dynamic>{
+      'tripLocationId': instance.tripLocationId,
       'customerName': instance.customerName,
       'customerPhoneNumber': instance.customerPhoneNumber,
       'recipientName': instance.recipientName,

@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:fms/presentation/screens/take5/widgets/action_button.dart';
-import 'package:fms/presentation/screens/take5/widgets/drop_down.dart';
-
+import 'package:fms/presentation/screens/take5/widgets/category_drop_down.dart';
+import 'package:fms/presentation/screens/take5/widgets/risk_drop_down.dart';
 import '../../../core/thems/app_colors.dart';
 import '../../../injection_container.dart';
 import '../../../logic/take5/take5_cubit.dart';
@@ -61,15 +61,15 @@ class _RiskSelectionScreenState extends State<RiskSelectionScreen> {
                         fontFamily: "Almarai"),
                   ),
                   SizedBox(height: 10.h),
-                  RisksDropDown(
+                  CategoryDropDown(
                     hint: 'اختر نوع الخطر',
-                    value:Take5Cubit.get(context).selectedType,
-                    items: Take5Cubit.get(context).riskCategories.keys.toList(),
+                    value:Take5Cubit.get(context).selectedCategory,
+                    items: Take5Cubit.get(context).onsiteRisksCategories.toList(),
                     onChanged: (value) {
-                      Take5Cubit.get(context).changeRiskType(value);
+                      Take5Cubit.get(context).changeSelectedRiskCategory(value);
                     },
                   ),
-                  if (Take5Cubit.get(context).selectedType == null) ...[
+                  if (Take5Cubit.get(context).selectedCategory == null) ...[
                     SizedBox(height: 16.h),
                     Text(
                       'يرجى اختيار نوع الخطر أولاً',
@@ -81,7 +81,7 @@ class _RiskSelectionScreenState extends State<RiskSelectionScreen> {
                       ),
                     ),
                   ],
-                  if (Take5Cubit.get(context).selectedType != null) ...[
+                  if (Take5Cubit.get(context).selectedCategory!= null) ...[
                     SizedBox(height: 16.h),
                     Text(
                       'اسم الخطر',
@@ -95,12 +95,9 @@ class _RiskSelectionScreenState extends State<RiskSelectionScreen> {
                     RisksDropDown(
                       hint: 'اختر الخطر',
                       value: Take5Cubit.get(context).selectedRisk,
-                      items: Take5Cubit.get(context).riskCategories[Take5Cubit.get(context).selectedType]!,
+                      items: Take5Cubit.get(context).onSiteRisksBasedOnCategory,
                       onChanged: (value) {
-                        setState(() {
-                          Take5Cubit.get(context). selectedRisk = value;
-                          Take5Cubit.get(context).selectedSolutions.clear();
-                        });
+                        Take5Cubit.get(context).changeSelectedRisk(value);
                       },
                     ),
                   ],
@@ -114,7 +111,7 @@ class _RiskSelectionScreenState extends State<RiskSelectionScreen> {
                           color: AppColors.mainColor,
                           fontFamily: "Almarai"),
                     ),
-                    ...Take5Cubit.get(context).riskSolutions[Take5Cubit.get(context).selectedRisk]!.map((solution) {
+                    ...Take5Cubit.get(context).selectedRisk!.waysToDealWithOnSiteRisk.map((solution) {
                       return CheckboxListTile(
                         fillColor:
                             MaterialStateProperty.resolveWith<Color>((states) {

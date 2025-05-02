@@ -1,19 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
-import 'package:fms/data/models/precheck_question_model/preCheck_question_model.dart';
 
-import '../../../../core/thems/app_colors.dart';
-
+import '../../../../data/models/question_model/question_model.dart';
 class MaintenanceTools extends StatelessWidget {
-  final List<PreCheckQuestionModel> tools;
+  final List<QuestionModel> tools;
   const MaintenanceTools({super.key, required this.tools});
 
   @override
   Widget build(BuildContext context) {
     int mid = (tools.length / 2).ceil(); // التقريب للأعلى لو عدد فردي
 
-    List<List<PreCheckQuestionModel>> toolsGrid = [
+    List<List<QuestionModel>> toolsGrid = [
       tools.sublist(0, mid), // النصف الأول
       tools.sublist(mid), // النصف الثاني
     ];

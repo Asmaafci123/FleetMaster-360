@@ -101,8 +101,9 @@ class _SplashScreenState extends State<SplashScreen> {
     final startTime=await secureStorage.readSecureData('maintenance start time');
     AppConstants.maintenanceStartDateTime= DateTime.parse(startTime??DateTime.now().toString());
     AppConstants.stopModel=localDataSource.getStopStartTime();
+    AppConstants.take5dataModel=localDataSource.getTake5MasterData();
     print(userJson);
-    if (userJson != null) {
+    if(userJson != null){
       AppConstants.userModel = UserModel.fromJson(json.decode(userJson ?? ""));
     }
     Map<String, dynamic> savedUser = {

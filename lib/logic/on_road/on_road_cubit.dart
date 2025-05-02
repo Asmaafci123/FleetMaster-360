@@ -69,59 +69,10 @@ class OnRoadCubit extends Cubit<OnRoadStates> {
   DateTime? startStopDate;
   DateTime? endStopTime;
   void changeSelectedStopOption(StopOptionModel option) {
-    _timer?.cancel();
+   // _timer?.cancel();
     elapsedTime = Duration.zero;
     selectedStopOption = option;
     emit(ChangeSelectedStopOptionSuccess());
-  }
-
-  void startStopTimer() {
-    _timer?.cancel();
-    elapsedTime = Duration.zero;
-    startStopDate = DateTime.now();
-    _timer = Timer.periodic(Duration(seconds: 1), (timer) {
-      elapsedTime += Duration(seconds: 1);
-      emit(UpdateStopTimerSuccess());
-    });
-  }
-
-  void stopTimer() {
-    _timer?.cancel();
-    endStopTime = DateTime.now();
-    emit(StopTimerSuccess());
-  }
-
-  Future<void> sendStopData() async {
-    emit(SendStopDataLoading());
-    try
-    {
-      var loc=LocationService();
-      Position p=await loc.getCurrentLocation();
-      final result = await appRepository.sendStopData(
-        languageId: AppConstants.languageId ?? 2,
-        userNumber: AppConstants.userNumber ?? 0,
-        lat:p.latitude,
-        lng: p.longitude,
-        startDate: startStopDate ?? DateTime.now(),
-        endDate: endStopTime ?? DateTime.now(),
-        tripId: AppConstants.currentSubTrip?.tripId ?? "",
-        truckId: AppConstants.installedTruck?.truckId.toString() ?? "",
-        stopOptionId:int.parse(selectedStopOption?.id??"",
-        ),
-        token: AppConstants.accessToken
-      );
-      elapsedTime = Duration.zero;
-      selectedStopOption = null;
-      result.fold((failure) {
-        emit(SendStopDataFail(failure.message));
-      }, (getStopOptions) {
-        emit(SendStopDataSuccess());
-      });
-    } catch (e, stackTrace) {
-      print('حدث خطأ أثناء إرسال بيانات التوقف: $e');
-      print('StackTrace: $stackTrace');
-      emit(SendStopDataFail(e.toString()));
-    }
   }
 
   List<GasStationModel>? gasStations;
@@ -256,11 +207,11 @@ class OnRoadCubit extends Cubit<OnRoadStates> {
         lng: p.longitude,
         tripId: AppConstants.currentSubTrip?.tripId??"",
         truckId: AppConstants.installedTruck?.truckId??"",
-        driverComment: maintenanceNoteController.text,
-        causeOfFailure: selectedCauseOfTruckFailure?.id??"",
-        wayOfDeal:selectedWayToDealWithTruckBreakdowns?.id??"",
+        driverComment:type=="Maintenance"? maintenanceNoteController.text:"",
+        causeOfFailure: type=="Maintenance"?selectedCauseOfTruckFailure?.id??"":selectedStopOption?.id??"",
+        wayOfDeal:type=="Maintenance"?selectedWayToDealWithTruckBreakdowns?.id??"":"",
         type: type,
-      startTime: DateTime.now()
+        startTime: DateTime.now()
     );
     result.fold((failure) {
       emit(SendStopStartTimeFail(failure.message));

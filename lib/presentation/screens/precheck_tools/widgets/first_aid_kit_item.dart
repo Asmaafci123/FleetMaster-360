@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../../../data/models/precheck_question_model/preCheck_question_model.dart';
+import '../../../../data/models/question_model/question_model.dart';
+
 class FirstAidKitItem extends StatelessWidget {
-  final PreCheckQuestionModel item;
+  final QuestionModel item;
   const FirstAidKitItem({super.key,required this.item});
 
   @override

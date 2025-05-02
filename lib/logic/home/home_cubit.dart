@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fms/core/thems/app_colors.dart';
-import 'package:fms/data/models/precheck_question_model/preCheck_question_model.dart';
+import 'package:fms/data/models/question_model/question_model.dart';
 import 'package:fms/data/models/sub_trip/sub_trip.dart';
 import 'package:fms/data/models/trip_model/trip_model.dart';
 import 'package:geolocator/geolocator.dart';
@@ -69,8 +69,8 @@ class HomeCubit extends Cubit<HomeStates> {
   //     emit( GetHealthQuestionsSuccess());
   //   });
   // }
-  List<PreCheckQuestionModel> tools = [];
-  List<PreCheckQuestionModel> firstAidKit = [];
+  List<QuestionModel> tools = [];
+  List<QuestionModel> firstAidKit = [];
   Future<void> getTools(int tripId) async {
     emit(GetToolsLoading());
     final result = await appRepository.getTools(
@@ -116,9 +116,9 @@ class HomeCubit extends Cubit<HomeStates> {
     });
   }
 
-  List<PreCheckQuestionModel> internalExamination = [];
-  List<PreCheckQuestionModel> externalExamination = [];
-  List<PreCheckQuestionModel> mechanics = [];
+  List<QuestionModel> internalExamination = [];
+  List<QuestionModel> externalExamination = [];
+  List<QuestionModel> mechanics = [];
   List answersInternal = [];
   List answersExternal = [];
   List answersMechanics = [];

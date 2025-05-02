@@ -1,22 +1,22 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 
-part of 'preCheck_question_model.dart';
+part of 'question_model.dart';
 
 // **************************************************************************
 // TypeAdapterGenerator
 // **************************************************************************
 
-class PreCheckQuestionModelAdapter extends TypeAdapter<PreCheckQuestionModel> {
+class QuestionModelAdapter extends TypeAdapter<QuestionModel> {
   @override
   final int typeId = 36;
 
   @override
-  PreCheckQuestionModel read(BinaryReader reader) {
+  QuestionModel read(BinaryReader reader) {
     final numOfFields = reader.readByte();
     final fields = <int, dynamic>{
       for (int i = 0; i < numOfFields; i++) reader.readByte(): reader.read(),
     };
-    return PreCheckQuestionModel(
+    return QuestionModel(
       questionId: fields[0] as int?,
       questionName: fields[1] as String?,
       questionNAnswers: (fields[2] as List?)?.cast<AnswerModel>(),
@@ -25,7 +25,7 @@ class PreCheckQuestionModelAdapter extends TypeAdapter<PreCheckQuestionModel> {
   }
 
   @override
-  void write(BinaryWriter writer, PreCheckQuestionModel obj) {
+  void write(BinaryWriter writer, QuestionModel obj) {
     writer
       ..writeByte(4)
       ..writeByte(0)
@@ -44,7 +44,7 @@ class PreCheckQuestionModelAdapter extends TypeAdapter<PreCheckQuestionModel> {
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      other is PreCheckQuestionModelAdapter &&
+      other is QuestionModelAdapter &&
           runtimeType == other.runtimeType &&
           typeId == other.typeId;
 }
@@ -53,9 +53,8 @@ class PreCheckQuestionModelAdapter extends TypeAdapter<PreCheckQuestionModel> {
 // JsonSerializableGenerator
 // **************************************************************************
 
-_$PreCheckQuestionModelImpl _$$PreCheckQuestionModelImplFromJson(
-        Map<String, dynamic> json) =>
-    _$PreCheckQuestionModelImpl(
+_$QuestionModelImpl _$$QuestionModelImplFromJson(Map<String, dynamic> json) =>
+    _$QuestionModelImpl(
       questionId: (json['questionId'] as num?)?.toInt(),
       questionName: json['questionName'] as String?,
       questionNAnswers: (json['questionNAnswers'] as List<dynamic>?)
@@ -64,8 +63,7 @@ _$PreCheckQuestionModelImpl _$$PreCheckQuestionModelImplFromJson(
       questionCategory: json['questionCategory'] as String?,
     );
 
-Map<String, dynamic> _$$PreCheckQuestionModelImplToJson(
-        _$PreCheckQuestionModelImpl instance) =>
+Map<String, dynamic> _$$QuestionModelImplToJson(_$QuestionModelImpl instance) =>
     <String, dynamic>{
       'questionId': instance.questionId,
       'questionName': instance.questionName,

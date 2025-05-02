@@ -23,12 +23,34 @@ class RemoveSiteRiskFail extends Take5States{
 }
 
 
-class ChangeSiteRiskTypeLoading extends Take5States{}
+class ChangeOnSiteRiskCategoryLoading extends Take5States{}
 
-class ChangeSiteRiskTypeSuccess extends Take5States{}
+class ChangeOnSiteRiskCategorySuccess extends Take5States{}
 
-class ChangeSiteRiskTypeFail extends Take5States{
+class ChangeOnSiteRiskCategoryFail extends Take5States{
   final String? message;
 
-  ChangeSiteRiskTypeFail(this.message);
+  ChangeOnSiteRiskCategoryFail(this.message);
+}
+
+
+class ChangeOnSiteRiskLoading extends Take5States{}
+
+class ChangeOnSiteRiskSuccess extends Take5States{}
+
+class ChangeOnSiteRiskFail extends Take5States{
+  final String? message;
+
+  ChangeOnSiteRiskFail(this.message);
+}
+
+
+class GetTake5DataLoading extends Take5States{}
+
+class  GetTake5DataSuccess extends Take5States{}
+
+class  GetTake5DataFail extends Take5States{
+  final String? message;
+
+  GetTake5DataFail(this.message);
 }

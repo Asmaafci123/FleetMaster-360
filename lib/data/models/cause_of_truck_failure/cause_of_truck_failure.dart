@@ -1,9 +1,5 @@
 import 'package:hive/hive.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
-
-import '../precheck_question_model/preCheck_question_model.dart';
-import '../trip_model/trip_model.dart';
-import '../user_model/user_model.dart';
 part 'cause_of_truck_failure.freezed.dart';
 part 'cause_of_truck_failure.g.dart';
 

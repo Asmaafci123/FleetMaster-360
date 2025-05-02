@@ -8,7 +8,8 @@ import 'destination.dart';
 import 'divider.dart';
 
 class TripInfo extends StatelessWidget {
-  const TripInfo({super.key});
+  final double  distance;
+  const TripInfo({super.key,required this.distance});
 
   @override
   Widget build(BuildContext context) {
@@ -22,7 +23,7 @@ class TripInfo extends StatelessWidget {
                 return Dialog(
                   backgroundColor: Color(0xFFf9f9f9),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15.r)),
-                    child: DestinationsGroup());
+                    child: DestinationsGroup(view: true,locations: AppConstants.currentSubTrip?.toLocations??[],));
               });
         },
         child: Card(
@@ -59,7 +60,7 @@ class TripInfo extends StatelessWidget {
                           ),
                           DistanceTimeTrip(
                             title: "المسافة",
-                            value: "22,5 كم",
+                            value:  distance.toString(),
                           ),
                           SizedBox(
                             width: 15.w,

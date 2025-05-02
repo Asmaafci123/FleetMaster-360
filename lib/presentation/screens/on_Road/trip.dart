@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:math';
 import 'dart:ui';
 import 'dart:io' show Directory, Platform;
-import 'package:animated_bottom_navigation_bar/animated_bottom_navigation_bar.dart';
+
 import 'package:carousel_slider/carousel_slider.dart';
 import 'package:curved_navigation_bar/curved_navigation_bar.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -18,13 +18,13 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:fms/core/constants/keys.dart';
 import 'package:fms/core/thems/app_colors.dart';
-import 'package:fms/data/models/stop_model/stop_model.dart';
+import 'package:fms/data/models/location_model/location_model.dart';
+import 'package:fms/presentation/screens/on_Road/widgets/destinations_group.dart';
 import 'package:fms/presentation/screens/on_Road/widgets/fuel_dialog.dart';
 import 'package:fms/presentation/screens/on_Road/widgets/maintenance_dialog.dart';
 import 'package:fms/presentation/screens/on_Road/widgets/stop_dialog.dart';
 import 'package:fms/presentation/screens/on_Road/widgets/stop_dialog_info.dart';
 import 'package:fms/presentation/screens/on_Road/widgets/trip_info.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:flutter_tts/flutter_tts.dart';
@@ -40,8 +40,8 @@ import '../../../logic/on_road/on_road_cubit.dart';
 import '../../../logic/on_road/on_road_state.dart';
 import '../../../utilis/dialogs/loading_dialog.dart';
 import '../../../utilis/dialogs/message_dialog.dart';
-import '../../helper.dart';
 import '../../widgets/custom_app_bar.dart';
+import '../../widgets/custom_drawer.dart';
 import '../maintenance/widgets/time_unit.dart';
 import 'bloc/job_site_bloc.dart';
 import 'bloc/risk_bloc.dart';
@@ -50,8 +50,6 @@ import 'bloc/trip-events.dart';
 import 'bloc/trip-state.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
-// import 'package:flutter_sound_lite/flutter_sound.dart';
-// import 'package:path_provider/path_provider.dart';
 
 class TripsWidget extends StatefulWidget {
   static const routeName = 'TripsWidget';
@@ -142,12 +140,9 @@ class TripsWidgetState extends State<TripsWidget> {
   JobSiteModel? selectedJobSite;
   int initPage = 0;
   int lastIndex = 0;
-  bool _hasStarted = false;
   CarouselSliderController buttonCarouselController =
       CarouselSliderController();
-  final _formKey = GlobalKey<FormState>();
   GlobalKey<CurvedNavigationBarState> _bottomNavigationKey = GlobalKey();
-  int _selectedIndex = 2;
   RippleMarker? tuckMarker;
   bool isSpeak = false;
   int remainingTime = DateTime.now()
@@ -162,15 +157,14 @@ class TripsWidgetState extends State<TripsWidget> {
     );
   }
 
+  double? shortestDistance=double.maxFinite;
+
   @override
   void initState() {
     final localDataSource = LocalDataSourceImpl();
     final data = localDataSource.getStopStartTime();
     AppConstants.stopModel = data;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      print("###########################################");
-      print(AppConstants.stopModel);
-      print("###########################################");
       if (AppConstants.stopModel != null) {
         OnRoadCubit.get(context).startMaintenanceTimer();
         showGeneralDialog(
@@ -179,7 +173,6 @@ class TripsWidgetState extends State<TripsWidget> {
           barrierLabel: "",
           transitionDuration: Duration(milliseconds: 500),
           pageBuilder: (context, animation, secondaryAnimation) {
-            final cubit = OnRoadCubit.get(context);
             return IntrinsicHeight(
               child: FadeTransition(
                 opacity: animation,
@@ -198,7 +191,7 @@ class TripsWidgetState extends State<TripsWidget> {
                           child: Padding(
                             padding: EdgeInsets.symmetric(vertical: 10.h),
                             child: Text(
-                              "العطل قيد التنفيذ",
+                              AppConstants.stopModel?.type=="Ban"? AppConstants.stopModel?.causeOfFailure??""  :"العطل قيد التنفيذ",
                               style: TextStyle(
                                 fontSize: 20.sp,
                                 fontWeight: FontWeight.w800,
@@ -217,31 +210,24 @@ class TripsWidgetState extends State<TripsWidget> {
                                     mainAxisAlignment: MainAxisAlignment.center,
                                     children: [
                                       TimeUnit(
-                                        value: (cubit.elapsedTimeMaintenance
-                                                .inSeconds) ~/
-                                            3600,
+                                        value:(cubit.elapsedTimeMaintenance.inSeconds)~/ 3600,
                                         unit: "ساعة",
                                         dividerFlag: true,
                                       ),
                                       SizedBox(width: 16.w),
                                       TimeUnit(
-                                        value: (cubit.elapsedTimeMaintenance
-                                                .inSeconds) ~/
-                                            60,
+                                        value: (cubit.elapsedTimeMaintenance.inSeconds) ~/ 60,
                                         unit: "دقيقة",
                                         dividerFlag: true,
                                       ),
                                       SizedBox(width: 16.w),
                                       TimeUnit(
-                                        value: (cubit.elapsedTimeMaintenance
-                                                .inSeconds) %
-                                            60,
+                                        value: (cubit.elapsedTimeMaintenance.inSeconds) % 60,
                                         unit: "ثانية",
                                         dividerFlag: false,
                                       ),
                                     ],
                                   ),
-                                  SizedBox(height: 20.h),
                                 ],
                               ),
                               SizedBox(height: 20.h),
@@ -253,30 +239,26 @@ class TripsWidgetState extends State<TripsWidget> {
                               ),
                               SizedBox(height: 20.h),
                               StopDialogInfo(
-                                title: "📌 سبب العطل:",
-                                value: AppConstants.stopModel?.causeOfFailure ??
-                                    "",
+                                title:AppConstants.stopModel?.type=="Ban"?"سبب التوقف": "📌 سبب العطل:",
+                                value:AppConstants.stopModel?.causeOfFailure??"",
                               ),
                               StopDialogInfo(
                                 title: "🛠️ طريقة التعامل:",
-                                value: AppConstants.stopModel?.wayOfDeal ?? "",
+                                value: AppConstants.stopModel?.type=="Ban"?"":
+                                cubit.selectedWayToDealWithTruckBreakdowns?.name ?? "",
                               ),
                               StopDialogInfo(
                                 title: "📝 ملاحظات:",
-                                value: AppConstants
-                                        .stopModel!.driverComment!.isNotEmpty
-                                    ? AppConstants.stopModel!.driverComment!
-                                    : "لا توجد ملاحظات",
+                                value: AppConstants.stopModel?.driverComment?? "لا توجد ملاحظات",
                               ),
                               SizedBox(height: 20.h),
                               ElevatedButton(
                                 onPressed: () {
-                                  cubit.sendStopEndTime("Maintenance");
+                                  cubit.sendStopEndTime("Ban");
                                 },
                                 child: Text(
-                                  "✅  إنهاء الصيانة",
-                                  style: TextStyle(
-                                      fontFamily: "Almarai", fontSize: 14.sp),
+                                  AppConstants.stopModel?.type=="Ban"?"✅  إنهاء التوقف" :"✅  إنهاء الصيانة",
+                                  style: TextStyle(fontFamily: "Almarai", fontSize: 14.sp),
                                 ),
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: Colors.green,
@@ -301,70 +283,9 @@ class TripsWidgetState extends State<TripsWidget> {
     initializeTts();
     _bloc.add(GetTripEvent());
     super.initState();
-    //startIt();
-    // positionStream = Geolocator.getPositionStream().listen((Position position) {
-    //   print("location in 500m: $position");
-    //   // points.clear();
-    //   if (position != null) {
-    //     if (currentLocation != null) {
-    //       lastLocation = currentLocation;
-    //       var lastPosition =
-    //           LatLng(lastLocation?.latitude ?? 0, lastLocation?.longitude ?? 0);
-    //     }
-    //     currentLocation = position;
-    //     _center = LatLng(
-    //         currentLocation?.latitude ?? 0, currentLocation?.longitude ?? 0);
-    //     // updatePinOnMap();
-    //     print(
-    //         'new location ${currentLocation?.latitude}, ${currentLocation?.longitude}');
-    //     var pinPosition = LatLng(
-    //         currentLocation?.latitude ?? 0, currentLocation?.longitude ?? 0);
-    //
-    //     // polyline.add(truckCar);
-    //     // the trick is to remove the marker (by id)
-    //     // and add it again at the updated location
-    //     // markers.removeWhere((marker) => marker.markerId.value == "me");
-    //     // markers.add(Marker(
-    //     //     markerId: MarkerId('me'),
-    //     //     position: pinPosition, // updated position
-    //     //     icon: bitmapDescriptorBlue
-    //     // ));
-    //     // print(markers);
-    //
-    //   }
-    // _bloc.add(GetTripEvent());
-    // });
-    // _myRecorder.openAudioSession().then((value) {
-    //  print("value sound: $value");
-    // });
   }
 
-  // void updatePinOnMap() async {
-  //   // create a new CameraPosition instance
-  //   // every time the location changes, so the camera
-  //   // follows the pin as it moves with an animation
-  //   CameraPosition cPosition = CameraPosition(
-  //     zoom: cameraZoom,
-  //     target: LatLng(
-  //         currentLocation?.latitude ?? 0, currentLocation?.longitude ?? 0),
-  //   );
-  //   final GoogleMapController controller = await _controller.future;
-  //   controller.animateCamera(CameraUpdate.newCameraPosition(cPosition));
-  //   // do this inside the setState() so Flutter gets notified
-  //   // that a widget update is due
-  //   // updated position
-  //   var pinPosition =
-  //       LatLng(currentLocation?.latitude ?? 0, currentLocation?.longitude ?? 0);
-  //   // the trick is to remove the marker (by id)
-  //   // and add it again at the updated location
-  //   // markers.removeWhere((marker) => marker.markerId.value == "me");
-  //   // markers.add(Marker(
-  //   //     markerId: MarkerId('me'),
-  //   //     position: pinPosition, // updated position
-  //   //     icon: bitmapDescriptorBlue
-  //   // ));
-  // }
-
+ double shortestDistanceForDesign=0;
   void _onMapCreated(GoogleMapController controller) async {
     LocationPermission permission = await Geolocator.checkPermission();
     if (permission == LocationPermission.denied) {
@@ -376,10 +297,11 @@ class TripsWidgetState extends State<TripsWidget> {
     }
     _controller.complete(controller);
     positionStream = Geolocator.getPositionStream(
-        locationSettings: LocationSettings(
-      distanceFilter: 10,
-      accuracy: LocationAccuracy.high,
-    )).listen((Position position) {
+      locationSettings: AndroidSettings(
+        distanceFilter: 50,
+        accuracy: LocationAccuracy.high,
+      ),
+    ).listen((Position position) {
       double bearing = getBearing(
           LatLng(
               currentLocation?.latitude ?? 0, currentLocation?.longitude ?? 0),
@@ -387,24 +309,49 @@ class TripsWidgetState extends State<TripsWidget> {
       currentLocation = position;
       _center = LatLng(
           currentLocation?.latitude ?? 0, currentLocation?.longitude ?? 0);
-      //updatePinOnMap();
-      // var pinPosition = LatLng(
-      //     currentLocation?.latitude ?? 0, currentLocation?.longitude ?? 0);
-      // markers.removeWhere((marker) => marker.markerId.value == 'truck');
-      // markers.add(
-      //   RippleMarker(
-      //     markerId: MarkerId('truck'),
-      //     position: LatLng(
-      //         currentLocation?.latitude ?? 0, currentLocation?.longitude ?? 0),
-      //     icon: bitmapDescriptorBlue!,
-      //     rotation: bearing,
-      //     anchor: Offset(0.5, 0.5),
-      //     infoWindow: InfoWindow(title: "الشاحنة تتحرك"),
-      //   ),
-      // );
-      // polylineCoordinates2.clear();
-      // _addPolyline();
+       print(AppConstants.currentSubTrip!.toLocations!);
 
+      LocationModel? nearestDestination;
+
+      for (LocationModel destination in AppConstants.currentSubTrip!.toLocations!) {
+        double distance = Geolocator.distanceBetween(
+          currentLocation!.latitude,
+          currentLocation!.longitude,
+          destination.lat!,
+          destination.lng!,
+        );
+
+        if (shortestDistance == null || distance < shortestDistance!) {
+          shortestDistance = distance;
+          shortestDistanceForDesign=double.parse(shortestDistance!.toStringAsFixed(5));
+          nearestDestination = destination;
+        }
+      }
+
+      if (nearestDestination != null && shortestDistance != null) {
+        double speed = position.speed; // m/s
+        if (speed > 0) {
+          double estimatedTimeInSeconds = shortestDistance! / speed;
+          Duration duration = Duration(seconds: estimatedTimeInSeconds.round());
+          print("أقرب وجهة: ${nearestDestination.address}");
+          print("المسافة: ${shortestDistance!.toStringAsFixed(2)} متر");
+          print("الوقت المقدر للوصول: ${duration.inMinutes} دقيقة و ${duration.inSeconds % 60} ثانية");
+          if(shortestDistance != null &&  shortestDistance!<1000)
+            {
+
+              showDialog(
+                  context: context,
+                  builder: (context) {
+                    return Dialog(
+                        backgroundColor: Color(0xFFf9f9f9),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15.r)),
+                        child: DestinationsGroup(view: false,locations:AppConstants.currentSubTrip!.toLocations!,));
+                  });
+            }
+        } else {
+          print("السرعة صفر، لا يمكن حساب الوقت المقدر.");
+        }
+      }
       _bloc.add(GetTripEvent());
     }, onError: (error) {
       print("Error in position stream: $error");
@@ -412,23 +359,6 @@ class TripsWidgetState extends State<TripsWidget> {
   }
 
   Set<Polyline> _polylines = {};
-  // void _addPolyline() {
-  //   _polylines.add(
-  //     Polyline(
-  //       polylineId: PolylineId("route"),
-  //       points: polylineCoordinates2,
-  //       color: Colors.blue, // لون الخط
-  //       width: 5, // سمك الخط
-  //     ),
-  //   );
-  //
-  //   setState(() {});
-  // }
-  // getUser() async {
-  //   final driverDataDB =  await DBHelper.getData('driver_data');
-  //   if(driverDataDB.isNotEmpty) userData=  UserModel.fromJson(driverDataDB.first);
-  // }
-//  Sound Init
 
   initializeTts() {
     flutterTts = FlutterTts();
@@ -1079,6 +1009,7 @@ class TripsWidgetState extends State<TripsWidget> {
       create: (context) => TripBloc(),
       child: Scaffold(
           backgroundColor: Colors.white,
+          drawer: CustomDrawer(),
           appBar: CustomAppBar(
               title: "", onMenuPressed: () {}, onNotificationPressed: () {}),
           body: SafeArea(
@@ -1193,6 +1124,7 @@ class TripsWidgetState extends State<TripsWidget> {
                 child: BlocConsumer<RiskBloc, RiskState>(
                     bloc: _blocRisk,
                     builder: (context, state) {
+
                       if (state is RunRiskState) {
                         var id = 'risk${state.risk.risk_ID}';
                         markerRed = new RippleMarker(
@@ -1296,7 +1228,7 @@ class TripsWidgetState extends State<TripsWidget> {
                           ),
                           // Other properties
                         ),
-                        TripInfo(),
+                        TripInfo(distance: shortestDistanceForDesign,),
                         Positioned(
                             top: 110,
                             left: 20,
@@ -1321,6 +1253,39 @@ class TripsWidgetState extends State<TripsWidget> {
                                     ),
                                   ),
                                 ),
+                                SizedBox(
+                                  height: 10.h,
+                                ),
+                                Column(
+                                  children: [
+                                    Material(
+                                      elevation: 10,
+                                      shape: CircleBorder(),
+                                      color: Colors.green,
+                                      child: CircleAvatar(
+                                        radius: 28,
+                                        backgroundColor: Colors.green,
+                                        child: IconButton(
+                                          icon: Icon(Icons.check_circle, color: Colors.white, size: 32), // تغيير الأيقونة
+                                          onPressed: () {
+                                            // وظيفة تأكيد الوصول
+                                          },
+                                          tooltip: 'اضغط هنا عند الوصول', // نص يظهر عند الضغط المطول
+                                        ),
+                                      ),
+                                    ),
+                                    SizedBox(height: 6),
+                                    Text(
+                                      "اضغط هنا عند الوصول",
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        color:AppColors.redColor,
+                                        fontWeight: FontWeight.w600,
+                                        fontFamily: "Almarai",
+                                      ),
+                                    ),
+                                  ],
+                                )
                               ],
                             )),
                         if (state is RunRiskState)
@@ -1601,9 +1566,9 @@ class TripsWidgetState extends State<TripsWidget> {
               if (state is ChangeSelectedIndexSuccess) {}
               if (state is UpdateStopTimerSuccess) {}
               if (state is UpdateMaintenanceTimerSuccess) {}
-              if (state is StopTimerSuccess) {
-                OnRoadCubit.get(context).sendStopData();
-              }
+              // if (state is StopTimerSuccess) {
+              //   OnRoadCubit.get(context).sendStopData();
+              // }
               // if (state is GetStopOptionsLoading) {
               //   loadingAlertDialog(context);
               // }
