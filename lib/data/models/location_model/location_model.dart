@@ -18,6 +18,7 @@ class LocationModel with _$LocationModel{
     @HiveField(8) required final double? lat,
     @HiveField(9) required final double? lng,
     @HiveField(10) required final double? qty,
+    @HiveField(11) required final double? remainingQty,
   }) = _LocationModel;
   factory LocationModel.fromJson(Map<String, dynamic> json) =>
       _$LocationModelFromJson(json);

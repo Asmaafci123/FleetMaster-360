@@ -237,7 +237,6 @@ abstract class RemoteDataSource {
     String? token,
   });
 
-
   Future<GetTake5ResponseModel> getTake5Data({
     required int userNumber,
     required int languageId,

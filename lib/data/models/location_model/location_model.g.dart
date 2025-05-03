@@ -28,13 +28,14 @@ class LocationModelAdapter extends TypeAdapter<LocationModel> {
       lat: fields[8] as double?,
       lng: fields[9] as double?,
       qty: fields[10] as double?,
+      remainingQty: fields[11] as double?,
     );
   }
 
   @override
   void write(BinaryWriter writer, LocationModel obj) {
     writer
-      ..writeByte(11)
+      ..writeByte(12)
       ..writeByte(0)
       ..write(obj.tripLocationId)
       ..writeByte(1)
@@ -56,7 +57,9 @@ class LocationModelAdapter extends TypeAdapter<LocationModel> {
       ..writeByte(9)
       ..write(obj.lng)
       ..writeByte(10)
-      ..write(obj.qty);
+      ..write(obj.qty)
+      ..writeByte(11)
+      ..write(obj.remainingQty);
   }
 
   @override
@@ -87,6 +90,7 @@ _$LocationModelImpl _$$LocationModelImplFromJson(Map<String, dynamic> json) =>
       lat: (json['lat'] as num?)?.toDouble(),
       lng: (json['lng'] as num?)?.toDouble(),
       qty: (json['qty'] as num?)?.toDouble(),
+      remainingQty: (json['remainingQty'] as num?)?.toDouble(),
     );
 
 Map<String, dynamic> _$$LocationModelImplToJson(_$LocationModelImpl instance) =>
@@ -102,4 +106,5 @@ Map<String, dynamic> _$$LocationModelImplToJson(_$LocationModelImpl instance) =>
       'lat': instance.lat,
       'lng': instance.lng,
       'qty': instance.qty,
+      'remainingQty': instance.remainingQty,
     };

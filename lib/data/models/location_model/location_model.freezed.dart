@@ -42,6 +42,8 @@ mixin _$LocationModel {
   double? get lng => throw _privateConstructorUsedError;
   @HiveField(10)
   double? get qty => throw _privateConstructorUsedError;
+  @HiveField(11)
+  double? get remainingQty => throw _privateConstructorUsedError;
 
   /// Serializes this LocationModel to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
@@ -70,7 +72,8 @@ abstract class $LocationModelCopyWith<$Res> {
       @HiveField(7) String? materialType,
       @HiveField(8) double? lat,
       @HiveField(9) double? lng,
-      @HiveField(10) double? qty});
+      @HiveField(10) double? qty,
+      @HiveField(11) double? remainingQty});
 }
 
 /// @nodoc
@@ -99,6 +102,7 @@ class _$LocationModelCopyWithImpl<$Res, $Val extends LocationModel>
     Object? lat = freezed,
     Object? lng = freezed,
     Object? qty = freezed,
+    Object? remainingQty = freezed,
   }) {
     return _then(_value.copyWith(
       tripLocationId: freezed == tripLocationId
@@ -145,6 +149,10 @@ class _$LocationModelCopyWithImpl<$Res, $Val extends LocationModel>
           ? _value.qty
           : qty // ignore: cast_nullable_to_non_nullable
               as double?,
+      remainingQty: freezed == remainingQty
+          ? _value.remainingQty
+          : remainingQty // ignore: cast_nullable_to_non_nullable
+              as double?,
     ) as $Val);
   }
 }
@@ -168,7 +176,8 @@ abstract class _$$LocationModelImplCopyWith<$Res>
       @HiveField(7) String? materialType,
       @HiveField(8) double? lat,
       @HiveField(9) double? lng,
-      @HiveField(10) double? qty});
+      @HiveField(10) double? qty,
+      @HiveField(11) double? remainingQty});
 }
 
 /// @nodoc
@@ -195,6 +204,7 @@ class __$$LocationModelImplCopyWithImpl<$Res>
     Object? lat = freezed,
     Object? lng = freezed,
     Object? qty = freezed,
+    Object? remainingQty = freezed,
   }) {
     return _then(_$LocationModelImpl(
       tripLocationId: freezed == tripLocationId
@@ -241,6 +251,10 @@ class __$$LocationModelImplCopyWithImpl<$Res>
           ? _value.qty
           : qty // ignore: cast_nullable_to_non_nullable
               as double?,
+      remainingQty: freezed == remainingQty
+          ? _value.remainingQty
+          : remainingQty // ignore: cast_nullable_to_non_nullable
+              as double?,
     ));
   }
 }
@@ -259,7 +273,8 @@ class _$LocationModelImpl implements _LocationModel {
       @HiveField(7) required this.materialType,
       @HiveField(8) required this.lat,
       @HiveField(9) required this.lng,
-      @HiveField(10) required this.qty});
+      @HiveField(10) required this.qty,
+      @HiveField(11) required this.remainingQty});
 
   factory _$LocationModelImpl.fromJson(Map<String, dynamic> json) =>
       _$$LocationModelImplFromJson(json);
@@ -297,10 +312,13 @@ class _$LocationModelImpl implements _LocationModel {
   @override
   @HiveField(10)
   final double? qty;
+  @override
+  @HiveField(11)
+  final double? remainingQty;
 
   @override
   String toString() {
-    return 'LocationModel(tripLocationId: $tripLocationId, customerName: $customerName, customerPhoneNumber: $customerPhoneNumber, recipientName: $recipientName, recipientPhoneNumber: $recipientPhoneNumber, status: $status, address: $address, materialType: $materialType, lat: $lat, lng: $lng, qty: $qty)';
+    return 'LocationModel(tripLocationId: $tripLocationId, customerName: $customerName, customerPhoneNumber: $customerPhoneNumber, recipientName: $recipientName, recipientPhoneNumber: $recipientPhoneNumber, status: $status, address: $address, materialType: $materialType, lat: $lat, lng: $lng, qty: $qty, remainingQty: $remainingQty)';
   }
 
   @override
@@ -324,7 +342,9 @@ class _$LocationModelImpl implements _LocationModel {
                 other.materialType == materialType) &&
             (identical(other.lat, lat) || other.lat == lat) &&
             (identical(other.lng, lng) || other.lng == lng) &&
-            (identical(other.qty, qty) || other.qty == qty));
+            (identical(other.qty, qty) || other.qty == qty) &&
+            (identical(other.remainingQty, remainingQty) ||
+                other.remainingQty == remainingQty));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -341,7 +361,8 @@ class _$LocationModelImpl implements _LocationModel {
       materialType,
       lat,
       lng,
-      qty);
+      qty,
+      remainingQty);
 
   /// Create a copy of LocationModel
   /// with the given fields replaced by the non-null parameter values.
@@ -361,17 +382,19 @@ class _$LocationModelImpl implements _LocationModel {
 
 abstract class _LocationModel implements LocationModel {
   factory _LocationModel(
-      {@HiveField(0) required final int? tripLocationId,
-      @HiveField(1) required final String? customerName,
-      @HiveField(2) required final String? customerPhoneNumber,
-      @HiveField(3) required final String? recipientName,
-      @HiveField(4) required final String? recipientPhoneNumber,
-      @HiveField(5) required final String? status,
-      @HiveField(6) required final String? address,
-      @HiveField(7) required final String? materialType,
-      @HiveField(8) required final double? lat,
-      @HiveField(9) required final double? lng,
-      @HiveField(10) required final double? qty}) = _$LocationModelImpl;
+          {@HiveField(0) required final int? tripLocationId,
+          @HiveField(1) required final String? customerName,
+          @HiveField(2) required final String? customerPhoneNumber,
+          @HiveField(3) required final String? recipientName,
+          @HiveField(4) required final String? recipientPhoneNumber,
+          @HiveField(5) required final String? status,
+          @HiveField(6) required final String? address,
+          @HiveField(7) required final String? materialType,
+          @HiveField(8) required final double? lat,
+          @HiveField(9) required final double? lng,
+          @HiveField(10) required final double? qty,
+          @HiveField(11) required final double? remainingQty}) =
+      _$LocationModelImpl;
 
   factory _LocationModel.fromJson(Map<String, dynamic> json) =
       _$LocationModelImpl.fromJson;
@@ -409,6 +432,9 @@ abstract class _LocationModel implements LocationModel {
   @override
   @HiveField(10)
   double? get qty;
+  @override
+  @HiveField(11)
+  double? get remainingQty;
 
   /// Create a copy of LocationModel
   /// with the given fields replaced by the non-null parameter values.
