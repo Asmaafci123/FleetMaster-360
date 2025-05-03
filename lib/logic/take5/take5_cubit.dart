@@ -37,7 +37,6 @@ class Take5Cubit extends Cubit<Take5States> {
       {
         onsiteRisksCategories.add(onsiteRisks[i].category);
       }
-
       emit(GetTake5DataSuccess());
     });
   }

@@ -6,6 +6,8 @@ import 'package:fms/data/models/trip_model/trip_model.dart';
 import 'package:fms/data/models/truck_model/truck_model.dart';
 import 'package:fms/logic/truck_installations/truck_cubit.dart';
 
+import '../../data/models/onsite_risk_model/onsite_risk_model.dart';
+import '../../data/models/question_model/question_model.dart';
 import '../../data/models/stop_model/stop_model.dart';
 import '../../data/models/user_data_model/user_data_model.dart';
 import '../../data/models/user_model/user_model.dart';

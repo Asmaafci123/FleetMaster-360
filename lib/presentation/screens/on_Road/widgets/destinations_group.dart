@@ -22,7 +22,6 @@ class _DestinationsGroupState extends State<DestinationsGroup> {
     Position position = await Geolocator.getCurrentPosition();
     double minDistance = double.infinity;
     int? index;
-
     for (int i = 0; i < widget.locations.length; i++) {
       double distance = Geolocator.distanceBetween(
         position.latitude,

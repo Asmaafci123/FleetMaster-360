@@ -338,7 +338,6 @@ class TripsWidgetState extends State<TripsWidget> {
           print("الوقت المقدر للوصول: ${duration.inMinutes} دقيقة و ${duration.inSeconds % 60} ثانية");
           if(shortestDistance != null &&  shortestDistance!<1000)
             {
-
               showDialog(
                   context: context,
                   builder: (context) {
@@ -1266,9 +1265,16 @@ class TripsWidgetState extends State<TripsWidget> {
                                         radius: 28,
                                         backgroundColor: Colors.green,
                                         child: IconButton(
-                                          icon: Icon(Icons.check_circle, color: Colors.white, size: 32), // تغيير الأيقونة
+                                          icon: Icon(Icons.location_on_outlined, color: Colors.white, size: 32), // تغيير الأيقونة
                                           onPressed: () {
-                                            // وظيفة تأكيد الوصول
+                                            showDialog(
+                                                context: context,
+                                                builder: (context) {
+                                                  return Dialog(
+                                                      backgroundColor: Color(0xFFf9f9f9),
+                                                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15.r)),
+                                                      child: DestinationsGroup(view: false,locations:AppConstants.currentSubTrip!.toLocations!,));
+                                                });
                                           },
                                           tooltip: 'اضغط هنا عند الوصول', // نص يظهر عند الضغط المطول
                                         ),
