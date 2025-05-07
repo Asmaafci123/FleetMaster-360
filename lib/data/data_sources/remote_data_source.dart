@@ -1490,7 +1490,7 @@ class RemoteDataSourceImpl extends RemoteDataSource {
     required int tripLocationId,
     String? token,
   }) async {
-    final response = await client.post(Uri.parse(AppEndpoints.getTake5lData),
+    final response = await client.post(Uri.parse(AppEndpoints.getTake5Data),
         headers: {
           'Content-Type': 'application/json',
           'Authorization': 'Bearer $token',
@@ -1541,7 +1541,7 @@ class RemoteDataSourceImpl extends RemoteDataSource {
     required int tripLocationId,
     String? token,
   }) async {
-    final response = await client.post(Uri.parse(AppEndpoints.getTake5lData),
+    final response = await client.post(Uri.parse(AppEndpoints.sendTake5Data),
         headers: {
           'Content-Type': 'application/json',
           'Authorization': 'Bearer $token',
@@ -1558,9 +1558,25 @@ class RemoteDataSourceImpl extends RemoteDataSource {
             "onSiteRisks": onSiteRisks.map((risk) => risk.toJson()).toList(),
           if (unLoading != null) "unLoading": unLoading.toJson(),
         }));
+    print("#############################################################");
+    print( step2?.toJson());
+    print({
+      "languageId": languageId,
+      "userNumber": userNumber,
+      "truckId": truckId,
+      "tripId": tripId,
+      "tripLocationId": tripLocationId,
+      if (step1 != null) "step1": step1.toJson(),
+      if (step2 != null) "step2": step2.toJson(),
+      if (onSiteRisks != null)
+        "onSiteRisks": onSiteRisks.map((risk) => risk.toJson()).toList(),
+      if (unLoading != null) "unLoading": unLoading.toJson(),
+    });
+    print("#############################################################");
     if (response.statusCode == 200) {
       Map<String, dynamic> result = jsonDecode(response.body);
-      return result['message'];
+      SendTake5ResponseModel sendTake5ResponseModel=SendTake5ResponseModel.fromJson(result);
+      return sendTake5ResponseModel;
     } else if (response.statusCode == 401) {
       await refreshUserToken(languageId);
       return sendTake5Data(
@@ -1640,7 +1656,7 @@ class RemoteDataSourceImpl extends RemoteDataSource {
     String? token,
   })async
   {
-      final response = await client.post(Uri.parse(AppEndpoints.getTake5lData),
+      final response = await client.post(Uri.parse(AppEndpoints.getTake5Data),
           headers: {
             'Content-Type': 'application/json',
             'Authorization': 'Bearer $token',
@@ -1653,7 +1669,7 @@ class RemoteDataSourceImpl extends RemoteDataSource {
             "lat": lat,
             "lng": lng,
             "locationId":locationId,
-            "dateTime": dateTime,
+            "dateTime": dateTime.toIso8601String(),
             "languageId":languageId,
           }));
       if (response.statusCode == 200) {

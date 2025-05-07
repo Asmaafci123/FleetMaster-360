@@ -61,9 +61,6 @@ class _Take5Step1ScreenState extends State<Take5Step1Screen> {
       },
       builder: (context, state) {
         var cubit=Take5Cubit.get(context);
-        print("*******************************************************");
-        print(AppConstants.take5dataModel);
-        print("*******************************************************");
         return Scaffold(
           backgroundColor: Colors.white,
           appBar: CustomAppBar(

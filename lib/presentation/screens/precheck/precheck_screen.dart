@@ -26,6 +26,7 @@ class PreCheckScreen extends StatefulWidget {
 class _PreCheckScreenState extends State<PreCheckScreen> {
   int activeStep = 0;
   bool isChecked = false;
+  late ScrollController _scrollController;
   List<int> validateAnswers(List answers) {
     List<int> invalidIndexes = [];
     for (int i = 0; i < answers.length; i++) {
@@ -36,6 +37,12 @@ class _PreCheckScreenState extends State<PreCheckScreen> {
     return invalidIndexes;
   }
 
+
+  @override
+  void initState() {
+    super.initState();
+    _scrollController = ScrollController();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -65,7 +72,7 @@ class _PreCheckScreenState extends State<PreCheckScreen> {
                 child: Padding(
                   padding:
                       EdgeInsets.symmetric(vertical: 10.h, horizontal: 14.w),
-                  child: state is GetPreCheckQuestionsLoading
+                  child: (state is GetPreCheckQuestionsLoading)
                       ? Scaffold(
                           backgroundColor: AppColors.whiteColor,
                           body: Center(
@@ -141,12 +148,6 @@ class _PreCheckScreenState extends State<PreCheckScreen> {
                                     customStep: ClipRRect(
                                       borderRadius: BorderRadius.circular(15),
                                       child: GestureDetector(
-                                        // onTap: ()
-                                        // {
-                                        //   setState(() {
-                                        //     activeStep=1;
-                                        //   });
-                                        // },
                                         child: Opacity(
                                             opacity: activeStep >= 0 ? 1 : 0.3,
                                             child: Icon(
@@ -168,12 +169,6 @@ class _PreCheckScreenState extends State<PreCheckScreen> {
                                     customStep: ClipRRect(
                                       borderRadius: BorderRadius.circular(15),
                                       child: GestureDetector(
-                                        // onTap: ()
-                                        // {
-                                        //   setState(() {
-                                        //     activeStep=2;
-                                        //   });
-                                        // },
                                         child: Opacity(
                                             opacity: activeStep >= 0 ? 1 : 0.3,
                                             child: Icon(
@@ -267,8 +262,10 @@ class _PreCheckScreenState extends State<PreCheckScreen> {
                                             height: 260.h,
                                             child: Scrollbar(
                                               thumbVisibility: true,
+                                              controller: _scrollController,
                                               child: ListView.separated(
                                                 shrinkWrap: true,
+                                                controller: _scrollController,
                                                 itemBuilder: (context, index) {
                                                   return Row(
                                                     children: [
@@ -520,6 +517,11 @@ class _PreCheckScreenState extends State<PreCheckScreen> {
                                                   setState(() {
                                                     activeStep = 1;
                                                   });
+                                                  WidgetsBinding.instance.addPostFrameCallback((_) {
+                                                    if (_scrollController.hasClients) {
+                                                      _scrollController.jumpTo(0);
+                                                    }
+                                                  });
                                                 }
                                                 else
                                                 {
@@ -622,11 +624,13 @@ class _PreCheckScreenState extends State<PreCheckScreen> {
                                                 height: 10.h,
                                               ),
                                               SizedBox(
-                                                height: 260.h,
+                                                height: 290.h,
                                                 child: Scrollbar(
                                                   thumbVisibility: true,
+                                                  controller: _scrollController,
                                                   child: ListView.separated(
                                                     shrinkWrap: true,
+                                                    controller: _scrollController,
                                                     itemBuilder:
                                                         (context, index) {
                                                       return Row(
@@ -873,6 +877,11 @@ class _PreCheckScreenState extends State<PreCheckScreen> {
                                                           setState(() {
                                                             activeStep = 0;
                                                           });
+                                                          WidgetsBinding.instance.addPostFrameCallback((_) {
+                                                            if (_scrollController.hasClients) {
+                                                              _scrollController.jumpTo(0);
+                                                            }
+                                                          });
                                                         },
                                                         title: "السابق"),
                                                   ),
@@ -886,6 +895,11 @@ class _PreCheckScreenState extends State<PreCheckScreen> {
                                                             {
                                                               setState(() {
                                                                 activeStep = 2;
+                                                              });
+                                                              WidgetsBinding.instance.addPostFrameCallback((_) {
+                                                                if (_scrollController.hasClients) {
+                                                                  _scrollController.jumpTo(0);
+                                                                }
                                                               });
                                                             }
                                                           else
@@ -989,10 +1003,12 @@ class _PreCheckScreenState extends State<PreCheckScreen> {
                                                 height: 10.h,
                                               ),
                                               SizedBox(
-                                                height: 280.h,
+                                                height: 290.h,
                                                 child: Scrollbar(
                                                   thumbVisibility: true,
+                                                  controller: _scrollController,
                                                   child: ListView.builder(
+                                                    controller: _scrollController,
                                                     shrinkWrap: true,
                                                     itemBuilder:
                                                         (context, index) {
@@ -1237,6 +1253,11 @@ class _PreCheckScreenState extends State<PreCheckScreen> {
                                                         onPressed: () {
                                                           setState(() {
                                                             activeStep = 1;
+                                                          });
+                                                          WidgetsBinding.instance.addPostFrameCallback((_) {
+                                                            if (_scrollController.hasClients) {
+                                                              _scrollController.jumpTo(0);
+                                                            }
                                                           });
                                                         },
                                                         title: "السابق"),

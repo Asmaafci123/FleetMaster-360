@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:fms/core/constants/app_constants.dart';
+import 'package:fms/presentation/helper.dart';
 
 import '../../core/thems/app_colors.dart';
 
@@ -128,7 +129,9 @@ class CustomDrawer extends StatelessWidget {
               icon: Icons.logout,
               text: "تسجيل الخروج",
               color: AppColors.redColor,
-              onTap: () {},
+              onTap: () {
+                logOut(context);
+              },
             ),
             SizedBox(height: 20.h),
           ],

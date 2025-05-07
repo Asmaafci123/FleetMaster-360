@@ -63,18 +63,20 @@ class _SplashScreenState extends State<SplashScreen> {
               ),
             ));
       } else {
-        LocalDataSource localDataSource=LocalDataSourceImpl();
-        String? screen=localDataSource.getTake5Step();
-        if(screen==null)
-          {
-            Navigator.of(context).pushNamedAndRemoveUntil(
-                TripsScreen.routeName, (Route<dynamic> route) => false);
-          }
-        else
-          {
-            Navigator.of(context).pushNamedAndRemoveUntil(
-                screen, (Route<dynamic> route) => false);
-          }
+        Navigator.of(context).pushNamedAndRemoveUntil(
+            TripsScreen.routeName, (Route<dynamic> route) => false);
+        // LocalDataSource localDataSource=LocalDataSourceImpl();
+        // String? screen=localDataSource.getTake5Step();
+        // if(screen==null)
+        //   {
+        //     Navigator.of(context).pushNamedAndRemoveUntil(
+        //         TripsScreen.routeName, (Route<dynamic> route) => false);
+        //   }
+        // else
+        //   {
+        //     Navigator.of(context).pushNamedAndRemoveUntil(
+        //         screen, (Route<dynamic> route) => false);
+        //   }
 
       }
     }
@@ -113,9 +115,10 @@ class _SplashScreenState extends State<SplashScreen> {
     AppConstants.maintenanceStartDateTime= DateTime.parse(startTime??DateTime.now().toString());
     AppConstants.stopModel=localDataSource.getStopStartTime();
     AppConstants.take5dataModel=localDataSource.getTake5MasterData();
+    AppConstants.plant=localDataSource.getPlantLocation();
     print(userJson);
     if(userJson != null){
-      AppConstants.userModel = UserModel.fromJson(json.decode(userJson ?? ""));
+      AppConstants.userModel = UserModel.fromJson(json.decode(userJson?? ""));
     }
     Map<String, dynamic> savedUser = {
       'userNumber': userId,

@@ -17,7 +17,9 @@ import 'package:fms/core/config/routes.dart';
 import 'package:fms/core/constants/app_constants.dart';
 import 'package:fms/core/constants/keys.dart';
 import 'package:fms/core/thems/app_colors.dart';
+import 'package:fms/data/models/answer_model/answer_model.dart';
 import 'package:fms/data/models/location_model/location_model.dart';
+import 'package:fms/data/models/received_quantity_model/received_quantity_model.dart';
 import 'package:fms/data/models/take5_data_model/take5_data_model.dart';
 import 'package:fms/data/models/truck_model/truck_model.dart';
 import 'package:fms/data/models/un_loading_model/un_loading_model.dart';
@@ -233,6 +235,8 @@ void main() async{
   Hive.registerAdapter(AnsweredTake5QuestionsModelAdapter());
   Hive.registerAdapter(Take5UnLoadingModelAdapter());
   Hive.registerAdapter(LocationModelAdapter());
+  Hive.registerAdapter(AnswerModelAdapter());
+  Hive.registerAdapter(ReceivedQuantityModelAdapter());
   await Hive.openBox<RiskModel>('All Risks');
   await Hive.openBox<StopModel>('stop model');
   await Hive.openBox<Take5DataModel>('take5 master data model');
@@ -244,6 +248,7 @@ void main() async{
   await Hive.openBox<Take5UnLoadingModel>(take5UnLoadingKey);
   await Hive.openBox<LocationModel>(selectedLocationKey);
   await Hive.openBox(take5StepKey);
+  await Hive.openBox<LocationModel>(selectedPlantKey);
   var loc = LocationService();
   await loc.checkPermission();
   await initializeService();

@@ -51,6 +51,9 @@ class JobSiteInfo extends StatelessWidget {
       },
       builder: (context, state) {
         var cubit=Take5Cubit.get(context);
+
+        double? remainQty=locationModel.remainqty;
+        double? receivedQty=(locationModel.qty??0)-(locationModel.remainqty??0);
         return GestureDetector(
           onTap: view == false
               ? () async {
@@ -195,8 +198,8 @@ class JobSiteInfo extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           LinearProgressIndicator(
-                              //value: (locations[index].remainingQty! / locations[index].qty!).clamp(0.0, 1.0),
-                              value: (10 / locationModel.qty!).clamp(0.0, 1.0),
+                              value: (receivedQty / locationModel.qty!).clamp(0.0, 1.0),
+                             // value: (10 / locationModel.qty!).clamp(0.0, 1.0),
                               backgroundColor: Colors.grey[300],
                               color: Colors.green,
                               minHeight: 6.h,
@@ -204,7 +207,7 @@ class JobSiteInfo extends StatelessWidget {
                           SizedBox(height: 5.h),
                           Text(
                             // "تم التسليم: ${locations[index].qty! - locations[index].remainingQty!} طن | المتبقي: ${locations[index].remainingQty!.toStringAsFixed(1)} طن",
-                            "تم التسليم: ${locationModel.qty! - 10} طن  |  المتبقي: ${10} طن",
+                          "تم التسليم: $receivedQty طن  |  المتبقي: $remainQty طن",
                             style: TextStyle(
                               fontSize: 13.sp,
                               color: Colors.grey[700],

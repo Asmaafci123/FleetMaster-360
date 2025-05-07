@@ -83,8 +83,10 @@ class TripsWidgetState extends State<TripsWidget> {
   Position? currentLocation;
 // wrapper around the location API
   Position? lastLocation;
+  // CameraPosition _cameraPosition =
+  //     CameraPosition(zoom: 15, target: LatLng(0.5937, 0.9629));
   CameraPosition _cameraPosition =
-      CameraPosition(zoom: 15, target: LatLng(0.5937, 0.9629));
+  CameraPosition(zoom: 15, target: LatLng(30.0444, 31.2357));
   bool addEnable = true;
   bool removeEnable = true;
   String currentLang = 'ar';
@@ -158,9 +160,18 @@ class TripsWidgetState extends State<TripsWidget> {
   }
 
   double? shortestDistance=double.maxFinite;
-
+  Future<void> _determinePosition() async {
+    Position position = await Geolocator.getCurrentPosition();
+    setState(() {
+      _cameraPosition = CameraPosition(
+        target: LatLng(position.latitude, position.longitude),
+        zoom: 15,
+      );
+    });
+  }
   @override
   void initState() {
+    _determinePosition();
     final localDataSource = LocalDataSourceImpl();
     final data = localDataSource.getStopStartTime();
     AppConstants.stopModel = data;
@@ -290,12 +301,15 @@ class TripsWidgetState extends State<TripsWidget> {
     LocationPermission permission = await Geolocator.checkPermission();
     if (permission == LocationPermission.denied) {
       permission = await Geolocator.requestPermission();
+      print("@@@!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!");
       if (permission == LocationPermission.denied) {
         print("Location permission denied.");
         return;
       }
     }
+    print("@@@@@@!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!");
     _controller.complete(controller);
+    print("@@@@@@@@@@@@@@@@@@@@@@!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!");
     positionStream = Geolocator.getPositionStream(
       locationSettings: AndroidSettings(
         distanceFilter: 50,
@@ -338,7 +352,7 @@ class TripsWidgetState extends State<TripsWidget> {
           print("الوقت المقدر للوصول: ${duration.inMinutes} دقيقة و ${duration.inSeconds % 60} ثانية");
           if(shortestDistance != null &&  shortestDistance!<4000)
             {
-              OnRoadCubit.get(context).sendArrivalData(AppConstants.currentSubTrip!.toLocations?[0].tripLocationId??0);
+           //   OnRoadCubit.get(context).sendArrivalData(AppConstants.currentSubTrip!.toLocations?[0].tripLocationId??0);
               showDialog(
                   context: context,
                   builder: (context) {
@@ -353,7 +367,7 @@ class TripsWidgetState extends State<TripsWidget> {
         }
       }
       _bloc.add(GetTripEvent());
-    }, onError: (error) {
+    },onError: (error) {
       print("Error in position stream: $error");
     });
   }
@@ -1279,7 +1293,16 @@ class TripsWidgetState extends State<TripsWidget> {
                                                   return Dialog(
                                                       backgroundColor: Color(0xFFf9f9f9),
                                                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15.r)),
-                                                      child: DestinationsGroup(view: false,locations:AppConstants.currentSubTrip!.toLocations!,));
+                                                      child: AppConstants.plant!=null?Padding(
+                                                        padding: EdgeInsets.symmetric(horizontal: 24.w,vertical: 30.h),
+                                                        child: Text(AppConstants.plant?.address??"",
+                                                          style: TextStyle(
+                                                            fontSize: 16.sp,
+                                                            fontWeight: FontWeight.bold,
+                                                            fontFamily: "Almarai",
+                                                          ),),
+                                                      ):
+                                                    DestinationsGroup(view: false,locations:AppConstants.currentSubTrip!.toLocations!,));
                                                 });
                                           },
                                           tooltip: 'اضغط هنا عند الوصول', // نص يظهر عند الضغط المطول

@@ -1,5 +1,6 @@
 
 import 'package:flutter/material.dart';
+import 'package:fms/data/models/location_model/location_model.dart';
 import 'package:fms/data/models/sub_trip/sub_trip.dart';
 import 'package:fms/data/models/take5_data_model/take5_data_model.dart';
 import 'package:fms/data/models/trip_model/trip_model.dart';
@@ -109,4 +110,5 @@ class AppConstants {
   static TripModel? currentParentTrip;
   static StopModel? stopModel;
   static Take5DataModel? take5dataModel;
+  static LocationModel? plant;
 }

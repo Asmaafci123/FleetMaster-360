@@ -40,6 +40,10 @@ class _UnloadingScreenState extends State<UnloadingScreen> {
         if(state is StartUnLoadingSuccess){}
         if(state is SaveTake5UnLoadingSuccess)
           {
+            Take5Cubit.get(context).saveStartTimeStep2();
+          }
+        if(state is SaveStep2StartTimeSuccess)
+          {
             Navigator.of(context).pushReplacement(
               PageRouteBuilder(
                 transitionDuration: Duration(milliseconds: 500),
@@ -115,7 +119,7 @@ class _UnloadingScreenState extends State<UnloadingScreen> {
                               : Colors.grey,
                           width: 1.0.w),
                     ),
-                    hintText: 'مثال: 50 طن',
+                    hintText: 'مثال: ${AppConstants.take5dataModel?.locationQtyData?.remainingQty??0} طن',
                     hintStyle: TextStyle(
                         fontSize: 16.sp,
                         fontWeight: FontWeight.w400,

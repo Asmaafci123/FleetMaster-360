@@ -70,7 +70,7 @@ class _DestinationsGroupState extends State<DestinationsGroup> {
           child: ListView.builder(
               itemCount: sortedLocations.length,
               itemBuilder: (context, index) {
-                return JobSiteInfo(locationModel:sortedLocations[index] ,view: widget.view, closest: (index == 0 && minDistance<=1000),);
+                return JobSiteInfo(locationModel:sortedLocations[index] ,view: widget.view, closest: (index == 0 && minDistance<=4000),);
               }),
         ),
       ),

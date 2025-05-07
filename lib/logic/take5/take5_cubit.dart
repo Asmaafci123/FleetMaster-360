@@ -31,17 +31,24 @@ class Take5Cubit extends Cubit<Take5States> {
   TextEditingController receivedQtyController = TextEditingController();
   Future<void> getTake5Data() async {
     emit(GetTake5DataLoading());
+    LocalDataSource localDataSource = LocalDataSourceImpl();
+    LocationModel? locationModel = localDataSource.getSelectedLocation();
     final result = await appRepository.getTake5Data(
         languageId: AppConstants.languageId ?? 2,
         userNumber: AppConstants.userNumber ?? 0,
         token: AppConstants.accessToken,
         tripId: AppConstants.currentSubTrip?.tripId ?? "",
         truckId: AppConstants.installedTruck?.truckId ?? "",
-        tripLocationId: 1);
+        tripLocationId: locationModel?.tripLocationId ?? 0);
     result.fold((failure) {
       emit(GetTake5DataFail(failure.message));
     }, (getTake5DataResponse) {
       AppConstants.take5dataModel = getTake5DataResponse.data;
+      print(
+          "#################################################################");
+      print(AppConstants.take5dataModel?.locationQtyData);
+      print(
+          "#################################################################");
       step1 = getTake5DataResponse.data?.stepOne ?? [];
       step2 = getTake5DataResponse.data?.stepTwo ?? [];
       onsiteRisks = getTake5DataResponse.data?.onSiteRisks ?? [];
@@ -98,9 +105,7 @@ class Take5Cubit extends Cubit<Take5States> {
 
   void saveStartTimeStep1() async {
     emit(SaveStep1StartTimeLoading());
-    print("#############################################");
     await appRepository.saveTake5Step1StartTime(start: DateTime.now());
-    print("#############################################");
     emit(SaveStep1StartTimeSuccess());
   }
 
@@ -224,6 +229,7 @@ class Take5Cubit extends Cubit<Take5States> {
 
     emit(StartUnLoadingSuccess()); // أول Emit لتحديث الحالة
   }
+
   void saveTake5UnLoading() async {
     emit(SaveTake5UnLoadingLoading());
     _timer?.cancel();
@@ -262,6 +268,9 @@ class Take5Cubit extends Cubit<Take5States> {
         end: DateTime.now(),
         lat: p.latitude,
         lng: p.longitude);
+    print("Step2" * 10);
+    print(step2);
+    print("Step2" * 10);
     await appRepository.saveTake5Step2Answers(
         answeredTake5QuestionsModel: step2);
     emit(SaveStep2FalseIdsSuccess());
@@ -276,14 +285,14 @@ class Take5Cubit extends Cubit<Take5States> {
     List<OnSiteRiskModel>? onSiteSelectedRisks =
         localDataSource.getTake5OnSiteRisks();
     Take5UnLoadingModel? unLoading = localDataSource.getTake5UnLoading();
-    LocationModel? locationModel=localDataSource.getSelectedLocation();
+    LocationModel? locationModel = localDataSource.getSelectedLocation();
     final result = await appRepository.sendTake5Data(
         languageId: AppConstants.languageId ?? 2,
         userNumber: AppConstants.userNumber ?? 0,
         token: AppConstants.accessToken,
         tripId: AppConstants.currentSubTrip?.tripId ?? "",
         truckId: AppConstants.installedTruck?.truckId ?? "",
-        tripLocationId:locationModel?.tripLocationId??0,
+        tripLocationId: locationModel?.tripLocationId ?? 0,
         step1: step1,
         step2: step2,
         onSiteRisks: onSiteSelectedRisks,
@@ -292,21 +301,25 @@ class Take5Cubit extends Cubit<Take5States> {
       emit(SendTake5DataFail(failure.message));
     }, (sendTake5DataResponse) {
       final receivedQty = double.tryParse(receivedQtyController.text) ?? 0.0;
-      if(sendTake5DataResponse.data?.parentFlag==true)//راجع للمصنع
+      if (sendTake5DataResponse.data?.parentFlag == true) //راجع للمصنع
       {
-        screen="SplashWidget";
+        screen = "SplashWidget";
         localDataSource.cachePlantLocation(sendTake5DataResponse.data?.plant);
-        SecureStorage secureStorage=SecureStorageImpl();
+        AppConstants.plant=sendTake5DataResponse.data?.plant;
+        SecureStorage secureStorage = SecureStorageImpl();
         secureStorage.deleteSecureData('current sub trip');
-      }
-      else if(sendTake5DataResponse.data?.parentFlag==false && sendTake5DataResponse.data?.subTripFlag==false)//لسه مخلصش subtrip
+        secureStorage.deleteSecureData('current sub trip');
+        AppConstants.currentSubTrip = null;
+        AppConstants.currentParentTrip = null;
+      } else if (sendTake5DataResponse.data?.parentFlag == false &&
+          sendTake5DataResponse.data?.subTripFlag == false) //لسه مخلصش subtrip
       {
-        screen="SplashWidget";
+        screen = "SplashWidget";
         if (locationModel != null) {
-          double? remain=locationModel.remainqty;
-          LocationModel updatedLocationModel=LocationModel(
-              tripLocationId:locationModel.tripLocationId,
-              customerName:locationModel.customerName,
+          double? remain = locationModel.remainqty;
+          LocationModel updatedLocationModel = LocationModel(
+              tripLocationId: locationModel.tripLocationId,
+              customerName: locationModel.customerName,
               customerPhoneNumber: locationModel.customerPhoneNumber,
               recipientName: locationModel.recipientName,
               recipientPhoneNumber: locationModel.recipientPhoneNumber,
@@ -316,25 +329,31 @@ class Take5Cubit extends Cubit<Take5States> {
               lat: locationModel.lat,
               lng: locationModel.lng,
               qty: locationModel.qty,
-              remainqty:remain!-receivedQty);
-              localDataSource.cacheSelectedLocation(updatedLocationModel);
-              for(int i=0;i<AppConstants.currentSubTrip!.toLocations!.length;i++)
-                {
-                  if(AppConstants.currentSubTrip!.toLocations![i].tripLocationId==updatedLocationModel.tripLocationId)
-                    {
-                      AppConstants.currentSubTrip!.toLocations![i]=updatedLocationModel;
-                    }
-                }
-              print(AppConstants.currentSubTrip!.toLocations);
+              remainqty: remain! - receivedQty);
+          localDataSource.cacheSelectedLocation(updatedLocationModel);
+          final updatedLocation = updatedLocationModel;
+          final currentList = AppConstants.currentSubTrip!.toLocations!;
+          final modifiableList = currentList.toList();
+          for (int i = 0; i < modifiableList.length; i++) {
+            if (modifiableList[i].tripLocationId ==
+                updatedLocation.tripLocationId) {
+              modifiableList[i] = updatedLocation;
+              break;
+            }
+          }
+          AppConstants.currentSubTrip = AppConstants.currentSubTrip!.copyWith(
+            toLocations: modifiableList,
+          );
+          print(AppConstants.currentSubTrip!.toLocations);
         }
-      }
-      else if(sendTake5DataResponse.data?.parentFlag==false && sendTake5DataResponse.data?.subTripFlag==true)//خلص sub trip الحاليه
+      } else if (sendTake5DataResponse.data?.parentFlag == false &&
+          sendTake5DataResponse.data?.subTripFlag ==
+              true)
       {
-        screen="TripsScreen";
-        SecureStorage secureStorage=SecureStorageImpl();
+        screen = "TripsScreen";
+        SecureStorage secureStorage = SecureStorageImpl();
         secureStorage.deleteSecureData('current sub trip');
       }
-
       falseQuestionsStep1Ids.clear();
       falseQuestionsStep2Ids.clear();
       receivedQtyController.clear();
@@ -342,10 +361,10 @@ class Take5Cubit extends Cubit<Take5States> {
     });
   }
 
-  void saveSelectedLocation(LocationModel? selectedLocation)async
-  {
+  void saveSelectedLocation(LocationModel? selectedLocation) async {
     emit(SaveSelectedLocationLoading());
-    await appRepository.saveSelectedLocation(selectedLocation: selectedLocation);
+    await appRepository.saveSelectedLocation(
+        selectedLocation: selectedLocation);
     emit(SaveSelectedLocationSuccess());
   }
 }

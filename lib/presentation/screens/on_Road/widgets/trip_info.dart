@@ -23,7 +23,16 @@ class TripInfo extends StatelessWidget {
                 return Dialog(
                   backgroundColor: Color(0xFFf9f9f9),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15.r)),
-                    child: DestinationsGroup(view: true,locations: AppConstants.currentSubTrip?.toLocations??[],));
+                    child:  AppConstants.plant!=null?Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 24.w,vertical: 30.h),
+                      child: Text(AppConstants.plant?.address??"",
+                        style: TextStyle(
+                          fontSize: 16.sp,
+                          fontWeight: FontWeight.bold,
+                          fontFamily: "Almarai",
+                        ),),
+                    ):
+                    DestinationsGroup(view: true,locations: AppConstants.currentSubTrip?.toLocations??[],));
               });
         },
         child: Card(

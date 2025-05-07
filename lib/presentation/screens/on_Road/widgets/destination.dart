@@ -11,7 +11,13 @@ class Destination extends StatelessWidget {
       children: [
         Icon(Icons.location_on_outlined,color: Colors.white,size: 24.sp,),
         SizedBox(width: 5.w,),
+        AppConstants.plant==null?
         Text(AppConstants.currentSubTrip?.toAddress??"",style: TextStyle(
+            fontSize: 16.sp,
+            fontWeight: FontWeight.w700,
+            color: Colors.white,
+            fontFamily: "Almarai"),):
+        Text(AppConstants.plant?.address??"",style: TextStyle(
             fontSize: 16.sp,
             fontWeight: FontWeight.w700,
             color: Colors.white,

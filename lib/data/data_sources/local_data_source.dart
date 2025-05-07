@@ -5,7 +5,6 @@ import 'package:fms/data/models/risk_model/risk_model.dart';
 import 'package:fms/data/models/stop_model/stop_model.dart';
 import 'package:fms/data/models/take5_data_model/take5_data_model.dart';
 import 'package:fms/data/models/un_loading_model/un_loading_model.dart';
-
 import '../../core/constants/keys.dart';
 import 'boxs.dart';
 
@@ -164,7 +163,7 @@ class LocalDataSourceImpl implements LocalDataSource {
   Future<void> cacheTake5Step2FalseId(AnsweredTake5QuestionsModel? answeredTake5QuestionsModel)async
   {
     final box = Boxes.getTake5Step2FalseIds();
-    await box.put(take5Step1FalseIdsKey,answeredTake5QuestionsModel);
+    await box.put(take5Step2FalseIdsKey,answeredTake5QuestionsModel);
   }
 
   @override
@@ -191,6 +190,7 @@ class LocalDataSourceImpl implements LocalDataSource {
     final box = Boxes.getPlantLocation();
     await box.put(selectedPlantKey,plantLocation);
   }
+
   @override
   LocationModel? getPlantLocation()
   {
@@ -198,14 +198,11 @@ class LocalDataSourceImpl implements LocalDataSource {
     return box.get(selectedPlantKey);
   }
 
-
-
   @override
   Future<void> cacheAllRisks(List<RiskModel>allRisks ) async {
     final box = Boxes.getAllRisks();
     List<Map<String,dynamic>>mappedAllRisks=[];
     box.put(allRisksKey,allRisks);
-    print(mappedAllRisks);
   }
 
   @override
@@ -229,12 +226,14 @@ class LocalDataSourceImpl implements LocalDataSource {
     final box3 = Boxes.getTake5Step2StartDateTime();
     final box4 = Boxes.getTake5Step2FalseIds();
     final box5= Boxes.getTake5Step();
+    final box6=Boxes.getTake5MasterDataModel();
     box.delete(take5Step1StartTimeKey);
     box1.delete(take5Step1FalseIdsKey);
     box2.delete(take5UnLoadingKey);
     box3.delete(take5Step2StartTimeKey);
     box4.delete(take5Step2FalseIdsKey);
     box5.delete(take5StepKey);
+    box6.delete(take5MasterDataModelKey);
   }
 
   @override

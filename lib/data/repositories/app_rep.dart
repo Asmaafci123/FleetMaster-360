@@ -230,39 +230,34 @@ abstract class AppRepository {
     String? token,
   });
 
-  Future<Either<Failure, String>> saveTake5Step1StartTime(
-      {DateTime? start});
+  Future<Either<Failure, String>> saveTake5Step1StartTime({DateTime? start});
 
   Future<Either<Failure, String>> saveTake5Step1Answers(
       {AnsweredTake5QuestionsModel? answeredTake5QuestionsModel});
 
-
   Future<Either<Failure, String>> saveTake5OnSiteRisks(
       {List<OnSiteRiskModel>? onSiteRisks});
-
 
   Future<Either<Failure, String>> saveTake5UnLoading(
       {Take5UnLoadingModel? take5UnLoadingModel});
 
-
-  Future<Either<Failure, String>> saveTake5Step2StartTime(
-      {DateTime? start});
+  Future<Either<Failure, String>> saveTake5Step2StartTime({DateTime? start});
 
   Future<Either<Failure, String>> saveTake5Step2Answers(
       {AnsweredTake5QuestionsModel? answeredTake5QuestionsModel});
 
-
-  Future<Either<Failure, SendTake5ResponseModel>> sendTake5Data(
-      { required int userNumber,
-        required int languageId,
-        required String truckId,
-        required String tripId,
-        AnsweredTake5QuestionsModel? step1,
-        AnsweredTake5QuestionsModel? step2,
-        List<OnSiteRiskModel>? onSiteRisks,
-        Take5UnLoadingModel? unLoading,
-        required int tripLocationId,
-        String? token,});
+  Future<Either<Failure, SendTake5ResponseModel>> sendTake5Data({
+    required int userNumber,
+    required int languageId,
+    required String truckId,
+    required String tripId,
+    AnsweredTake5QuestionsModel? step1,
+    AnsweredTake5QuestionsModel? step2,
+    List<OnSiteRiskModel>? onSiteRisks,
+    Take5UnLoadingModel? unLoading,
+    required int tripLocationId,
+    String? token,
+  });
 
   Future<Either<Failure, String>> saveSelectedLocation(
       {LocationModel? selectedLocation});
@@ -275,7 +270,7 @@ abstract class AppRepository {
   //       String? token,
   //       required int languageId,});
 
-  Future<Either<Failure, String>>sendArrivalData({
+  Future<Either<Failure, String>> sendArrivalData({
     required String truckId,
     required int userNumber,
     required String parentTrip,
@@ -287,6 +282,7 @@ abstract class AppRepository {
     required int locationId,
     String? token,
   });
+  Future<Either<Failure, String>> clearUserData();
 }
 
 class AppRepositoryImpl extends AppRepository {
@@ -886,11 +882,9 @@ class AppRepositoryImpl extends AppRepository {
     }
   }
 
-
   @override
   Future<Either<Failure, String>> saveTake5Step1StartTime(
-      {DateTime? start})async
-  {
+      {DateTime? start}) async {
     try {
       localDataSource.cacheTake5Step1StartDateTime(start);
       return Right("done");
@@ -900,7 +894,8 @@ class AppRepositoryImpl extends AppRepository {
   }
 
   @override
-  Future<Either<Failure, String>> saveTake5Step1Answers({AnsweredTake5QuestionsModel? answeredTake5QuestionsModel}) async {
+  Future<Either<Failure, String>> saveTake5Step1Answers(
+      {AnsweredTake5QuestionsModel? answeredTake5QuestionsModel}) async {
     try {
       localDataSource.cacheTake5Step1FalseId(answeredTake5QuestionsModel);
       localDataSource.cacheTake5Step('RiskSelectionScreen');
@@ -912,10 +907,9 @@ class AppRepositoryImpl extends AppRepository {
 
   @override
   Future<Either<Failure, String>> saveTake5OnSiteRisks(
-      {List<OnSiteRiskModel>? onSiteRisks})async
-  {
+      {List<OnSiteRiskModel>? onSiteRisks}) async {
     try {
-      localDataSource.cacheTake5OnSiteRisks(onSiteRisks??[]);
+      localDataSource.cacheTake5OnSiteRisks(onSiteRisks ?? []);
       localDataSource.cacheTake5Step('UnloadingScreen');
       return Right("done");
     } on ServerException catch (e) {
@@ -923,11 +917,9 @@ class AppRepositoryImpl extends AppRepository {
     }
   }
 
-
   @override
   Future<Either<Failure, String>> saveTake5UnLoading(
-      {Take5UnLoadingModel? take5UnLoadingModel})async
-  {
+      {Take5UnLoadingModel? take5UnLoadingModel}) async {
     try {
       localDataSource.cacheTake5UnLoading(take5UnLoadingModel);
       localDataSource.cacheTake5Step('Take5Step2Screen');
@@ -937,11 +929,9 @@ class AppRepositoryImpl extends AppRepository {
     }
   }
 
-
   @override
   Future<Either<Failure, String>> saveTake5Step2StartTime(
-      {DateTime? start})async
-  {
+      {DateTime? start}) async {
     try {
       localDataSource.cacheTake5Step2StartDateTime(start);
       return Right("done");
@@ -952,8 +942,7 @@ class AppRepositoryImpl extends AppRepository {
 
   @override
   Future<Either<Failure, String>> saveTake5Step2Answers(
-      {AnsweredTake5QuestionsModel? answeredTake5QuestionsModel})async
-  {
+      {AnsweredTake5QuestionsModel? answeredTake5QuestionsModel}) async {
     try {
       localDataSource.cacheTake5Step2FalseId(answeredTake5QuestionsModel);
       return Right("done");
@@ -963,31 +952,30 @@ class AppRepositoryImpl extends AppRepository {
   }
 
   @override
-  Future<Either<Failure,SendTake5ResponseModel>> sendTake5Data(
-      { required int userNumber,
-        required int languageId,
-        required String truckId,
-        required String tripId,
-        AnsweredTake5QuestionsModel? step1,
-        AnsweredTake5QuestionsModel? step2,
-        List<OnSiteRiskModel>? onSiteRisks,
-        Take5UnLoadingModel? unLoading,
-        required int tripLocationId,
-        String? token,})async
-  {
+  Future<Either<Failure, SendTake5ResponseModel>> sendTake5Data({
+    required int userNumber,
+    required int languageId,
+    required String truckId,
+    required String tripId,
+    AnsweredTake5QuestionsModel? step1,
+    AnsweredTake5QuestionsModel? step2,
+    List<OnSiteRiskModel>? onSiteRisks,
+    Take5UnLoadingModel? unLoading,
+    required int tripLocationId,
+    String? token,
+  }) async {
     try {
       SendTake5ResponseModel result = await remoteDataSource.sendTake5Data(
-        languageId: languageId,
-        token: token,
-        userNumber: userNumber,
-        truckId: truckId,
-        tripLocationId: tripLocationId,
-        tripId: tripId,
-        step1: step1,
-        step2: step2,
-        onSiteRisks: onSiteRisks,
-        unLoading: unLoading
-      );
+          languageId: languageId,
+          token: token,
+          userNumber: userNumber,
+          truckId: truckId,
+          tripLocationId: tripLocationId,
+          tripId: tripId,
+          step1: step1,
+          step2: step2,
+          onSiteRisks: onSiteRisks,
+          unLoading: unLoading);
       localDataSource.clearTake5();
       return Right(result);
     } on ServerException catch (e) {
@@ -997,8 +985,7 @@ class AppRepositoryImpl extends AppRepository {
 
   @override
   Future<Either<Failure, String>> saveSelectedLocation(
-      {LocationModel? selectedLocation})async
-  {
+      {LocationModel? selectedLocation}) async {
     try {
       localDataSource.cacheSelectedLocation(selectedLocation);
       return Right("done");
@@ -1006,8 +993,6 @@ class AppRepositoryImpl extends AppRepository {
       return Left(ServerFailure(e.message));
     }
   }
-
-
 
   // @override
   // Future<Either<Failure, String>>  sendTruckTracking({
@@ -1034,37 +1019,52 @@ class AppRepositoryImpl extends AppRepository {
   //   }
   // }
 
-@override
-Future<Either<Failure, String>>sendArrivalData({
-  required String truckId,
-  required String parentTrip,
-  required String subTrip,
-  required double lat,
-  required double lng,
-  required DateTime dateTime,
-  required int languageId,
-  required int locationId,
-  required int userNumber,
-  String? token,
-})async
-{
+  @override
+  Future<Either<Failure, String>> sendArrivalData({
+    required String truckId,
+    required String parentTrip,
+    required String subTrip,
+    required double lat,
+    required double lng,
+    required DateTime dateTime,
+    required int languageId,
+    required int locationId,
+    required int userNumber,
+    String? token,
+  }) async {
     try {
       String result = await remoteDataSource.sendArrivalData(
-        languageId: languageId,
-        token: token,
-        truckId: truckId,
-        parentTrip: parentTrip,
-        subTrip: subTrip,
-        locationId: locationId,
-        lat: lat,
-        lng: lng,
-        dateTime: dateTime,
-        userNumber: userNumber
-      );
+          languageId: languageId,
+          token: token,
+          truckId: truckId,
+          parentTrip: parentTrip,
+          subTrip: subTrip,
+          locationId: locationId,
+          lat: lat,
+          lng: lng,
+          dateTime: dateTime,
+          userNumber: userNumber);
       return Right(result);
     } on ServerException catch (e) {
       return Left(ServerFailure(e.message));
     }
-}
+  }
 
+  @override
+  Future<Either<Failure, String>> clearUserData() async {
+    try {
+      localDataSource.clearTake5();
+      localDataSource.clearCollection();
+      secureStorage.deleteSecureData('user Number');
+      secureStorage.deleteSecureData('accessToken');
+      secureStorage.deleteSecureData('refreshToken');
+      secureStorage.deleteSecureData('terms and conditions flag');
+      secureStorage.deleteSecureData('device id');
+      secureStorage.deleteSecureData('user model');
+      secureStorage.deleteSecureData('maintenance start time');
+      return Right("done");
+    } on ServerException catch (e) {
+      return Left(ServerFailure(e.message));
+    }
+  }
 }

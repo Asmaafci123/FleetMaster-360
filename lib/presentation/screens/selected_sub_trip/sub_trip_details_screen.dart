@@ -325,10 +325,8 @@ class _TripDetailsPageState extends State<TripDetailsPage> {
                           //   );
                           // },
                           onPressed: () {
-                            // Navigator.pushNamed(
-                            //     context, PreCheckToolsScreen.routeName);
                             Navigator.pushNamed(
-                                context, FuelScreen.routeName);
+                                context, PreCheckToolsScreen.routeName);
                           },
                         )
                       ],

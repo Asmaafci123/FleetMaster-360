@@ -25,7 +25,8 @@ class AppEndpoints {
   static const String sendLoadingDriverComment= '$baseUrl/TripAPI/sendLoadingDriverComment';
   static const String getStopOptions= '$baseUrl/TripAPI/getStopOptions';
   static const String getFuelData= '$baseUrl/TripAPI/getFuelData';
-  static const String getTake5lData= '$baseUrl/TripAPI/getTake5Data';
+  static const String getTake5Data= '$baseUrl/TripAPI/getTake5Data';
+  static const String sendTake5Data= '$baseUrl/TripAPI/sendTake5Data';
   static const String sendFuelData= '$baseUrl/TripAPI/sendFuelData';
   static const String getMaintenanceData= '$baseUrl/TripAPI/getMaintenanceData';
   static const String sendStopData= '$baseUrl/TripAPI/sendStopData';
