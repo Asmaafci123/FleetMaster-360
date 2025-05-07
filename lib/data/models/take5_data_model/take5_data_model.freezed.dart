@@ -23,7 +23,7 @@ mixin _$Take5DataModel {
   @HiveField(0)
   List<QuestionModel>? get stepOne => throw _privateConstructorUsedError;
   @HiveField(1)
-  List<OnSiteRiskModel> get onSiteRisks => throw _privateConstructorUsedError;
+  List<OnSiteRiskModel>? get onSiteRisks => throw _privateConstructorUsedError;
   @HiveField(2)
   LocationQtyDataModel? get locationQtyData =>
       throw _privateConstructorUsedError;
@@ -48,7 +48,7 @@ abstract class $Take5DataModelCopyWith<$Res> {
   @useResult
   $Res call(
       {@HiveField(0) List<QuestionModel>? stepOne,
-      @HiveField(1) List<OnSiteRiskModel> onSiteRisks,
+      @HiveField(1) List<OnSiteRiskModel>? onSiteRisks,
       @HiveField(2) LocationQtyDataModel? locationQtyData,
       @HiveField(3) List<QuestionModel>? stepTwo});
 
@@ -71,7 +71,7 @@ class _$Take5DataModelCopyWithImpl<$Res, $Val extends Take5DataModel>
   @override
   $Res call({
     Object? stepOne = freezed,
-    Object? onSiteRisks = null,
+    Object? onSiteRisks = freezed,
     Object? locationQtyData = freezed,
     Object? stepTwo = freezed,
   }) {
@@ -80,10 +80,10 @@ class _$Take5DataModelCopyWithImpl<$Res, $Val extends Take5DataModel>
           ? _value.stepOne
           : stepOne // ignore: cast_nullable_to_non_nullable
               as List<QuestionModel>?,
-      onSiteRisks: null == onSiteRisks
+      onSiteRisks: freezed == onSiteRisks
           ? _value.onSiteRisks
           : onSiteRisks // ignore: cast_nullable_to_non_nullable
-              as List<OnSiteRiskModel>,
+              as List<OnSiteRiskModel>?,
       locationQtyData: freezed == locationQtyData
           ? _value.locationQtyData
           : locationQtyData // ignore: cast_nullable_to_non_nullable
@@ -121,7 +121,7 @@ abstract class _$$Take5DataModelImplCopyWith<$Res>
   @useResult
   $Res call(
       {@HiveField(0) List<QuestionModel>? stepOne,
-      @HiveField(1) List<OnSiteRiskModel> onSiteRisks,
+      @HiveField(1) List<OnSiteRiskModel>? onSiteRisks,
       @HiveField(2) LocationQtyDataModel? locationQtyData,
       @HiveField(3) List<QuestionModel>? stepTwo});
 
@@ -143,7 +143,7 @@ class __$$Take5DataModelImplCopyWithImpl<$Res>
   @override
   $Res call({
     Object? stepOne = freezed,
-    Object? onSiteRisks = null,
+    Object? onSiteRisks = freezed,
     Object? locationQtyData = freezed,
     Object? stepTwo = freezed,
   }) {
@@ -152,10 +152,10 @@ class __$$Take5DataModelImplCopyWithImpl<$Res>
           ? _value._stepOne
           : stepOne // ignore: cast_nullable_to_non_nullable
               as List<QuestionModel>?,
-      onSiteRisks: null == onSiteRisks
+      onSiteRisks: freezed == onSiteRisks
           ? _value._onSiteRisks
           : onSiteRisks // ignore: cast_nullable_to_non_nullable
-              as List<OnSiteRiskModel>,
+              as List<OnSiteRiskModel>?,
       locationQtyData: freezed == locationQtyData
           ? _value.locationQtyData
           : locationQtyData // ignore: cast_nullable_to_non_nullable
@@ -172,10 +172,10 @@ class __$$Take5DataModelImplCopyWithImpl<$Res>
 @JsonSerializable()
 class _$Take5DataModelImpl implements _Take5DataModel {
   _$Take5DataModelImpl(
-      {@HiveField(0) required final List<QuestionModel>? stepOne,
-      @HiveField(1) required final List<OnSiteRiskModel> onSiteRisks,
-      @HiveField(2) required this.locationQtyData,
-      @HiveField(3) required final List<QuestionModel>? stepTwo})
+      {@HiveField(0) final List<QuestionModel>? stepOne,
+      @HiveField(1) final List<OnSiteRiskModel>? onSiteRisks,
+      @HiveField(2) this.locationQtyData,
+      @HiveField(3) final List<QuestionModel>? stepTwo})
       : _stepOne = stepOne,
         _onSiteRisks = onSiteRisks,
         _stepTwo = stepTwo;
@@ -194,13 +194,15 @@ class _$Take5DataModelImpl implements _Take5DataModel {
     return EqualUnmodifiableListView(value);
   }
 
-  final List<OnSiteRiskModel> _onSiteRisks;
+  final List<OnSiteRiskModel>? _onSiteRisks;
   @override
   @HiveField(1)
-  List<OnSiteRiskModel> get onSiteRisks {
+  List<OnSiteRiskModel>? get onSiteRisks {
+    final value = _onSiteRisks;
+    if (value == null) return null;
     if (_onSiteRisks is EqualUnmodifiableListView) return _onSiteRisks;
     // ignore: implicit_dynamic_type
-    return EqualUnmodifiableListView(_onSiteRisks);
+    return EqualUnmodifiableListView(value);
   }
 
   @override
@@ -263,11 +265,10 @@ class _$Take5DataModelImpl implements _Take5DataModel {
 
 abstract class _Take5DataModel implements Take5DataModel {
   factory _Take5DataModel(
-          {@HiveField(0) required final List<QuestionModel>? stepOne,
-          @HiveField(1) required final List<OnSiteRiskModel> onSiteRisks,
-          @HiveField(2) required final LocationQtyDataModel? locationQtyData,
-          @HiveField(3) required final List<QuestionModel>? stepTwo}) =
-      _$Take5DataModelImpl;
+      {@HiveField(0) final List<QuestionModel>? stepOne,
+      @HiveField(1) final List<OnSiteRiskModel>? onSiteRisks,
+      @HiveField(2) final LocationQtyDataModel? locationQtyData,
+      @HiveField(3) final List<QuestionModel>? stepTwo}) = _$Take5DataModelImpl;
 
   factory _Take5DataModel.fromJson(Map<String, dynamic> json) =
       _$Take5DataModelImpl.fromJson;
@@ -277,7 +278,7 @@ abstract class _Take5DataModel implements Take5DataModel {
   List<QuestionModel>? get stepOne;
   @override
   @HiveField(1)
-  List<OnSiteRiskModel> get onSiteRisks;
+  List<OnSiteRiskModel>? get onSiteRisks;
   @override
   @HiveField(2)
   LocationQtyDataModel? get locationQtyData;

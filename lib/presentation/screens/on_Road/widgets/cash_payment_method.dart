@@ -48,7 +48,7 @@ class CashPaymentMethod extends StatelessWidget {
         ),
         prefixIcon: Icon(Icons.payment, color: AppColors.greyColor),
       ),
-      items: OnRoadCubit.get(context).cashPaymentMethods!.map((method) => DropdownMenuItem(
+      items: OnRoadCubit.get(context).cashPaymentMethods?.map((method) => DropdownMenuItem(
         value: method,
         child: Row(
           children: [

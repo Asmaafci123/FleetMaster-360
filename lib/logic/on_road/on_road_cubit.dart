@@ -4,7 +4,9 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fms/core/constants/app_constants.dart';
+import 'package:fms/data/data_sources/local_data_source.dart';
 import 'package:fms/data/models/cause_of_truck_failure/cause_of_truck_failure.dart';
+import 'package:fms/data/models/location_model/location_model.dart';
 import 'package:fms/data/models/stop_option_model/stop_option_model.dart';
 import 'package:fms/logic/user/user_state.dart';
 import 'package:geolocator/geolocator.dart';
@@ -53,7 +55,8 @@ class OnRoadCubit extends Cubit<OnRoadStates> {
   Future<void> getStopOptions() async {
     emit(GetStopOptionsLoading());
     final result = await appRepository.getStopOptions(
-        languageId: AppConstants.languageId ?? 2,token: AppConstants.accessToken); //delete spaces in password
+        languageId: AppConstants.languageId ?? 2,
+        token: AppConstants.accessToken); //delete spaces in password
     result.fold((failure) {
       emit(GetStopOptionsFail(failure.message));
     }, (getStopOptions) {
@@ -69,111 +72,108 @@ class OnRoadCubit extends Cubit<OnRoadStates> {
   DateTime? startStopDate;
   DateTime? endStopTime;
   void changeSelectedStopOption(StopOptionModel option) {
-   // _timer?.cancel();
+    // _timer?.cancel();
     elapsedTime = Duration.zero;
     selectedStopOption = option;
     emit(ChangeSelectedStopOptionSuccess());
   }
 
   List<GasStationModel>? gasStations;
-  List<CashPaymentMethodModel>?cashPaymentMethods;
+  List<CashPaymentMethodModel>? cashPaymentMethods;
 
   Future<void> getFuelData() async {
     emit(GetFuelDataLoading());
-      final result = await appRepository.getFuelData(
-          languageId: AppConstants.languageId ?? 2,
-          userNumber: AppConstants.userNumber ?? 0,
-        token: AppConstants.accessToken
-      );
-      result.fold((failure) {
-        emit( GetFuelDataFail(failure.message));
-      }, (getFuelDataResponse) {
-        gasStations=getFuelDataResponse.data.gasStations;
-        cashPaymentMethods=getFuelDataResponse.data.cashPaymentMethodModel;
-        emit( GetFuelDataSuccess());
-      });
+    final result = await appRepository.getFuelData(
+        languageId: AppConstants.languageId ?? 2,
+        userNumber: AppConstants.userNumber ?? 0,
+        token: AppConstants.accessToken);
+    result.fold((failure) {
+      emit(GetFuelDataFail(failure.message));
+    }, (getFuelDataResponse) {
+      gasStations = getFuelDataResponse.data.gasStations;
+      cashPaymentMethods = getFuelDataResponse.data.cashPaymentMethodModel;
+      emit(GetFuelDataSuccess());
+    });
   }
 
   GasStationModel? selectedGasStation;
   CashPaymentMethodModel? selectedCashPaymentMethodModel;
-  void changeSelectedGasStation( GasStationModel gasStation) {
+  void changeSelectedGasStation(GasStationModel gasStation) {
     selectedGasStation = gasStation;
     emit(ChangeSelectedGasStationSuccess());
   }
 
-  void changeSelectedCashPaymentMethod(CashPaymentMethodModel cashPaymentMethodModel) {
-    selectedCashPaymentMethodModel= cashPaymentMethodModel;
+  void changeSelectedCashPaymentMethod(
+      CashPaymentMethodModel cashPaymentMethodModel) {
+    selectedCashPaymentMethodModel = cashPaymentMethodModel;
     emit(ChangeSelectedCashPaymentMethodSuccess());
   }
 
-  TextEditingController numberOfKilometersController=TextEditingController();
-  TextEditingController doubleFuelQuantityInnLitersController=TextEditingController();
-  TextEditingController fuelCostController=TextEditingController();
-  TextEditingController driverCommentController=TextEditingController();
+  TextEditingController numberOfKilometersController = TextEditingController();
+  TextEditingController doubleFuelQuantityInnLitersController =
+      TextEditingController();
+  TextEditingController fuelCostController = TextEditingController();
+  TextEditingController driverCommentController = TextEditingController();
 
-  List<File> imagesNumberOfKilometers= [];
-  List<File> images= [];
+  List<File> imagesNumberOfKilometers = [];
+  List<File> images = [];
   Future<void> pickImages(int index) async {
-    if(index==0)
-      {
-        final pickedFiles = await ImagePicker().pickMultiImage();
-        imagesNumberOfKilometers = pickedFiles.map((file) => File(file.path)).toList();
-      }
-    else{
+    if (index == 0) {
       final pickedFiles = await ImagePicker().pickMultiImage();
-      images= pickedFiles.map((file) => File(file.path)).toList();
+      imagesNumberOfKilometers =
+          pickedFiles.map((file) => File(file.path)).toList();
+    } else {
+      final pickedFiles = await ImagePicker().pickMultiImage();
+      images = pickedFiles.map((file) => File(file.path)).toList();
     }
     emit(SelectImagesNumberOfKilometersSuccess());
   }
 
-
-
-  Future<void>sendFuelData() async {
-    emit( SendFuelDataLoading());
-    var loc=LocationService();
-    Position p=await loc.getCurrentLocation();
+  Future<void> sendFuelData() async {
+    emit(SendFuelDataLoading());
+    var loc = LocationService();
+    Position p = await loc.getCurrentLocation();
     final result = await appRepository.sendFuelData(
-      languageId: AppConstants.languageId ?? 2,
-      userNumber: AppConstants.userNumber ?? 0,
+        languageId: AppConstants.languageId ?? 2,
+        userNumber: AppConstants.userNumber ?? 0,
         token: AppConstants.accessToken,
-        gasStationId: selectedGasStation?.id??"",
+        gasStationId: selectedGasStation?.id ?? "",
         lat: p.latitude,
         lng: p.longitude,
-        tripId: AppConstants.currentSubTrip?.tripId??"",
-        truckId: AppConstants.installedTruck?.truckId??"",
-        numberOfKilometers:double.parse(numberOfKilometersController.text),
-        doubleFuelQuantityInnLiters:double.parse(doubleFuelQuantityInnLitersController.text),
-        fuelCost:double.parse(fuelCostController.text),
-        cashPaymentMethodId: selectedCashPaymentMethodModel?.id??"",
+        tripId: AppConstants.currentSubTrip?.tripId ?? "",
+        truckId: AppConstants.installedTruck?.truckId ?? "",
+        numberOfKilometers: double.parse(numberOfKilometersController.text),
+        doubleFuelQuantityInnLiters:
+            double.parse(doubleFuelQuantityInnLitersController.text),
+        fuelCost: double.parse(fuelCostController.text),
+        cashPaymentMethodId: selectedCashPaymentMethodModel?.id ?? "",
         driverComment: driverCommentController.text,
         images: images,
-        numberOfKilometersImages: imagesNumberOfKilometers
-    );
+        numberOfKilometersImages: imagesNumberOfKilometers);
     result.fold((failure) {
       emit(SendFuelDataFail(failure.message));
     }, (sendFuelDataResponse) {
-
       emit(SendFuelDataSuccess());
     });
   }
 
-
-  List<CauseOfTruckFailureModel>causesOfTruckFailure=[];
-  List<WayToDealWithTruckBreakdownsModel>waysToDealWithTruckBreakdowns=[];
+  List<CauseOfTruckFailureModel> causesOfTruckFailure = [];
+  List<WayToDealWithTruckBreakdownsModel> waysToDealWithTruckBreakdowns = [];
   Future<void> getMaintenanceData() async {
     emit(GetMaintenanceDataLoading());
     final result = await appRepository.getMaintenanceData(
         languageId: AppConstants.languageId ?? 2,
         userNumber: AppConstants.userNumber ?? 0,
         token: AppConstants.accessToken,
-        truckId:AppConstants.installedTruck?.truckId??"",
-        tripId:AppConstants.currentSubTrip?.tripId??""
-    );
+        truckId: AppConstants.installedTruck?.truckId ?? "",
+        tripId: AppConstants.currentSubTrip?.tripId ?? "");
     result.fold((failure) {
-      emit( GetMaintenanceDataFail(failure.message));
+      emit(GetMaintenanceDataFail(failure.message));
     }, (getMaintenanceDataResponse) {
-      causesOfTruckFailure=getMaintenanceDataResponse.data.causesOfTruckFailure;
-      waysToDealWithTruckBreakdowns=getMaintenanceDataResponse.data.waysToDealWithTruckBreakdowns;
+      causesOfTruckFailure =
+          getMaintenanceDataResponse.data.causesOfTruckFailure;
+      waysToDealWithTruckBreakdowns =
+          getMaintenanceDataResponse.data.waysToDealWithTruckBreakdowns;
       emit(GetMaintenanceDataSuccess());
     });
   }
@@ -181,71 +181,74 @@ class OnRoadCubit extends Cubit<OnRoadStates> {
   CauseOfTruckFailureModel? selectedCauseOfTruckFailure;
   WayToDealWithTruckBreakdownsModel? selectedWayToDealWithTruckBreakdowns;
 
-  void changeSelectedCauseOfTruckFailure(CauseOfTruckFailureModel causeOfTruckFailure)
-  {
-    selectedCauseOfTruckFailure=causeOfTruckFailure;
+  void changeSelectedCauseOfTruckFailure(
+      CauseOfTruckFailureModel causeOfTruckFailure) {
+    selectedCauseOfTruckFailure = causeOfTruckFailure;
     emit(ChangeSelectedCauseOfTruckFailureSuccess());
   }
 
-  void changeSelectedWayToDealWithTruckBreakdowns(WayToDealWithTruckBreakdownsModel  wayToDealWithTruckBreakdowns)
-  {
-    selectedWayToDealWithTruckBreakdowns=wayToDealWithTruckBreakdowns;
+  void changeSelectedWayToDealWithTruckBreakdowns(
+      WayToDealWithTruckBreakdownsModel wayToDealWithTruckBreakdowns) {
+    selectedWayToDealWithTruckBreakdowns = wayToDealWithTruckBreakdowns;
     emit(ChangeSelectedWayToDealWithTruckBreakdownsSuccess());
   }
+
   TextEditingController maintenanceNoteController = TextEditingController();
 
-
-  Future<void>sendStopStartTime(String type) async {
+  Future<void> sendStopStartTime(String type) async {
     emit(SendStopStartTimeLoading());
-    var loc=LocationService();
-    Position p=await loc.getCurrentLocation();
+    var loc = LocationService();
+    Position p = await loc.getCurrentLocation();
     final result = await appRepository.sendStopStartTime(
         languageId: AppConstants.languageId ?? 2,
         userNumber: AppConstants.userNumber ?? 0,
         token: AppConstants.accessToken,
         lat: p.latitude,
         lng: p.longitude,
-        tripId: AppConstants.currentSubTrip?.tripId??"",
-        truckId: AppConstants.installedTruck?.truckId??"",
-        driverComment:type=="Maintenance"? maintenanceNoteController.text:"",
-        causeOfFailure: type=="Maintenance"?selectedCauseOfTruckFailure?.id??"":selectedStopOption?.id??"",
-        wayOfDeal:type=="Maintenance"?selectedWayToDealWithTruckBreakdowns?.id??"":"",
+        tripId: AppConstants.currentSubTrip?.tripId ?? "",
+        truckId: AppConstants.installedTruck?.truckId ?? "",
+        driverComment:
+            type == "Maintenance" ? maintenanceNoteController.text : "",
+        causeOfFailure: type == "Maintenance"
+            ? selectedCauseOfTruckFailure?.id ?? ""
+            : selectedStopOption?.id ?? "",
+        wayOfDeal: type == "Maintenance"
+            ? selectedWayToDealWithTruckBreakdowns?.id ?? ""
+            : "",
         type: type,
-        startTime: DateTime.now()
-    );
+        startTime: DateTime.now());
     result.fold((failure) {
       emit(SendStopStartTimeFail(failure.message));
     }, (sendStopStartTimeResponse) {
-      AppConstants.stopModel=sendStopStartTimeResponse.data;
+      AppConstants.stopModel = sendStopStartTimeResponse.data;
       emit(SendStopStartTimeSuccess());
     });
   }
 
-
-  Future<void>sendStopEndTime(String type) async {
+  Future<void> sendStopEndTime(String type) async {
     emit(SendStopEndTimeLoading());
-    var loc=LocationService();
-    Position p=await loc.getCurrentLocation();
+    var loc = LocationService();
+    Position p = await loc.getCurrentLocation();
     final result = await appRepository.sendStopEndTime(
         languageId: AppConstants.languageId ?? 2,
         userNumber: AppConstants.userNumber ?? 0,
         token: AppConstants.accessToken,
         lat: p.latitude,
         lng: p.longitude,
-        tripId: AppConstants.currentSubTrip?.tripId??"",
-        truckId: AppConstants.installedTruck?.truckId??"",
-        driverComment:  AppConstants.stopModel?.driverComment??"",
-        causeOfFailure: AppConstants.stopModel?.causeOfFailure??"",
-        wayOfDeal:AppConstants.stopModel?.wayOfDeal??"",
-        type: type
-    );
+        tripId: AppConstants.currentSubTrip?.tripId ?? "",
+        truckId: AppConstants.installedTruck?.truckId ?? "",
+        driverComment: AppConstants.stopModel?.driverComment ?? "",
+        causeOfFailure: AppConstants.stopModel?.causeOfFailure ?? "",
+        wayOfDeal: AppConstants.stopModel?.wayOfDeal ?? "",
+        type: type);
     result.fold((failure) {
       emit(SendStopEndTimeFail(failure.message));
     }, (sendStopStartTimeResponse) {
       emit(SendStopEndTimeSuccess());
     });
   }
-   Timer? timer;
+
+  Timer? timer;
   Duration elapsedTimeMaintenance = Duration.zero;
 
   DateTime? startMaintenanceDate;
@@ -253,11 +256,32 @@ class OnRoadCubit extends Cubit<OnRoadStates> {
     timer?.cancel();
     elapsedTimeMaintenance = Duration.zero;
     startMaintenanceDate = AppConstants.stopModel?.startTime;
-    elapsedTimeMaintenance+=DateTime.now().difference(startMaintenanceDate!);
+    elapsedTimeMaintenance += DateTime.now().difference(startMaintenanceDate!);
     _timer = Timer.periodic(Duration(seconds: 1), (timer) {
       elapsedTimeMaintenance += Duration(seconds: 1);
       emit(UpdateMaintenanceTimerSuccess());
     });
   }
 
+  void sendArrivalData(int arrivedLocation) async {
+    emit(SendArrivalDataLoading());
+    var loc = LocationService();
+    Position p = await loc.getCurrentLocation();
+    final result = await appRepository.sendArrivalData(
+        userNumber: AppConstants.userNumber ?? 0,
+        languageId: AppConstants.languageId ?? 2,
+        token: AppConstants.accessToken,
+        lat: p.latitude,
+        lng: p.longitude,
+        truckId: AppConstants.installedTruck?.truckId ?? "",
+        parentTrip: AppConstants.currentParentTrip?.tripId ?? "",
+        subTrip: AppConstants.currentSubTrip?.tripId ?? "",
+        locationId: arrivedLocation,
+        dateTime: DateTime.now());
+    result.fold((failure) {
+      emit(SendArrivalDataFail(failure.message));
+    }, (sendStopStartTimeResponse) {
+      emit(SendArrivalDataSuccess());
+    });
+  }
 }

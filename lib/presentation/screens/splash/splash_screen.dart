@@ -63,8 +63,19 @@ class _SplashScreenState extends State<SplashScreen> {
               ),
             ));
       } else {
-        Navigator.of(context).pushNamedAndRemoveUntil(
-            TripsScreen.routeName, (Route<dynamic> route) => false);
+        LocalDataSource localDataSource=LocalDataSourceImpl();
+        String? screen=localDataSource.getTake5Step();
+        if(screen==null)
+          {
+            Navigator.of(context).pushNamedAndRemoveUntil(
+                TripsScreen.routeName, (Route<dynamic> route) => false);
+          }
+        else
+          {
+            Navigator.of(context).pushNamedAndRemoveUntil(
+                screen, (Route<dynamic> route) => false);
+          }
+
       }
     }
   }

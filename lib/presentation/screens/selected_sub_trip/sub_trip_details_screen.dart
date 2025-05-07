@@ -12,6 +12,7 @@ import '../../../core/thems/app_colors.dart';
 import '../../../injection_container.dart';
 import '../../../utilis/dialogs/message_dialog.dart';
 import '../../widgets/custom_app_bar.dart';
+import '../fuel/fuel_screen.dart';
 import '../precheck_tools/precheck_tools_screen.dart';
 
 class TripDetailsPage extends StatefulWidget {
@@ -324,8 +325,10 @@ class _TripDetailsPageState extends State<TripDetailsPage> {
                           //   );
                           // },
                           onPressed: () {
+                            // Navigator.pushNamed(
+                            //     context, PreCheckToolsScreen.routeName);
                             Navigator.pushNamed(
-                                context, PreCheckToolsScreen.routeName);
+                                context, FuelScreen.routeName);
                           },
                         )
                       ],

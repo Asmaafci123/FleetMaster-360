@@ -1,7 +1,5 @@
 import 'package:hive/hive.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
-import '../trip_model/trip_model.dart';
-import '../user_model/user_model.dart';
 part 'answer_model.freezed.dart';
 part 'answer_model.g.dart';
 

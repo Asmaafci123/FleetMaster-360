@@ -18,6 +18,7 @@ import '../../../logic/loading/loading_states.dart';
 import '../../../utilis/dialogs/message_dialog.dart';
 import '../../widgets/custom_app_bar.dart';
 import '../../widgets/custom_text_field.dart';
+import '../notification/notification_screen.dart';
 
 class WeightDetailsPage extends StatefulWidget {
   static const routeName = 'WeightDetailsPage';
@@ -183,7 +184,9 @@ class _WeightDetailsPageState extends State<WeightDetailsPage> {
           appBar: CustomAppBar(
               title: "تفاصيل الوزن",
               onMenuPressed: () {},
-              onNotificationPressed: () {}),
+              onNotificationPressed: () {
+                Navigator.of(context).pushReplacementNamed(NotificationScreen.routeName);
+              }),
           body: state is SendLoadingDriverCommentLoading
               ? Scaffold(
                   backgroundColor: AppColors.whiteColor,

@@ -1,8 +1,10 @@
-
-
+import 'package:fms/data/models/answered_take5_questions/answered_take5_questions.dart';
+import 'package:fms/data/models/location_model/location_model.dart';
+import 'package:fms/data/models/onsite_risk_model/onsite_risk_model.dart';
 import 'package:fms/data/models/risk_model/risk_model.dart';
 import 'package:fms/data/models/stop_model/stop_model.dart';
 import 'package:fms/data/models/take5_data_model/take5_data_model.dart';
+import 'package:fms/data/models/un_loading_model/un_loading_model.dart';
 
 import '../../core/constants/keys.dart';
 import 'boxs.dart';
@@ -15,6 +17,40 @@ abstract class LocalDataSource {
 
   Future<void> cacheTake5MasterData(Take5DataModel? take5DataModel);
   Take5DataModel?  getTake5MasterData();
+
+  Future<void> cacheTake5Step1StartDateTime(DateTime? start);
+  Future<DateTime?> getTake5Step1StartDateTime();
+
+  Future<void> cacheTake5Step1FalseId(AnsweredTake5QuestionsModel? answeredTake5QuestionsModel);
+  AnsweredTake5QuestionsModel?  getTake5Step1FalseId();
+
+
+  Future<void> cacheTake5OnSiteRisks(List<OnSiteRiskModel>onSiteRisks);
+  List<OnSiteRiskModel>?  getTake5OnSiteRisks();
+
+  Future<void> cacheTake5UnLoading(Take5UnLoadingModel? take5UnLoadingModel);
+  Take5UnLoadingModel?  getTake5UnLoading();
+
+  Future<void> cacheTake5Step2StartDateTime(DateTime? start);
+  Future<DateTime?>  getTake5Step2StartDateTime();
+
+  Future<void> cacheTake5Step2FalseId(AnsweredTake5QuestionsModel? answeredTake5QuestionsModel);
+  AnsweredTake5QuestionsModel?  getTake5Step2FalseId();
+
+
+  Future<void> cacheSelectedLocation(LocationModel? selectedLocation);
+  LocationModel? getSelectedLocation();
+
+
+  Future<void> cachePlantLocation(LocationModel? plantLocation);
+  LocationModel? getPlantLocation();
+
+
+  Future<void> cacheTake5Step(String? step);
+  String? getTake5Step();
+
+
+  void clearTake5();
 
    void clearCollection();
 
@@ -53,6 +89,118 @@ class LocalDataSourceImpl implements LocalDataSource {
 
 
   @override
+  Future<void> cacheTake5Step1StartDateTime(DateTime? start)async
+  {
+    final box = Boxes.getTake5Step1StartDateTime();
+    await box.put(take5Step1StartTimeKey,start);
+  }
+  @override
+  Future<DateTime?> getTake5Step1StartDateTime()async
+  {
+    final box = Boxes.getTake5Step1StartDateTime();
+    return box.get(take5Step1StartTimeKey);
+  }
+
+
+  @override
+  Future<void> cacheTake5Step1FalseId(AnsweredTake5QuestionsModel? answeredTake5QuestionsModel)async
+  {
+    final box = Boxes.getTake5Step1FalseIds();
+    await box.put(take5Step1FalseIdsKey,answeredTake5QuestionsModel);
+  }
+
+  @override
+  AnsweredTake5QuestionsModel?  getTake5Step1FalseId() {
+    final box = Boxes.getTake5Step1FalseIds();
+    return box.get(take5Step1FalseIdsKey);
+  }
+
+
+  @override
+  Future<void> cacheTake5OnSiteRisks(List<OnSiteRiskModel>onSiteRisks)async
+  {
+    final box = Boxes.getTake5OnSiteRisks();
+    return box.put(take5OnSiteRisksKey,onSiteRisks);
+  }
+
+  @override
+  List<OnSiteRiskModel>? getTake5OnSiteRisks() {
+    final box = Boxes.getTake5OnSiteRisks();
+    return box.get(take5OnSiteRisksKey);
+  }
+
+
+  @override
+  Future<void> cacheTake5UnLoading(Take5UnLoadingModel? take5UnLoadingModel)async
+  {
+    final box = Boxes.getTake5UnLoading();
+    await box.put(take5UnLoadingKey,take5UnLoadingModel);
+  }
+
+  @override
+  Take5UnLoadingModel?  getTake5UnLoading()
+  {
+    final box = Boxes.getTake5UnLoading();
+    return box.get(take5UnLoadingKey);
+  }
+
+
+  @override
+  Future<void> cacheTake5Step2StartDateTime(DateTime? start)async
+  {
+    final box = Boxes.getTake5Step2StartDateTime();
+    await box.put(take5Step2StartTimeKey,start);
+  }
+
+
+  @override
+  Future<DateTime?> getTake5Step2StartDateTime()async
+  {
+    final box = Boxes.getTake5Step2StartDateTime();
+    return box.get(take5Step2StartTimeKey);
+  }
+
+  @override
+  Future<void> cacheTake5Step2FalseId(AnsweredTake5QuestionsModel? answeredTake5QuestionsModel)async
+  {
+    final box = Boxes.getTake5Step2FalseIds();
+    await box.put(take5Step1FalseIdsKey,answeredTake5QuestionsModel);
+  }
+
+  @override
+  AnsweredTake5QuestionsModel?  getTake5Step2FalseId() {
+    final box = Boxes.getTake5Step2FalseIds();
+    return box.get(take5Step2FalseIdsKey);
+  }
+  @override
+  Future<void> cacheSelectedLocation(LocationModel? selectedLocation)async
+  {
+    final box = Boxes.getSelectedLocation();
+    await box.put(selectedLocationKey,selectedLocation);
+  }
+  @override
+  LocationModel? getSelectedLocation()
+  {
+    final box = Boxes.getSelectedLocation();
+    return box.get(selectedLocationKey);
+  }
+
+  @override
+  Future<void> cachePlantLocation(LocationModel? plantLocation)async
+  {
+    final box = Boxes.getPlantLocation();
+    await box.put(selectedPlantKey,plantLocation);
+  }
+  @override
+  LocationModel? getPlantLocation()
+  {
+    final box = Boxes.getPlantLocation();
+    return box.get(selectedPlantKey);
+  }
+
+
+
+  @override
   Future<void> cacheAllRisks(List<RiskModel>allRisks ) async {
     final box = Boxes.getAllRisks();
     List<Map<String,dynamic>>mappedAllRisks=[];
@@ -74,8 +222,37 @@ class LocalDataSourceImpl implements LocalDataSource {
 
 
   @override
+  void clearTake5(){
+    final box = Boxes.getTake5Step1StartDateTime();
+    final box1 = Boxes.getTake5Step1FalseIds();
+    final box2 = Boxes.getTake5UnLoading();
+    final box3 = Boxes.getTake5Step2StartDateTime();
+    final box4 = Boxes.getTake5Step2FalseIds();
+    final box5= Boxes.getTake5Step();
+    box.delete(take5Step1StartTimeKey);
+    box1.delete(take5Step1FalseIdsKey);
+    box2.delete(take5UnLoadingKey);
+    box3.delete(take5Step2StartTimeKey);
+    box4.delete(take5Step2FalseIdsKey);
+    box5.delete(take5StepKey);
+  }
+
+  @override
   void clearCollection(){
     final box = Boxes.getStopModel();
     box.delete(stopModelKey);
+  }
+
+  @override
+  Future<void> cacheTake5Step(String? step)async
+  {
+    final box = Boxes.getTake5Step();
+    await box.put(take5StepKey,step);
+  }
+  @override
+  String? getTake5Step()
+  {
+    final box = Boxes.getTake5Step();
+    return box.get(take5StepKey);
   }
 }

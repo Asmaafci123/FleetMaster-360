@@ -1,8 +1,12 @@
 import 'dart:convert';
 import 'dart:io';
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:fms/core/constants/app_constants.dart';
 import 'package:fms/data/data_sources/secure_storage.dart';
+import 'package:fms/data/models/answered_take5_questions/answered_take5_questions.dart';
+import 'package:fms/data/models/onsite_risk_model/onsite_risk_model.dart';
+import 'package:fms/data/models/un_loading_model/un_loading_model.dart';
 import '../../core/constants/app_api_end_points.dart';
 import '../../core/constants/app_strings.dart';
 import '../../core/error/exceptions.dart';
@@ -25,6 +29,7 @@ import '../models/responses/post_tools_result_response/post_tools_result_respons
 import '../models/responses/send_fuel_data_response/send_fuel_data_response.dart';
 import '../models/responses/send_start_time_response/send_start_time_response.dart';
 import '../models/responses/send_stop_data_response/send_stop_data_response.dart';
+import '../models/responses/send_take5_response/send_take5_response.dart';
 import '../models/responses/truck_installation_response/truck_installation_response.dart';
 import 'package:http/http.dart' as http;
 import '../models/responses/user_login_response/user_login_response.dart';
@@ -243,6 +248,41 @@ abstract class RemoteDataSource {
     required String truckId,
     required String tripId,
     required int tripLocationId,
+    String? token,
+  });
+
+  Future<SendTake5ResponseModel> sendTake5Data({
+    required int userNumber,
+    required int languageId,
+    required String truckId,
+    required String tripId,
+    AnsweredTake5QuestionsModel? step1,
+    AnsweredTake5QuestionsModel? step2,
+    List<OnSiteRiskModel>? onSiteRisks,
+    Take5UnLoadingModel? unLoading,
+    required int tripLocationId,
+    String? token,
+  });
+  //
+  // Future<String> sendTruckTracking({
+  //   required String truckId,
+  //   required double lat,
+  //   required double lng,
+  //   required DateTime dateTime,
+  //   required int languageId,
+  //   String? token,
+  // });
+
+  Future<String> sendArrivalData({
+    required String truckId,
+    required int userNumber,
+    required String parentTrip,
+    required String subTrip,
+    required double lat,
+    required double lng,
+    required DateTime dateTime,
+    required int languageId,
+    required int locationId,
     String? token,
   });
 }
@@ -1146,7 +1186,6 @@ class RemoteDataSourceImpl extends RemoteDataSource {
     }
   }
 
-
   @override
   Future<GetFuelDataResponse> getFuelData({
     required int userNumber,
@@ -1442,7 +1481,6 @@ class RemoteDataSourceImpl extends RemoteDataSource {
     }
   }
 
-
   @override
   Future<GetTake5ResponseModel> getTake5Data({
     required int userNumber,
@@ -1451,8 +1489,7 @@ class RemoteDataSourceImpl extends RemoteDataSource {
     required String tripId,
     required int tripLocationId,
     String? token,
-  })async
-  {
+  }) async {
     final response = await client.post(Uri.parse(AppEndpoints.getTake5lData),
         headers: {
           'Content-Type': 'application/json',
@@ -1462,26 +1499,25 @@ class RemoteDataSourceImpl extends RemoteDataSource {
           {
             "languageId": languageId,
             "userNumber": userNumber,
-            "truckId":truckId,
-            "tripId":tripId
+            "truckId": truckId,
+            "tripId": tripId,
+            "tripLocationId": tripLocationId
           },
         ));
-
     if (response.statusCode == 200) {
       Map<String, dynamic> result = jsonDecode(response.body);
-      GetTake5ResponseModel getTake5ResponseModel=
-      GetTake5ResponseModel.fromJson(result);
+      GetTake5ResponseModel getTake5ResponseModel =
+          GetTake5ResponseModel.fromJson(result);
       return getTake5ResponseModel;
     } else if (response.statusCode == 401) {
       await refreshUserToken(languageId);
       return getTake5Data(
-        languageId: languageId,
-        token: AppConstants.accessToken,
-        userNumber: userNumber,
-        truckId: truckId,
-        tripId: tripId,
-        tripLocationId: tripLocationId
-      );
+          languageId: languageId,
+          token: AppConstants.accessToken,
+          userNumber: userNumber,
+          truckId: truckId,
+          tripId: tripId,
+          tripLocationId: tripLocationId);
     } else {
       Map<String, dynamic> result = jsonDecode(response.body);
       if (result.isNotEmpty && result['message'] != null) {
@@ -1490,5 +1526,159 @@ class RemoteDataSourceImpl extends RemoteDataSource {
         throw ServerException(AppStrings.someThingWentWrong.tr());
       }
     }
+  }
+
+  @override
+  Future<SendTake5ResponseModel> sendTake5Data({
+    required int userNumber,
+    required int languageId,
+    required String truckId,
+    required String tripId,
+    AnsweredTake5QuestionsModel? step1,
+    AnsweredTake5QuestionsModel? step2,
+    List<OnSiteRiskModel>? onSiteRisks,
+    Take5UnLoadingModel? unLoading,
+    required int tripLocationId,
+    String? token,
+  }) async {
+    final response = await client.post(Uri.parse(AppEndpoints.getTake5lData),
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token',
+        },
+        body: jsonEncode({
+          "languageId": languageId,
+          "userNumber": userNumber,
+          "truckId": truckId,
+          "tripId": tripId,
+          "tripLocationId": tripLocationId,
+          if (step1 != null) "step1": step1.toJson(),
+          if (step2 != null) "step2": step2.toJson(),
+          if (onSiteRisks != null)
+            "onSiteRisks": onSiteRisks.map((risk) => risk.toJson()).toList(),
+          if (unLoading != null) "unLoading": unLoading.toJson(),
+        }));
+    if (response.statusCode == 200) {
+      Map<String, dynamic> result = jsonDecode(response.body);
+      return result['message'];
+    } else if (response.statusCode == 401) {
+      await refreshUserToken(languageId);
+      return sendTake5Data(
+          languageId: languageId,
+          token: AppConstants.accessToken,
+          userNumber: userNumber,
+          truckId: truckId,
+          tripId: tripId,
+          tripLocationId: tripLocationId,
+          step1: step1,
+          step2: step2,
+          onSiteRisks: onSiteRisks);
+    } else {
+      Map<String, dynamic> result = jsonDecode(response.body);
+      if (result.isNotEmpty && result['message'] != null) {
+        throw ServerException(result['message']);
+      } else {
+        throw ServerException(AppStrings.someThingWentWrong.tr());
+      }
+    }
+  }
+
+  // @override
+  // Future<String> sendTruckTracking({
+  //   required String truckId,
+  //   required double lat,
+  //   required double lng,
+  //   required DateTime dateTime,
+  //   String? token,
+  //   required int languageId,
+  // }) async {
+  //   final response = await client.post(Uri.parse(AppEndpoints.getTake5lData),
+  //       headers: {
+  //         'Content-Type': 'application/json',
+  //         'Authorization': 'Bearer $token',
+  //       },
+  //       body: jsonEncode({
+  //         "truckId": truckId,
+  //         "lat": lat,
+  //         "lng": lng,
+  //         "dateTime": dateTime,
+  //       }));
+  //
+  //   if (response.statusCode == 200) {
+  //     Map<String, dynamic> result = jsonDecode(response.body);
+  //     return result['message'];
+  //   } else if (response.statusCode == 401) {
+  //     await refreshUserToken(languageId);
+  //     return sendTruckTracking(
+  //         languageId: languageId,
+  //         token: AppConstants.accessToken,
+  //         truckId: truckId,
+  //         lat: lat,
+  //         lng: lng,
+  //         dateTime: dateTime);
+  //   } else {
+  //     Map<String, dynamic> result = jsonDecode(response.body);
+  //     if (result.isNotEmpty && result['message'] != null) {
+  //       throw ServerException(result['message']);
+  //     } else {
+  //       throw ServerException(AppStrings.someThingWentWrong.tr());
+  //     }
+  //   }
+  // }
+
+  @override
+  Future<String> sendArrivalData({
+    required String truckId,
+    required String parentTrip,
+    required int userNumber,
+    required String subTrip,
+    required double lat,
+    required double lng,
+    required DateTime dateTime,
+    required int languageId,
+    required int locationId,
+    String? token,
+  })async
+  {
+      final response = await client.post(Uri.parse(AppEndpoints.getTake5lData),
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer $token',
+          },
+          body: jsonEncode({
+            "userNumber":userNumber,
+            "truckId": truckId,
+            "parentTrip":parentTrip,
+            "subTrip":subTrip,
+            "lat": lat,
+            "lng": lng,
+            "locationId":locationId,
+            "dateTime": dateTime,
+            "languageId":languageId,
+          }));
+      if (response.statusCode == 200) {
+        Map<String, dynamic> result = jsonDecode(response.body);
+        return result['message'];
+      } else if (response.statusCode == 401) {
+        await refreshUserToken(languageId);
+        return sendArrivalData(
+            languageId: languageId,
+            token: AppConstants.accessToken,
+            truckId: truckId,
+            userNumber: userNumber,
+            lat: lat,
+            lng: lng,
+            locationId: locationId,
+            parentTrip: parentTrip,
+            subTrip: subTrip,
+            dateTime: dateTime);
+      } else {
+        Map<String, dynamic> result = jsonDecode(response.body);
+        if (result.isNotEmpty && result['message'] != null) {
+          throw ServerException(result['message']);
+        } else {
+          throw ServerException(AppStrings.someThingWentWrong.tr());
+        }
+      }
   }
 }

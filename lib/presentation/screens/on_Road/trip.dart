@@ -336,8 +336,9 @@ class TripsWidgetState extends State<TripsWidget> {
           print("أقرب وجهة: ${nearestDestination.address}");
           print("المسافة: ${shortestDistance!.toStringAsFixed(2)} متر");
           print("الوقت المقدر للوصول: ${duration.inMinutes} دقيقة و ${duration.inSeconds % 60} ثانية");
-          if(shortestDistance != null &&  shortestDistance!<1000)
+          if(shortestDistance != null &&  shortestDistance!<4000)
             {
+              OnRoadCubit.get(context).sendArrivalData(AppConstants.currentSubTrip!.toLocations?[0].tripLocationId??0);
               showDialog(
                   context: context,
                   builder: (context) {
@@ -576,7 +577,9 @@ class TripsWidgetState extends State<TripsWidget> {
         destLatitude: double.parse(risk.lat ?? "0"),
         destLongitude: double.parse(risk.long ?? "0"),
         riskID: risk.risk_ID.toString());
-    _blocRisk.add(RunRiskEvent(risk: risk));
+    if (!_blocRisk.isClosed) {
+      _blocRisk.add(RunRiskEvent(risk: risk));
+    }
     removeEnable = true;
     var riskText = (currentLang == 'en') ? risk.risk_EN : risk.risk_AR;
     currentTrip = risk;
@@ -617,7 +620,10 @@ class TripsWidgetState extends State<TripsWidget> {
       repeatRisks.add(risk);
       polyline.removeWhere(
           (element) => element.polylineId.value == risk.risk_ID.toString());
-      _blocRisk.add(DoneRiskEvent(risk: risk));
+      if (!_blocRisk.isClosed) {
+        _blocRisk.add(DoneRiskEvent(risk: risk));
+      }
+
     });
   }
 
@@ -1284,7 +1290,7 @@ class TripsWidgetState extends State<TripsWidget> {
                                     Text(
                                       "اضغط هنا عند الوصول",
                                       style: TextStyle(
-                                        fontSize: 12,
+                                        fontSize: 12.sp,
                                         color:AppColors.redColor,
                                         fontWeight: FontWeight.w600,
                                         fontFamily: "Almarai",

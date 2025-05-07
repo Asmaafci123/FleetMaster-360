@@ -117,3 +117,12 @@ class SendStopEndTimeFail extends OnRoadStates {
   SendStopEndTimeFail(this.message);
 }
 
+
+class SendArrivalDataLoading extends OnRoadStates {}
+
+class SendArrivalDataSuccess extends OnRoadStates {}
+
+class SendArrivalDataFail extends OnRoadStates {
+  final String? message;
+  SendArrivalDataFail(this.message);
+}

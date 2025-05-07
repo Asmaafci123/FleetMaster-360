@@ -18,28 +18,8 @@ class DestinationsGroup extends StatefulWidget {
 class _DestinationsGroupState extends State<DestinationsGroup> {
 
   int? closestIndex;
-  Future<void> findClosestLocation() async {
-    Position position = await Geolocator.getCurrentPosition();
-    double minDistance = double.infinity;
-    int? index;
-    for (int i = 0; i < widget.locations.length; i++) {
-      double distance = Geolocator.distanceBetween(
-        position.latitude,
-        position.longitude,
-        widget.locations[i].lat!,
-        widget.locations[i].lng!,
-      );
-      if (distance < minDistance) {
-        minDistance = distance;
-        index = i;
-      }
-    }
-
-    setState(() {
-      closestIndex = index;
-    });
-  }
   List<LocationModel> sortedLocations = [];
+  double minDistance=double.maxFinite;
   Future<void> _sortLocationsByDistance() async {
     Position currentPosition = await Geolocator.getCurrentPosition();
     sortedLocations = [...widget.locations];
@@ -50,12 +30,21 @@ class _DestinationsGroupState extends State<DestinationsGroup> {
         a.lat!,
         a.lng!,
       );
+      if(distA<minDistance)
+        {
+          minDistance=distA;
+        }
       double distB = Geolocator.distanceBetween(
         currentPosition.latitude,
         currentPosition.longitude,
         b.lat!,
         b.lng!,
       );
+      if(distB<minDistance)
+      {
+        minDistance=distB;
+      }
+
       return distA.compareTo(distB);
     });
 
@@ -81,7 +70,7 @@ class _DestinationsGroupState extends State<DestinationsGroup> {
           child: ListView.builder(
               itemCount: sortedLocations.length,
               itemBuilder: (context, index) {
-                return JobSiteInfo(locationModel:sortedLocations[index] ,view: widget.view, closest: index == 0,);
+                return JobSiteInfo(locationModel:sortedLocations[index] ,view: widget.view, closest: (index == 0 && minDistance<=1000),);
               }),
         ),
       ),

@@ -54,3 +54,97 @@ class  GetTake5DataFail extends Take5States{
 
   GetTake5DataFail(this.message);
 }
+
+
+class  ChangeAnswerSuccess extends Take5States{}
+
+
+class SaveStep1StartTimeLoading extends Take5States{}
+
+class SaveStep1StartTimeSuccess extends Take5States{}
+
+class SaveStep1StartTimeFail extends Take5States{
+  final String? message;
+
+  SaveStep1StartTimeFail(this.message);
+}
+
+class SaveStep2StartTimeLoading extends Take5States{}
+
+class SaveStep2StartTimeSuccess extends Take5States{}
+
+class SaveStep2StartTimeFail extends Take5States{
+  final String? message;
+
+  SaveStep2StartTimeFail(this.message);
+}
+
+
+
+class SaveStep1FalseIdsLoading extends Take5States{}
+
+class  SaveStep1FalseIdsSuccess extends Take5States{}
+
+class SaveStep1FalseIdsFail extends Take5States{
+  final String? message;
+
+  SaveStep1FalseIdsFail(this.message);
+}
+
+
+
+class SaveTake5OnSiteRisksLoading extends Take5States{}
+
+class  SaveTake5OnSiteRisksSuccess extends Take5States{}
+
+class SaveTake5OnSiteRisksFail extends Take5States{
+  final String? message;
+
+  SaveTake5OnSiteRisksFail(this.message);
+}
+
+class SaveTake5UnLoadingLoading extends Take5States{}
+
+class  SaveTake5UnLoadingSuccess extends Take5States{}
+
+class SaveTake5UnLoadingFail extends Take5States{
+  final String? message;
+
+  SaveTake5UnLoadingFail(this.message);
+}
+
+
+class SaveStep2FalseIdsLoading extends Take5States{}
+
+class  SaveStep2FalseIdsSuccess extends Take5States{}
+
+class SaveStep2FalseIdsFail extends Take5States{
+  final String? message;
+
+  SaveStep2FalseIdsFail(this.message);
+}
+
+
+class SendTake5DataLoading extends Take5States{}
+
+class SendTake5DataSuccess extends Take5States{}
+
+class SendTake5DataFail extends Take5States{
+  final String? message;
+
+  SendTake5DataFail(this.message);
+}
+
+class UpdateUnloadingTimeState extends Take5States{}
+class StartUnLoadingSuccess extends Take5States{}
+class OnAmountEnteredSuccess extends Take5States{}
+
+class SaveSelectedLocationLoading extends Take5States{}
+
+class SaveSelectedLocationSuccess extends  Take5States{}
+
+class SaveSelectedLocationFail extends  Take5States{
+  final String? message;
+
+  SaveSelectedLocationFail(this.message);
+}

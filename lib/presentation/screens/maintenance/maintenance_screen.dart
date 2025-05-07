@@ -20,6 +20,7 @@ import 'package:web_socket_channel/web_socket_channel.dart';
 import '../../widgets/custom_drawer.dart';
 import '../home/home_screen.dart';
 import '../loading/loading_screen.dart';
+import '../notification/notification_screen.dart';
 
 class CarInspectionScreen extends StatefulWidget {
   static const routeName = 'CarInspectionScreen';
@@ -186,7 +187,9 @@ class _CarInspectionScreenState extends State<CarInspectionScreen> {
           appBar: CustomAppBar(
               title: "حالة الشاحنة",
               onMenuPressed: () {},
-              onNotificationPressed: () {}),
+              onNotificationPressed: () {
+                Navigator.of(context).pushReplacementNamed(NotificationScreen.routeName);
+              }),
           body: Padding(
             padding: EdgeInsets.symmetric(vertical: 20.h, horizontal: 16.w),
             child: state is GetMalFunctionsLoading

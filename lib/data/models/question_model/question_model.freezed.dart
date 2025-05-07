@@ -151,10 +151,10 @@ class __$$QuestionModelImplCopyWithImpl<$Res>
 @JsonSerializable()
 class _$QuestionModelImpl implements _QuestionModel {
   _$QuestionModelImpl(
-      {@HiveField(0) required this.questionId,
-      @HiveField(1) required this.questionName,
-      @HiveField(2) required final List<AnswerModel>? questionNAnswers,
-      @HiveField(3) required this.questionCategory})
+      {@HiveField(0) this.questionId,
+      @HiveField(1) this.questionName,
+      @HiveField(2) final List<AnswerModel>? questionNAnswers,
+      @HiveField(3) this.questionCategory})
       : _questionNAnswers = questionNAnswers;
 
   factory _$QuestionModelImpl.fromJson(Map<String, dynamic> json) =>
@@ -225,11 +225,10 @@ class _$QuestionModelImpl implements _QuestionModel {
 
 abstract class _QuestionModel implements QuestionModel {
   factory _QuestionModel(
-          {@HiveField(0) required final int? questionId,
-          @HiveField(1) required final String? questionName,
-          @HiveField(2) required final List<AnswerModel>? questionNAnswers,
-          @HiveField(3) required final String? questionCategory}) =
-      _$QuestionModelImpl;
+      {@HiveField(0) final int? questionId,
+      @HiveField(1) final String? questionName,
+      @HiveField(2) final List<AnswerModel>? questionNAnswers,
+      @HiveField(3) final String? questionCategory}) = _$QuestionModelImpl;
 
   factory _QuestionModel.fromJson(Map<String, dynamic> json) =
       _$QuestionModelImpl.fromJson;

@@ -4,7 +4,6 @@ import '../../../../core/thems/app_colors.dart';
 import '../../../../data/models/gas_station_model/gas_station_model.dart';
 import '../../../../logic/on_road/on_road_cubit.dart';
 
-
 class GasStations extends StatelessWidget {
   const GasStations({super.key});
   @override

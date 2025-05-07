@@ -15,9 +15,12 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:fms/core/config/routes.dart';
 import 'package:fms/core/constants/app_constants.dart';
+import 'package:fms/core/constants/keys.dart';
 import 'package:fms/core/thems/app_colors.dart';
+import 'package:fms/data/models/location_model/location_model.dart';
 import 'package:fms/data/models/take5_data_model/take5_data_model.dart';
 import 'package:fms/data/models/truck_model/truck_model.dart';
+import 'package:fms/data/models/un_loading_model/un_loading_model.dart';
 import 'package:fms/data/models/user_model/user_model.dart';
 import 'package:fms/presentation/screens/loading/loading_screen.dart';
 import 'package:fms/presentation/screens/on_Road/bloc/trip-bloc.dart';
@@ -32,6 +35,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'core/constants/app_api_end_points.dart';
 import 'core/constants/app_assets.dart';
 import 'data/data_sources/secure_storage.dart';
+import 'data/models/answered_take5_questions/answered_take5_questions.dart';
+import 'data/models/location_qty_data_model/location_qty_data_model.dart';
+import 'data/models/onsite_risk_model/onsite_risk_model.dart';
+import 'data/models/question_model/question_model.dart';
 import 'data/models/responses/truck_installation_response/truck_installation_response.dart';
 import 'data/models/risk_model/risk_model.dart';
 import 'data/models/stop_model/stop_model.dart';
@@ -43,6 +50,7 @@ import 'logic/on_road/on_road_cubit.dart';
 import 'package:http/http.dart' as http;
 import 'package:flutter_background_service_android/flutter_background_service_android.dart';
 
+import 'logic/take5/take5_cubit.dart';
 import 'logic/truck_faults/truck_faults_cubit.dart';
 class MyHttpOverrides extends HttpOverrides{
   @override
@@ -94,7 +102,7 @@ Future<void> initializeService() async {
     ),
   );
 
-  // service.startService();
+  await service.startService();
 }
 
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
@@ -166,17 +174,22 @@ void onStart(ServiceInstance service) async {
           long=p.longitude;
           http.Client client1=http.Client();
           try {
-            final response = await client1.post(Uri.parse(AppEndpoints.getUserInfo),
+            String truckId=currentTruck!.truckId??"";
+            final response = await client1.post(Uri.parse(AppEndpoints.sendTruckStatus),
                 headers: {
                   'Content-Type': 'application/json',
                   'Authorization': 'Bearer ${AppConstants.accessToken}',
                 },
-                body: jsonEncode(
-                  {
-                    "userNumber": 14869,
-                    "languageId": 2,
-                  },
-                ));
+                body: jsonEncode({
+                  "truckId": truckId,
+                  "lat": lat,
+                  "lng":long,
+                  "languageId":AppConstants.languageId??2,
+                  "dateTime": DateTime.now().toIso8601String(),
+                  "parentTrip":"0",
+                  "subTrip":"0",
+                  "locationId":0,
+                }));
             if (response.statusCode == 200) {
               responseMessage="✅ Location sent successfully";
             } else {
@@ -213,12 +226,27 @@ void main() async{
   await di.init();
   await Hive.initFlutter();
   Hive.registerAdapter(StopModelAdapter());
+  Hive.registerAdapter(QuestionModelAdapter());
+  Hive.registerAdapter(OnSiteRiskModelAdapter());
+  Hive.registerAdapter(LocationQtyDataModelAdapter());
   Hive.registerAdapter(Take5DataModelAdapter());
+  Hive.registerAdapter(AnsweredTake5QuestionsModelAdapter());
+  Hive.registerAdapter(Take5UnLoadingModelAdapter());
+  Hive.registerAdapter(LocationModelAdapter());
   await Hive.openBox<RiskModel>('All Risks');
   await Hive.openBox<StopModel>('stop model');
   await Hive.openBox<Take5DataModel>('take5 master data model');
-//  await initializeService();
- // initializeBackgroundService();
+  await Hive.openBox<DateTime>(take5Step1StartTimeKey);
+  await Hive.openBox<AnsweredTake5QuestionsModel>('take5 step1 false ids');
+  await Hive.openBox<DateTime>(take5Step2StartTimeKey);
+  await Hive.openBox<AnsweredTake5QuestionsModel>('take5 step2 false ids');
+  await Hive.openBox(take5OnSiteRisksKey);
+  await Hive.openBox<Take5UnLoadingModel>(take5UnLoadingKey);
+  await Hive.openBox<LocationModel>(selectedLocationKey);
+  await Hive.openBox(take5StepKey);
+  var loc = LocationService();
+  await loc.checkPermission();
+  await initializeService();
   runApp(
       EasyLocalization(
           path: AppAssets.appTranslations,
@@ -253,6 +281,7 @@ class _MyAppState extends State<MyApp> {
         BlocProvider<OnRoadCubit>(create: (context) => di.sl<OnRoadCubit>()),
         BlocProvider<LoadingCubit>(create: (context) => di.sl<LoadingCubit>()),
         BlocProvider<TruckFaultsCubit>(create: (context) => di.sl<TruckFaultsCubit>()),
+        BlocProvider<Take5Cubit>(  create: (context) =>di.sl<Take5Cubit>()),
       ],
       child: ScreenUtilInit(
         child: MaterialApp(

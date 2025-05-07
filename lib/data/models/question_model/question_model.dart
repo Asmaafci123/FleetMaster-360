@@ -9,10 +9,10 @@ part 'question_model.g.dart';
 @freezed
 class QuestionModel with _$QuestionModel{
   factory QuestionModel({
-    @HiveField(0) required final int? questionId,
-    @HiveField(1) required final String? questionName,
-    @HiveField(2) required final List<AnswerModel>? questionNAnswers,
-    @HiveField(3) required final String? questionCategory,
+    @HiveField(0)  final int? questionId,
+    @HiveField(1)  final String? questionName,
+    @HiveField(2)  final List<AnswerModel>? questionNAnswers,
+    @HiveField(3)  final String? questionCategory,
   }) = _QuestionModel;
   factory QuestionModel.fromJson(Map<String, dynamic> json) =>
       _$QuestionModelFromJson(json);
