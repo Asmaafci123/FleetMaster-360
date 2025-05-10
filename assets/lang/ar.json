@@ -89,5 +89,6 @@
   "Pending": "قيد الانتظار",
   "The maintenance has been completed.": "تم الانتهاء من الصيانة",
   "The truck has been replaced with another one.": "تم استبدال الشاحنة بشاحنة أخرى",
-  "The truck is still under maintenance.": "الشاحنة لا تزال تحت الصيانة."
+  "The truck is still under maintenance.": "الشاحنة لا تزال تحت الصيانة.",
+  "health fail": "عذرًا، لا يمكنك متابعة الرحلة بسبب حالتك الصحية الحالية. يرجى التواصل مع الإدارة لاتخاذ الإجراءات اللازمة."
 }

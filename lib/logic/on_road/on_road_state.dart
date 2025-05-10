@@ -126,3 +126,14 @@ class SendArrivalDataFail extends OnRoadStates {
   final String? message;
   SendArrivalDataFail(this.message);
 }
+
+
+
+class LeavePlantLoading extends OnRoadStates {}
+
+class LeavePlantSuccess extends OnRoadStates {}
+
+class LeavePlantFail extends OnRoadStates {
+  final String? message;
+  LeavePlantFail(this.message);
+}

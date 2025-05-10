@@ -29,6 +29,7 @@ class SplashWidgetState extends State<SplashWidget> {
 
   @override
   void initState() {
+
     _splashBloc.add(GetSplashEvent());
     super.initState();
    // checkForUpdate();

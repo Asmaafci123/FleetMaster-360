@@ -25,7 +25,6 @@ class SplashBloc extends Bloc<BaseSplashEvent, BaseSplashState> {
    userData=UserDataModel(mobile: "724823345", shipmentId: "1", country:"Egypt", supportNo: "1343", company:"Cement", destination: "");
     try {
       emit(SplashLoadingState());
-
       if (userData.mobile.isNotEmpty) {
         if (userData.company == "Cement")
         //   {

@@ -11,7 +11,7 @@ class LocationWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: EdgeInsets.symmetric(vertical: 10.h, horizontal: 10.w),
+      padding: EdgeInsets.symmetric(vertical:5.h, horizontal: 10.w),
       child: Card(
         color: Colors.white,
         elevation: 8,

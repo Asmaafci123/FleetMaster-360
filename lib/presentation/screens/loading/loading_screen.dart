@@ -16,9 +16,12 @@ import '../../../core/constants/app_strings.dart';
 import '../../../core/thems/app_colors.dart';
 import '../../../logic/loading/loading_states.dart';
 import '../../../utilis/dialogs/message_dialog.dart';
+import '../../helper.dart';
 import '../../widgets/custom_app_bar.dart';
 import '../../widgets/custom_text_field.dart';
+import '../home/home_screen.dart';
 import '../notification/notification_screen.dart';
+import '../splsh/splash-screen.dart';
 
 class WeightDetailsPage extends StatefulWidget {
   static const routeName = 'WeightDetailsPage';
@@ -56,7 +59,7 @@ class _WeightDetailsPageState extends State<WeightDetailsPage> {
       }
     });
     channel.stream.listen(
-          (message) {
+      (message) {
         print('Received message: $message');
         try {
           final data = jsonDecode(message);
@@ -94,16 +97,13 @@ class _WeightDetailsPageState extends State<WeightDetailsPage> {
         print('❌ WebSocket error: $error');
       },
     );
-
   }
 
-
-  String formatTime(String timeFromServer)
-  {
-
+  String formatTime(String timeFromServer) {
     final DateTime parsedTime = DateTime.parse(timeFromServer);
-    final String formattedTime = DateFormat('yyyy-MM-dd – HH:mm').format(parsedTime);
-   return formattedTime;
+    final String formattedTime =
+        DateFormat('yyyy-MM-dd – HH:mm').format(parsedTime);
+    return formattedTime;
   }
 
   @override
@@ -117,7 +117,6 @@ class _WeightDetailsPageState extends State<WeightDetailsPage> {
   Widget build(BuildContext context) {
     return BlocConsumer<LoadingCubit, LoadingStates>(
       listener: (context, state) {
-        // TODO: implement listener
         if (state is SetEmptyStartTimeSuccess) {}
         if (state is SetEmptyEndTimeSuccess) {}
         if (state is SetGrossStartTimeSuccess) {}
@@ -126,57 +125,89 @@ class _WeightDetailsPageState extends State<WeightDetailsPage> {
             showDialog(
               context: context,
               builder: (BuildContext context) {
-                return AlertDialog(
-                  title: Text("ملاحظاتك لسواق الطريق"),
-                  content: MyTextFormField(
-                    controller: LoadingCubit.get(context).loadingDriverComment,
-                    label: "اكتب ملاحظاتك هنا",
-                    prefixIcon: Icons.person_outline_sharp,
-                    inputFormatters: [
-                      FilteringTextInputFormatter.allow(RegExp("[0-9]")),
-                    ],
-                    validator: (String? value) {
-                      if (value!.isEmpty) {
-                        return AppStrings.required.tr();
-                      }
-                      return null;
-                    },
-                    keyboardType: TextInputType.text,
-                    maxLines: 3,
-                  ),
-                  actions: [
-                    TextButton(
-                      onPressed: () {
-                        Navigator.of(context).pop();
-                        LoadingCubit.get(context).senLoadingDriverCommentToRoad();
-                      },
-                      child: Text("موافق"),
-                    ),
-                  ],
+                return StatefulBuilder(
+                  builder: (context, setState) {
+                    return AlertDialog(
+                      title: Text(
+                        "ملاحظاتك لسواق الطريق",
+                        style: TextStyle(
+                          fontSize: 16.sp,
+                          fontWeight: FontWeight.bold,
+                          fontFamily: "Almarai",
+                          color: AppColors.mainColor,
+                        ),
+                      ),
+                      content: SingleChildScrollView(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            MyTextFormField(
+                              controller: LoadingCubit.get(context)
+                                  .loadingDriverComment,
+                              label: "اكتب ملاحظاتك هنا",
+                              prefixIcon: Icons.person_outline_sharp,
+                              validator: (String? value) {
+                                if (value!.isEmpty) {
+                                  return AppStrings.required.tr();
+                                }
+                                return null;
+                              },
+                              keyboardType: TextInputType.text,
+                              maxLines: 3,
+                            ),
+                          ],
+                        ),
+                      ),
+                      actions: [
+                        TextButton(
+                          onPressed: () {
+                            Navigator.of(context).pop();
+                            LoadingCubit.get(context)
+                                .senLoadingDriverCommentToRoad();
+                          },
+                          child: Text(
+                            "موافق",
+                            style: TextStyle(
+                              fontSize: 16.sp,
+                              fontWeight: FontWeight.bold,
+                              fontFamily: "Almarai",
+                              color: AppColors.mainColor,
+                            ),
+                          ),
+                        ),
+                      ],
+                    );
+                  },
                 );
               },
             );
           });
         }
-        if(state is SendLoadingDriverCommentFail)
-          {
-            // showMessageDialog(
-            //     context: context, message: state.message, isSucceeded: false);
+        if (state is SendLoadingDriverCommentFail) {
+          showMessageDialog(
+              context: context, message: state.message, isSucceeded: false);
+          // Navigator.pushNamedAndRemoveUntil(
+          //   context,
+          //   WaitingPlantScreen.routeName,
+          //       (Route<dynamic> route) => false, // أو شرط معين
+          // );
+        }
+        if (state is SendLoadingDriverCommentSuccess) {
+          final routeName = state.message;
+          if (routeName != null && validRoutes.contains(routeName)) {
             Navigator.pushNamedAndRemoveUntil(
               context,
-              WaitingPlantScreen.routeName,
-                  (Route<dynamic> route) => false, // أو شرط معين
+              routeName,
+                  (Route<dynamic> route) => false,
+            );
+          } else {
+            showMessageDialog(
+              context: context,
+              isSucceeded: false,
+              message: 'وجهة غير صالحة: $routeName',
             );
           }
-        if(state is SendLoadingDriverCommentSuccess)
-          {
-            Navigator.pushNamedAndRemoveUntil(
-              context,
-              WaitingPlantScreen.routeName,
-                  (Route<dynamic> route) => false, // أو شرط معين
-            );
-          //  print(state.message);
-          }
+        }
       },
       builder: (context, state) {
         return Scaffold(
@@ -185,7 +216,8 @@ class _WeightDetailsPageState extends State<WeightDetailsPage> {
               title: "تفاصيل الوزن",
               onMenuPressed: () {},
               onNotificationPressed: () {
-                Navigator.of(context).pushReplacementNamed(NotificationScreen.routeName);
+                Navigator.of(context)
+                    .pushReplacementNamed(NotificationScreen.routeName);
               }),
           body: state is SendLoadingDriverCommentLoading
               ? Scaffold(
@@ -196,182 +228,201 @@ class _WeightDetailsPageState extends State<WeightDetailsPage> {
                     ),
                   ),
                 )
-              : Padding(
-                  padding:
-                      EdgeInsets.symmetric(vertical: 20.h, horizontal: 16.w),
-                  child: Column(
-                    children: [
-                      Row(
-                        children: [
-                          Icon(Icons.info_outline,
-                              color: AppColors.mainColor, size: 24.sp),
-                          SizedBox(width: 8.w),
-                          Expanded(
-                            child: Text(
-                              "فيما يلي تفاصيل الوزن القائم والوزن الفارغ، مع توقيت البداية والنهاية لكل وزن لضمان الدقة والمتابعة الفعالة.",
-                              style: TextStyle(
-                                  fontSize: 16.sp,
-                                  fontWeight: FontWeight.w500,
-                                  color: AppColors.greyColor,
-                                  fontFamily: "Almarai",
-                                  height: 2),
+              : SingleChildScrollView(
+                  child: Padding(
+                    padding:
+                        EdgeInsets.symmetric(vertical: 20.h, horizontal: 16.w),
+                    child: Column(
+                      children: [
+                        Row(
+                          children: [
+                            Icon(Icons.info_outline,
+                                color: AppColors.mainColor, size: 24.sp),
+                            SizedBox(width: 8.w),
+                            Expanded(
+                              child: Text(
+                                "فيما يلي تفاصيل الوزن القائم والوزن الفارغ، مع توقيت البداية والنهاية لكل وزن لضمان الدقة والمتابعة الفعالة.",
+                                style: TextStyle(
+                                    fontSize: 16.sp,
+                                    fontWeight: FontWeight.w500,
+                                    color: AppColors.greyColor,
+                                    fontFamily: "Almarai",
+                                    height: 2),
+                              ),
                             ),
-                          ),
-                        ],
-                      ),
-                      SizedBox(height: 16.h),
-                      state is SetEmptyEndTimeSuccess
-                          ? Row(
-                              children: [
-                                Icon(Icons.info_outline,
-                                    color: AppColors.mainColor, size: 24.sp),
-                                SizedBox(width: 8.w),
-                                Expanded(
-                                  child: Text(
-                                    "تم الانتهاء من الوزن الفارغ ✅، يمكنك الآن بدء الوزن القائم.",
-                                    style: TextStyle(
-                                      fontSize: 16.sp,
-                                      fontWeight: FontWeight.w500,
-                                      color: AppColors.mainColor,
-                                      fontFamily: "Almarai",
-                                      height: 2,
+                          ],
+                        ),
+                        SizedBox(height: 16.h),
+                        state is SetEmptyEndTimeSuccess
+                            ? Row(
+                                children: [
+                                  Icon(Icons.info_outline,
+                                      color: AppColors.mainColor, size: 24.sp),
+                                  SizedBox(width: 8.w),
+                                  Expanded(
+                                    child: Text(
+                                      "تم الانتهاء من الوزن الفارغ ✅، يمكنك الآن بدء الوزن القائم.",
+                                      style: TextStyle(
+                                        fontSize: 16.sp,
+                                        fontWeight: FontWeight.w500,
+                                        color: AppColors.mainColor,
+                                        fontFamily: "Almarai",
+                                        height: 2,
+                                      ),
                                     ),
                                   ),
-                                ),
-                              ],
-                            )
-                          : SizedBox(),
-                      SizedBox(height: 16.h),
-                      WeightCard(
-                        mainIcon: Icons.scale_outlined,
-                        title: "الوزن الفارغ",
-                        weightValue:
-                            LoadingCubit.get(context).emptyTruckWeight == null
-                                ? "لم يبدأ بعد"
-                                : LoadingCubit.get(context)
-                                        .emptyTruckWeight
-                                        .toString() ??
-                                    "0",
-                        startIcon: Icons.access_time_outlined,
-                        startTime:
-                            LoadingCubit.get(context).emptyStartTime == null
-                                ? "--:--"
-                                :formatTime( LoadingCubit.get(context)
-                                    .emptyStartTime
-                                    .toString()),
-                        endIcon: Icons.access_time_filled,
-                        endTime: LoadingCubit.get(context).emptyEndTime == null
-                            ? "--:--"
-                            : formatTime(LoadingCubit.get(context).emptyEndTime.toString()),
-                        isDisabled:
-                        LoadingCubit.get(context).emptyStartTime==null ?true:false,
-                        isCompleted: LoadingCubit.get(context).emptyEndTime!=null ?true:false, // غير نشط بعد
-                      ),
-                      SizedBox(height: 12.h),
-                      WeightCard(
-                        mainIcon: Icons.scale,
-                        title: "الوزن القائم",
-                        weightValue:
-                            LoadingCubit.get(context).grossStartTime == null
-                                ? "لم يبدأ بعد"
-                                : LoadingCubit.get(context)
-                                        .grossTruckWeight
-                                        .toString() ??
-                                    "0",
-                        startIcon: Icons.access_time_outlined,
-                        startTime:
-                            LoadingCubit.get(context).grossStartTime == null
-                                ? "--:--"
-                                : formatTime(LoadingCubit.get(context)
-                                    .grossStartTime
-                                    .toString()),
-                        endIcon: Icons.access_time_filled,
-                        endTime: LoadingCubit.get(context).grossEndTime == null
-                            ? "--:--"
-                            : formatTime(LoadingCubit.get(context).grossEndTime.toString()),
+                                ],
+                              )
+                            : SizedBox(),
+                        SizedBox(height: 16.h),
+                        WeightCard(
+                          mainIcon: Icons.scale_outlined,
+                          title: "الوزن الفارغ",
+                          weightValue:
+                              LoadingCubit.get(context).emptyTruckWeight == null
+                                  ? "لم يبدأ بعد"
+                                  : LoadingCubit.get(context)
+                                          .emptyTruckWeight
+                                          .toString() ??
+                                      "0",
+                          startIcon: Icons.access_time_outlined,
+                          startTime:
+                              LoadingCubit.get(context).emptyStartTime == null
+                                  ? "--:--"
+                                  : formatTime(LoadingCubit.get(context)
+                                      .emptyStartTime
+                                      .toString()),
+                          endIcon: Icons.access_time_filled,
+                          endTime:
+                              LoadingCubit.get(context).emptyEndTime == null
+                                  ? "--:--"
+                                  : formatTime(LoadingCubit.get(context)
+                                      .emptyEndTime
+                                      .toString()),
                           isDisabled:
-                          LoadingCubit.get(context).grossStartTime==null ?true:false,
-                          isCompleted: LoadingCubit.get(context).grossEndTime!=null ?true:false,
-                      ),
-                      Spacer(),
-                      MainButton(
-                        title: "التالي",
-                        onPressed: () {
-                          WidgetsBinding.instance.addPostFrameCallback(
-                            (_) {
-                              showDialog(
-                                  context: context,
-                                  builder: (BuildContext context) {
-                                    return AlertDialog(
-                                      title: Text(
-                                        "ملاحظاتك لسواق الطريق",
-                                        style: TextStyle(
-                                          fontSize: 16.sp,
-                                          fontWeight: FontWeight.bold,
-                                          fontFamily: "Almarai",
-                                          color: AppColors.mainColor,
-                                        ),
-                                      ),
-                                      content: SingleChildScrollView(
-                                        child: ConstrainedBox(
-                                          constraints: BoxConstraints(
-                                            maxHeight: MediaQuery.of(context)
-                                                    .size
-                                                    .height *
-                                                0.5,
+                              LoadingCubit.get(context).emptyStartTime == null
+                                  ? true
+                                  : false,
+                          isCompleted:
+                              LoadingCubit.get(context).emptyEndTime != null
+                                  ? true
+                                  : false, // غير نشط بعد
+                        ),
+                        SizedBox(height: 12.h),
+                        WeightCard(
+                          mainIcon: Icons.scale,
+                          title: "الوزن القائم",
+                          weightValue:
+                              LoadingCubit.get(context).grossStartTime == null
+                                  ? "لم يبدأ بعد"
+                                  : LoadingCubit.get(context)
+                                          .grossTruckWeight
+                                          .toString() ??
+                                      "0",
+                          startIcon: Icons.access_time_outlined,
+                          startTime:
+                              LoadingCubit.get(context).grossStartTime == null
+                                  ? "--:--"
+                                  : formatTime(LoadingCubit.get(context)
+                                      .grossStartTime
+                                      .toString()),
+                          endIcon: Icons.access_time_filled,
+                          endTime:
+                              LoadingCubit.get(context).grossEndTime == null
+                                  ? "--:--"
+                                  : formatTime(LoadingCubit.get(context)
+                                      .grossEndTime
+                                      .toString()),
+                          isDisabled:
+                              LoadingCubit.get(context).grossStartTime == null
+                                  ? true
+                                  : false,
+                          isCompleted:
+                              LoadingCubit.get(context).grossEndTime != null
+                                  ? true
+                                  : false,
+                        ),
+                      //  Spacer(),
+                        SizedBox(height: 80.h),
+                        MainButton(
+                          title: "التالي",
+                          onPressed: () {
+                            WidgetsBinding.instance.addPostFrameCallback(
+                              (_) {
+                                showDialog(
+                                    context: context,
+                                    builder: (BuildContext context) {
+                                      return AlertDialog(
+                                        title: Text(
+                                          "ملاحظاتك لسواق الطريق",
+                                          style: TextStyle(
+                                            fontSize: 16.sp,
+                                            fontWeight: FontWeight.bold,
+                                            fontFamily: "Almarai",
+                                            color: AppColors.mainColor,
                                           ),
-                                          child: Column(
-                                            mainAxisSize: MainAxisSize.min,
-                                            children: [
-                                              MyTextFormField(
-                                                controller:
-                                                    LoadingCubit.get(context)
-                                                        .loadingDriverComment,
-                                                label: "اكتب ملاحظاتك هنا",
-                                                prefixIcon:
-                                                    Icons.person_outline_sharp,
-                                                validator: (String? value) {
-                                                  if (value!.isEmpty) {
-                                                    return AppStrings.required
-                                                        .tr();
-                                                  }
-                                                  return null;
-                                                },
-                                                keyboardType:
-                                                    TextInputType.text,
-                                                maxLines: 3,
-                                              ),
-                                            ],
-                                          ),
                                         ),
-                                      ),
-                                      actions: [
-                                        TextButton(
-                                          onPressed: () {
-                                            Navigator.of(context).pop();
-                                            print(
-                                                "تم إدخال الملاحظة: ${LoadingCubit.get(context).loadingDriverComment.text}");
-                                            LoadingCubit.get(context)
-                                                .senLoadingDriverCommentToRoad();
-                                          },
-                                          child: Text(
-                                            "موافق",
-                                            style: TextStyle(
-                                              fontSize: 16.sp,
-                                              fontWeight: FontWeight.bold,
-                                              fontFamily: "Almarai",
-                                              color: AppColors.mainColor,
+                                        content: SingleChildScrollView(
+                                          child: ConstrainedBox(
+                                            constraints: BoxConstraints(
+                                              maxHeight: MediaQuery.of(context)
+                                                      .size
+                                                      .height *
+                                                  0.5,
+                                            ),
+                                            child: Column(
+                                              mainAxisSize: MainAxisSize.min,
+                                              children: [
+                                                MyTextFormField(
+                                                  controller:
+                                                      LoadingCubit.get(context)
+                                                          .loadingDriverComment,
+                                                  label: "اكتب ملاحظاتك هنا",
+                                                  prefixIcon: Icons
+                                                      .person_outline_sharp,
+                                                  validator: (String? value) {
+                                                    if (value!.isEmpty) {
+                                                      return AppStrings.required
+                                                          .tr();
+                                                    }
+                                                    return null;
+                                                  },
+                                                  keyboardType:
+                                                      TextInputType.text,
+                                                  maxLines: 3,
+                                                ),
+                                              ],
                                             ),
                                           ),
                                         ),
-                                      ],
-                                    );
-                                  });
-                            },
-                          );
-                        },
-                      ),
-                    ],
+                                        actions: [
+                                          TextButton(
+                                            onPressed: () {
+                                              Navigator.of(context).pop();
+                                              print(
+                                                  "تم إدخال الملاحظة: ${LoadingCubit.get(context).loadingDriverComment.text}");
+                                              LoadingCubit.get(context)
+                                                  .senLoadingDriverCommentToRoad();
+                                            },
+                                            child: Text(
+                                              "موافق",
+                                              style: TextStyle(
+                                                fontSize: 16.sp,
+                                                fontWeight: FontWeight.bold,
+                                                fontFamily: "Almarai",
+                                                color: AppColors.mainColor,
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      );
+                                    });
+                              },
+                            );
+                          },
+                        ),
+                      ],
+                    ),
                   ),
                 ),
         );

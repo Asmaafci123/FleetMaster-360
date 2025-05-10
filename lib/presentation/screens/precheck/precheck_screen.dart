@@ -6,10 +6,13 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:fms/core/constants/app_strings.dart';
 import 'package:fms/presentation/screens/maintenance/maintenance_screen.dart';
 import 'package:fms/presentation/screens/precheck/widgets/precheck_question.dart';
+import 'package:fms/utilis/dialogs/loading_dialog.dart';
 import '../../../core/thems/app_colors.dart';
 import '../../../injection_container.dart';
 import '../../../logic/home/home_cubit.dart';
 import '../../../logic/home/home_states.dart';
+import '../../../utilis/dialogs/message_dialog.dart';
+import '../../helper.dart';
 import '../../widgets/custom_app_bar.dart';
 import '../../widgets/custom_drawer.dart';
 import '../../widgets/main_button.dart';
@@ -27,6 +30,7 @@ class _PreCheckScreenState extends State<PreCheckScreen> {
   int activeStep = 0;
   bool isChecked = false;
   late ScrollController _scrollController;
+  late HomeCubit cubit;
   List<int> validateAnswers(List answers) {
     List<int> invalidIndexes = [];
     for (int i = 0; i < answers.length; i++) {
@@ -37,10 +41,12 @@ class _PreCheckScreenState extends State<PreCheckScreen> {
     return invalidIndexes;
   }
 
-
   @override
   void initState() {
     super.initState();
+    // نجيب الكيوبت وننفذ عليه الميثود بعد الإنشاء
+    cubit = sl<HomeCubit>();
+    cubit.getPreCheckQuestions();
     _scrollController = ScrollController();
   }
 
@@ -52,11 +58,49 @@ class _PreCheckScreenState extends State<PreCheckScreen> {
         listener: (context, state) {
           if(state is ChangeColorSuccess)
             {
-
             }
           if(state is ChangeAnswerValueSuccess)
             {
+            }
 
+          if(state is PostPreCheckResultLoading)
+            {
+              loadingAlertDialog(context);
+            }
+          if(state is PostPreCheckResultSuccess)
+            {
+              final routeName = state.screen;
+              if (routeName != null && validRoutes.contains(routeName)) {
+                Navigator.pushNamedAndRemoveUntil(
+                  context,
+                  routeName,
+                      (Route<dynamic> route) => false,
+                );
+              } else {
+                showMessageDialog(
+                  context: context,
+                  isSucceeded: false,
+                  message: 'وجهة غير صالحة: $routeName',
+                );
+              }
+            }
+          if(state is PostPreCheckResultFail)
+            {
+              if (state.message == AppStrings.sessionHasBeenExpired.tr()) {
+                showMessageDialog(
+                    context: context,
+                    isSucceeded: false,
+                    message: state.message,
+                    onPressedOk: () {
+                      logOut(context);
+                    });
+              } else {
+                showMessageDialog(
+                  context: context,
+                  isSucceeded: false,
+                  message: state.message,
+                  //onPressedOk: () => Navigator.pop(context),
+                );              }
             }
         },
         builder: (context, state) {
@@ -1264,28 +1308,28 @@ class _PreCheckScreenState extends State<PreCheckScreen> {
                                                   ),
                                                   Spacer(),
                                                   Flexible(child: MainButton(
-                                                      // onPressed: () {
-                                                      //   if (validateAnswers(_cubit.answersMechanics).isEmpty) {
-                                                      //     _cubit.postPreCheckResult();
-                                                      //   } else {
-                                                      //     ScaffoldMessenger.of(context).showSnackBar(
-                                                      //       SnackBar(
-                                                      //         content: Text("من فضلك جاوب على كل الأسئلة",
-                                                      //             style: TextStyle(
-                                                      //                 fontSize: 16.sp,
-                                                      //                 fontWeight:
-                                                      //                 FontWeight.w600,
-                                                      //                 color: Colors.white,
-                                                      //                 fontFamily: "Almarai")),
-                                                      //         backgroundColor:AppColors.redColor,
-                                                      //       ),
-                                                      //     );
-                                                      //   }
-                                                      // },
-                                                    onPressed: (){
-                                                   //   Navigator.pushNamed(context,CarInspectionScreen.routeName);
-                                                      Navigator.pushNamed(context,WeightDetailsPage.routeName);
-                                                    },
+                                                      onPressed: () {
+                                                        if (validateAnswers(_cubit.answersMechanics).isEmpty) {
+                                                          _cubit.postPreCheckResult();
+                                                        } else {
+                                                          ScaffoldMessenger.of(context).showSnackBar(
+                                                            SnackBar(
+                                                              content: Text("من فضلك جاوب على كل الأسئلة",
+                                                                  style: TextStyle(
+                                                                      fontSize: 16.sp,
+                                                                      fontWeight:
+                                                                      FontWeight.w600,
+                                                                      color: Colors.white,
+                                                                      fontFamily: "Almarai")),
+                                                              backgroundColor:AppColors.redColor,
+                                                            ),
+                                                          );
+                                                        }
+                                                      },
+                                                   //  onPressed: (){
+                                                   // //   Navigator.pushNamed(context,CarInspectionScreen.routeName);
+                                                   //    Navigator.pushNamed(context,WeightDetailsPage.routeName);
+                                                   //  },
                                                       title: "ارسال"))
                                                 ],
                                               )

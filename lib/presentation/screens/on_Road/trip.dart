@@ -301,15 +301,12 @@ class TripsWidgetState extends State<TripsWidget> {
     LocationPermission permission = await Geolocator.checkPermission();
     if (permission == LocationPermission.denied) {
       permission = await Geolocator.requestPermission();
-      print("@@@!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!");
       if (permission == LocationPermission.denied) {
         print("Location permission denied.");
         return;
       }
     }
-    print("@@@@@@!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!");
     _controller.complete(controller);
-    print("@@@@@@@@@@@@@@@@@@@@@@!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!");
     positionStream = Geolocator.getPositionStream(
       locationSettings: AndroidSettings(
         distanceFilter: 50,
@@ -327,6 +324,7 @@ class TripsWidgetState extends State<TripsWidget> {
 
       LocationModel? nearestDestination;
 
+      double remain=0;
       for (LocationModel destination in AppConstants.currentSubTrip!.toLocations!) {
         double distance = Geolocator.distanceBetween(
           currentLocation!.latitude,
@@ -337,20 +335,21 @@ class TripsWidgetState extends State<TripsWidget> {
 
         if (shortestDistance == null || distance < shortestDistance!) {
           shortestDistance = distance;
+          remain=destination.remainqty??0;
           shortestDistanceForDesign=double.parse(shortestDistance!.toStringAsFixed(5));
           nearestDestination = destination;
         }
       }
 
       if (nearestDestination != null && shortestDistance != null) {
-        double speed = position.speed; // m/s
+        double speed = position.speed;
         if (speed > 0) {
           double estimatedTimeInSeconds = shortestDistance! / speed;
           Duration duration = Duration(seconds: estimatedTimeInSeconds.round());
           print("أقرب وجهة: ${nearestDestination.address}");
           print("المسافة: ${shortestDistance!.toStringAsFixed(2)} متر");
           print("الوقت المقدر للوصول: ${duration.inMinutes} دقيقة و ${duration.inSeconds % 60} ثانية");
-          if(shortestDistance != null &&  shortestDistance!<4000)
+          if(shortestDistance != null &&  shortestDistance!<4000 && remain>0)
             {
            //   OnRoadCubit.get(context).sendArrivalData(AppConstants.currentSubTrip!.toLocations?[0].tripLocationId??0);
               showDialog(

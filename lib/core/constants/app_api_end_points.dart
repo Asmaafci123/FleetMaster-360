@@ -20,12 +20,15 @@ class AppEndpoints {
   static const String getTools= '$baseUrl/TripAPI/toolsPreCheck';
   static const String getPreCheckQuestions= '$baseUrl/TripAPI/getPreCheck';
   static const String postToolsResult= '$baseUrl/TripAPI/postPreCheckAnswers';
+  static const String leavePlant= '$baseUrl/TripAPI/leavePlant';
   static const String getMalFunctions= '$baseUrl/TripAPI/truckFaults';
   static const String getTruckMaintenanceResult= '$baseUrl/TripAPI/getTruckMaintenanceResult';
   static const String sendLoadingDriverComment= '$baseUrl/TripAPI/sendLoadingDriverComment';
   static const String getStopOptions= '$baseUrl/TripAPI/getStopOptions';
   static const String getFuelData= '$baseUrl/TripAPI/getFuelData';
   static const String getTake5Data= '$baseUrl/TripAPI/getTake5Data';
+  static const String sendMaintenanceStartTime= '$baseUrl/TripAPI/sendMaintenanceStartTime';
+  static const String sendMaintenanceEndTime= '$baseUrl/TripAPI/sendMaintenanceEndTime';
   static const String sendTake5Data= '$baseUrl/TripAPI/sendTake5Data';
   static const String sendFuelData= '$baseUrl/TripAPI/sendFuelData';
   static const String getMaintenanceData= '$baseUrl/TripAPI/getMaintenanceData';
@@ -42,4 +45,5 @@ class AppEndpoints {
   static const String sendPreCheckAnswers = '$baseUrl/PreCheck/addTrepPrecheck';
   static const String getLastMobileVersion= '$baseUrl/MobileApi/MobileVersion';
   static const String sendTruckStatus= '$baseUrl/TruckAPI/truckStatus';
+  static const String startTrip= '$baseUrl/TripAPI/startTrip';
 }

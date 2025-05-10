@@ -25,5 +25,6 @@
   "Pending": "Pending",
   "The maintenance has been completed.": "The maintenance has been completed.",
   "The truck has been replaced with another one.":"The truck has been replaced with another one.",
-  "The truck is still under maintenance.":  "The truck is still under maintenance."
+  "The truck is still under maintenance.":  "The truck is still under maintenance.",
+  "health fail": "عذرًا، لا يمكنك متابعة الرحلة بسبب حالتك الصحية الحالية. يرجى التواصل مع الإدارة لاتخاذ الإجراءات اللازمة."
 }

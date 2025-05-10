@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:fms/core/constants/app_constants.dart';
 import 'package:fms/logic/take5/take5_cubit.dart';
 import 'package:fms/logic/take5/take5_state.dart';
 import 'package:geolocator/geolocator.dart';
 
 import '../../../../core/thems/app_colors.dart';
+import '../../../../data/data_sources/sqlite.dart';
 import '../../../../data/models/location_model/location_model.dart';
 import '../../take5/take5_step1.dart';
 
@@ -25,23 +27,10 @@ class JobSiteInfo extends StatelessWidget {
       listener: (context, state) {
        if(state is SaveStep1StartTimeSuccess)
          {
-           Navigator.of(context).pushReplacement(
-             PageRouteBuilder(
-               transitionDuration: Duration(milliseconds: 500),
-               pageBuilder: (_, __, ___) => Take5Step1Screen(),
-               transitionsBuilder: (_, animation, __, child) {
-                 return SlideTransition(
-                   position: Tween<Offset>(
-                     begin: const Offset(0, 1), // يبدأ من الأسفل
-                     end: Offset.zero,
-                   ).animate(CurvedAnimation(
-                     parent: animation,
-                     curve: Curves.easeOut,
-                   )),
-                   child: child,
-                 );
-               },
-             ),
+           Navigator.pushNamedAndRemoveUntil(
+             context,
+             Take5Step1Screen.routeName,
+                 (Route<dynamic> route) => false,
            );
          }
        if(state is SaveSelectedLocationSuccess)
@@ -74,23 +63,47 @@ class JobSiteInfo extends StatelessWidget {
                     locationModel.lat!,
                     locationModel.lng!,
                   );
-                  if (distance < 4000) {
-                    cubit.saveSelectedLocation(locationModel);
+                  if(remainQty!=null)
+                    {
+                      if( remainQty<=0)
+                        {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                "تم استهلاك الكمية بالكامل ولا توجد كمية متبقية.",
+                                style: TextStyle(
+                                  fontSize: 16.sp,
+                                  fontWeight: FontWeight.w600,
+                                  color: Colors.white,
+                                  fontFamily: "Almarai",
+                                ),
+                              ),
+                              backgroundColor: Colors.orange, // أو أي لون مناسب للتنبيه
+                            ),
+                          );
+                        }
+                      else
+                        {
+                          if (distance < 4000) {
+                            cubit.saveSelectedLocation(locationModel);
 
-                  } else {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(
-                            "أنت بعيد عن الموقع المحدد بمسافة اكتر 10 كيلومتر تقريبًا.",
-                            style: TextStyle(
-                                fontSize: 16.sp,
-                                fontWeight: FontWeight.w600,
-                                color: Colors.white,
-                                fontFamily: "Almarai")),
-                        backgroundColor: AppColors.redColor,
-                      ),
-                    );
-                  }
+                          } else {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                    "أنت بعيد عن الموقع المحدد بمسافة اكتر 10 كيلومتر تقريبًا.",
+                                    style: TextStyle(
+                                        fontSize: 16.sp,
+                                        fontWeight: FontWeight.w600,
+                                        color: Colors.white,
+                                        fontFamily: "Almarai")),
+                                backgroundColor: AppColors.redColor,
+                              ),
+                            );
+                          }
+                        }
+
+                    }
                 }
               : null,
           child: Stack(
@@ -103,7 +116,9 @@ class JobSiteInfo extends StatelessWidget {
                             color: Colors.green,
                           )
                         : BorderSide.none),
-                color: Colors.white,
+                color: (remainQty ?? 0) <= 0
+                    ? Colors.grey.shade300  // لون رمادي عند النفاد
+                    : Colors.white,
                 elevation: 10,
                 margin: EdgeInsets.symmetric(horizontal: 8.w, vertical: 8.h),
                 child: Padding(
@@ -247,6 +262,25 @@ class JobSiteInfo extends StatelessWidget {
                       ),
                     )
                   : SizedBox(),
+              if ((remainQty ?? 0) <= 0)
+                Positioned.fill(
+                  child: Container(
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: Colors.black.withOpacity(0.4),
+                      borderRadius: BorderRadius.circular(15),
+                    ),
+                    child: Text(
+                      "الكمية غير متوفرة",
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 14.sp,
+                        fontWeight: FontWeight.bold,
+                        fontFamily: "Almarai",
+                      ),
+                    ),
+                  ),
+                ),
             ],
           ),
         );

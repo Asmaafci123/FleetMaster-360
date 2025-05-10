@@ -301,6 +301,12 @@ class Take5Cubit extends Cubit<Take5States> {
       emit(SendTake5DataFail(failure.message));
     }, (sendTake5DataResponse) {
       final receivedQty = double.tryParse(receivedQtyController.text) ?? 0.0;
+      print("Parent Flag"*10);
+      print(sendTake5DataResponse.data?.parentFlag);
+      print("Parent Flag"*10);
+      print("Sub Trip Flag"*10);
+      print(sendTake5DataResponse.data?.subTripFlag);
+      print("Sub Trip Flag"*10);
       if (sendTake5DataResponse.data?.parentFlag == true) //راجع للمصنع
       {
         screen = "SplashWidget";

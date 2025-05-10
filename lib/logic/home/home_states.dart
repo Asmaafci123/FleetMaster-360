@@ -23,16 +23,21 @@ class GetSubTripDetailsFail extends HomeStates{
 }
 
 
-class GetHealthQuestionsLoading extends HomeStates{}
+class StartSubTripLoading extends HomeStates{}
 
-class  GetHealthQuestionsSuccess extends HomeStates{}
-
-class  GetHealthQuestionsFail extends HomeStates{
-  final String? message;
-
-  GetHealthQuestionsFail(this.message);
+class  StartSubTripSuccess extends HomeStates{
+  final String? screen;
+  StartSubTripSuccess(this.screen);
 }
 
+class  StartSubTripFail extends HomeStates{
+  final String? message;
+
+  StartSubTripFail(this.message);
+}
+
+
+class  ChangeHealthAnswerValueSuccess extends HomeStates{}
 
 
 class GetToolsLoading extends HomeStates{}
@@ -46,6 +51,21 @@ class  GetToolsFail extends HomeStates{
 }
 
 
+class PostPreCheckResultLoading extends HomeStates{}
+
+class PostPreCheckResultSuccess extends HomeStates{
+  final String? screen;
+
+  PostPreCheckResultSuccess(this.screen);
+}
+
+class  PostPreCheckResultFail extends HomeStates{
+  final String? message;
+
+  PostPreCheckResultFail(this.message);
+}
+
+
 class PostToolsResultLoading extends HomeStates{}
 
 class PostToolsResultSuccess extends HomeStates{}
@@ -54,6 +74,21 @@ class  PostToolsResultFail extends HomeStates{
   final String? message;
 
   PostToolsResultFail(this.message);
+}
+
+
+class PostHealthResultLoading extends HomeStates{}
+
+class PostHealthResultSuccess extends HomeStates{
+  final String? screen;
+
+  PostHealthResultSuccess(this.screen);
+}
+
+class  PostHealthResultFail extends HomeStates{
+  final String? message;
+
+  PostHealthResultFail(this.message);
 }
 
 

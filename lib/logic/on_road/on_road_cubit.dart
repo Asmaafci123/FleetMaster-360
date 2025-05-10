@@ -284,4 +284,24 @@ class OnRoadCubit extends Cubit<OnRoadStates> {
       emit(SendArrivalDataSuccess());
     });
   }
+
+  void leavePlant() async {
+    emit(LeavePlantLoading());
+    var loc = LocationService();
+    Position p = await loc.getCurrentLocation();
+    final result = await appRepository.leavePlant(
+        userNumber: AppConstants.userNumber ?? 0,
+        languageId: AppConstants.languageId ?? 2,
+        token: AppConstants.accessToken,
+        lat: p.latitude,
+        lng: p.longitude,
+        truckId: AppConstants.installedTruck?.truckId ?? "",
+        tripId: AppConstants.currentSubTrip?.tripId ?? "",
+        date: DateTime.now());
+    result.fold((failure) {
+      emit(LeavePlantFail(failure.message));
+    }, (sendStopStartTimeResponse) {
+      emit(LeavePlantSuccess());
+    });
+  }
 }

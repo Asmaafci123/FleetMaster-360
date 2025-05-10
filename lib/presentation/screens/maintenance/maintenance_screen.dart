@@ -9,12 +9,14 @@ import 'package:fms/logic/truck_faults/truck_faults_cubit.dart';
 import 'package:fms/presentation/screens/maintenance/widgets/time_widget.dart';
 import 'package:fms/presentation/screens/maintenance/widgets/truck_issues.dart';
 import 'package:fms/presentation/screens/precheck/precheck_screen.dart';
+import 'package:fms/presentation/screens/splsh/splash-screen.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/thems/app_colors.dart';
 import '../../../data/models/truck_model/truck_model.dart';
 import '../../../logic/truck_faults/truck_faults_states.dart';
 import '../../../utilis/dialogs/loading_dialog.dart';
 import '../../../utilis/dialogs/message_dialog.dart';
+import '../../helper.dart';
 import '../../widgets/custom_app_bar.dart';
 import 'package:web_socket_channel/web_socket_channel.dart';
 import '../../widgets/custom_drawer.dart';
@@ -45,7 +47,9 @@ class _CarInspectionScreenState extends State<CarInspectionScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       TruckFaultsCubit.get(context).getTruckFaults();
     });
-    startTimer();
+    if (AppConstants.maintenanceStartDateTime != null) {
+      loadStartTime();
+    }
     setupWebSocket();
   }
 
@@ -173,10 +177,22 @@ class _CarInspectionScreenState extends State<CarInspectionScreen> {
               });
         }
         if (state is GetTruckMaintenanceResultFail) {
-          Navigator.pop(context);
-          Navigator.of(context).pushNamed(WeightDetailsPage.routeName);
-          // showMessageDialog(
-          //     context: context, message: state.message, isSucceeded: false);
+          if (state.message == AppStrings.sessionHasBeenExpired.tr()) {
+            showMessageDialog(
+                context: context,
+                isSucceeded: false,
+                message: state.message,
+                onPressedOk: () {
+                  logOut(context);
+                });
+          } else {
+            showMessageDialog(
+              context: context,
+              isSucceeded: false,
+              message: state.message,
+              //onPressedOk: () => Navigator.pop(context),
+            );
+          }
         }
       },
       builder: (context, state) {
@@ -247,7 +263,8 @@ class _CarInspectionScreenState extends State<CarInspectionScreen> {
                           elevation: 10.0,
                         ),
                         onPressed: () {
-                          _cubit.getTruckMaintenanceResult();
+                         _cubit.getTruckMaintenanceResult();
+                         // Navigator.pushReplacementNamed(context, SplashWidget.routeName);
                         },
                         child: Padding(
                           padding: EdgeInsets.symmetric(

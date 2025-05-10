@@ -11,6 +11,7 @@ import 'package:fms/presentation/widgets/powered_by.dart';
 import '../../../data/data_sources/secure_storage.dart';
 import '../../../data/models/responses/truck_installation_response/truck_installation_response.dart';
 import '../../../data/models/user_model/user_model.dart';
+import '../plant_maintenance_screen/plant_maintenance_screen.dart';
 import '../truck_login/truck_login_screen.dart';
 import '../user_login/user_login_screen.dart';
 
@@ -62,21 +63,20 @@ class _SplashScreenState extends State<SplashScreen> {
                 isAdmin: false,
               ),
             ));
-      } else {
-        Navigator.of(context).pushNamedAndRemoveUntil(
-            TripsScreen.routeName, (Route<dynamic> route) => false);
-        // LocalDataSource localDataSource=LocalDataSourceImpl();
-        // String? screen=localDataSource.getTake5Step();
-        // if(screen==null)
-        //   {
-        //     Navigator.of(context).pushNamedAndRemoveUntil(
-        //         TripsScreen.routeName, (Route<dynamic> route) => false);
-        //   }
-        // else
-        //   {
-        //     Navigator.of(context).pushNamedAndRemoveUntil(
-        //         screen, (Route<dynamic> route) => false);
-        //   }
+      }
+      else {
+        LocalDataSource localDataSource=LocalDataSourceImpl();
+        String? screen=localDataSource.getTake5Step();
+        if(screen==null)
+          {
+            Navigator.of(context).pushNamedAndRemoveUntil(
+                TripsScreen.routeName, (Route<dynamic> route) => false);
+          }
+        else
+          {
+            Navigator.of(context).pushNamedAndRemoveUntil(
+                screen, (Route<dynamic> route) => false);
+          }
 
       }
     }
@@ -116,6 +116,10 @@ class _SplashScreenState extends State<SplashScreen> {
     AppConstants.stopModel=localDataSource.getStopStartTime();
     AppConstants.take5dataModel=localDataSource.getTake5MasterData();
     AppConstants.plant=localDataSource.getPlantLocation();
+    final startTimeString = await secureStorage.readSecureData('plant maintenance start time');
+    AppConstants.plantMaintenanceStartTime = startTimeString != null
+        ? DateTime.tryParse(startTimeString)
+        : null;
     print(userJson);
     if(userJson != null){
       AppConstants.userModel = UserModel.fromJson(json.decode(userJson?? ""));

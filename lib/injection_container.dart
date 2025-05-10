@@ -1,4 +1,5 @@
 import 'package:fms/data/data_sources/local_data_source.dart';
+import 'package:fms/logic/maintenance_plant/maintenance_plant_cubit.dart';
 import 'package:get_it/get_it.dart';
 import 'package:http/http.dart' as http;
 import 'package:internet_connection_checker/internet_connection_checker.dart';
@@ -27,6 +28,7 @@ Future<void> init() async {
   sl.registerFactory(() => TermsAndConditionsCubit(appRepository: sl()));
   sl.registerFactory(() => LoadingCubit(appRepository: sl()));
   sl.registerFactory(() =>TruckFaultsCubit(appRepository: sl()));
+  sl.registerFactory(() =>MaintenancePlantCubit(appRepository: sl()));
   sl.registerLazySingleton<UserRepository>(() => UserRepositoryImpl(
       remoteDataSource: sl(),networkInfo:sl(),secureStorage: sl()));
   sl.registerLazySingleton<AppRepository>(() => AppRepositoryImpl(

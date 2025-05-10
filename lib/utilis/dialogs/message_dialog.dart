@@ -25,7 +25,7 @@ showMessageDialog({
               alignment: Alignment.topCenter,
               children: [
                 SizedBox(
-                  height: 200.h,
+                  height: 230.h,
                   width: 372.w,
                   child: Padding(
                     padding: EdgeInsets.fromLTRB(10.w, 60.h, 10.w, 20.h),

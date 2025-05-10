@@ -53,22 +53,42 @@ class HomeCubit extends Cubit<HomeStates> {
     });
   }
 
-  // List<PreCheckQuestionModel>healthQuestions=[];
-  //
-  // Future<void> getHealthQuestions(int tripId) async {
-  //   emit( GetHealthQuestionsLoading());
-  //   final result = await  appRepository.getHealthQuestions(
-  //       userNumber: AppConstants.userNumber??0,
-  //       truckId:  AppConstants.installedTruck?.truckNumber.toString()??"",
-  //       tripId: tripId,
-  //       languageId: AppConstants.languageId??2);
-  //   result.fold((failure) {
-  //     emit( GetHealthQuestionsFail(failure.message));
-  //   }, (getHealthQuestionsResponse) {
-  //    // healthQuestions=getHealthQuestionsResponse.data.preCheckQuestions;
-  //     emit( GetHealthQuestionsSuccess());
-  //   });
-  // }
+  List<QuestionModel>?healthQuestions;
+  bool? medicalStatus;
+  String? screen;
+  List<int> healthFalseQuestionsID = [];
+  List answersHealth = [];
+  Future<void> startSubTrip() async {
+    emit(StartSubTripLoading());
+    final result = await  appRepository.startSubTip(
+        userNumber: AppConstants.userNumber??0,
+        truckId:  AppConstants.installedTruck?.truckNumber.toString()??"",
+        tripId:AppConstants.currentSubTrip?.tripId??"",
+        languageId: AppConstants.languageId??2);
+    result.fold((failure) {
+      emit(StartSubTripFail(failure.message));
+    }, (startSubTripResponse) {
+      medicalStatus=startSubTripResponse.data.medicalStatus;
+      healthQuestions=startSubTripResponse.data.preCheckQuestions;
+      screen=startSubTripResponse.data.screen;
+      if( healthQuestions!=null)
+        {
+          answersHealth= List.filled(healthQuestions!.length, null);
+        }
+      emit(StartSubTripSuccess(screen));
+    });
+  }
+
+  void changeHealthAnswerValue(bool value,int index,int questionId) {
+    answersHealth[index] = value;
+    if (value == false) {
+      healthFalseQuestionsID.add(questionId);
+    } else {
+      healthFalseQuestionsID.remove(questionId);
+    }
+    emit(ChangeHealthAnswerValueSuccess());
+  }
+
   List<QuestionModel> tools = [];
   List<QuestionModel> firstAidKit = [];
   Future<void> getTools(int tripId) async {
@@ -129,7 +149,10 @@ class HomeCubit extends Cubit<HomeStates> {
   List<Color> questionInternalColors=[];
   List<Color> questionExternalColors=[];
   List<Color> questionMechanicsColors=[];
+  bool _hasFetched = false;
   Future<void> getPreCheckQuestions() async {
+    if (_hasFetched) return;
+    _hasFetched = true;
     emit(GetPreCheckQuestionsLoading());
     final result = await appRepository.getPreCheckQuestions(
         userNumber: AppConstants.userNumber ?? 0,
@@ -232,13 +255,16 @@ class HomeCubit extends Cubit<HomeStates> {
       {
         falseQuestionsID.add(questionId);
       }
+    else
+      {
+        falseQuestionsID.remove(questionId);
+      }
     emit(ChangeAnswerValueSuccess());
   }
 
 
-
   Future<void> postPreCheckResult() async {
-    emit(PostToolsResultLoading());
+    emit(PostPreCheckResultLoading());
     var loc = LocationService();
     await loc.checkPermission();
     Position p = await loc.getCurrentLocation();
@@ -247,15 +273,38 @@ class HomeCubit extends Cubit<HomeStates> {
         truckId: AppConstants.installedTruck?.truckId.toString() ?? "",
         tripId: AppConstants.currentSubTrip?.tripId ?? "",
         date: DateTime.now(),
-        category: 2,
+        category: 3,
         lat: p.latitude,
         lng: p.longitude,
         questionIds: falseQuestionsID,
         languageId: AppConstants.languageId ?? 2);
     result.fold((failure) {
-      emit(PostToolsResultFail(failure.message));
+      emit(PostPreCheckResultFail(failure.message));
     }, (postPreCheckResultResponse) {
-      emit(PostToolsResultSuccess());
+      emit(PostPreCheckResultSuccess(postPreCheckResultResponse.data.route));
+    });
+  }
+
+
+  Future<void> postHealthResult() async {
+    emit(PostHealthResultLoading());
+    var loc = LocationService();
+    await loc.checkPermission();
+    Position p = await loc.getCurrentLocation();
+    final result = await appRepository.postHealthResult(
+        userNumber: AppConstants.userNumber ?? 0,
+        truckId: AppConstants.installedTruck?.truckId.toString() ?? "",
+        tripId: AppConstants.currentSubTrip?.tripId ?? "",
+        date: DateTime.now(),
+        category: 1,
+        lat: p.latitude,
+        lng: p.longitude,
+        questionIds:healthFalseQuestionsID,
+        languageId: AppConstants.languageId ?? 2);
+    result.fold((failure) {
+      emit(PostHealthResultFail(failure.message));
+    }, (postHealthResultResponse) {
+      emit(PostHealthResultSuccess(postHealthResultResponse.data.route??""));
     });
   }
 }

@@ -16,6 +16,7 @@ import '../../widgets/custom_text_field.dart';
 import '../../widgets/main_button.dart';
 import '../../widgets/powered_by.dart';
 import '../home/home_screen.dart';
+import '../plant_maintenance_screen/plant_maintenance_screen.dart';
 import '../terms_and_conditions/terms_and_conditions_screen.dart';
 import '../truck_login/truck_login_screen.dart';
 
@@ -56,8 +57,16 @@ class _AdminLoginScreenState extends State<UserLoginScreen> {
               UserCubit.get(context).getUserInfo();
             } else {
               if (AppConstants.termsAndConditionsAccept == true) {
-                Navigator.of(context).pushNamedAndRemoveUntil(
-                    TripsScreen.routeName, (Route<dynamic> route) => false);
+                if( AppConstants.plantMaintenanceStartTime!=null)
+                {
+                  Navigator.of(context).pushNamedAndRemoveUntil(
+                      PlantMaintenanceScreen.routeName, (Route<dynamic> route) => false);
+                }
+                else
+                  {
+                    Navigator.of(context).pushNamedAndRemoveUntil(
+                        TripsScreen.routeName, (Route<dynamic> route) => false);
+                  }
               } else {
                 Navigator.of(context)
                     .pushNamed(TermsAndConditionsScreen.routeName, arguments: {
