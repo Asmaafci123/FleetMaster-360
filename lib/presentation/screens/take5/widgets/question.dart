@@ -8,7 +8,7 @@ class Question extends StatelessWidget {
   final int index;
   final int category;
   final QuestionModel? question;
-  final List answers;
+  final bool? answers;
   const Question({super.key,required this.index,required this.category,required this.question,required this.answers});
 
 
@@ -61,7 +61,7 @@ class Question extends StatelessWidget {
           side: MaterialStateBorderSide
               .resolveWith(
                 (states) {
-              if (answers[index]  == true) {
+              if (answers  == true) {
                 return BorderSide(
                     color: Colors.green,
                     width:
@@ -73,7 +73,7 @@ class Question extends StatelessWidget {
                   1.0);
             },
           ),
-          value: answers[index] == true,
+          value: answers == true,
           onChanged: (value) {
             cubit.changeAnswerValue(category, true, index, question!);
           },
@@ -92,7 +92,7 @@ class Question extends StatelessWidget {
           side: MaterialStateBorderSide
               .resolveWith(
                 (states) {
-              if (answers[index]  == false) {
+              if (answers  == false) {
                 return BorderSide(
                     color: AppColors.redColor,
                     width:
@@ -104,7 +104,7 @@ class Question extends StatelessWidget {
                   1.0); // لون الحدود الافتراضي
             },
           ),
-          value: answers[index] == false,
+          value: answers == false,
           onChanged: (value) {
             cubit.changeAnswerValue(category,false, index, question!);
           },

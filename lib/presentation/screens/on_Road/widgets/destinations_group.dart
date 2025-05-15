@@ -44,7 +44,6 @@ class _DestinationsGroupState extends State<DestinationsGroup> {
       {
         minDistance=distB;
       }
-
       return distA.compareTo(distB);
     });
 
@@ -60,7 +59,7 @@ class _DestinationsGroupState extends State<DestinationsGroup> {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: EdgeInsets.symmetric(vertical: 16.h, horizontal: 16.w),
+      padding: EdgeInsets.symmetric(vertical: 10.h, horizontal: 10.w),
       child: SizedBox(
         height: 350.h,
         child:  Scrollbar(
@@ -70,7 +69,7 @@ class _DestinationsGroupState extends State<DestinationsGroup> {
           child: ListView.builder(
               itemCount: sortedLocations.length,
               itemBuilder: (context, index) {
-                return JobSiteInfo(locationModel:sortedLocations[index] ,view: widget.view, closest: (index == 0 && minDistance<=4000),);
+                return JobSiteInfo(locationModel:sortedLocations[index] ,view: widget.view, closest:(sortedLocations.length==1)?true: (index == 0 && minDistance<=4000),);
               }),
         ),
       ),

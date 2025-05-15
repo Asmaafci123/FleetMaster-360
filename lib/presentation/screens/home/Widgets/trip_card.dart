@@ -1,5 +1,8 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:fms/core/constants/app_constants.dart';
+import 'package:fms/core/constants/app_strings.dart';
 import 'package:fms/data/models/sub_trip/sub_trip.dart';
 import 'package:fms/presentation/screens/home/Widgets/quantity_info.dart';
 import 'package:fms/presentation/screens/home/Widgets/status_info.dart';
@@ -61,7 +64,7 @@ class TripCard extends StatelessWidget {
               ),
               child: Center(
                 child:Text(
-                  subTrip.start==0?"قيد الانتظار":subTrip.start==1?"ابدأ الرحلة":"الرحلة مكتملة",
+                  subTrip.status== AppStrings.pendingStatus.tr()?"ابدأ الرحلة":"تابع تنفيذ الرحلة",
                   style: TextStyle(
                     fontSize: 16.sp,
                     fontWeight: FontWeight.w400,

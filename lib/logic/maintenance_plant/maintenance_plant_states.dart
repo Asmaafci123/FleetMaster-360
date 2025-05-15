@@ -22,3 +22,16 @@ class  SendMaintenancePlantEndTimeFail extends MaintenancePlantStates{
 
   SendMaintenancePlantEndTimeFail(this.message);
 }
+
+class  MaintenancePlantTimerStarted extends MaintenancePlantStates{
+  final int? seconds;
+
+  MaintenancePlantTimerStarted(this.seconds);
+
+}
+
+class MaintenancePlantTimerUpdated extends MaintenancePlantStates{
+  final int? seconds;
+
+  MaintenancePlantTimerUpdated(this.seconds);
+}

@@ -3,6 +3,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:fms/data/data_sources/local_data_source.dart';
 import 'package:fms/logic/on_road/on_road_state.dart';
 import 'package:fms/presentation/screens/fuel/widgets/send_button.dart';
 import 'package:fms/presentation/screens/fuel/widgets/style_card.dart';
@@ -32,6 +33,13 @@ class _FuelScreenState extends State<FuelScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       OnRoadCubit.get(context).getFuelData();
     });
+  }
+
+  @override
+  void dispose() {
+    LocalDataSource localDataSource=LocalDataSourceImpl();
+    localDataSource.clearFuelScreen();
+    super.dispose();
   }
 
   @override

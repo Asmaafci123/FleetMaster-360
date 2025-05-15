@@ -12,7 +12,7 @@ class TripInfoWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: EdgeInsets.all(12.0.h),
+      padding: EdgeInsets.symmetric(horizontal: 5.w,vertical: 5.h),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

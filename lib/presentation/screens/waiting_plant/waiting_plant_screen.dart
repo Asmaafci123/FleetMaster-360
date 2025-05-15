@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -6,15 +8,85 @@ import 'package:flutter_spinkit/flutter_spinkit.dart';
 import 'package:fms/logic/on_road/on_road_cubit.dart';
 import 'package:fms/logic/on_road/on_road_state.dart';
 import 'package:fms/utilis/dialogs/loading_dialog.dart';
+import 'package:geolocator/geolocator.dart';
 import '../../../core/constants/app_strings.dart';
 import '../../../core/thems/app_colors.dart';
 import '../../../utilis/dialogs/message_dialog.dart';
 import '../../widgets/custom_app_bar.dart';
 import '../splsh/splash-screen.dart';
 
-class WaitingPlantScreen extends StatelessWidget {
+class WaitingPlantScreen extends StatefulWidget {
   static const routeName = 'WaitingPlantScreen';
   const WaitingPlantScreen({super.key});
+
+  @override
+  State<WaitingPlantScreen> createState() => _WaitingPlantScreenState();
+}
+
+class _WaitingPlantScreenState extends State<WaitingPlantScreen> {
+
+  Timer? _distanceTimer;
+
+
+  @override
+  void initState() {
+    super.initState();
+    //ابدأ التحقق دوريًا بعد أول إطار
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _startPeriodicDistanceCheck();
+    });
+  }
+
+  void _startPeriodicDistanceCheck() {
+    // تحقق فورًا ثم كل 5 ثوانٍ
+    _checkDistanceAndNavigate();
+    _distanceTimer = Timer.periodic(Duration(seconds: 5), (_) {
+      _checkDistanceAndNavigate();
+    });
+  }
+
+  Future<void> _checkDistanceAndNavigate() async {
+    try {
+      // 1. صلاحية الموقع
+      LocationPermission perm = await Geolocator.checkPermission();
+      if (perm == LocationPermission.denied) {
+        perm = await Geolocator.requestPermission();
+        if (perm == LocationPermission.denied) return;
+      }
+
+      // 2. الموقع الحالي
+      Position current = await Geolocator.getCurrentPosition(
+        desiredAccuracy: LocationAccuracy.high,
+      );
+
+      // 3. الموقع الهدف
+      const double targetLat = 27.167842067825994;
+      const double targetLng = 31.017886098443032;
+
+      // 4. حساب المسافة (بالمتر)
+      double distance = Geolocator.distanceBetween(
+        current.latitude, current.longitude,
+        targetLat, targetLng,
+      );
+
+      if (distance >= 1000) {
+        _distanceTimer?.cancel();
+        if (mounted) {
+          Navigator.pushReplacementNamed(context, SplashWidget.routeName);
+        }
+      }
+
+    } catch (e) {
+      debugPrint('Error checking distance: $e');
+    }
+  }
+
+  @override
+  void dispose() {
+    _distanceTimer?.cancel();
+    super.dispose();
+  }
+
 
   @override
   Widget build(BuildContext context) {

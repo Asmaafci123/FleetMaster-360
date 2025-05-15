@@ -46,4 +46,5 @@ class AppEndpoints {
   static const String getLastMobileVersion= '$baseUrl/MobileApi/MobileVersion';
   static const String sendTruckStatus= '$baseUrl/TruckAPI/truckStatus';
   static const String startTrip= '$baseUrl/TripAPI/startTrip';
+  static const String sendArrivalData= '$baseUrl/TripAPI/truckArrivalData';
 }

@@ -19,6 +19,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:fms/core/constants/keys.dart';
 import 'package:fms/core/thems/app_colors.dart';
 import 'package:fms/data/models/location_model/location_model.dart';
+import 'package:fms/presentation/screens/fuel/fuel_screen.dart';
 import 'package:fms/presentation/screens/on_Road/widgets/destinations_group.dart';
 import 'package:fms/presentation/screens/on_Road/widgets/fuel_dialog.dart';
 import 'package:fms/presentation/screens/on_Road/widgets/maintenance_dialog.dart';
@@ -320,51 +321,68 @@ class TripsWidgetState extends State<TripsWidget> {
       currentLocation = position;
       _center = LatLng(
           currentLocation?.latitude ?? 0, currentLocation?.longitude ?? 0);
-       print(AppConstants.currentSubTrip!.toLocations!);
+       if(AppConstants.plant==null)
+         {
+           print(AppConstants.currentSubTrip!.toLocations!);
+           LocationModel? nearestDestination;
+           double remain=0;
+           for (LocationModel destination in AppConstants.currentSubTrip!.toLocations!) {
+             double distance = Geolocator.distanceBetween(
+               currentLocation!.latitude,
+               currentLocation!.longitude,
+               destination.lat!,
+               destination.lng!,
+             );
 
-      LocationModel? nearestDestination;
-
-      double remain=0;
-      for (LocationModel destination in AppConstants.currentSubTrip!.toLocations!) {
-        double distance = Geolocator.distanceBetween(
-          currentLocation!.latitude,
-          currentLocation!.longitude,
-          destination.lat!,
-          destination.lng!,
-        );
-
-        if (shortestDistance == null || distance < shortestDistance!) {
-          shortestDistance = distance;
-          remain=destination.remainqty??0;
-          shortestDistanceForDesign=double.parse(shortestDistance!.toStringAsFixed(5));
-          nearestDestination = destination;
-        }
-      }
-
-      if (nearestDestination != null && shortestDistance != null) {
-        double speed = position.speed;
-        if (speed > 0) {
-          double estimatedTimeInSeconds = shortestDistance! / speed;
-          Duration duration = Duration(seconds: estimatedTimeInSeconds.round());
-          print("أقرب وجهة: ${nearestDestination.address}");
-          print("المسافة: ${shortestDistance!.toStringAsFixed(2)} متر");
-          print("الوقت المقدر للوصول: ${duration.inMinutes} دقيقة و ${duration.inSeconds % 60} ثانية");
-          if(shortestDistance != null &&  shortestDistance!<4000 && remain>0)
-            {
-           //   OnRoadCubit.get(context).sendArrivalData(AppConstants.currentSubTrip!.toLocations?[0].tripLocationId??0);
-              showDialog(
-                  context: context,
-                  builder: (context) {
-                    return Dialog(
-                        backgroundColor: Color(0xFFf9f9f9),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15.r)),
-                        child: DestinationsGroup(view: false,locations:AppConstants.currentSubTrip!.toLocations!,));
-                  });
-            }
-        } else {
-          print("السرعة صفر، لا يمكن حساب الوقت المقدر.");
-        }
-      }
+             if (shortestDistance == null || distance < shortestDistance!) {
+               shortestDistance = distance;
+               remain=destination.remainqty??0;
+               shortestDistanceForDesign=double.parse(shortestDistance!.toStringAsFixed(5));
+               nearestDestination = destination;
+             }
+           }
+           if (nearestDestination != null && shortestDistance != null) {
+             double speed = position.speed;
+             if (speed > 0) {
+               double estimatedTimeInSeconds = shortestDistance! / speed;
+               Duration duration = Duration(seconds: estimatedTimeInSeconds.round());
+               print("أقرب وجهة: ${nearestDestination.address}");
+               print("المسافة: ${shortestDistance!.toStringAsFixed(2)} متر");
+               print("الوقت المقدر للوصول: ${duration.inMinutes} دقيقة و ${duration.inSeconds % 60} ثانية");
+               if(shortestDistance != null &&  shortestDistance!<4000 && remain>0)
+               {
+                 OnRoadCubit.get(context).sendArrivalData(AppConstants.currentSubTrip!.toLocations?[0].tripLocationId??0);
+                 showDialog(
+                     context: context,
+                     builder: (context) {
+                       return Dialog(
+                           backgroundColor: Color(0xFFf9f9f9),
+                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15.r)),
+                           child: DestinationsGroup(view: false,locations:AppConstants.currentSubTrip!.toLocations!,));
+                     });
+               }
+             } else {
+               print("السرعة صفر، لا يمكن حساب الوقت المقدر.");
+             }
+           }
+         }
+       else{
+         double distance = Geolocator.distanceBetween(
+           currentLocation!.latitude,
+           currentLocation!.longitude,
+           AppConstants.plant!.lat!,
+           AppConstants.plant!.lng!,
+         );
+         if(distance<1000)
+           {
+             showMessageDialog(
+               context: context,
+               isSucceeded:true,
+               message: "تم الوصول لمصنع اسمنت اسيوط",
+               //onPressedOk: () => Navigator.pop(context),
+             );
+           }
+       }
       _bloc.add(GetTripEvent());
     },onError: (error) {
       print("Error in position stream: $error");
@@ -1286,23 +1304,60 @@ class TripsWidgetState extends State<TripsWidget> {
                                         child: IconButton(
                                           icon: Icon(Icons.location_on_outlined, color: Colors.white, size: 32), // تغيير الأيقونة
                                           onPressed: () {
-                                            showDialog(
-                                                context: context,
-                                                builder: (context) {
-                                                  return Dialog(
-                                                      backgroundColor: Color(0xFFf9f9f9),
-                                                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15.r)),
-                                                      child: AppConstants.plant!=null?Padding(
-                                                        padding: EdgeInsets.symmetric(horizontal: 24.w,vertical: 30.h),
-                                                        child: Text(AppConstants.plant?.address??"",
-                                                          style: TextStyle(
-                                                            fontSize: 16.sp,
-                                                            fontWeight: FontWeight.bold,
-                                                            fontFamily: "Almarai",
-                                                          ),),
-                                                      ):
-                                                    DestinationsGroup(view: false,locations:AppConstants.currentSubTrip!.toLocations!,));
-                                                });
+
+                                            if(AppConstants.plant==null)
+                                              {
+                                                showDialog(
+                                                    context: context,
+                                                    builder: (context) {
+                                                      return Dialog(
+                                                          backgroundColor: Color(0xFFf9f9f9),
+                                                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15.r)),
+                                                          child: AppConstants.plant!=null?Padding(
+                                                            padding: EdgeInsets.symmetric(horizontal: 24.w,vertical: 30.h),
+                                                            child: Text(AppConstants.plant?.address??"",
+                                                              style: TextStyle(
+                                                                fontSize: 16.sp,
+                                                                fontWeight: FontWeight.bold,
+                                                                fontFamily: "Almarai",
+                                                              ),),
+                                                          ):
+                                                          DestinationsGroup(view: false,locations:AppConstants.currentSubTrip!.toLocations!,));
+                                                    });
+                                              }
+                                            else{
+                                              double distance = Geolocator.distanceBetween(
+                                                currentLocation!.latitude,
+                                                currentLocation!.longitude,
+                                                AppConstants.plant!.lat!,
+                                                AppConstants.plant!.lng!,
+                                              );
+                                              if(distance<4000)
+                                              {
+                                                showMessageDialog(
+                                                  context: context,
+                                                  isSucceeded:true,
+                                                  message: "تم الوصول لمصنع اسمنت اسيوط",
+                                                  onPressedOk: ()
+                                                    {
+                                                      LocalDataSource localDataSource=LocalDataSourceImpl();
+                                                      localDataSource. clearPlantLocation();
+                                                      localDataSource.cacheFuelScreen(FuelScreen.routeName);
+                                                      Navigator.of(context).pushNamedAndRemoveUntil(FuelScreen.routeName,(Route<dynamic> route) => false);
+                                                    }
+                                                );
+                                              }
+                                              else
+                                                {
+                                                  showMessageDialog(
+                                                    context: context,
+                                                    isSucceeded:false,
+                                                    message: "انت على بعد $distance من مصنع اسمنت اسيوط ",
+                                                   // onPressedOk: () => Navigator.of(context).pushNamedAndRemoveUntil(FuelScreen.routeName,(Route<dynamic> route) => false),
+                                                  );
+                                                }
+                                            }
+
                                           },
                                           tooltip: 'اضغط هنا عند الوصول', // نص يظهر عند الضغط المطول
                                         ),

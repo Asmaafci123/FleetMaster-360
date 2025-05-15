@@ -44,11 +44,6 @@ class Take5Cubit extends Cubit<Take5States> {
       emit(GetTake5DataFail(failure.message));
     }, (getTake5DataResponse) {
       AppConstants.take5dataModel = getTake5DataResponse.data;
-      print(
-          "#################################################################");
-      print(AppConstants.take5dataModel?.locationQtyData);
-      print(
-          "#################################################################");
       step1 = getTake5DataResponse.data?.stepOne ?? [];
       step2 = getTake5DataResponse.data?.stepTwo ?? [];
       onsiteRisks = getTake5DataResponse.data?.onSiteRisks ?? [];
@@ -312,13 +307,14 @@ class Take5Cubit extends Cubit<Take5States> {
         screen = "SplashWidget";
         localDataSource.cachePlantLocation(sendTake5DataResponse.data?.plant);
         AppConstants.plant=sendTake5DataResponse.data?.plant;
-        SecureStorage secureStorage = SecureStorageImpl();
-        secureStorage.deleteSecureData('current sub trip');
-        secureStorage.deleteSecureData('current sub trip');
-        AppConstants.currentSubTrip = null;
-        AppConstants.currentParentTrip = null;
+        print(AppConstants.plant);
+        // SecureStorage secureStorage = SecureStorageImpl();
+        // secureStorage.deleteSecureData('current sub trip');
+        // secureStorage.deleteSecureData('current sub trip');
+        // AppConstants.currentSubTrip = null;
+        // AppConstants.currentParentTrip = null;
       } else if (sendTake5DataResponse.data?.parentFlag == false &&
-          sendTake5DataResponse.data?.subTripFlag == false) //لسه مخلصش subtrip
+          sendTake5DataResponse.data?.subTripFlag == false)
       {
         screen = "SplashWidget";
         if (locationModel != null) {
@@ -363,7 +359,7 @@ class Take5Cubit extends Cubit<Take5States> {
       falseQuestionsStep1Ids.clear();
       falseQuestionsStep2Ids.clear();
       receivedQtyController.clear();
-      emit(SendTake5DataSuccess());
+      emit(SendTake5DataSuccess(screen));
     });
   }
 

@@ -968,19 +968,6 @@ class RemoteDataSourceImpl extends RemoteDataSource {
             "date": date.toIso8601String(),
           },
         ));
-    print({
-      "userNumber": userNumber,
-      "truckId": truckId,
-      "tripId": tripId,
-      "languageId": languageId,
-      "questionIds": questionIds,
-      "lat": lat,
-      "lng": lng,
-      "category": category,
-      "date": date.toIso8601String(),
-    },);
-    print(response.body);
-    print("#####################################################################################");
     if (response.statusCode == 200) {
       Map<String, dynamic> result = jsonDecode(response.body);
       PostToolsResultResponseModel postToolsResultResponseModel =
@@ -1142,20 +1129,7 @@ class RemoteDataSourceImpl extends RemoteDataSource {
                 "loadingDriverComment": loadingDriverComment
               },
             ));
-    print("@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@");
-    print(jsonEncode(
-      {
-        "userNumber": userNumber,
-        "truckId": truckId,
-        "tripId": tripId,
-        "languageId": languageId,
-        "lat": lat,
-        "lng": lng,
-        "loadingDriverComment": loadingDriverComment
-      },
-    ));
-    print(response.body);
-    print("@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@");
+
     if (response.statusCode == 200) {
       Map<String, dynamic> result = jsonDecode(response.body);
       return result['data'];
@@ -1307,14 +1281,9 @@ class RemoteDataSourceImpl extends RemoteDataSource {
         ),
       );
     }
-    print("#######################################################");
-    print(request.fields);
-    print("#######################################################");
     var response = await request.send();
     final responseBody = await response.stream.bytesToString();
     final result = jsonDecode(responseBody);
-    print("*************************************************************");
-    print(response.statusCode);
     if (response.statusCode == 200) {
       SendFuelDataResponse sendFuelDataResponse =
           SendFuelDataResponse.fromJson(result);
@@ -1596,22 +1565,6 @@ class RemoteDataSourceImpl extends RemoteDataSource {
           if (unLoading != null) "unLoading": unLoading.toJson(),
         }));
 
-    print("#############################################################");
-    print(jsonEncode({
-      "languageId": languageId,
-      "userNumber": userNumber,
-      "truckId": truckId,
-      "tripId": tripId,
-      "tripLocationId": tripLocationId,
-      if (step1 != null) "step1": step1.toJson(),
-      if (step2 != null) "step2": step2.toJson(),
-      if (onSiteRisks != null)
-        "onSiteRisks": onSiteRisks.map((risk) => risk.toJson()).toList(),
-      if (unLoading != null) "unLoading": unLoading.toJson(),
-    }));
-    print("#############################################################");
-    print(response.body);
-    print("!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!");
     if (response.statusCode == 200) {
       Map<String, dynamic> result = jsonDecode(response.body);
       SendTake5ResponseModel sendTake5ResponseModel=SendTake5ResponseModel.fromJson(result);
@@ -1695,7 +1648,7 @@ class RemoteDataSourceImpl extends RemoteDataSource {
     String? token,
   })async
   {
-      final response = await client.post(Uri.parse(AppEndpoints.getTake5Data),
+      final response = await client.post(Uri.parse(AppEndpoints.sendArrivalData),
           headers: {
             'Content-Type': 'application/json',
             'Authorization': 'Bearer $token',
@@ -1914,23 +1867,6 @@ class RemoteDataSourceImpl extends RemoteDataSource {
             "date": date.toIso8601String(),
           },
         ));
-    print("#####################################################");
-    print(jsonEncode(
-      {
-        "userNumber": userNumber,
-        "truckId": truckId,
-        "tripId": tripId,
-        "languageId": languageId,
-        "questionIds": questionIds,
-        "lat": lat,
-        "lng": lng,
-        "category": category,
-        "date": date.toIso8601String(),
-      },
-    ));
-    print("#####################################################");
-    print(response.statusCode);
-    print("#####################################################");
     if (response.statusCode == 200) {
       Map<String, dynamic> result = jsonDecode(response.body);
       PostToolsResultResponseModel postToolsResultResponseModel =

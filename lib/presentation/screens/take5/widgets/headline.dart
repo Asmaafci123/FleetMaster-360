@@ -12,7 +12,7 @@ class Headline extends StatelessWidget {
     return Row(
       children: [
         Text(icon,style: TextStyle(
-            fontSize:24.sp,
+            fontSize:22.sp,
             fontWeight: FontWeight.w800,
             color:Colors.black,
             fontFamily: "Almarai")),
@@ -20,7 +20,7 @@ class Headline extends StatelessWidget {
           width: 5.w,
         ),
         Text(title,style: TextStyle(
-            fontSize:18.sp,
+            fontSize:16.sp,
             fontWeight: FontWeight.w800,
             color:Colors.black,
             fontFamily: "Almarai")),

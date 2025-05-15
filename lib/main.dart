@@ -24,6 +24,7 @@ import 'package:fms/data/models/take5_data_model/take5_data_model.dart';
 import 'package:fms/data/models/truck_model/truck_model.dart';
 import 'package:fms/data/models/un_loading_model/un_loading_model.dart';
 import 'package:fms/data/models/user_model/user_model.dart';
+import 'package:fms/logic/maintenance_plant/maintenance_plant_cubit.dart';
 import 'package:fms/presentation/screens/loading/loading_screen.dart';
 import 'package:fms/presentation/screens/on_Road/bloc/trip-bloc.dart';
 import 'package:fms/presentation/screens/splash/splash_screen.dart';
@@ -163,7 +164,12 @@ void onStart(ServiceInstance service) async {
     }
   });
 
-  Timer.periodic(const Duration(seconds:20), (timer) async {
+  Timer.periodic(const Duration(seconds:900), (timer) async {
+    final truckJson = await secureStorage.readSecureData('installed truck');
+    if (truckJson != null) {
+      final Map<String, dynamic> jsonMap = jsonDecode(truckJson);
+      currentTruck = TruckModel.fromJson(jsonMap);
+    }
     if (service is AndroidServiceInstance) {
       if (await service.isForegroundService()) {
         double lat = double.maxFinite;
@@ -171,7 +177,7 @@ void onStart(ServiceInstance service) async {
         String responseMessage="";
         if (currentTruck!=null) {
           var loc = LocationService();
-          Position p = await loc.getCurrentLocation();
+          Position? p = await loc.getCurrentLocation();
           lat=p.latitude;
           long=p.longitude;
           http.Client client1=http.Client();
@@ -249,6 +255,7 @@ void main() async{
   await Hive.openBox<LocationModel>(selectedLocationKey);
   await Hive.openBox(take5StepKey);
   await Hive.openBox<LocationModel>(selectedPlantKey);
+  await Hive.openBox(fuelScreenKey);
   var loc = LocationService();
   await loc.checkPermission();
   await initializeService();
@@ -287,6 +294,7 @@ class _MyAppState extends State<MyApp> {
         BlocProvider<LoadingCubit>(create: (context) => di.sl<LoadingCubit>()),
         BlocProvider<TruckFaultsCubit>(create: (context) => di.sl<TruckFaultsCubit>()),
         BlocProvider<Take5Cubit>(  create: (context) =>di.sl<Take5Cubit>()),
+        BlocProvider<MaintenancePlantCubit>(  create: (context) =>di.sl<MaintenancePlantCubit>()),
       ],
       child: ScreenUtilInit(
         child: MaterialApp(

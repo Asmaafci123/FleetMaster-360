@@ -65,14 +65,22 @@ class _RiskSelectionScreenState extends State<RiskSelectionScreen> {
                 Row(
                   children: [
                     Icon(Icons.warning, color: Colors.orange, size: 30.sp),
-                    SizedBox(width: 8.w),
-                    Text(
-                      'حدد المخاطر التي قد تواجهها أثناء العمل',
-                      style: TextStyle(
-                          fontSize: 20.sp,
-                          fontWeight: FontWeight.w800,
-                          color: AppColors.mainColor,
-                          fontFamily: "Almarai"),
+                    SizedBox(width: 4.w),
+                    SizedBox(
+                      width: 270.w,   // عرض الصندوق الثابت
+                     // ارتفاع الصندوق الثابت
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown, // scaleDown يمنع التكبير فوق الحجم الطبيعي
+                        alignment: Alignment.center,
+                        child: Text(
+                          'حدد المخاطر التي قد تواجهها أثناء العمل',
+                          style: TextStyle(
+                              fontSize: 24.sp,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.mainColor,
+                              fontFamily: "Almarai"), // الأساس: حجم 20
+                        ),
+                      ),
                     ),
                   ],
                 ),
@@ -80,8 +88,8 @@ class _RiskSelectionScreenState extends State<RiskSelectionScreen> {
                 Text(
                   'نوع الخطر',
                   style: TextStyle(
-                      fontSize: 20.sp,
-                      fontWeight: FontWeight.w800,
+                      fontSize: 18.sp,
+                      fontWeight: FontWeight.w600,
                       color: AppColors.mainColor,
                       fontFamily: "Almarai"),
                 ),
@@ -111,8 +119,8 @@ class _RiskSelectionScreenState extends State<RiskSelectionScreen> {
                   Text(
                     'اسم الخطر',
                     style: TextStyle(
-                        fontSize: 20.sp,
-                        fontWeight: FontWeight.w800,
+                        fontSize: 18.sp,
+                        fontWeight: FontWeight.w600,
                         color: AppColors.mainColor,
                         fontFamily: "Almarai"),
                   ),
@@ -200,7 +208,9 @@ class _RiskSelectionScreenState extends State<RiskSelectionScreen> {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     ActionButton(
-                        text: 'تخطي', color: Colors.grey, onPressed: () {}),
+                        text: 'تخطي', color: Colors.grey, onPressed: () {
+                      Take5Cubit.get(context).saveStep1FalseIds();
+                    }),
                     ActionButton(
                         text: 'التالي',
                         color: AppColors.mainColor,

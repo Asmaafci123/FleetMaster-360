@@ -4,9 +4,12 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:fms/core/constants/app_constants.dart';
 import 'package:fms/core/thems/app_colors.dart';
 import 'package:fms/data/data_sources/local_data_source.dart';
+import 'package:fms/data/models/location_model/location_model.dart';
 import 'package:fms/data/models/sub_trip/sub_trip.dart';
 import 'package:fms/data/models/truck_model/truck_model.dart';
+import 'package:fms/presentation/screens/fuel/fuel_screen.dart';
 import 'package:fms/presentation/screens/home/home_screen.dart';
+import 'package:fms/presentation/screens/splsh/splash-screen.dart';
 import 'package:fms/presentation/widgets/powered_by.dart';
 import '../../../data/data_sources/secure_storage.dart';
 import '../../../data/models/responses/truck_installation_response/truck_installation_response.dart';
@@ -67,17 +70,46 @@ class _SplashScreenState extends State<SplashScreen> {
       else {
         LocalDataSource localDataSource=LocalDataSourceImpl();
         String? screen=localDataSource.getTake5Step();
-        if(screen==null)
-          {
-            Navigator.of(context).pushNamedAndRemoveUntil(
-                TripsScreen.routeName, (Route<dynamic> route) => false);
-          }
-        else
-          {
-            Navigator.of(context).pushNamedAndRemoveUntil(
-                screen, (Route<dynamic> route) => false);
-          }
+        LocationModel? plant=localDataSource.getPlantLocation();
 
+        String? fuelScreen=localDataSource.getFuelScreen();
+        if(plant!=null)
+          {
+            Navigator.of(context).pushNamedAndRemoveUntil(
+                SplashWidget.routeName, (Route<dynamic> route) => false);
+          }
+        else {
+          if(fuelScreen!=null)
+            {
+              Navigator.of(context).pushNamedAndRemoveUntil(
+                  FuelScreen.routeName, (Route<dynamic> route) => false);
+            }
+          else
+            {
+              if(AppConstants.plantMaintenanceStartTime!=null)
+                {
+                  Navigator.of(context).pushNamedAndRemoveUntil(
+                      PlantMaintenanceScreen.routeName, (Route<dynamic> route) => false);
+                }
+              else
+                {
+                  if(screen==null)
+                  {
+                    Navigator.of(context).pushNamedAndRemoveUntil(
+                        TripsScreen.routeName, (Route<dynamic> route) => false);
+                  }
+                  else
+                  {
+                    Navigator.of(context).pushNamedAndRemoveUntil(
+                        screen, (Route<dynamic> route) => false);
+                  }
+                }
+              // Navigator.of(context).pushNamedAndRemoveUntil(
+              //     PlantMaintenanceScreen.routeName, (Route<dynamic> route) => false);
+
+            }
+
+        }
       }
     }
   }
@@ -120,7 +152,6 @@ class _SplashScreenState extends State<SplashScreen> {
     AppConstants.plantMaintenanceStartTime = startTimeString != null
         ? DateTime.tryParse(startTimeString)
         : null;
-    print(userJson);
     if(userJson != null){
       AppConstants.userModel = UserModel.fromJson(json.decode(userJson?? ""));
     }

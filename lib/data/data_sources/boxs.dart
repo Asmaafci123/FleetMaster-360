@@ -24,4 +24,5 @@ class Boxes
   static Box getSelectedLocation()=>Hive.box<LocationModel>('selected location');
   static Box getPlantLocation()=>Hive.box<LocationModel>('plant location');
   static Box getTake5Step()=>Hive.box('take5 step');
+  static Box getFuelScreen()=>Hive.box('fuel screen');
 }

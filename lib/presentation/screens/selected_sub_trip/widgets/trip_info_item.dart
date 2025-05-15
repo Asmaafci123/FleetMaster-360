@@ -13,7 +13,7 @@ class TripInfoItem extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         Text(title,style: TextStyle(
-            fontSize: 14.sp,
+            fontSize: 12.sp,
             fontWeight: FontWeight.w600,
            // color: Colors.white,
             color: Color(0xFF9d9d9d),
@@ -22,7 +22,7 @@ class TripInfoItem extends StatelessWidget {
           height: 4.h,
         ),
         Text(value,style: TextStyle(
-            fontSize: 14.sp,
+            fontSize: 12.sp,
             fontWeight: FontWeight.w600,
             color:Colors.white,
             fontFamily: "Almarai"),),

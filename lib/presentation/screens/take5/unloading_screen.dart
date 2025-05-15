@@ -10,7 +10,9 @@ import 'package:fms/core/thems/app_colors.dart';
 import 'package:fms/logic/take5/take5_cubit.dart';
 import 'package:fms/logic/take5/take5_state.dart';
 import 'package:fms/presentation/screens/take5/take5_step2.dart';
+import 'package:fms/utilis/dialogs/loading_dialog.dart';
 
+import '../../../utilis/dialogs/message_dialog.dart';
 import '../../widgets/custom_app_bar.dart';
 import '../maintenance/widgets/time_unit.dart';
 
@@ -38,10 +40,35 @@ class _UnloadingScreenState extends State<UnloadingScreen> {
     return BlocConsumer<Take5Cubit, Take5States>(
       listener: (context, state) {
         if(state is StartUnLoadingSuccess){}
+        if(state is SaveTake5UnLoadingLoading)
+        {
+          loadingAlertDialog(context);
+        }
         if(state is SaveTake5UnLoadingSuccess)
           {
+            Navigator.pop(context);
             Take5Cubit.get(context).saveStartTimeStep2();
           }
+        if(state is SaveTake5UnLoadingFail)
+        {
+          Navigator.pop(context);
+          if (state.message == AppStrings.sessionHasBeenExpired.tr()) {
+            showMessageDialog(
+                context: context,
+                isSucceeded: false,
+                message: state.message,
+                onPressedOk: () {
+                  // logOut(context);
+                });
+          } else {
+            showMessageDialog(
+              context: context,
+              isSucceeded: false,
+              message: state.message,
+              //onPressedOk: () => Navigator.pop(context),
+            );
+          }
+        }
         if(state is SaveStep2StartTimeSuccess)
           {
             Navigator.of(context).pushReplacement(

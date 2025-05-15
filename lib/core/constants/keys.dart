@@ -11,3 +11,5 @@ const String take5Step2FalseIdsKey ='take5 step2 false ids';
 const String selectedLocationKey ='selected location';
 const String selectedPlantKey ='plant location';
 const String take5StepKey='take5 step';
+
+const String fuelScreenKey='fuel screen';

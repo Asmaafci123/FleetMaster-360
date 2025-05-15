@@ -127,7 +127,11 @@ class SaveStep2FalseIdsFail extends Take5States{
 
 class SendTake5DataLoading extends Take5States{}
 
-class SendTake5DataSuccess extends Take5States{}
+class SendTake5DataSuccess extends Take5States{
+  final String? screen;
+
+  SendTake5DataSuccess(this.screen);
+}
 
 class SendTake5DataFail extends Take5States{
   final String? message;

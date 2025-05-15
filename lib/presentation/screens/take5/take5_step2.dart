@@ -37,7 +37,7 @@ class _Take5Step2ScreenState extends State<Take5Step2Screen> {
         if(state is SendTake5DataSuccess)
           {
 
-            if(Take5Cubit.get(context).screen=="SplashWidget")
+            if(state.screen=="SplashWidget")
             {
               Navigator.of(context).pushReplacement(
                 PageRouteBuilder(
@@ -146,7 +146,7 @@ class _Take5Step2ScreenState extends State<Take5Step2Screen> {
                             category: 1,
                             question:
                                 AppConstants.take5dataModel?.stepTwo?[index],
-                            answers: cubit.step2Answer,
+                            answers:Take5Cubit.get(context).step2Answer[index],
                           ),
                         ),
                       ),

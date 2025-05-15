@@ -1098,6 +1098,10 @@ class AppRepositoryImpl extends AppRepository {
           userNumber: userNumber);
       secureStorage.writeSecureData(
           'plant maintenance start time', DateTime.now().toIso8601String());
+      final startTimeString = await secureStorage.readSecureData('plant maintenance start time');
+      print("@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@");
+      print(startTimeString);
+      print("@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@");
       AppConstants.plantMaintenanceStartTime=DateTime.now();
       return Right(result);
     } on ServerException catch (e) {
@@ -1119,7 +1123,7 @@ class AppRepositoryImpl extends AppRepository {
   })async
   {
     try {
-      String result = await remoteDataSource.sendMaintenanceStartTime(
+      String result = await remoteDataSource.sendMaintenanceEndTime(
           languageId: languageId,
           token: token,
           truckId: truckId,

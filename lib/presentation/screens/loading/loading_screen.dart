@@ -7,11 +7,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:fms/core/constants/app_constants.dart';
 import 'package:fms/logic/loading/loading_cubit.dart';
+import 'package:fms/presentation/screens/loading/widgets/comment_dialog.dart';
+import 'package:fms/presentation/screens/loading/widgets/end_empty_weight_hint.dart';
 import 'package:fms/presentation/screens/loading/widgets/weight_card.dart';
-import 'package:fms/presentation/screens/waiting_plant/waiting_plant_screen.dart';
 import 'package:fms/presentation/widgets/main_button.dart';
 import 'package:web_socket_channel/web_socket_channel.dart';
-
 import '../../../core/constants/app_strings.dart';
 import '../../../core/thems/app_colors.dart';
 import '../../../logic/loading/loading_states.dart';
@@ -19,9 +19,7 @@ import '../../../utilis/dialogs/message_dialog.dart';
 import '../../helper.dart';
 import '../../widgets/custom_app_bar.dart';
 import '../../widgets/custom_text_field.dart';
-import '../home/home_screen.dart';
 import '../notification/notification_screen.dart';
-import '../splsh/splash-screen.dart';
 
 class WeightDetailsPage extends StatefulWidget {
   static const routeName = 'WeightDetailsPage';
@@ -186,11 +184,6 @@ class _WeightDetailsPageState extends State<WeightDetailsPage> {
         if (state is SendLoadingDriverCommentFail) {
           showMessageDialog(
               context: context, message: state.message, isSucceeded: false);
-          // Navigator.pushNamedAndRemoveUntil(
-          //   context,
-          //   WaitingPlantScreen.routeName,
-          //       (Route<dynamic> route) => false, // أو شرط معين
-          // );
         }
         if (state is SendLoadingDriverCommentSuccess) {
           final routeName = state.message;
@@ -254,33 +247,15 @@ class _WeightDetailsPageState extends State<WeightDetailsPage> {
                         ),
                         SizedBox(height: 16.h),
                         state is SetEmptyEndTimeSuccess
-                            ? Row(
-                                children: [
-                                  Icon(Icons.info_outline,
-                                      color: AppColors.mainColor, size: 24.sp),
-                                  SizedBox(width: 8.w),
-                                  Expanded(
-                                    child: Text(
-                                      "تم الانتهاء من الوزن الفارغ ✅، يمكنك الآن بدء الوزن القائم.",
-                                      style: TextStyle(
-                                        fontSize: 16.sp,
-                                        fontWeight: FontWeight.w500,
-                                        color: AppColors.mainColor,
-                                        fontFamily: "Almarai",
-                                        height: 2,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              )
+                            ?  EndEmptyWeightHint()
                             : SizedBox(),
                         SizedBox(height: 16.h),
                         WeightCard(
                           mainIcon: Icons.scale_outlined,
                           title: "الوزن الفارغ",
-                          weightValue:
+                          weightValue: LoadingCubit.get(context).emptyStartTime==null?"لم يبدأ بعد":
                               LoadingCubit.get(context).emptyTruckWeight == null
-                                  ? "لم يبدأ بعد"
+                                  ? "جارى الوزن"
                                   : LoadingCubit.get(context)
                                           .emptyTruckWeight
                                           .toString() ??
@@ -312,13 +287,13 @@ class _WeightDetailsPageState extends State<WeightDetailsPage> {
                         WeightCard(
                           mainIcon: Icons.scale,
                           title: "الوزن القائم",
-                          weightValue:
-                              LoadingCubit.get(context).grossStartTime == null
-                                  ? "لم يبدأ بعد"
-                                  : LoadingCubit.get(context)
-                                          .grossTruckWeight
-                                          .toString() ??
-                                      "0",
+                          weightValue:LoadingCubit.get(context).grossStartTime==null?"لم يبدأ بعد":
+                          LoadingCubit.get(context).grossEndTime == null
+                              ? "جارى الوزن"
+                              : LoadingCubit.get(context)
+                              .grossTruckWeight
+                              .toString() ??
+                              "0",
                           startIcon: Icons.access_time_outlined,
                           startTime:
                               LoadingCubit.get(context).grossStartTime == null
@@ -342,7 +317,6 @@ class _WeightDetailsPageState extends State<WeightDetailsPage> {
                                   ? true
                                   : false,
                         ),
-                      //  Spacer(),
                         SizedBox(height: 80.h),
                         MainButton(
                           title: "التالي",
@@ -352,70 +326,9 @@ class _WeightDetailsPageState extends State<WeightDetailsPage> {
                                 showDialog(
                                     context: context,
                                     builder: (BuildContext context) {
-                                      return AlertDialog(
-                                        title: Text(
-                                          "ملاحظاتك لسواق الطريق",
-                                          style: TextStyle(
-                                            fontSize: 16.sp,
-                                            fontWeight: FontWeight.bold,
-                                            fontFamily: "Almarai",
-                                            color: AppColors.mainColor,
-                                          ),
-                                        ),
-                                        content: SingleChildScrollView(
-                                          child: ConstrainedBox(
-                                            constraints: BoxConstraints(
-                                              maxHeight: MediaQuery.of(context)
-                                                      .size
-                                                      .height *
-                                                  0.5,
-                                            ),
-                                            child: Column(
-                                              mainAxisSize: MainAxisSize.min,
-                                              children: [
-                                                MyTextFormField(
-                                                  controller:
-                                                      LoadingCubit.get(context)
-                                                          .loadingDriverComment,
-                                                  label: "اكتب ملاحظاتك هنا",
-                                                  prefixIcon: Icons
-                                                      .person_outline_sharp,
-                                                  validator: (String? value) {
-                                                    if (value!.isEmpty) {
-                                                      return AppStrings.required
-                                                          .tr();
-                                                    }
-                                                    return null;
-                                                  },
-                                                  keyboardType:
-                                                      TextInputType.text,
-                                                  maxLines: 3,
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                        ),
-                                        actions: [
-                                          TextButton(
-                                            onPressed: () {
-                                              Navigator.of(context).pop();
-                                              print(
-                                                  "تم إدخال الملاحظة: ${LoadingCubit.get(context).loadingDriverComment.text}");
-                                              LoadingCubit.get(context)
-                                                  .senLoadingDriverCommentToRoad();
-                                            },
-                                            child: Text(
-                                              "موافق",
-                                              style: TextStyle(
-                                                fontSize: 16.sp,
-                                                fontWeight: FontWeight.bold,
-                                                fontFamily: "Almarai",
-                                                color: AppColors.mainColor,
-                                              ),
-                                            ),
-                                          ),
-                                        ],
-                                      );
+                                      return CommentDialog(commentController:LoadingCubit.get(context)
+                                          .loadingDriverComment,senLoadingDriverCommentToRoad:()async{ LoadingCubit.get(context)
+                                          .senLoadingDriverCommentToRoad();});
                                     });
                               },
                             );

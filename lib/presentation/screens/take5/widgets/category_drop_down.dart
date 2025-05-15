@@ -25,7 +25,7 @@ class CategoryDropDown extends StatelessWidget {
           hint: Text(
             hint??"",
             style: TextStyle(
-              fontSize: 18.sp,
+              fontSize: 16.sp,
               fontWeight: FontWeight.w500,
               color: AppColors.greyColor,
               fontFamily: "Almarai",
@@ -38,7 +38,7 @@ class CategoryDropDown extends StatelessWidget {
               value: item,
               child: Text(
                 item,
-                style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.w400, fontFamily: "Almarai"),
+                style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.w400, fontFamily: "Almarai"),
               ),
             );
           }).toList(),

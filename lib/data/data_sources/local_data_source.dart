@@ -43,6 +43,7 @@ abstract class LocalDataSource {
 
   Future<void> cachePlantLocation(LocationModel? plantLocation);
   LocationModel? getPlantLocation();
+  void clearPlantLocation();
 
 
   Future<void> cacheTake5Step(String? step);
@@ -56,6 +57,12 @@ abstract class LocalDataSource {
 
   Future<void> cacheAllRisks(List<RiskModel> allRisks);
   List<RiskModel>? getCachedAllRisks();
+
+
+  Future<void> cacheFuelScreen(String? screenName);
+  String? getFuelScreen();
+  void clearFuelScreen();
+
 }
 
 class LocalDataSourceImpl implements LocalDataSource {
@@ -199,6 +206,12 @@ class LocalDataSourceImpl implements LocalDataSource {
   }
 
   @override
+  void clearPlantLocation(){
+    final box = Boxes.getPlantLocation();
+    box.delete(selectedPlantKey);
+  }
+
+  @override
   Future<void> cacheAllRisks(List<RiskModel>allRisks ) async {
     final box = Boxes.getAllRisks();
     List<Map<String,dynamic>>mappedAllRisks=[];
@@ -253,5 +266,26 @@ class LocalDataSourceImpl implements LocalDataSource {
   {
     final box = Boxes.getTake5Step();
     return box.get(take5StepKey);
+  }
+
+  @override
+  Future<void> cacheFuelScreen(String? screenName)async
+  {
+    final box = Boxes.getFuelScreen();
+    await box.put(fuelScreenKey,screenName);
+  }
+
+  @override
+  String? getFuelScreen()
+  {
+    final box = Boxes.getFuelScreen();
+    return box.get(fuelScreenKey);
+  }
+
+  @override
+  void clearFuelScreen()
+  {
+    final box = Boxes.getFuelScreen();
+    box.delete(fuelScreenKey);
   }
 }
