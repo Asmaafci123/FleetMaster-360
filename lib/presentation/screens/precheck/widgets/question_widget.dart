@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:fms/data/models/question_model/question_model.dart';
-
 import '../../../../core/thems/app_colors.dart';
+
 class QuestionWidget extends StatelessWidget {
   final int? index;
   final Color? questionColor;
@@ -77,7 +77,6 @@ class QuestionWidget extends StatelessWidget {
                   true
                   ? Colors.green
                   : AppColors.redColor;
-
               return BorderSide(
                 color: isSelected ? sideColor : Colors.grey,
                 width: isSelected ? 2.0 : 1.0,

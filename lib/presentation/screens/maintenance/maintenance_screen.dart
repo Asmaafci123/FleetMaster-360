@@ -50,6 +50,7 @@ class _CarInspectionScreenState extends State<CarInspectionScreen> {
     if (AppConstants.maintenanceStartDateTime != null) {
       loadStartTime();
     }
+
     setupWebSocket();
   }
 
@@ -154,7 +155,7 @@ class _CarInspectionScreenState extends State<CarInspectionScreen> {
   Widget build(BuildContext context) {
     return BlocConsumer<TruckFaultsCubit, MalFunctionsStates>(
       listener: (context, state) {
-        // TODO: implement listener
+
         if (state is GetTruckMaintenanceResultLoading) {
           loadingAlertDialog(context);
         }

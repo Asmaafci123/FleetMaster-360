@@ -1022,10 +1022,21 @@ class RemoteDataSourceImpl extends RemoteDataSource {
             "lng": lng,
           },
         ));
+    print(jsonEncode(
+      {
+        "userNumber": userNumber,
+        "truckId": truckId,
+        "tripId": tripId,
+        "languageId": languageId,
+        "lat": lat,
+        "lng": lng,
+      },
+    ));
     if (response.statusCode == 200) {
       Map<String, dynamic> result = jsonDecode(response.body);
       GetTruckFaultsResponseModel getTruckFaultsResponseModel =
           GetTruckFaultsResponseModel.fromJson(result);
+      print(getTruckFaultsResponseModel.data.startTime);
       return getTruckFaultsResponseModel;
     } else if (response.statusCode == 401) {
       await refreshUserToken(languageId);

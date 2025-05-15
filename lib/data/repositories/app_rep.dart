@@ -671,6 +671,7 @@ class AppRepositoryImpl extends AppRepository {
               lat: lat,
               lng: lng,
               tripId: tripId);
+      secureStorage.deleteSecureData('maintenance start time');
       return Right(result);
     } on ServerException catch (e) {
       return Left(ServerFailure(e.message));

@@ -59,6 +59,7 @@ class TruckFaultsCubit extends Cubit<MalFunctionsStates> {
       truckMaintenanceResult=getTruckMaintenanceResultResponse.message;
       print(truckMaintenanceResult);
       //replacedTruck=getTruckMaintenanceResultResponse.data;
+      AppConstants.maintenanceStartDateTime=null;
       emit( GetTruckMaintenanceResultSuccess (truckMaintenanceResult));
     });
   }

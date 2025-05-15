@@ -152,6 +152,10 @@ class _SplashScreenState extends State<SplashScreen> {
     AppConstants.plantMaintenanceStartTime = startTimeString != null
         ? DateTime.tryParse(startTimeString)
         : null;
+    final maintenanceStartDateTimeString = await secureStorage.readSecureData('maintenance start time');
+    AppConstants.maintenanceStartDateTime = maintenanceStartDateTimeString!= null
+        ? DateTime.tryParse(maintenanceStartDateTimeString)
+        : null;
     if(userJson != null){
       AppConstants.userModel = UserModel.fromJson(json.decode(userJson?? ""));
     }
