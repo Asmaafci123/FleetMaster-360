@@ -265,7 +265,6 @@ class _CarInspectionScreenState extends State<CarInspectionScreen> {
                         ),
                         onPressed: () {
                          _cubit.getTruckMaintenanceResult();
-                         // Navigator.pushReplacementNamed(context, SplashWidget.routeName);
                         },
                         child: Padding(
                           padding: EdgeInsets.symmetric(

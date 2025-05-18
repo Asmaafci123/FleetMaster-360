@@ -11,6 +11,7 @@ import 'package:fms/presentation/screens/loading/widgets/comment_dialog.dart';
 import 'package:fms/presentation/screens/loading/widgets/end_empty_weight_hint.dart';
 import 'package:fms/presentation/screens/loading/widgets/weight_card.dart';
 import 'package:fms/presentation/widgets/main_button.dart';
+import 'package:fms/utilis/dialogs/loading_dialog.dart';
 import 'package:web_socket_channel/web_socket_channel.dart';
 import '../../../core/constants/app_strings.dart';
 import '../../../core/thems/app_colors.dart';
@@ -40,6 +41,9 @@ class _WeightDetailsPageState extends State<WeightDetailsPage> {
   void initState() {
     super.initState();
     loadingCubit = context.read<LoadingCubit>();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      loadingCubit.getWeightInfo();
+    });
     setupWebSocket();
   }
 
@@ -200,6 +204,19 @@ class _WeightDetailsPageState extends State<WeightDetailsPage> {
               message: 'وجهة غير صالحة: $routeName',
             );
           }
+        }
+        if (state is GetWeightInfoLoading)
+          {
+            loadingAlertDialog(context);
+          }
+        if (state is GetWeightInfoFail)
+        {
+          showMessageDialog(
+              context: context, message: state.message, isSucceeded: false);
+        }
+        if (state is GetWeightInfoSuccess)
+        {
+          Navigator.of(context).pop();
         }
       },
       builder: (context, state) {

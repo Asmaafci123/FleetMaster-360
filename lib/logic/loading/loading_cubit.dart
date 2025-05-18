@@ -71,4 +71,27 @@ class LoadingCubit extends Cubit<LoadingStates> {
       emit(SendLoadingDriverCommentSuccess (nextRoute));
     });
   }
+
+
+  Future<void>getWeightInfo()
+  async
+  {
+    emit(GetWeightInfoLoading());
+    final result = await appRepository.getWeightInfo(
+        userNumber: AppConstants.userNumber ?? 0,
+        truckId: AppConstants.installedTruck?.truckId.toString() ?? "",
+        tripId: AppConstants.currentSubTrip?.tripId ?? "",
+        languageId: AppConstants.languageId ?? 2);
+    result.fold((failure) {
+      emit(GetWeightInfoFail(failure.message));
+    }, (getWeightInfoResponse) {
+      emptyStartTime=getWeightInfoResponse.data?.emptyWeight?.startTime;
+      emptyEndTime=getWeightInfoResponse.data?.emptyWeight?.endTime;
+      grossStartTime=getWeightInfoResponse.data?.grossWeight?.startTime;
+      grossEndTime=getWeightInfoResponse.data?.grossWeight?.endTime;
+      emptyTruckWeight=getWeightInfoResponse.data?.emptyWeight?.weight;
+      grossTruckWeight=getWeightInfoResponse.data?.grossWeight?.weight;
+      emit(GetWeightInfoSuccess(nextRoute));
+    });
+  }
 }

@@ -32,27 +32,13 @@ class _Take5Step1ScreenState extends State<Take5Step1Screen> {
   @override
   void initState() {
     super.initState();
-    // WidgetsBinding.instance.addPostFrameCallback((_) {
     Take5Cubit.get(context).getTake5Data();
-    //  });
   }
 
   @override
   Widget build(BuildContext context) {
     return BlocConsumer<Take5Cubit, Take5States>(
       listener: (context, state) {
-        print("########################################################");
-        print(state);
-        print("########################################################");
-        // if(state is GetTake5DataLoading)
-        //   {
-        //     loadingAlertDialog(context);
-        //   }
-        // if(state is GetTake5DataSuccess)
-        //   {
-        //     Navigator.of(context).pop();
-        //   }
-
         if (state is GetTake5DataFail) {
           if (state.message == AppStrings.sessionHasBeenExpired.tr()) {
             showMessageDialog(

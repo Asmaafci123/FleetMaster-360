@@ -6,6 +6,7 @@ import 'package:fms/core/constants/app_constants.dart';
 import 'package:fms/data/data_sources/secure_storage.dart';
 import 'package:fms/data/models/answered_take5_questions/answered_take5_questions.dart';
 import 'package:fms/data/models/onsite_risk_model/onsite_risk_model.dart';
+import 'package:fms/data/models/responses/get_weight_response/get_weight_response.dart';
 import 'package:fms/data/models/un_loading_model/un_loading_model.dart';
 import '../../core/constants/app_api_end_points.dart';
 import '../../core/constants/app_strings.dart';
@@ -335,6 +336,14 @@ abstract class RemoteDataSource {
     String? token,
   });
 
+
+  Future<GetWeightResponseModel> getWeightInfo({
+    required int userNumber,
+    required int languageId,
+    required String truckId,
+    required String tripId,
+    String? token,
+  });
 
 }
 
@@ -1948,6 +1957,53 @@ class RemoteDataSourceImpl extends RemoteDataSource {
         lat: lat,
         lng: lng,
         date: date,
+        token: AppConstants.accessToken,
+      );
+    } else {
+      Map<String, dynamic> result = jsonDecode(response.body);
+      if (result.isNotEmpty && result['message'] != null) {
+        throw ServerException(result['message']);
+      } else {
+        throw ServerException(AppStrings.someThingWentWrong.tr());
+      }
+    }
+  }
+
+
+  @override
+  Future<GetWeightResponseModel> getWeightInfo({
+    required int userNumber,
+    required int languageId,
+    required String truckId,
+    required String tripId,
+    String? token,
+  })async
+  {
+    final response = await client.post(Uri.parse(AppEndpoints.leavePlant),
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token',
+        },
+        body: jsonEncode(
+          {
+            "userNumber": userNumber,
+            "truckId": truckId,
+            "tripId": tripId,
+            "languageId": languageId,
+          },
+        ));
+    if (response.statusCode == 200) {
+      Map<String, dynamic> result = jsonDecode(response.body);
+     GetWeightResponseModel getWeightResponseModel =
+     GetWeightResponseModel.fromJson(result);
+      return getWeightResponseModel;
+    }else if (response.statusCode == 401) {
+      await refreshUserToken(languageId);
+      return getWeightInfo(
+        userNumber: userNumber,
+        languageId: languageId,
+        truckId: truckId,
+        tripId: tripId,
         token: AppConstants.accessToken,
       );
     } else {

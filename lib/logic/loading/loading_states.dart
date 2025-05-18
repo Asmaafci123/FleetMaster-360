@@ -45,3 +45,17 @@ class SendLoadingDriverCommentFail extends LoadingStates{
   SendLoadingDriverCommentFail(this.message);
 }
 
+class GetWeightInfoLoading extends LoadingStates{}
+
+class GetWeightInfoSuccess extends LoadingStates{
+  final String? message;
+
+  GetWeightInfoSuccess(this.message);
+}
+
+class GetWeightInfoFail extends LoadingStates{
+  final String? message;
+
+  GetWeightInfoFail(this.message);
+}
+

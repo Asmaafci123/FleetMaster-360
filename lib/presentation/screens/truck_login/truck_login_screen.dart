@@ -7,6 +7,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:fms/data/models/truck_model/truck_model.dart';
 import 'package:fms/logic/truck_installations/truck_cubit.dart';
 import 'package:fms/logic/truck_installations/truck_states.dart';
+import 'package:fms/presentation/screens/truck_login/widgets/place_holder.dart';
 import 'package:fms/presentation/widgets/main_button.dart';
 import 'package:animate_do/animate_do.dart'; // مكتبة للأنيميشن
 import '../../../core/constants/app_strings.dart';
@@ -18,6 +19,7 @@ import '../../../utilis/dialogs/message_dialog.dart';
 import '../../widgets/custom_app_bar.dart';
 import '../../widgets/custom_drawer.dart';
 import '../../widgets/custom_text_field.dart';
+import '../../widgets/truck_details_row.dart';
 import '../user_login/user_login_screen.dart';
 
 class TruckSelectionScreen extends StatefulWidget {
@@ -89,7 +91,6 @@ class _TruckSelectionScreenState extends State<TruckSelectionScreen> {
         },
         builder: (context, state) {
           var _cubit = TruckCubit.get(context);
-
           return Scaffold(
             backgroundColor: Colors.white,
             drawer: CustomDrawer(
@@ -243,31 +244,31 @@ class _TruckSelectionScreenState extends State<TruckSelectionScreen> {
                                           crossAxisAlignment:
                                               CrossAxisAlignment.start,
                                           children: [
-                                            _truckDetailRow(
-                                                Icons.local_shipping,
-                                                'رقم الشاحنة',
-                                                TruckCubit.get(context)
+                                            TruckDetailsRow(
+                                               iconData:  Icons.local_shipping,
+                                              label:   'رقم الشاحنة',
+                                              value:   TruckCubit.get(context)
                                                         .currentTruck
                                                         ?.truckNumber ??
                                                     ""),
-                                            _truckDetailRow(
-                                                Icons.check_circle,
-                                                'الحالة',
-                                                TruckCubit.get(context)
+                                            TruckDetailsRow(
+                                                iconData:Icons.check_circle,
+                                                label:    'الحالة',
+                                                value:   TruckCubit.get(context)
                                                         .currentTruck
                                                         ?.truckStatus ??
                                                     ""),
-                                            _truckDetailRow(
-                                                Icons.access_time,
-                                                'آخر فحص',
-                                                TruckCubit.get(context)
+                                            TruckDetailsRow(
+                                                iconData: Icons.access_time,
+                                                label:   'آخر فحص',
+                                                value:   TruckCubit.get(context)
                                                         .currentTruck
                                                         ?.truckLastCheck ??
                                                     ""),
-                                            _truckDetailRow(
-                                                Icons.location_on,
-                                                'الموقع',
-                                                TruckCubit.get(context)
+                                            TruckDetailsRow(
+                                                iconData:Icons.location_on,
+                                                label:   'الموقع',
+                                                value:   TruckCubit.get(context)
                                                         .currentTruck
                                                         ?.truckLastLocation ??
                                                     ""),
@@ -288,7 +289,7 @@ class _TruckSelectionScreenState extends State<TruckSelectionScreen> {
                                     ),
                                   ],
                                 )
-                              : Center(child: _buildPlaceholder()),
+                              : Center(child:PlaceHolder()),
                         )
                       ],
                     ),
@@ -299,51 +300,4 @@ class _TruckSelectionScreenState extends State<TruckSelectionScreen> {
     );
   }
 
-  Widget _truckDetailRow(IconData icon, String label, String value) {
-    return Padding(
-      padding: EdgeInsets.symmetric(vertical: 6.h),
-      child: Row(
-        children: [
-          Icon(icon, color: AppColors.mainColor, size: 22.sp),
-          SizedBox(width: 10.w),
-          Text("$label:",
-              style: TextStyle(
-                  fontSize: 16.sp,
-                  fontWeight: FontWeight.bold,
-                  fontFamily: "Almarai",
-                  color: AppColors.mainColor)),
-          SizedBox(width: 8.w),
-          Expanded(
-            child: Text(value,
-                style: TextStyle(
-                    fontSize: 16.sp,
-                    fontWeight: FontWeight.w600,
-                    fontFamily: "Almarai",
-                    color: Colors.black54)),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildPlaceholder() {
-    return Column(
-      mainAxisAlignment: MainAxisAlignment.center,
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        Icon(Icons.local_shipping,
-            size: 80.sp, color: Colors.grey[400]), // أيقونة تعبيرية
-        SizedBox(height: 10.h),
-        Text(
-          "لم يتم اختيار شاحنة بعد",
-          style: TextStyle(
-            fontSize: 18.sp,
-            color: Colors.grey[600],
-            fontFamily: "Almarai",
-          ),
-          textAlign: TextAlign.center,
-        ),
-      ],
-    );
-  }
 }

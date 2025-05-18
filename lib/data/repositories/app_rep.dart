@@ -24,6 +24,7 @@ import '../models/responses/get_trcuk_list/get_truck_collection_response.dart';
 import '../models/responses/get_trips_response/get_trips_response.dart';
 import '../models/responses/get_truck_faults_response/get_truck_faults_response.dart';
 import '../models/responses/get_truck_maintenance_result_response/get_truck_maintenance_result_response.dart';
+import '../models/responses/get_weight_response/get_weight_response.dart';
 import '../models/responses/post_tools_result_response/post_tools_result_response.dart';
 import '../models/responses/send_fuel_data_response/send_fuel_data_response.dart';
 import '../models/responses/send_start_time_response/send_start_time_response.dart';
@@ -331,6 +332,14 @@ abstract class AppRepository {
     required double lat,
     required double lng,
     required DateTime date,
+    String? token,
+  });
+
+  Future<Either<Failure,GetWeightResponseModel>> getWeightInfo({
+    required int userNumber,
+    required int languageId,
+    required String truckId,
+    required String tripId,
     String? token,
   });
 }
@@ -1225,6 +1234,29 @@ class AppRepositoryImpl extends AppRepository {
           lat: lat,
           lng: lng,
           date: date,
+          tripId: tripId);
+      return Right(result);
+    } on ServerException catch (e) {
+      return Left(ServerFailure(e.message));
+    }
+  }
+
+  @override
+  Future<Either<Failure,GetWeightResponseModel>> getWeightInfo({
+    required int userNumber,
+    required int languageId,
+    required String truckId,
+    required String tripId,
+    String? token,
+  })async
+  {
+    try {
+      GetWeightResponseModel result =
+      await remoteDataSource.getWeightInfo(
+          languageId: languageId,
+          token: token,
+          truckId: truckId,
+          userNumber: userNumber,
           tripId: tripId);
       return Right(result);
     } on ServerException catch (e) {
