@@ -31,6 +31,7 @@ import '../models/responses/send_start_time_response/send_start_time_response.da
 import '../models/responses/send_stop_data_response/send_stop_data_response.dart';
 import '../models/responses/send_take5_response/send_take5_response.dart';
 import '../models/responses/truck_installation_response/truck_installation_response.dart';
+import '../models/truck_model/truck_model.dart';
 import '../services/network/network.dart';
 
 abstract class AppRepository {
@@ -340,6 +341,13 @@ abstract class AppRepository {
     required int languageId,
     required String truckId,
     required String tripId,
+    String? token,
+  });
+
+  Future<Either<Failure,String>>  logoutTruck({
+    required int userNumber,
+    required int languageId,
+    required TruckModel? installedTruck,
     String? token,
   });
 }
@@ -1258,6 +1266,29 @@ class AppRepositoryImpl extends AppRepository {
           truckId: truckId,
           userNumber: userNumber,
           tripId: tripId);
+      return Right(result);
+    } on ServerException catch (e) {
+      return Left(ServerFailure(e.message));
+    }
+  }
+
+  @override
+  Future<Either<Failure,String>>  logoutTruck({
+    required int userNumber,
+    required int languageId,
+    required TruckModel? installedTruck,
+    String? token,
+  })async
+  {
+    try {
+      String result =
+      await remoteDataSource.logoutTruck(
+          languageId: languageId,
+          token: token,
+          installedTruck: installedTruck,
+          userNumber: userNumber,
+          );
+      secureStorage.deleteSecureData('installed truck');
       return Right(result);
     } on ServerException catch (e) {
       return Left(ServerFailure(e.message));

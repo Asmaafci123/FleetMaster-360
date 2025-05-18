@@ -35,6 +35,7 @@ import '../models/responses/send_take5_response/send_take5_response.dart';
 import '../models/responses/truck_installation_response/truck_installation_response.dart';
 import 'package:http/http.dart' as http;
 import '../models/responses/user_login_response/user_login_response.dart';
+import '../models/truck_model/truck_model.dart';
 
 abstract class RemoteDataSource {
   Future<UserLoginResponseModel> loginUser(
@@ -265,16 +266,6 @@ abstract class RemoteDataSource {
     required int tripLocationId,
     String? token,
   });
-  //
-  // Future<String> sendTruckTracking({
-  //   required String truckId,
-  //   required double lat,
-  //   required double lng,
-  //   required DateTime dateTime,
-  //   required int languageId,
-  //   String? token,
-  // });
-
   Future<String> sendArrivalData({
     required String truckId,
     required int userNumber,
@@ -345,6 +336,13 @@ abstract class RemoteDataSource {
     String? token,
   });
 
+
+  Future<String> logoutTruck({
+    required int userNumber,
+    required int languageId,
+    required TruckModel? installedTruck,
+    String? token,
+  });
 }
 
 class RemoteDataSourceImpl extends RemoteDataSource {
@@ -2004,6 +2002,47 @@ class RemoteDataSourceImpl extends RemoteDataSource {
         languageId: languageId,
         truckId: truckId,
         tripId: tripId,
+        token: AppConstants.accessToken,
+      );
+    } else {
+      Map<String, dynamic> result = jsonDecode(response.body);
+      if (result.isNotEmpty && result['message'] != null) {
+        throw ServerException(result['message']);
+      } else {
+        throw ServerException(AppStrings.someThingWentWrong.tr());
+      }
+    }
+  }
+
+  @override
+  Future<String> logoutTruck({
+    required int userNumber,
+    required int languageId,
+    required TruckModel? installedTruck,
+    String? token,
+  })async
+  {
+    final response = await client.post(Uri.parse(AppEndpoints.leavePlant),
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token',
+        },
+        body: jsonEncode(
+          {
+            "userNumber": userNumber,
+            "installedTruck": installedTruck,
+            "languageId": languageId,
+          },
+        ));
+    if (response.statusCode == 200) {
+      Map<String, dynamic> result = jsonDecode(response.body);
+      return result['message'];
+    }else if (response.statusCode == 401) {
+      await refreshUserToken(languageId);
+      return logoutTruck(
+        userNumber: userNumber,
+        languageId: languageId,
+        installedTruck:installedTruck,
         token: AppConstants.accessToken,
       );
     } else {

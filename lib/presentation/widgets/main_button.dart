@@ -7,13 +7,14 @@ class MainButton extends StatelessWidget {
   final VoidCallback? onPressed;
   final String title;
   final Color? backgroundColor;
-  const MainButton({Key? key,this.onPressed,required this.title,this.backgroundColor}) : super(key: key);
+  final double? width;
+  const MainButton({Key? key,this.onPressed,required this.title,this.backgroundColor,this.width}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
     return Center(
       child: SizedBox(
-        width: double.infinity,
+        width:width?? double.infinity,
         height: 50.h,
         child: ElevatedButton(
           style: ElevatedButton.styleFrom(

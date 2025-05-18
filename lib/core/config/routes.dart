@@ -18,6 +18,7 @@ import '../../presentation/screens/take5/take5_step2.dart';
 import '../../presentation/screens/terms_and_conditions/terms_and_conditions_screen.dart';
 import '../../presentation/screens/truck_login/truck_login_screen.dart';
 import '../../presentation/screens/take5/unloading_screen.dart';
+import '../../presentation/screens/truck_logout/truck_logout.dart';
 import '../../presentation/screens/user_login/user_login_screen.dart';
 import '../../presentation/screens/waiting_plant/waiting_plant_screen.dart';
 
@@ -102,6 +103,9 @@ class AppRoutes {
         return _materialRoute(FuelScreen(),FuelScreen.routeName);
       case PlantMaintenanceScreen.routeName:
         return _materialRoute(PlantMaintenanceScreen(),FuelScreen.routeName);
+      case TruckLogoutScreen.routeName:
+        return _materialRoute(TruckLogoutScreen(),TruckLogoutScreen.routeName);
+
       default:
       // If there is no such named route in the switch statement, e.g. /third
         return _materialRoute(

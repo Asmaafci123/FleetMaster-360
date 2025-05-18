@@ -41,9 +41,9 @@ class _WeightDetailsPageState extends State<WeightDetailsPage> {
   void initState() {
     super.initState();
     loadingCubit = context.read<LoadingCubit>();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      loadingCubit.getWeightInfo();
-    });
+    // WidgetsBinding.instance.addPostFrameCallback((_) {
+    //   loadingCubit.getWeightInfo();
+    // });
     setupWebSocket();
   }
 

@@ -11,59 +11,8 @@ class TruckCubit extends Cubit<TruckStates> {
   final AppRepository appRepository;
 
   TruckCubit({required this.appRepository}) : super(InitialTruckState());
- // List<String> trucks = ['ABC123', 'XYZ789', 'LMN456'];
-
   TextEditingController phoneNumberController = TextEditingController();
   String errorMessage = '';
-  // List<TruckModel> trucks =[
-  //   TruckModel(
-  //       truckNumber: 'ABC123',
-  //       truckId:"1",
-  //       truckStatus: "فى الصيانة",
-  //       truckLocationLat: 12.12,
-  //       truckLocationLong: 13.13,
-  //     truckLastCheck:'قبل ساعة' ,
-  //     truckLastLocation: 'القاهرة',
-  //       truckModel: '',
-  //       truckYear: '',
-  //       truckManufacturer: '',
-  //       truckChassis: '',
-  //       truckEngine: '',
-  //       truckLicenseNumber: '',
-  //       truckPhoneNumber: ''
-  //   ),
-  //   TruckModel(
-  //       truckNumber: 'XYZ789',
-  //       truckId:"2",
-  //       truckStatus: "فى الصيانة",
-  //       truckLocationLat: 12.12,
-  //       truckLocationLong: 13.13,
-  //       truckLastCheck:'قبل ساعة' ,
-  //       truckLastLocation: 'القاهرة',
-  //       truckModel: '', truckYear: '',
-  //       truckManufacturer: '',
-  //       truckChassis: '',
-  //       truckEngine: '',
-  //       truckLicenseNumber: '',
-  //       truckPhoneNumber: ''
-  //   ),
-  //   TruckModel(
-  //       truckNumber: 'LMN456',
-  //       truckId:"2",
-  //       truckStatus: "فى الصيانة",
-  //       truckLocationLat: 12.12,
-  //       truckLocationLong: 13.13,
-  //       truckLastCheck:'قبل ساعة' ,
-  //       truckLastLocation: 'القاهرة',
-  //       truckModel: '',
-  //       truckYear: '',
-  //       truckManufacturer: '',
-  //       truckChassis: '',
-  //       truckEngine: '',
-  //       truckLicenseNumber: '',
-  //       truckPhoneNumber: ''
-  //   ),
-  // ];
   TruckModel? currentTruck;
   void changeSelectedTruck(TruckModel? truck) {
     currentTruck=truck;
@@ -105,4 +54,22 @@ class TruckCubit extends Cubit<TruckStates> {
       emit(InstallTruckSuccess());
     });
   }
+
+
+  Future<void>logoutTruck()async
+  {
+    emit(LogoutTruckLoading());
+    final result = await appRepository.logoutTruck(
+        userNumber:AppConstants.userNumber??0,
+        token: AppConstants.accessToken,
+        installedTruck: AppConstants.installedTruck,
+        languageId:AppConstants.languageId??2);
+    result.fold((failure) {
+      emit(LogoutTruckFail(failure.message));
+    }, (logoutTruckResponse) {
+      AppConstants.installedTruck=null;
+      emit(LogoutTruckSuccess());
+    });
+  }
+
 }
