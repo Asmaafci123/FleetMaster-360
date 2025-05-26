@@ -2,12 +2,14 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:fms/data/models/location_model/location_model.dart';
 import 'package:fms/logic/home/home_cubit.dart';
 import 'package:fms/logic/home/home_states.dart';
 import 'package:fms/presentation/screens/home/home_screen.dart';
 import 'package:fms/presentation/screens/plant_maintenance_screen/plant_maintenance_screen.dart';
 import 'package:fms/presentation/screens/selected_sub_trip/widgets/location.dart';
 import 'package:fms/presentation/screens/selected_sub_trip/widgets/trip_info.dart';
+import 'package:fms/presentation/screens/weight/weight_screen.dart';
 import 'package:fms/presentation/widgets/main_button.dart';
 import 'package:fms/utilis/dialogs/loading_dialog.dart';
 import '../../../core/constants/app_strings.dart';
@@ -17,6 +19,7 @@ import '../../../utilis/dialogs/message_dialog.dart';
 import '../../helper.dart';
 import '../../widgets/custom_app_bar.dart';
 import '../fuel/fuel_screen.dart';
+import '../on_Road/widgets/jodsite_card.dart';
 import '../precheck_tools/precheck_tools_screen.dart';
 import '../waiting_plant/waiting_plant_screen.dart';
 
@@ -30,6 +33,7 @@ class TripDetailsPage extends StatefulWidget {
 }
 
 class _TripDetailsPageState extends State<TripDetailsPage> {
+  final ScrollController _scrollController = ScrollController();
   @override
   void initState() {
     super.initState();
@@ -314,7 +318,6 @@ class _TripDetailsPageState extends State<TripDetailsPage> {
                                                           .questionNAnswers![1]
                                                           .answerValue,
                                                   onChanged: (value) {
-
                                                     cubit.changeHealthAnswerValue(
                                                         cubit
                                                             .healthQuestions![
@@ -448,34 +451,110 @@ class _TripDetailsPageState extends State<TripDetailsPage> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         TripInfoWidget(subTripModel: _cubit.subTripModel!),
-                        Flexible(flex: 1, child: SizedBox(height: 5.h)),
-                        Text(
-                            'الوجهات (${_cubit.subTripModel?.toLocations?.length})',
-                            style: TextStyle(
-                                fontSize: 22.sp,
-                                fontWeight: FontWeight.w600,
-                                color: AppColors.mainColor,
-                                fontFamily: "Almarai")),
-                        SizedBox(height: 5.h),
-                        Flexible(
-                          flex: 13,
-                          child: Scrollbar(
-                            thumbVisibility: true, // يظهر دائمًا
-                            thickness: 6, // سمك المؤشر
-                            radius: Radius.circular(12.r),
-                            child: ListView.builder(
-                                physics: BouncingScrollPhysics(),
-                                shrinkWrap: true,
-                                itemCount:
-                                    _cubit.subTripModel?.toLocations?.length,
-                                itemBuilder: (context, index) {
-                                  return LocationWidget(
-                                      location: _cubit
-                                          .subTripModel!.toLocations![index]);
-                                }),
+                        Expanded(child: Scrollbar(
+                          thickness: 6,
+                          radius: Radius.circular(10.r),
+                          thumbVisibility: true,
+                          controller: _scrollController,
+                          child: SingleChildScrollView(
+                            controller: _scrollController,
+                            child: Padding(padding:    EdgeInsets.only(left: 5.w),
+                            child: Column(
+                              children: [
+                                (_cubit.subTripModel?.fromLocations!=null && _cubit.subTripModel!.fromLocations!.isNotEmpty)?
+                                Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    SizedBox(height: 10.h),
+                                    Text(
+                                        'نقاط التحميل(${_cubit.subTripModel?.fromLocations?.length} )',
+                                        style: TextStyle(
+                                            fontSize: 22.sp,
+                                            fontWeight: FontWeight.w600,
+                                            color: AppColors.mainColor,
+                                            fontFamily: "Almarai")),
+                                    SizedBox(height: 5.h),
+                                    Column(
+                                      children:_cubit.subTripModel!.fromLocations!
+                                          .map((fromLocation) => IntrinsicHeight(
+                                        child: Row(
+                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          children: [
+                                            Column(
+                                              children: [
+                                                CircleAvatar(
+                                                  radius: 6.r,
+                                                  backgroundColor: AppColors.mainColor,
+                                                ),
+                                                Expanded(
+                                                  child: Container(
+                                                    width: 2,
+                                                    color: AppColors.mainColor,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                            Flexible(
+                                              //width: 300.w,
+                                              child: JobSiteInfo(locationModel: fromLocation, view: true, closest: false,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ))
+                                          .toList(),
+                                    ),
+                                  ],
+                                ):SizedBox(),
+                                (_cubit.subTripModel?.toLocations!=null &&_cubit.subTripModel!.toLocations!.isNotEmpty) ? Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    SizedBox(height: 10.h),
+                                    Text(
+                                        'نقاط التسليم(${_cubit.subTripModel?.toLocations?.length} )',
+                                        style: TextStyle(
+                                            fontSize: 22.sp,
+                                            fontWeight: FontWeight.w600,
+                                            color: AppColors.mainColor,
+                                            fontFamily: "Almarai")),
+                                    SizedBox(height: 5.h),
+                                    Column(
+                                      children:_cubit.subTripModel!.toLocations!
+                                          .map((toLocation) => IntrinsicHeight(
+                                        child: Row(
+                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          children: [
+                                            Column(
+                                              children: [
+                                                CircleAvatar(
+                                                  radius: 6.r,
+                                                  backgroundColor: AppColors.mainColor,
+                                                ),
+                                                Expanded(
+                                                  child: Container(
+                                                    width: 2,
+                                                    color: AppColors.mainColor,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                            Flexible(
+                                              //width: 300.w,
+                                              child: JobSiteInfo(locationModel: toLocation, view: true, closest: false,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ))
+                                          .toList(),
+                                    ),
+                                  ],
+                                ):SizedBox(),
+                              ],
+                            ),)
                           ),
-                        ),
-                        Spacer(),
+                        ),),
+                        SizedBox(height: 20.h),
                         MainButton(
                           title: _cubit.subTripModel?.status ==
                                   AppStrings.pendingStatus.tr()
@@ -483,7 +562,6 @@ class _TripDetailsPageState extends State<TripDetailsPage> {
                               : "تابع تنفيذ الرحلة",
                           onPressed: () {
                             _cubit.startSubTrip();
-                         // Navigator.pushNamed(context, PlantMaintenanceScreen.routeName);
                           },
                         )
                       ],

@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 
 import '../../../../data/models/question_model/question_model.dart';
+
 class MaintenanceTools extends StatelessWidget {
   final List<QuestionModel> tools;
   const MaintenanceTools({super.key, required this.tools});
@@ -11,14 +12,14 @@ class MaintenanceTools extends StatelessWidget {
   Widget build(BuildContext context) {
     int mid = (tools.length / 2).ceil(); // التقريب للأعلى لو عدد فردي
 
-    List<List<QuestionModel>> toolsGrid = [
-      tools.sublist(0, mid), // النصف الأول
-      tools.sublist(mid), // النصف الثاني
-    ];
-    return
-      toolsGrid.isEmpty
-        ?
-    Center(
+    List<List<QuestionModel>> toolsGrid = tools.length > 10
+        ? [
+            tools.sublist(0, mid),
+            tools.sublist(mid),
+          ]
+        : [tools];
+    return toolsGrid.isEmpty
+        ? Center(
             child: Text(
             "لا توجد أدوات أمان أو عِدة حالياً",
             style: TextStyle(
@@ -46,7 +47,7 @@ class MaintenanceTools extends StatelessWidget {
                 crossAxisCount: 2,
                 mainAxisSpacing: 4,
                 crossAxisSpacing: 4,
-                children: List.generate(2, (index) {
+                children: List.generate(toolsGrid.length, (index) {
                   return StaggeredGridTile.count(
                     crossAxisCellCount: 1,
                     mainAxisCellCount: 3,

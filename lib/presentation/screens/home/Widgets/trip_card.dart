@@ -1,7 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:fms/core/constants/app_constants.dart';
 import 'package:fms/core/constants/app_strings.dart';
 import 'package:fms/data/models/sub_trip/sub_trip.dart';
 import 'package:fms/presentation/screens/home/Widgets/quantity_info.dart';

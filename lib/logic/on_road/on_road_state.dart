@@ -104,12 +104,18 @@ class GetMaintenanceDataFail extends OnRoadStates {
 
 class ChangeSelectedCauseOfTruckFailureSuccess extends OnRoadStates {}
 
+class ChangeSelectedResponsibleOptionsSuccess extends OnRoadStates {}
+
 class ChangeSelectedWayToDealWithTruckBreakdownsSuccess extends OnRoadStates {}
 
 
 class SendStopEndTimeLoading extends OnRoadStates {}
 
-class SendStopEndTimeSuccess extends OnRoadStates {}
+class SendStopEndTimeSuccess extends OnRoadStates {
+  final String? maintenanceFeedback;
+
+  SendStopEndTimeSuccess(this.maintenanceFeedback);
+}
 
 class SendStopEndTimeFail extends OnRoadStates {
   final String? message;

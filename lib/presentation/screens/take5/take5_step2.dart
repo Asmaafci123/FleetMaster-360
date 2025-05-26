@@ -13,6 +13,7 @@ import '../../../logic/take5/take5_cubit.dart';
 import '../../../logic/take5/take5_state.dart';
 import '../../widgets/custom_app_bar.dart';
 import '../../widgets/main_button.dart';
+import '../fuel/fuel_screen.dart';
 import '../notification/notification_screen.dart';
 
 class Take5Step2Screen extends StatefulWidget {
@@ -27,6 +28,13 @@ class _Take5Step2ScreenState extends State<Take5Step2Screen> {
   bool isChecked = false;
 
   @override
+  void initState()
+  {
+    super.initState();
+    List answers=List.filled(AppConstants.take5dataModel!.stepTwo!.length, null);
+    Take5Cubit.get(context).initialStep2Answers(answers);
+  }
+  @override
   Widget build(BuildContext context) {
     return BlocConsumer<Take5Cubit, Take5States>(
       listener: (context, state) {
@@ -36,7 +44,6 @@ class _Take5Step2ScreenState extends State<Take5Step2Screen> {
           }
         if(state is SendTake5DataSuccess)
           {
-
             if(state.screen=="SplashWidget")
             {
               Navigator.of(context).pushReplacement(
@@ -58,8 +65,29 @@ class _Take5Step2ScreenState extends State<Take5Step2Screen> {
                 ),
               );
             }
+            else if(state.screen=="FuelScreen")
+            {
+              Navigator.of(context).pushReplacement(
+                PageRouteBuilder(
+                  transitionDuration: Duration(milliseconds: 500),
+                  pageBuilder: (_, __, ___) => FuelScreen(),
+                  transitionsBuilder: (_, animation, __, child) {
+                    return SlideTransition(
+                      position: Tween<Offset>(
+                        begin: const Offset(0, 1), // يبدأ من الأسفل
+                        end: Offset.zero,
+                      ).animate(CurvedAnimation(
+                        parent: animation,
+                        curve: Curves.easeOut,
+                      )),
+                      child: child,
+                    );
+                  },
+                ),
+              );
+            }
             else
-              {
+           {
                 Navigator.of(context).pushReplacement(
                   PageRouteBuilder(
                     transitionDuration: Duration(milliseconds: 500),
@@ -131,7 +159,7 @@ class _Take5Step2ScreenState extends State<Take5Step2Screen> {
                       height: 10.h,
                     ),
                     SizedBox(
-                      height: 300.h,
+                      height: 400.h,
                       child: Scrollbar(
                         thickness: 6,
                         radius: Radius.circular(10.r),

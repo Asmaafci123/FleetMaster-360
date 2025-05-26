@@ -11,7 +11,6 @@ import 'package:fms/presentation/screens/on_Road/widgets/stop_dialog_info.dart';
 import '../../../../core/thems/app_colors.dart';
 import '../../../../logic/on_road/on_road_cubit.dart';
 import '../../../../logic/on_road/on_road_state.dart';
-import '../../../helper.dart';
 import '../../../widgets/custom_text_field.dart';
 import '../../maintenance/widgets/time_unit.dart';
 
@@ -25,24 +24,15 @@ class MaintenanceDialog extends StatefulWidget {
 
 class _MaintenanceDialogState extends State<MaintenanceDialog> {
   final _formKey = GlobalKey<FormState>();
-  //late Timer _timer;
-  //int remainingTime = DateTime.now().difference(AppConstants.stopModel?.startTime ?? DateTime.now()).inSeconds;
+
   @override
   void initState() {
     super.initState();
   }
-  //
-  // void _startTimer() {
-  //   _timer = Timer.periodic(Duration(seconds: 1), (timer) {
-  //     setState(() {
-  //       remainingTime = DateTime.now().difference(AppConstants.stopModel?.startTime ?? DateTime.now()).inSeconds;
-  //     });
-  //   });
-  // }
+
 
   @override
   void dispose() {
-   // _timer.cancel();
     super.dispose();
   }
   @override
@@ -130,18 +120,20 @@ class _MaintenanceDialogState extends State<MaintenanceDialog> {
                               ),
                               SizedBox(height: 20.h),
                               StopDialogInfo(
+                                title: "👷 المسؤول عن الصيانة:",
+                                value:AppConstants.stopModel?.responsibleOption??"",
+                              ),
+                              StopDialogInfo(
                                 title: "📌 سبب العطل:",
-                                value: cubit.selectedCauseOfTruckFailure?.name ?? "",
+                                value: AppConstants.stopModel?.causeOfFailure?? "",
                               ),
                               StopDialogInfo(
                                 title: "🛠️ طريقة التعامل:",
-                                value: cubit.selectedWayToDealWithTruckBreakdowns?.name ?? "",
+                                value: AppConstants.stopModel?.wayOfDeal?? "",
                               ),
                               StopDialogInfo(
                                 title: "📝 ملاحظات:",
-                                value: cubit.maintenanceNoteController.text.isNotEmpty
-                                    ? cubit.maintenanceNoteController.text
-                                    : "لا توجد ملاحظات",
+                                value: AppConstants.stopModel?.driverComment?? "لا توجد ملاحظات",
                               ),
                               SizedBox(height: 20.h),
                               ElevatedButton(
@@ -194,9 +186,36 @@ class _MaintenanceDialogState extends State<MaintenanceDialog> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
+                  DropdownButtonFormField<String>(
+                    decoration: InputDecoration(
+                      labelText: 'المسؤول عن الصيانة',
+                      labelStyle:
+                      TextStyle(fontFamily: "Almarai", fontSize: 12.sp),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(10.r),
+                      ),
+                    ),
+                    items: cubit.responsibleOptions.map((item) {
+                      return DropdownMenuItem(
+                        value: item,
+                        child: Text( item?? "",
+                        style:  TextStyle(fontFamily: "Almarai", fontSize: 12.sp),),
+                      );
+                    }).toList(),
+                    onChanged: (value) {
+                     cubit.changeSelectedResponsibleOptions(value);
+                    },
+                    validator: (value) {
+                      if (value == null) {
+                        return "يجب إدخال المسؤول عن الصيانة";
+                      }
+                      return null;
+                    },
+                  ),
+                  SizedBox(height: 10.h),
                   DropdownButtonFormField<CauseOfTruckFailureModel>(
                     decoration: InputDecoration(
-                      labelText: "سبب العطل",
+                      labelText: cubit.selectedResponsible== 'قسم الصيانة'?'قسم الصيانة':"سبب العطل",
                       labelStyle:
                           TextStyle(fontFamily: "Almarai", fontSize: 12.sp),
                       border: OutlineInputBorder(
@@ -209,7 +228,7 @@ class _MaintenanceDialogState extends State<MaintenanceDialog> {
                         child: Text(reason.name ?? ""),
                       );
                     }).toList(),
-                    onChanged: (value) {
+                    onChanged:cubit.selectedResponsible== 'قسم الصيانة'?null: (value) {
                       cubit.changeSelectedCauseOfTruckFailure(value!);
                     },
                     validator: (value) {
@@ -223,7 +242,7 @@ class _MaintenanceDialogState extends State<MaintenanceDialog> {
                   SizedBox(height: 10.h),
                   DropdownButtonFormField<WayToDealWithTruckBreakdownsModel>(
                     decoration: InputDecoration(
-                      labelText: "طريقة التعامل",
+                      labelText:  cubit.selectedResponsible== 'قسم الصيانة'?'قسم الصيانة':"طريقة التعامل",
                       labelStyle:
                           TextStyle(fontFamily: "Almarai", fontSize: 12.sp),
                       border: OutlineInputBorder(
@@ -236,7 +255,7 @@ class _MaintenanceDialogState extends State<MaintenanceDialog> {
                         child: Text(solution.name ?? ""),
                       );
                     }).toList(),
-                    onChanged: (value) {
+                    onChanged:cubit.selectedResponsible== 'قسم الصيانة'?null: (value) {
                       cubit.changeSelectedWayToDealWithTruckBreakdowns(value!);
                     },
                     validator: (value) {

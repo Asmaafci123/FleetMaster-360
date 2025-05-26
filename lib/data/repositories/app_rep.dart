@@ -201,6 +201,7 @@ abstract class AppRepository {
       required String tripId,
       required String type,
       String? token,
+      required String responsibleOption,
       required DateTime? startTime});
 
   Future<Either<Failure, String>> sendStopEndTime({
@@ -214,6 +215,7 @@ abstract class AppRepository {
     required String truckId,
     required String tripId,
     required String type,
+    required String responsibleOption,
     String? token,
   });
 
@@ -822,6 +824,7 @@ class AppRepositoryImpl extends AppRepository {
       required String truckId,
       required String type,
       required String tripId,
+        required String responsibleOption,
       String? token,
       required DateTime? startTime}) async {
     try {
@@ -836,6 +839,7 @@ class AppRepositoryImpl extends AppRepository {
           tripId: tripId,
           causeOfFailure: causeOfFailure,
           wayOfDeal: wayOfDeal,
+          responsibleOption:responsibleOption,
           type: type,
           startTime: startTime);
       if (result.data != null) {
@@ -859,6 +863,7 @@ class AppRepositoryImpl extends AppRepository {
     required String truckId,
     required String tripId,
     required String type,
+    required String responsibleOption,
     String? token,
   }) async {
     try {
@@ -873,6 +878,7 @@ class AppRepositoryImpl extends AppRepository {
           tripId: tripId,
           causeOfFailure: causeOfFailure,
           wayOfDeal: wayOfDeal,
+          responsibleOption:responsibleOption,
           type: type);
       localDataSource.clearCollection();
       return Right(result);
@@ -946,7 +952,17 @@ class AppRepositoryImpl extends AppRepository {
     try {
       localDataSource.cacheTake5Step1FalseId(answeredTake5QuestionsModel);
       localDataSource.cacheTake5Step('RiskSelectionScreen');
-      return Right("done");
+      LocationModel? currentLocation=localDataSource.getSelectedLocation();
+      if(currentLocation!=null && currentLocation.locationType==1)
+      {
+        localDataSource.cacheTake5Step('LoadingScreen');
+      }
+      else
+      {
+        localDataSource.cacheTake5Step('UnloadingScreen');
+      }
+      String? screen=localDataSource.getTake5Step();
+      return Right(screen??"Done");
     } on ServerException catch (e) {
       return Left(ServerFailure(e.message));
     }
@@ -956,8 +972,10 @@ class AppRepositoryImpl extends AppRepository {
   Future<Either<Failure, String>> saveTake5OnSiteRisks(
       {List<OnSiteRiskModel>? onSiteRisks}) async {
     try {
+      print("@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@");
+      print(onSiteRisks);
+      print("@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@");
       localDataSource.cacheTake5OnSiteRisks(onSiteRisks ?? []);
-      localDataSource.cacheTake5Step('UnloadingScreen');
       return Right("done");
     } on ServerException catch (e) {
       return Left(ServerFailure(e.message));

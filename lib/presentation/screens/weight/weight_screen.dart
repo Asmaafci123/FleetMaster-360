@@ -7,9 +7,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:fms/core/constants/app_constants.dart';
 import 'package:fms/logic/loading/loading_cubit.dart';
-import 'package:fms/presentation/screens/loading/widgets/comment_dialog.dart';
-import 'package:fms/presentation/screens/loading/widgets/end_empty_weight_hint.dart';
-import 'package:fms/presentation/screens/loading/widgets/weight_card.dart';
+import 'package:fms/presentation/screens/weight/widgets/comment_dialog.dart';
+import 'package:fms/presentation/screens/weight/widgets/end_empty_weight_hint.dart';
+import 'package:fms/presentation/screens/weight/widgets/weight_card.dart';
 import 'package:fms/presentation/widgets/main_button.dart';
 import 'package:fms/utilis/dialogs/loading_dialog.dart';
 import 'package:web_socket_channel/web_socket_channel.dart';
@@ -41,15 +41,15 @@ class _WeightDetailsPageState extends State<WeightDetailsPage> {
   void initState() {
     super.initState();
     loadingCubit = context.read<LoadingCubit>();
-    // WidgetsBinding.instance.addPostFrameCallback((_) {
-    //   loadingCubit.getWeightInfo();
-    // });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      loadingCubit.getWeightInfo();
+    });
     setupWebSocket();
   }
 
   void setupWebSocket() {
     final url = Uri.parse(
-      'wss://more4u.cemex.com.eg/FLMWebApi/ws?truckId=${AppConstants.installedTruck!.truckId!}&userNumber=${AppConstants.userNumber}',
+      'wss://more4u.cemex.com.eg/fmstesting/ws?truckId=${AppConstants.installedTruck!.truckId!}&userNumber=${AppConstants.userNumber}',
     );
     channel = WebSocketChannel.connect(url);
     _pingTimer = Timer.periodic(Duration(seconds: 10), (_) {

@@ -5,6 +5,7 @@ import 'package:fms/core/constants/app_constants.dart';
 import 'package:fms/logic/take5/take5_cubit.dart';
 import 'package:fms/logic/take5/take5_state.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/thems/app_colors.dart';
 import '../../../../data/data_sources/sqlite.dart';
@@ -25,24 +26,22 @@ class JobSiteInfo extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocConsumer<Take5Cubit, Take5States>(
       listener: (context, state) {
-       if(state is SaveStep1StartTimeSuccess)
-         {
-           Navigator.pushNamedAndRemoveUntil(
-             context,
-             Take5Step1Screen.routeName,
-                 (Route<dynamic> route) => false,
-           );
-         }
-       if(state is SaveSelectedLocationSuccess)
-         {
+        if (state is SaveStep1StartTimeSuccess) {
+          Navigator.pushNamedAndRemoveUntil(
+            context,
+            Take5Step1Screen.routeName,
+            (Route<dynamic> route) => false,
+          );
+        }
+        if (state is SaveSelectedLocationSuccess) {
           Take5Cubit.get(context).saveStartTimeStep1();
-         }
+        }
       },
       builder: (context, state) {
-        var cubit=Take5Cubit.get(context);
-
-        double? remainQty=locationModel.remainqty;
-        double? receivedQty=(locationModel.qty??0)-(locationModel.remainqty??0);
+        var cubit = Take5Cubit.get(context);
+        double? remainQty = locationModel.remainqty;
+        double? receivedQty =
+            (locationModel.qty ?? 0) - (locationModel.remainqty ?? 0);
         return GestureDetector(
           onTap: view == false
               ? () async {
@@ -63,47 +62,42 @@ class JobSiteInfo extends StatelessWidget {
                     locationModel.lat!,
                     locationModel.lng!,
                   );
-                  if(remainQty!=null)
-                    {
-                      if( remainQty<=0)
-                        {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(
-                                "تم استهلاك الكمية بالكامل ولا توجد كمية متبقية.",
-                                style: TextStyle(
-                                  fontSize: 16.sp,
-                                  fontWeight: FontWeight.w600,
-                                  color: Colors.white,
-                                  fontFamily: "Almarai",
-                                ),
-                              ),
-                              backgroundColor: Colors.orange, // أو أي لون مناسب للتنبيه
+                  if (locationModel.locationStatus!= null) {
+                    if (locationModel.locationStatus ==false) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text(
+                            "تم استهلاك الكمية بالكامل ولا توجد كمية متبقية.",
+                            style: TextStyle(
+                              fontSize: 16.sp,
+                              fontWeight: FontWeight.w600,
+                              color: Colors.white,
+                              fontFamily: "Almarai",
                             ),
-                          );
-                        }
-                      else
-                        {
-                          if (distance < 4000) {
-                            cubit.saveSelectedLocation(locationModel);
-
-                          } else {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text(
-                                    "أنت بعيد عن الموقع المحدد بمسافة اكتر 10 كيلومتر تقريبًا.",
-                                    style: TextStyle(
-                                        fontSize: 16.sp,
-                                        fontWeight: FontWeight.w600,
-                                        color: Colors.white,
-                                        fontFamily: "Almarai")),
-                                backgroundColor: AppColors.redColor,
-                              ),
-                            );
-                          }
-                        }
-
+                          ),
+                          backgroundColor:
+                              Colors.orange, // أو أي لون مناسب للتنبيه
+                        ),
+                      );
+                    } else {
+                      if (distance < 4000) {
+                        cubit.saveSelectedLocation(locationModel);
+                      } else {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(
+                                "أنت بعيد عن الموقع المحدد بمسافة اكتر 10 كيلومتر تقريبًا.",
+                                style: TextStyle(
+                                    fontSize: 16.sp,
+                                    fontWeight: FontWeight.w600,
+                                    color: Colors.white,
+                                    fontFamily: "Almarai")),
+                            backgroundColor: AppColors.redColor,
+                          ),
+                        );
+                      }
                     }
+                  }
                 }
               : null,
           child: Stack(
@@ -116,8 +110,8 @@ class JobSiteInfo extends StatelessWidget {
                             color: Colors.green,
                           )
                         : BorderSide.none),
-                color: (remainQty ?? 0) <= 0
-                    ? Colors.grey.shade300  // لون رمادي عند النفاد
+                color:locationModel.locationStatus==false
+                    ? Colors.grey.shade300 // لون رمادي عند النفاد
                     : Colors.white,
                 elevation: 10,
                 margin: EdgeInsets.symmetric(horizontal: 8.w, vertical: 8.h),
@@ -145,17 +139,29 @@ class JobSiteInfo extends StatelessWidget {
                           )),
                       SizedBox(height: 8.h),
                       ...((locationModel.customerPhoneNumber ?? "").split(","))
-                          .map((phone) => Row(
-                                children: [
-                                  Icon(Icons.phone,
-                                      size: 16, color: Colors.green),
-                                  SizedBox(width: 6),
-                                  Text(phone,
-                                      style: TextStyle(
-                                        fontSize: 14.sp,
-                                        fontFamily: "Almarai",
-                                      )),
-                                ],
+                          .map((phone) => GestureDetector(
+                                onTap: () async {
+                                  const phoneNumber =
+                                      'tel:+201026751344';
+                                  if (await canLaunchUrl(
+                                      Uri.parse(phoneNumber))) {
+                                    await launchUrl(Uri.parse(phoneNumber));
+                                  } else {
+                                    print('Could not launch phone call');
+                                  }
+                                },
+                                child: Row(
+                                  children: [
+                                    Icon(Icons.phone,
+                                        size: 16, color: Colors.green),
+                                    SizedBox(width: 6),
+                                    Text(phone,
+                                        style: TextStyle(
+                                          fontSize: 14.sp,
+                                          fontFamily: "Almarai",
+                                        )),
+                                  ],
+                                ),
                               )),
                       Divider(
                         color: AppColors.greyColor,
@@ -205,7 +211,7 @@ class JobSiteInfo extends StatelessWidget {
                           ),
                         ],
                       ),
-                      // SizedBox(height: 8.h),
+                       SizedBox(height: 8.h),
                       //
                       // ✅ شريط التقدم
                       // if (locations[index].remainingQty != null)
@@ -213,8 +219,9 @@ class JobSiteInfo extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           LinearProgressIndicator(
-                              value: (receivedQty / locationModel.qty!).clamp(0.0, 1.0),
-                             // value: (10 / locationModel.qty!).clamp(0.0, 1.0),
+                              value:(locationModel.qty != null && locationModel.qty == 0 && receivedQty == 0) ?0:(receivedQty / locationModel.qty!)
+                                  .clamp(0.0, 1.0),
+                              // value: (10 / locationModel.qty!).clamp(0.0, 1.0),
                               backgroundColor: Colors.grey[300],
                               color: Colors.green,
                               minHeight: 6.h,
@@ -222,7 +229,7 @@ class JobSiteInfo extends StatelessWidget {
                           SizedBox(height: 5.h),
                           Text(
                             // "تم التسليم: ${locations[index].qty! - locations[index].remainingQty!} طن | المتبقي: ${locations[index].remainingQty!.toStringAsFixed(1)} طن",
-                          "تم التسليم: $receivedQty طن  |  المتبقي: $remainQty طن",
+                            "تم التسليم: $receivedQty طن  |  المتبقي: $remainQty طن",
                             style: TextStyle(
                               fontSize: 13.sp,
                               color: Colors.grey[700],
@@ -262,7 +269,7 @@ class JobSiteInfo extends StatelessWidget {
                       ),
                     )
                   : SizedBox(),
-              if ((remainQty ?? 0) <= 0)
+              if (locationModel.locationStatus==false)
                 Positioned.fill(
                   child: Container(
                     alignment: Alignment.center,
@@ -271,7 +278,7 @@ class JobSiteInfo extends StatelessWidget {
                       borderRadius: BorderRadius.circular(15),
                     ),
                     child: Text(
-                      "الكمية غير متوفرة",
+                      "تم التسليم بالكامل",
                       style: TextStyle(
                         color: Colors.white,
                         fontSize: 14.sp,

@@ -26,6 +26,7 @@ import 'package:fms/presentation/screens/on_Road/widgets/maintenance_dialog.dart
 import 'package:fms/presentation/screens/on_Road/widgets/stop_dialog.dart';
 import 'package:fms/presentation/screens/on_Road/widgets/stop_dialog_info.dart';
 import 'package:fms/presentation/screens/on_Road/widgets/trip_info.dart';
+import 'package:fms/presentation/screens/plant_maintenance_screen/plant_maintenance_screen.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:flutter_tts/flutter_tts.dart';
@@ -41,6 +42,7 @@ import '../../../logic/on_road/on_road_cubit.dart';
 import '../../../logic/on_road/on_road_state.dart';
 import '../../../utilis/dialogs/loading_dialog.dart';
 import '../../../utilis/dialogs/message_dialog.dart';
+import '../../helper.dart';
 import '../../widgets/custom_app_bar.dart';
 import '../../widgets/custom_drawer.dart';
 import '../maintenance/widgets/time_unit.dart';
@@ -50,7 +52,6 @@ import 'bloc/trip-bloc.dart';
 import 'bloc/trip-events.dart';
 import 'bloc/trip-state.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-
 
 class TripsWidget extends StatefulWidget {
   static const routeName = 'TripsWidget';
@@ -87,7 +88,7 @@ class TripsWidgetState extends State<TripsWidget> {
   // CameraPosition _cameraPosition =
   //     CameraPosition(zoom: 15, target: LatLng(0.5937, 0.9629));
   CameraPosition _cameraPosition =
-  CameraPosition(zoom: 15, target: LatLng(30.0444, 31.2357));
+      CameraPosition(zoom: 15, target: LatLng(30.0444, 31.2357));
   bool addEnable = true;
   bool removeEnable = true;
   String currentLang = 'ar';
@@ -160,7 +161,7 @@ class TripsWidgetState extends State<TripsWidget> {
     );
   }
 
-  double? shortestDistance=double.maxFinite;
+  double? shortestDistance = double.maxFinite;
   Future<void> _determinePosition() async {
     Position position = await Geolocator.getCurrentPosition();
     setState(() {
@@ -170,6 +171,7 @@ class TripsWidgetState extends State<TripsWidget> {
       );
     });
   }
+
   @override
   void initState() {
     _determinePosition();
@@ -203,7 +205,9 @@ class TripsWidgetState extends State<TripsWidget> {
                           child: Padding(
                             padding: EdgeInsets.symmetric(vertical: 10.h),
                             child: Text(
-                              AppConstants.stopModel?.type=="Ban"? AppConstants.stopModel?.causeOfFailure??""  :"العطل قيد التنفيذ",
+                              AppConstants.stopModel?.type == "Ban"
+                                  ? AppConstants.stopModel?.causeOfFailure ?? ""
+                                  : "العطل قيد التنفيذ",
                               style: TextStyle(
                                 fontSize: 20.sp,
                                 fontWeight: FontWeight.w800,
@@ -222,19 +226,25 @@ class TripsWidgetState extends State<TripsWidget> {
                                     mainAxisAlignment: MainAxisAlignment.center,
                                     children: [
                                       TimeUnit(
-                                        value:(cubit.elapsedTimeMaintenance.inSeconds)~/ 3600,
+                                        value: (cubit.elapsedTimeMaintenance
+                                                .inSeconds) ~/
+                                            3600,
                                         unit: "ساعة",
                                         dividerFlag: true,
                                       ),
                                       SizedBox(width: 16.w),
                                       TimeUnit(
-                                        value: (cubit.elapsedTimeMaintenance.inSeconds) ~/ 60,
+                                        value: (cubit.elapsedTimeMaintenance
+                                                .inSeconds) ~/
+                                            60,
                                         unit: "دقيقة",
                                         dividerFlag: true,
                                       ),
                                       SizedBox(width: 16.w),
                                       TimeUnit(
-                                        value: (cubit.elapsedTimeMaintenance.inSeconds) % 60,
+                                        value: (cubit.elapsedTimeMaintenance
+                                                .inSeconds) %
+                                            60,
                                         unit: "ثانية",
                                         dividerFlag: false,
                                       ),
@@ -251,17 +261,24 @@ class TripsWidgetState extends State<TripsWidget> {
                               ),
                               SizedBox(height: 20.h),
                               StopDialogInfo(
-                                title:AppConstants.stopModel?.type=="Ban"?"سبب التوقف": "📌 سبب العطل:",
-                                value:AppConstants.stopModel?.causeOfFailure??"",
+                                title: AppConstants.stopModel?.type == "Ban"
+                                    ? "سبب التوقف"
+                                    : "📌 سبب العطل:",
+                                value: AppConstants.stopModel?.causeOfFailure ??
+                                    "",
                               ),
                               StopDialogInfo(
                                 title: "🛠️ طريقة التعامل:",
-                                value: AppConstants.stopModel?.type=="Ban"?"":
-                                cubit.selectedWayToDealWithTruckBreakdowns?.name ?? "",
+                                value: AppConstants.stopModel?.type == "Ban"
+                                    ? ""
+                                    : cubit.selectedWayToDealWithTruckBreakdowns
+                                            ?.name ??
+                                        "",
                               ),
                               StopDialogInfo(
                                 title: "📝 ملاحظات:",
-                                value: AppConstants.stopModel?.driverComment?? "لا توجد ملاحظات",
+                                value: AppConstants.stopModel?.driverComment ??
+                                    "لا توجد ملاحظات",
                               ),
                               SizedBox(height: 20.h),
                               ElevatedButton(
@@ -269,8 +286,11 @@ class TripsWidgetState extends State<TripsWidget> {
                                   cubit.sendStopEndTime("Ban");
                                 },
                                 child: Text(
-                                  AppConstants.stopModel?.type=="Ban"?"✅  إنهاء التوقف" :"✅  إنهاء الصيانة",
-                                  style: TextStyle(fontFamily: "Almarai", fontSize: 14.sp),
+                                  AppConstants.stopModel?.type == "Ban"
+                                      ? "✅  إنهاء التوقف"
+                                      : "✅  إنهاء الصيانة",
+                                  style: TextStyle(
+                                      fontFamily: "Almarai", fontSize: 14.sp),
                                 ),
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: Colors.green,
@@ -297,7 +317,7 @@ class TripsWidgetState extends State<TripsWidget> {
     super.initState();
   }
 
- double shortestDistanceForDesign=0;
+  double shortestDistanceForDesign = 0;
   void _onMapCreated(GoogleMapController controller) async {
     LocationPermission permission = await Geolocator.checkPermission();
     if (permission == LocationPermission.denied) {
@@ -313,7 +333,7 @@ class TripsWidgetState extends State<TripsWidget> {
         distanceFilter: 50,
         accuracy: LocationAccuracy.high,
       ),
-    ).listen((Position position) {
+    ).listen((Position position) async {
       double bearing = getBearing(
           LatLng(
               currentLocation?.latitude ?? 0, currentLocation?.longitude ?? 0),
@@ -321,70 +341,113 @@ class TripsWidgetState extends State<TripsWidget> {
       currentLocation = position;
       _center = LatLng(
           currentLocation?.latitude ?? 0, currentLocation?.longitude ?? 0);
-       if(AppConstants.plant==null)
-         {
-           print(AppConstants.currentSubTrip!.toLocations!);
-           LocationModel? nearestDestination;
-           double remain=0;
-           for (LocationModel destination in AppConstants.currentSubTrip!.toLocations!) {
-             double distance = Geolocator.distanceBetween(
-               currentLocation!.latitude,
-               currentLocation!.longitude,
-               destination.lat!,
-               destination.lng!,
-             );
-
-             if (shortestDistance == null || distance < shortestDistance!) {
-               shortestDistance = distance;
-               remain=destination.remainqty??0;
-               shortestDistanceForDesign=double.parse(shortestDistance!.toStringAsFixed(5));
-               nearestDestination = destination;
-             }
-           }
-           if (nearestDestination != null && shortestDistance != null) {
-             double speed = position.speed;
-             if (speed > 0) {
-               double estimatedTimeInSeconds = shortestDistance! / speed;
-               Duration duration = Duration(seconds: estimatedTimeInSeconds.round());
-               print("أقرب وجهة: ${nearestDestination.address}");
-               print("المسافة: ${shortestDistance!.toStringAsFixed(2)} متر");
-               print("الوقت المقدر للوصول: ${duration.inMinutes} دقيقة و ${duration.inSeconds % 60} ثانية");
-               if(shortestDistance != null &&  shortestDistance!<4000 && remain>0)
-               {
-                 OnRoadCubit.get(context).sendArrivalData(AppConstants.currentSubTrip!.toLocations?[0].tripLocationId??0);
-                 showDialog(
-                     context: context,
-                     builder: (context) {
-                       return Dialog(
-                           backgroundColor: Color(0xFFf9f9f9),
-                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15.r)),
-                           child: DestinationsGroup(view: false,locations:AppConstants.currentSubTrip!.toLocations!,));
-                     });
-               }
-             } else {
-               print("السرعة صفر، لا يمكن حساب الوقت المقدر.");
-             }
-           }
-         }
-       else{
-         double distance = Geolocator.distanceBetween(
-           currentLocation!.latitude,
-           currentLocation!.longitude,
-           AppConstants.plant!.lat!,
-           AppConstants.plant!.lng!,
-         );
-         if(distance<1000)
-           {
-             showMessageDialog(
-               context: context,
-               isSucceeded:true,
-               message: "تم الوصول لمصنع اسمنت اسيوط",
-               //onPressedOk: () => Navigator.pop(context),
-             );
-           }
-       }
+      if (AppConstants.plant == null) {
+        LocationModel? nearestDestination;
+        double remain = 0;
+        List<LocationModel> fromLocations =
+            AppConstants.currentSubTrip?.fromLocations ?? [];
+        List<LocationModel> toLocations =
+            AppConstants.currentSubTrip?.toLocations ?? [];
+        bool hasRemainingFromLocations = fromLocations.any((loc) =>
+            loc.locationStatus ??
+            false); // على الاقل واحد true متاح اقدر انزل منه
+        List<LocationModel> activeLocations =
+            hasRemainingFromLocations ? fromLocations : toLocations;
+        for (LocationModel destination in activeLocations) {
+          double distance = Geolocator.distanceBetween(
+            currentLocation!.latitude,
+            currentLocation!.longitude,
+            destination.lat!,
+            destination.lng!,
+          );
+          if (shortestDistance == null || distance < shortestDistance!) {
+            shortestDistance = distance;
+            remain = destination.remainqty ?? 0;
+            shortestDistanceForDesign =
+                double.parse(shortestDistance!.toStringAsFixed(5));
+            nearestDestination = destination;
+          }
+        }
+        if (nearestDestination != null && shortestDistance != null) {
+          double speed = position.speed;
+          if (speed > 0) {
+            double estimatedTimeInSeconds = shortestDistance! / speed;
+            Duration duration =
+                Duration(seconds: estimatedTimeInSeconds.round());
+            if (shortestDistance != null &&
+                shortestDistance! < 4000 &&
+                remain > 0) {
+              OnRoadCubit.get(context)
+                  .sendArrivalData(nearestDestination.tripLocationId ?? 0);
+              if (!hasRemainingFromLocations && !isSpeak) {
+                var result = await sortLocationsAndGetMinDistance(toLocations);
+                List<LocationModel> sortedList = result[
+                    'sortedLocations']; // أو result['sortedLocations'] لو استخدمت Map
+                double minDist = result['minDistance'];
+                showDialog(
+                  context: context,
+                  builder: (context) {
+                    return Dialog(
+                      backgroundColor: Color(0xFFf9f9f9),
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(15.r)),
+                      child: DestinationsGroup(
+                        view: false,
+                        locations: sortedList,
+                        title: "نقاط التسليم",
+                        minDistance: minDist,
+                      ),
+                    );
+                  },
+                );
+              } else if (hasRemainingFromLocations && !isSpeak) {
+                var result =
+                    await sortLocationsAndGetMinDistance(fromLocations);
+                List<LocationModel> sortedList = result[
+                    'sortedLocations']; // أو result['sortedLocations'] لو استخدمت Map
+                double minDist = result['minDistance'];
+                showDialog(
+                  context: context,
+                  builder: (context) {
+                    return Dialog(
+                      backgroundColor: Color(0xFFf9f9f9),
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(15.r)),
+                      child: DestinationsGroup(
+                        view: false,
+                        locations: sortedList,
+                        title: "نقاط التحميل",
+                        minDistance: minDist,
+                      ),
+                    );
+                  },
+                );
+              }
+            }
+          } else {
+            print("السرعة صفر، لا يمكن حساب الوقت المقدر.");
+          }
+        }
+      } else {
+        double distance = Geolocator.distanceBetween(
+          currentLocation!.latitude,
+          currentLocation!.longitude,
+          AppConstants.plant!.lat!,
+          AppConstants.plant!.lng!,
+        );
+        if (distance < 1000) {
+          OnRoadCubit.get(context)
+              .sendArrivalData(AppConstants.plant!.tripLocationId ?? 0);
+          showMessageDialog(
+            context: context,
+            isSucceeded: true,
+            message: "تم الوصول لمصنع اسمنت اسيوط",
+            //onPressedOk: () => Navigator.pop(context),
+          );
+        }
+      }
       _bloc.add(GetTripEvent());
-    },onError: (error) {
+    }, onError: (error) {
       print("Error in position stream: $error");
     });
   }
@@ -654,7 +717,6 @@ class TripsWidgetState extends State<TripsWidget> {
       if (!_blocRisk.isClosed) {
         _blocRisk.add(DoneRiskEvent(risk: risk));
       }
-
     });
   }
 
@@ -1160,7 +1222,6 @@ class TripsWidgetState extends State<TripsWidget> {
                 child: BlocConsumer<RiskBloc, RiskState>(
                     bloc: _blocRisk,
                     builder: (context, state) {
-
                       if (state is RunRiskState) {
                         var id = 'risk${state.risk.risk_ID}';
                         markerRed = new RippleMarker(
@@ -1264,7 +1325,9 @@ class TripsWidgetState extends State<TripsWidget> {
                           ),
                           // Other properties
                         ),
-                        TripInfo(distance: shortestDistanceForDesign,),
+                        TripInfo(
+                          distance: shortestDistanceForDesign,
+                        ),
                         Positioned(
                             top: 110,
                             left: 20,
@@ -1283,8 +1346,16 @@ class TripsWidgetState extends State<TripsWidget> {
                                     child: IconButton(
                                       icon: Icon(Icons.phone,
                                           color: Colors.white, size: 40),
-                                      onPressed: () {
-                                        // وظيفة الاتصال
+                                      onPressed: () async {
+                                        const phoneNumber =
+                                            'tel:+201026751344'; // استبدل برقم الهاتف المطلوب
+                                        if (await canLaunchUrl(
+                                            Uri.parse(phoneNumber))) {
+                                          await launchUrl(
+                                              Uri.parse(phoneNumber));
+                                        } else {
+                                          print('Could not launch phone call');
+                                        }
                                       },
                                     ),
                                   ),
@@ -1302,64 +1373,184 @@ class TripsWidgetState extends State<TripsWidget> {
                                         radius: 28,
                                         backgroundColor: Colors.green,
                                         child: IconButton(
-                                          icon: Icon(Icons.location_on_outlined, color: Colors.white, size: 32), // تغيير الأيقونة
-                                          onPressed: () {
-
-                                            if(AppConstants.plant==null)
-                                              {
+                                          icon: Icon(Icons.location_on_outlined,
+                                              color: Colors.white,
+                                              size: 32), // تغيير الأيقونة
+                                          onPressed: () async {
+                                            if (AppConstants.plant == null) {
+                                              List<LocationModel>
+                                                  fromLocations = AppConstants
+                                                          .currentSubTrip
+                                                          ?.fromLocations ??
+                                                      [];
+                                              List<LocationModel> toLocations =
+                                                  AppConstants.currentSubTrip
+                                                          ?.toLocations ??
+                                                      [];
+                                              bool hasRemainingFromLocations =
+                                                  fromLocations.any((loc) =>
+                                                      loc.locationStatus ??
+                                                      false);
+                                              if (hasRemainingFromLocations &&
+                                                  !isSpeak) {
+                                                var result =
+                                                    await sortLocationsAndGetMinDistance(
+                                                        fromLocations);
+                                                List<LocationModel> sortedList =
+                                                    result[
+                                                        'sortedLocations']; // أو result['sortedLocations'] لو استخدمت Map
+                                                double minDist =
+                                                    result['minDistance'];
                                                 showDialog(
                                                     context: context,
                                                     builder: (context) {
                                                       return Dialog(
-                                                          backgroundColor: Color(0xFFf9f9f9),
-                                                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15.r)),
-                                                          child: AppConstants.plant!=null?Padding(
-                                                            padding: EdgeInsets.symmetric(horizontal: 24.w,vertical: 30.h),
-                                                            child: Text(AppConstants.plant?.address??"",
-                                                              style: TextStyle(
-                                                                fontSize: 16.sp,
-                                                                fontWeight: FontWeight.bold,
-                                                                fontFamily: "Almarai",
-                                                              ),),
-                                                          ):
-                                                          DestinationsGroup(view: false,locations:AppConstants.currentSubTrip!.toLocations!,));
+                                                          backgroundColor:
+                                                              Color(0xFFf9f9f9),
+                                                          shape: RoundedRectangleBorder(
+                                                              borderRadius:
+                                                                  BorderRadius
+                                                                      .circular(15
+                                                                          .r)),
+                                                          child: AppConstants
+                                                                      .plant !=
+                                                                  null
+                                                              ? Padding(
+                                                                  padding: EdgeInsets.symmetric(
+                                                                      horizontal:
+                                                                          24.w,
+                                                                      vertical:
+                                                                          30.h),
+                                                                  child: Text(
+                                                                    AppConstants
+                                                                            .plant
+                                                                            ?.address ??
+                                                                        "",
+                                                                    style:
+                                                                        TextStyle(
+                                                                      fontSize:
+                                                                          16.sp,
+                                                                      fontWeight:
+                                                                          FontWeight
+                                                                              .bold,
+                                                                      fontFamily:
+                                                                          "Almarai",
+                                                                    ),
+                                                                  ),
+                                                                )
+                                                              : DestinationsGroup(
+                                                                  view: false,
+                                                                  locations:
+                                                                      sortedList,
+                                                                  title:
+                                                                      "نقاط التحميل",
+                                                                  minDistance:
+                                                                      minDist,
+                                                                ));
+                                                    });
+                                              } else if (!hasRemainingFromLocations &&
+                                                  !isSpeak) {
+                                                var result =
+                                                    await sortLocationsAndGetMinDistance(
+                                                        toLocations);
+                                                List<LocationModel> sortedList =
+                                                    result[
+                                                        'sortedLocations']; // أو result['sortedLocations'] لو استخدمت Map
+                                                double minDist =
+                                                    result['minDistance'];
+                                                showDialog(
+                                                    context: context,
+                                                    builder: (context) {
+                                                      return Dialog(
+                                                          backgroundColor:
+                                                              Color(0xFFf9f9f9),
+                                                          shape: RoundedRectangleBorder(
+                                                              borderRadius:
+                                                                  BorderRadius
+                                                                      .circular(15
+                                                                          .r)),
+                                                          child: AppConstants
+                                                                      .plant !=
+                                                                  null
+                                                              ? Padding(
+                                                                  padding: EdgeInsets.symmetric(
+                                                                      horizontal:
+                                                                          24.w,
+                                                                      vertical:
+                                                                          30.h),
+                                                                  child: Text(
+                                                                    AppConstants
+                                                                            .plant
+                                                                            ?.address ??
+                                                                        "",
+                                                                    style:
+                                                                        TextStyle(
+                                                                      fontSize:
+                                                                          16.sp,
+                                                                      fontWeight:
+                                                                          FontWeight
+                                                                              .bold,
+                                                                      fontFamily:
+                                                                          "Almarai",
+                                                                    ),
+                                                                  ),
+                                                                )
+                                                              : DestinationsGroup(
+                                                                  view: false,
+                                                                  locations:
+                                                                      sortedList,
+                                                                  title:
+                                                                      "نقاط التسليم",
+                                                                  minDistance:
+                                                                      minDist,
+                                                                ));
                                                     });
                                               }
-                                            else{
-                                              double distance = Geolocator.distanceBetween(
+                                            } else {
+                                              double distance =
+                                                  Geolocator.distanceBetween(
                                                 currentLocation!.latitude,
                                                 currentLocation!.longitude,
                                                 AppConstants.plant!.lat!,
                                                 AppConstants.plant!.lng!,
                                               );
-                                              if(distance<4000)
-                                              {
+                                              if (distance < 4000) {
+                                                showMessageDialog(
+                                                    context: context,
+                                                    isSucceeded: true,
+                                                    message:
+                                                        "تم الوصول لمصنع اسمنت اسيوط",
+                                                    onPressedOk: () {
+                                                      LocalDataSource
+                                                          localDataSource =
+                                                          LocalDataSourceImpl();
+                                                      localDataSource
+                                                          .clearPlantLocation();
+                                                      localDataSource
+                                                          .cacheFuelScreen(
+                                                              FuelScreen
+                                                                  .routeName);
+                                                      Navigator.of(context)
+                                                          .pushNamedAndRemoveUntil(
+                                                              FuelScreen
+                                                                  .routeName,
+                                                              (Route<dynamic>
+                                                                      route) =>
+                                                                  false);
+                                                    });
+                                              } else {
                                                 showMessageDialog(
                                                   context: context,
-                                                  isSucceeded:true,
-                                                  message: "تم الوصول لمصنع اسمنت اسيوط",
-                                                  onPressedOk: ()
-                                                    {
-                                                      LocalDataSource localDataSource=LocalDataSourceImpl();
-                                                      localDataSource. clearPlantLocation();
-                                                      localDataSource.cacheFuelScreen(FuelScreen.routeName);
-                                                      Navigator.of(context).pushNamedAndRemoveUntil(FuelScreen.routeName,(Route<dynamic> route) => false);
-                                                    }
+                                                  isSucceeded: false,
+                                                  message:
+                                                      "انت على بعد $distance من مصنع اسمنت اسيوط ",
+                                                  // onPressedOk: () => Navigator.of(context).pushNamedAndRemoveUntil(FuelScreen.routeName,(Route<dynamic> route) => false),
                                                 );
                                               }
-                                              else
-                                                {
-                                                  showMessageDialog(
-                                                    context: context,
-                                                    isSucceeded:false,
-                                                    message: "انت على بعد $distance من مصنع اسمنت اسيوط ",
-                                                   // onPressedOk: () => Navigator.of(context).pushNamedAndRemoveUntil(FuelScreen.routeName,(Route<dynamic> route) => false),
-                                                  );
-                                                }
                                             }
-
                                           },
-                                          tooltip: 'اضغط هنا عند الوصول', // نص يظهر عند الضغط المطول
+                                          tooltip:
+                                              'اضغط هنا عند الوصول', // نص يظهر عند الضغط المطول
                                         ),
                                       ),
                                     ),
@@ -1368,7 +1559,7 @@ class TripsWidgetState extends State<TripsWidget> {
                                       "اضغط هنا عند الوصول",
                                       style: TextStyle(
                                         fontSize: 12.sp,
-                                        color:AppColors.redColor,
+                                        color: AppColors.redColor,
                                         fontWeight: FontWeight.w600,
                                         fontFamily: "Almarai",
                                       ),
@@ -1723,6 +1914,7 @@ class TripsWidgetState extends State<TripsWidget> {
               }
               if (state is SendFuelDataSuccess) {
                 Navigator.of(context).pop();
+                Navigator.of(context).pop();
               }
               if (state is SendFuelDataFail) {
                 Navigator.pop(context);
@@ -1748,7 +1940,29 @@ class TripsWidgetState extends State<TripsWidget> {
               }
               if (state is SendStopEndTimeSuccess) {
                 Navigator.of(context).pop();
-                Navigator.of(context).pop();
+                if (state.maintenanceFeedback == AppStrings.inMaintenance.tr()) {
+                  showMessageDialog(
+                    context: context,
+                    isSucceeded: true,
+                    message: state.maintenanceFeedback,
+                  );
+                } else if (state.maintenanceFeedback ==
+                    AppStrings.maintenanceCompleted.tr()) {
+                  showMessageDialog(
+                    context: context,
+                    isSucceeded: true,
+                    message: state.maintenanceFeedback,
+                    onPressedOk: () => Navigator.pop(context),
+                  );
+                } else {
+                  showMessageDialog(
+                      context: context,
+                      isSucceeded: true,
+                      message: state.maintenanceFeedback,
+                      onPressedOk: () =>  Navigator.pushReplacementNamed(
+                          context, PlantMaintenanceScreen.routeName),
+                  );
+                }
               }
               if (state is SendStopEndTimeFail) {
                 Navigator.pop(context);

@@ -9,7 +9,6 @@ import 'package:fms/logic/truck_faults/truck_faults_cubit.dart';
 import 'package:fms/presentation/screens/maintenance/widgets/time_widget.dart';
 import 'package:fms/presentation/screens/maintenance/widgets/truck_issues.dart';
 import 'package:fms/presentation/screens/precheck/precheck_screen.dart';
-import 'package:fms/presentation/screens/splsh/splash-screen.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/thems/app_colors.dart';
 import '../../../data/models/truck_model/truck_model.dart';
@@ -21,7 +20,6 @@ import '../../widgets/custom_app_bar.dart';
 import 'package:web_socket_channel/web_socket_channel.dart';
 import '../../widgets/custom_drawer.dart';
 import '../home/home_screen.dart';
-import '../loading/loading_screen.dart';
 import '../notification/notification_screen.dart';
 
 class CarInspectionScreen extends StatefulWidget {
@@ -50,17 +48,15 @@ class _CarInspectionScreenState extends State<CarInspectionScreen> {
     if (AppConstants.maintenanceStartDateTime != null) {
       loadStartTime();
     }
-
     setupWebSocket();
   }
 
   void setupWebSocket() {
+
     final url = Uri.parse(
-      'wss://more4u.cemex.com.eg/FLMWebApi/ws?truckId=${AppConstants.installedTruck!.truckId!}&userNumber=${AppConstants.userNumber}',
+      'wss://more4u.cemex.com.eg/fmstesting/ws?truckId=${AppConstants.installedTruck!.truckId!}&userNumber=${AppConstants.userNumber}',
     );
-    // final url = Uri.parse(
-    //   'wss://more4u.cemex.com.eg/FLMWebApi/ws?userNumber=14811&truckId=1',
-    // );
+
     channel = WebSocketChannel.connect(url);
     _pingTimer = Timer.periodic(Duration(seconds: 10), (_) {
       try {

@@ -21,6 +21,8 @@ class StopModel with _$StopModel{
     required final DateTime? startTime,
     @HiveField(6)
     required final String? type,
+    @HiveField(7)
+    required final String? responsibleOption,
   }) = _StopModel;
   factory  StopModel.fromJson(Map<String, dynamic> json) => _$StopModelFromJson(json);
 }

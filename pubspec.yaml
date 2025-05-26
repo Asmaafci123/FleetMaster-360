@@ -84,6 +84,8 @@ dependencies:
   dotted_line: ^3.2.3
   animate_do: ^4.2.0
   flutter_spinkit: ^5.2.1
+  lottie: ^3.3.1
+  auto_scroll: ^0.2.0
 
 
   # secure storage:
@@ -127,6 +129,8 @@ flutter:
     - assets/images/
     - assets/lang/
     - assets/app_icon/
+    - assets/animations/loading.json
+    - assets/animations/un_loading.json
   #   - images/a_dot_ham.jpeg
 
     #example:

@@ -68,12 +68,27 @@ class  PostPreCheckResultFail extends HomeStates{
 
 class PostToolsResultLoading extends HomeStates{}
 
-class PostToolsResultSuccess extends HomeStates{}
+class PostToolsResultSuccess extends HomeStates{
+  final String? screen;
+
+  PostToolsResultSuccess(this.screen);
+}
 
 class  PostToolsResultFail extends HomeStates{
   final String? message;
 
   PostToolsResultFail(this.message);
+}
+
+
+class PostLoadingToolsResultLoading extends HomeStates{}
+
+class PostLoadingToolsResultSuccess extends HomeStates{}
+
+class  PostLoadingToolsResultFail extends HomeStates{
+  final String? message;
+
+  PostLoadingToolsResultFail(this.message);
 }
 
 
@@ -90,6 +105,13 @@ class  PostHealthResultFail extends HomeStates{
 
   PostHealthResultFail(this.message);
 }
+
+class ChaneNextWidgetSuccess extends HomeStates{
+  final int next;
+
+  ChaneNextWidgetSuccess(this.next);
+}
+
 
 
 

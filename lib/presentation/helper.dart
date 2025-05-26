@@ -4,7 +4,6 @@ import 'package:flutter_background_service/flutter_background_service.dart';
 import 'package:fms/data/repositories/app_rep.dart';
 import 'package:fms/presentation/screens/fuel/fuel_screen.dart';
 import 'package:fms/presentation/screens/home/home_screen.dart';
-import 'package:fms/presentation/screens/loading/loading_screen.dart';
 import 'package:fms/presentation/screens/maintenance/maintenance_screen.dart';
 import 'package:fms/presentation/screens/notification/notification_screen.dart';
 import 'package:fms/presentation/screens/on_Road/trip.dart';
@@ -22,9 +21,12 @@ import 'package:fms/presentation/screens/terms_and_conditions/terms_and_conditio
 import 'package:fms/presentation/screens/truck_login/truck_login_screen.dart';
 import 'package:fms/presentation/screens/user_login/user_login_screen.dart';
 import 'package:fms/presentation/screens/waiting_plant/waiting_plant_screen.dart';
+import 'package:fms/presentation/screens/weight/weight_screen.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/constants/app_constants.dart';
+import '../data/models/location_model/location_model.dart';
 import '../injection_container.dart';
 import '../utilis/dialogs/message_dialog.dart';
 
@@ -92,3 +94,36 @@ void logOut(BuildContext context) async{
 
 
 }
+
+Future<Map<String, dynamic>> sortLocationsAndGetMinDistance(List<LocationModel> locations) async {
+  Position currentPosition = await Geolocator.getCurrentPosition();
+
+  List<LocationModel> sortedLocations = List.from(locations);
+  double minDistance = double.maxFinite;
+
+  sortedLocations.sort((a, b) {
+    double distA = Geolocator.distanceBetween(
+      currentPosition.latitude,
+      currentPosition.longitude,
+      a.lat!,
+      a.lng!,
+    );
+    if (distA < minDistance) minDistance = distA;
+
+    double distB = Geolocator.distanceBetween(
+      currentPosition.latitude,
+      currentPosition.longitude,
+      b.lat!,
+      b.lng!,
+    );
+    if (distB < minDistance) minDistance = distB;
+
+    return distA.compareTo(distB);
+  });
+
+  return {
+    'sortedLocations': sortedLocations,
+    'minDistance': minDistance,
+  };
+}
+

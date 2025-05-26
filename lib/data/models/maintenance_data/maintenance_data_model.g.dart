@@ -21,17 +21,20 @@ class MaintenanceDataModelAdapter extends TypeAdapter<MaintenanceDataModel> {
           (fields[0] as List).cast<CauseOfTruckFailureModel>(),
       waysToDealWithTruckBreakdowns:
           (fields[1] as List).cast<WayToDealWithTruckBreakdownsModel>(),
+      responsibleOptions: (fields[2] as List).cast<String>(),
     );
   }
 
   @override
   void write(BinaryWriter writer, MaintenanceDataModel obj) {
     writer
-      ..writeByte(2)
+      ..writeByte(3)
       ..writeByte(0)
       ..write(obj.causesOfTruckFailure)
       ..writeByte(1)
-      ..write(obj.waysToDealWithTruckBreakdowns);
+      ..write(obj.waysToDealWithTruckBreakdowns)
+      ..writeByte(2)
+      ..write(obj.responsibleOptions);
   }
 
   @override
@@ -61,6 +64,9 @@ _$MaintenanceDataModelImpl _$$MaintenanceDataModelImplFromJson(
               .map((e) => WayToDealWithTruckBreakdownsModel.fromJson(
                   e as Map<String, dynamic>))
               .toList(),
+      responsibleOptions: (json['responsibleOptions'] as List<dynamic>)
+          .map((e) => e as String)
+          .toList(),
     );
 
 Map<String, dynamic> _$$MaintenanceDataModelImplToJson(
@@ -68,4 +74,5 @@ Map<String, dynamic> _$$MaintenanceDataModelImplToJson(
     <String, dynamic>{
       'causesOfTruckFailure': instance.causesOfTruckFailure,
       'waysToDealWithTruckBreakdowns': instance.waysToDealWithTruckBreakdowns,
+      'responsibleOptions': instance.responsibleOptions,
     };

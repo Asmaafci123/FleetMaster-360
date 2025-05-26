@@ -32,6 +32,8 @@ mixin _$Take5UnLoadingModel {
   double? get lat => throw _privateConstructorUsedError;
   @HiveField(5)
   double? get lng => throw _privateConstructorUsedError;
+  @HiveField(6)
+  bool? get locationStatus => throw _privateConstructorUsedError;
 
   /// Serializes this Take5UnLoadingModel to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
@@ -55,7 +57,8 @@ abstract class $Take5UnLoadingModelCopyWith<$Res> {
       @HiveField(2) int? minutes,
       @HiveField(3) int? seconds,
       @HiveField(4) double? lat,
-      @HiveField(5) double? lng});
+      @HiveField(5) double? lng,
+      @HiveField(6) bool? locationStatus});
 }
 
 /// @nodoc
@@ -79,6 +82,7 @@ class _$Take5UnLoadingModelCopyWithImpl<$Res, $Val extends Take5UnLoadingModel>
     Object? seconds = freezed,
     Object? lat = freezed,
     Object? lng = freezed,
+    Object? locationStatus = freezed,
   }) {
     return _then(_value.copyWith(
       receivedQty: freezed == receivedQty
@@ -105,6 +109,10 @@ class _$Take5UnLoadingModelCopyWithImpl<$Res, $Val extends Take5UnLoadingModel>
           ? _value.lng
           : lng // ignore: cast_nullable_to_non_nullable
               as double?,
+      locationStatus: freezed == locationStatus
+          ? _value.locationStatus
+          : locationStatus // ignore: cast_nullable_to_non_nullable
+              as bool?,
     ) as $Val);
   }
 }
@@ -123,7 +131,8 @@ abstract class _$$Take5UnLoadingModelImplCopyWith<$Res>
       @HiveField(2) int? minutes,
       @HiveField(3) int? seconds,
       @HiveField(4) double? lat,
-      @HiveField(5) double? lng});
+      @HiveField(5) double? lng,
+      @HiveField(6) bool? locationStatus});
 }
 
 /// @nodoc
@@ -145,6 +154,7 @@ class __$$Take5UnLoadingModelImplCopyWithImpl<$Res>
     Object? seconds = freezed,
     Object? lat = freezed,
     Object? lng = freezed,
+    Object? locationStatus = freezed,
   }) {
     return _then(_$Take5UnLoadingModelImpl(
       receivedQty: freezed == receivedQty
@@ -171,6 +181,10 @@ class __$$Take5UnLoadingModelImplCopyWithImpl<$Res>
           ? _value.lng
           : lng // ignore: cast_nullable_to_non_nullable
               as double?,
+      locationStatus: freezed == locationStatus
+          ? _value.locationStatus
+          : locationStatus // ignore: cast_nullable_to_non_nullable
+              as bool?,
     ));
   }
 }
@@ -184,7 +198,8 @@ class _$Take5UnLoadingModelImpl implements _Take5UnLoadingModel {
       @HiveField(2) required this.minutes,
       @HiveField(3) required this.seconds,
       @HiveField(4) required this.lat,
-      @HiveField(5) required this.lng});
+      @HiveField(5) required this.lng,
+      @HiveField(6) required this.locationStatus});
 
   factory _$Take5UnLoadingModelImpl.fromJson(Map<String, dynamic> json) =>
       _$$Take5UnLoadingModelImplFromJson(json);
@@ -207,10 +222,13 @@ class _$Take5UnLoadingModelImpl implements _Take5UnLoadingModel {
   @override
   @HiveField(5)
   final double? lng;
+  @override
+  @HiveField(6)
+  final bool? locationStatus;
 
   @override
   String toString() {
-    return 'Take5UnLoadingModel(receivedQty: $receivedQty, hours: $hours, minutes: $minutes, seconds: $seconds, lat: $lat, lng: $lng)';
+    return 'Take5UnLoadingModel(receivedQty: $receivedQty, hours: $hours, minutes: $minutes, seconds: $seconds, lat: $lat, lng: $lng, locationStatus: $locationStatus)';
   }
 
   @override
@@ -224,13 +242,15 @@ class _$Take5UnLoadingModelImpl implements _Take5UnLoadingModel {
             (identical(other.minutes, minutes) || other.minutes == minutes) &&
             (identical(other.seconds, seconds) || other.seconds == seconds) &&
             (identical(other.lat, lat) || other.lat == lat) &&
-            (identical(other.lng, lng) || other.lng == lng));
+            (identical(other.lng, lng) || other.lng == lng) &&
+            (identical(other.locationStatus, locationStatus) ||
+                other.locationStatus == locationStatus));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode =>
-      Object.hash(runtimeType, receivedQty, hours, minutes, seconds, lat, lng);
+  int get hashCode => Object.hash(runtimeType, receivedQty, hours, minutes,
+      seconds, lat, lng, locationStatus);
 
   /// Create a copy of Take5UnLoadingModel
   /// with the given fields replaced by the non-null parameter values.
@@ -251,12 +271,14 @@ class _$Take5UnLoadingModelImpl implements _Take5UnLoadingModel {
 
 abstract class _Take5UnLoadingModel implements Take5UnLoadingModel {
   factory _Take5UnLoadingModel(
-      {@HiveField(0) required final double? receivedQty,
-      @HiveField(1) required final int? hours,
-      @HiveField(2) required final int? minutes,
-      @HiveField(3) required final int? seconds,
-      @HiveField(4) required final double? lat,
-      @HiveField(5) required final double? lng}) = _$Take5UnLoadingModelImpl;
+          {@HiveField(0) required final double? receivedQty,
+          @HiveField(1) required final int? hours,
+          @HiveField(2) required final int? minutes,
+          @HiveField(3) required final int? seconds,
+          @HiveField(4) required final double? lat,
+          @HiveField(5) required final double? lng,
+          @HiveField(6) required final bool? locationStatus}) =
+      _$Take5UnLoadingModelImpl;
 
   factory _Take5UnLoadingModel.fromJson(Map<String, dynamic> json) =
       _$Take5UnLoadingModelImpl.fromJson;
@@ -279,6 +301,9 @@ abstract class _Take5UnLoadingModel implements Take5UnLoadingModel {
   @override
   @HiveField(5)
   double? get lng;
+  @override
+  @HiveField(6)
+  bool? get locationStatus;
 
   /// Create a copy of Take5UnLoadingModel
   /// with the given fields replaced by the non-null parameter values.

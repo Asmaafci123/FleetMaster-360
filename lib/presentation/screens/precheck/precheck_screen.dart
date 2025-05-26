@@ -15,7 +15,6 @@ import '../../helper.dart';
 import '../../widgets/custom_app_bar.dart';
 import '../../widgets/custom_drawer.dart';
 import '../../widgets/main_button.dart';
-import '../loading/loading_screen.dart';
 
 class PreCheckScreen extends StatefulWidget {
   static const routeName = 'PreCheckScreen';

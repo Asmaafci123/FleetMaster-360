@@ -113,4 +113,5 @@ class AppConstants {
   static Take5DataModel? take5dataModel;
   static LocationModel? plant;
   static DateTime? plantMaintenanceStartTime;
+  static DateTime? loadingUnLoadingDateTime;
 }

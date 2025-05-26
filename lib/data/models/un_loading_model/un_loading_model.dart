@@ -18,6 +18,8 @@ class Take5UnLoadingModel with _$Take5UnLoadingModel{
     required final double? lat,
     @HiveField(5)
     required final double? lng,
+    @HiveField(6)
+    required final bool? locationStatus
   }) = _Take5UnLoadingModel;
   factory  Take5UnLoadingModel .fromJson(Map<String, dynamic> json) => _$Take5UnLoadingModelFromJson(json);
 }

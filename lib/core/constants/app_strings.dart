@@ -37,4 +37,7 @@ class AppStrings {
   static const String theMaintenanceHasBeenCompleted="The maintenance has been completed.";
   static const String theTruckHasBeenReplaced="The truck has been replaced with another one.";
   static const String healthFail="health fail";
+  static const String inMaintenance=  "in_maintenance";
+  static const String maintenanceCompleted="maintenance_completed";
+
 }

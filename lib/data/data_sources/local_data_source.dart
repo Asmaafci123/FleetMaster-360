@@ -63,6 +63,9 @@ abstract class LocalDataSource {
   String? getFuelScreen();
   void clearFuelScreen();
 
+  Future<void> cacheLoadingUnLoadingStartTime(DateTime? start);
+  Future<DateTime?> getLoadingUnLoadingStartTime();
+
 }
 
 class LocalDataSourceImpl implements LocalDataSource {
@@ -123,18 +126,21 @@ class LocalDataSourceImpl implements LocalDataSource {
 
 
   @override
-  Future<void> cacheTake5OnSiteRisks(List<OnSiteRiskModel>onSiteRisks)async
+  Future<void> cacheTake5OnSiteRisks(List<OnSiteRiskModel>?onSiteRisks)async
   {
     final box = Boxes.getTake5OnSiteRisks();
+    print(onSiteRisks);
     return box.put(take5OnSiteRisksKey,onSiteRisks);
   }
 
   @override
   List<OnSiteRiskModel>? getTake5OnSiteRisks() {
     final box = Boxes.getTake5OnSiteRisks();
-    return box.get(take5OnSiteRisksKey);
-  }
+    final rawList = box.get(take5OnSiteRisksKey);
 
+    if (rawList == null) return null;
+    return List<OnSiteRiskModel>.from(rawList);
+  }
 
   @override
   Future<void> cacheTake5UnLoading(Take5UnLoadingModel? take5UnLoadingModel)async
@@ -164,6 +170,20 @@ class LocalDataSourceImpl implements LocalDataSource {
   {
     final box = Boxes.getTake5Step2StartDateTime();
     return box.get(take5Step2StartTimeKey);
+  }
+
+  @override
+  Future<void> cacheLoadingUnLoadingStartTime(DateTime? start) async
+  {
+    final box = Boxes.getLoadingUnLoadingStartDateTime();
+    await box.put(takeLoadingUnLoadingStartTimeKey,start);
+  }
+  @override
+
+  Future<DateTime?> getLoadingUnLoadingStartTime()async
+  {
+    final box = Boxes.getLoadingUnLoadingStartDateTime();
+    return box.get(takeLoadingUnLoadingStartTimeKey);
   }
 
   @override
@@ -240,6 +260,8 @@ class LocalDataSourceImpl implements LocalDataSource {
     final box4 = Boxes.getTake5Step2FalseIds();
     final box5= Boxes.getTake5Step();
     final box6=Boxes.getTake5MasterDataModel();
+    final box7=Boxes.getSelectedLocation();
+    final box8=Boxes.getLoadingUnLoadingStartDateTime();
     box.delete(take5Step1StartTimeKey);
     box1.delete(take5Step1FalseIdsKey);
     box2.delete(take5UnLoadingKey);
@@ -247,6 +269,8 @@ class LocalDataSourceImpl implements LocalDataSource {
     box4.delete(take5Step2FalseIdsKey);
     box5.delete(take5StepKey);
     box6.delete(take5MasterDataModelKey);
+    box7.delete(selectedLocationKey);
+    box8.delete(take5UnLoadingKey);
   }
 
   @override

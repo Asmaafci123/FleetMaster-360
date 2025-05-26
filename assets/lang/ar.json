@@ -79,8 +79,8 @@
   "Shipment Info.":"بيانات الشحنة",
   "Unload Cement":  "تفريخ الاسمنت",
   "Enter Material Amount": "أدخل كمية المادة",
-  "Finish Unloading": "إنهاء التفريغ",
-  "Start Unloading": "بدء التفريغ",
+  "Finish Unloading": "إنهاء التعتيق",
+  "Start Unloading": "بدء التعتيق",
   "Elapsed Time": "الوقت المنقضي",
   "Forget Password?": "هل نسيت كلمة المرور؟",
   "session has been expired!": "يرجى تسجيل الدخول مرة أخرى!",
@@ -90,5 +90,7 @@
   "The maintenance has been completed.": "تم الانتهاء من الصيانة",
   "The truck has been replaced with another one.": "تم استبدال الشاحنة بشاحنة أخرى",
   "The truck is still under maintenance.": "الشاحنة لا تزال تحت الصيانة.",
-  "health fail": "عذرًا، لا يمكنك متابعة الرحلة بسبب حالتك الصحية الحالية. يرجى التواصل مع الإدارة لاتخاذ الإجراءات اللازمة."
+  "health fail": "عذرًا، لا يمكنك متابعة الرحلة بسبب حالتك الصحية الحالية. يرجى التواصل مع الإدارة لاتخاذ الإجراءات اللازمة.",
+  "maintenance_completed":"تم الانتهاء من صيانة الشاحنة",
+  "in_maintenance": "الشاحنة تحت الصيانة"
 }

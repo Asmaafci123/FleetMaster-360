@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -6,10 +7,14 @@ import 'package:fms/presentation/screens/take5/widgets/action_button.dart';
 import 'package:fms/presentation/screens/take5/widgets/category_drop_down.dart';
 import 'package:fms/presentation/screens/take5/widgets/danger_card.dart';
 import 'package:fms/presentation/screens/take5/widgets/risk_drop_down.dart';
+import 'package:fms/utilis/dialogs/loading_dialog.dart';
+import '../../../core/constants/app_strings.dart';
 import '../../../core/thems/app_colors.dart';
 import '../../../logic/take5/take5_cubit.dart';
 import '../../../logic/take5/take5_state.dart';
+import '../../../utilis/dialogs/message_dialog.dart';
 import '../../widgets/custom_app_bar.dart';
+import 'loading_screen.dart';
 
 class RiskSelectionScreen extends StatefulWidget {
   static const routeName = 'RiskSelectionScreen';
@@ -28,25 +33,73 @@ class _RiskSelectionScreenState extends State<RiskSelectionScreen> {
         if (state is SaveTake5OnSiteRisksSuccess) {
           Take5Cubit.get(context).saveStep1FalseIds();
         }
+        if (state is SaveStep1FalseIdsLoading)
+          {
+            loadingAlertDialog(context);
+          }
+        if (state is SaveStep1FalseIdsFail)
+        {
+          Navigator.of(context).pop();
+          if (state.message == AppStrings.sessionHasBeenExpired.tr()) {
+            showMessageDialog(
+                context: context,
+                isSucceeded: false,
+                message: state.message,
+                onPressedOk: () {
+                  // logOut(context);
+                });
+          } else {
+            showMessageDialog(
+              context: context,
+              isSucceeded: false,
+              message: state.message,
+              //onPressedOk: () => Navigator.pop(context),
+            );
+          }
+        }
         if (state is SaveStep1FalseIdsSuccess) {
-          Navigator.of(context).pushReplacement(
-            PageRouteBuilder(
-              transitionDuration: Duration(milliseconds: 500),
-              pageBuilder: (_, __, ___) => UnloadingScreen(),
-              transitionsBuilder: (_, animation, __, child) {
-                return SlideTransition(
-                  position: Tween<Offset>(
-                    begin: const Offset(0, 1), // يبدأ من الأسفل
-                    end: Offset.zero,
-                  ).animate(CurvedAnimation(
-                    parent: animation,
-                    curve: Curves.easeOut,
-                  )),
-                  child: child,
-                );
-              },
-            ),
-          );
+          if(state.screen=="UnloadingScreen")
+            {
+              Navigator.of(context).pushReplacement(
+                PageRouteBuilder(
+                  transitionDuration: Duration(milliseconds: 200),
+                  pageBuilder: (_, __, ___) => UnloadingScreen(),
+                  transitionsBuilder: (_, animation, __, child) {
+                    return SlideTransition(
+                      position: Tween<Offset>(
+                        begin: const Offset(0, 1), // يبدأ من الأسفل
+                        end: Offset.zero,
+                      ).animate(CurvedAnimation(
+                        parent: animation,
+                        curve: Curves.easeOut,
+                      )),
+                      child: child,
+                    );
+                  },
+                ),
+              );
+            }
+          else
+            {
+              Navigator.of(context).pushReplacement(
+                PageRouteBuilder(
+                  transitionDuration: Duration(milliseconds: 200),
+                  pageBuilder: (_, __, ___) =>LoadingScreen(),
+                  transitionsBuilder: (_, animation, __, child) {
+                    return SlideTransition(
+                      position: Tween<Offset>(
+                        begin: const Offset(0, 1), // يبدأ من الأسفل
+                        end: Offset.zero,
+                      ).animate(CurvedAnimation(
+                        parent: animation,
+                        curve: Curves.easeOut,
+                      )),
+                      child: child,
+                    );
+                  },
+                ),
+              );
+            }
         }
       },
       builder: (context, state) {

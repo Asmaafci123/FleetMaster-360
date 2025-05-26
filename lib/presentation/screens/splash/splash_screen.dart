@@ -11,6 +11,7 @@ import 'package:fms/presentation/screens/fuel/fuel_screen.dart';
 import 'package:fms/presentation/screens/home/home_screen.dart';
 import 'package:fms/presentation/screens/splsh/splash-screen.dart';
 import 'package:fms/presentation/widgets/powered_by.dart';
+import 'package:fms/utilis/dialogs/loading_dialog.dart';
 import '../../../data/data_sources/secure_storage.dart';
 import '../../../data/models/responses/truck_installation_response/truck_installation_response.dart';
 import '../../../data/models/user_model/user_model.dart';
@@ -71,7 +72,6 @@ class _SplashScreenState extends State<SplashScreen> {
         LocalDataSource localDataSource=LocalDataSourceImpl();
         String? screen=localDataSource.getTake5Step();
         LocationModel? plant=localDataSource.getPlantLocation();
-
         String? fuelScreen=localDataSource.getFuelScreen();
         if(plant!=null)
           {
@@ -156,6 +156,7 @@ class _SplashScreenState extends State<SplashScreen> {
     AppConstants.maintenanceStartDateTime = maintenanceStartDateTimeString!= null
         ? DateTime.tryParse(maintenanceStartDateTimeString)
         : null;
+    AppConstants.loadingUnLoadingDateTime=await localDataSource.getLoadingUnLoadingStartTime();
     if(userJson != null){
       AppConstants.userModel = UserModel.fromJson(json.decode(userJson?? ""));
     }

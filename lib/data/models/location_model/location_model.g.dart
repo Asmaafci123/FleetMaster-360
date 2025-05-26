@@ -22,20 +22,21 @@ class LocationModelAdapter extends TypeAdapter<LocationModel> {
       customerPhoneNumber: fields[2] as String?,
       recipientName: fields[3] as String?,
       recipientPhoneNumber: fields[4] as String?,
-      status: fields[5] as String?,
+      locationStatus: fields[5] as bool?,
       address: fields[6] as String?,
       materialType: fields[7] as String?,
       lat: fields[8] as double?,
       lng: fields[9] as double?,
       qty: fields[10] as double?,
       remainqty: fields[11] as double?,
+      locationType: fields[12] as int?,
     );
   }
 
   @override
   void write(BinaryWriter writer, LocationModel obj) {
     writer
-      ..writeByte(12)
+      ..writeByte(13)
       ..writeByte(0)
       ..write(obj.tripLocationId)
       ..writeByte(1)
@@ -47,7 +48,7 @@ class LocationModelAdapter extends TypeAdapter<LocationModel> {
       ..writeByte(4)
       ..write(obj.recipientPhoneNumber)
       ..writeByte(5)
-      ..write(obj.status)
+      ..write(obj.locationStatus)
       ..writeByte(6)
       ..write(obj.address)
       ..writeByte(7)
@@ -59,7 +60,9 @@ class LocationModelAdapter extends TypeAdapter<LocationModel> {
       ..writeByte(10)
       ..write(obj.qty)
       ..writeByte(11)
-      ..write(obj.remainqty);
+      ..write(obj.remainqty)
+      ..writeByte(12)
+      ..write(obj.locationType);
   }
 
   @override
@@ -84,13 +87,14 @@ _$LocationModelImpl _$$LocationModelImplFromJson(Map<String, dynamic> json) =>
       customerPhoneNumber: json['customerPhoneNumber'] as String?,
       recipientName: json['recipientName'] as String?,
       recipientPhoneNumber: json['recipientPhoneNumber'] as String?,
-      status: json['status'] as String?,
+      locationStatus: json['locationStatus'] as bool?,
       address: json['address'] as String?,
       materialType: json['materialType'] as String?,
       lat: (json['lat'] as num?)?.toDouble(),
       lng: (json['lng'] as num?)?.toDouble(),
       qty: (json['qty'] as num?)?.toDouble(),
       remainqty: (json['remainqty'] as num?)?.toDouble(),
+      locationType: (json['locationType'] as num?)?.toInt(),
     );
 
 Map<String, dynamic> _$$LocationModelImplToJson(_$LocationModelImpl instance) =>
@@ -100,11 +104,12 @@ Map<String, dynamic> _$$LocationModelImplToJson(_$LocationModelImpl instance) =>
       'customerPhoneNumber': instance.customerPhoneNumber,
       'recipientName': instance.recipientName,
       'recipientPhoneNumber': instance.recipientPhoneNumber,
-      'status': instance.status,
+      'locationStatus': instance.locationStatus,
       'address': instance.address,
       'materialType': instance.materialType,
       'lat': instance.lat,
       'lng': instance.lng,
       'qty': instance.qty,
       'remainqty': instance.remainqty,
+      'locationType': instance.locationType,
     };

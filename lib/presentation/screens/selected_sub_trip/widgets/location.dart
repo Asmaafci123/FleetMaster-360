@@ -37,7 +37,6 @@ class LocationWidget extends StatelessWidget {
               SubTripInfoWidget(icon:Icons.person,title: 'الاسم', value:location.customerName??""),
               SubTripInfoWidget(icon:Icons.phone, title:'رقم موبايل',value: location.customerPhoneNumber??""),
               Divider(),
-
               Text('بيانات المستلم',
                   style: TextStyle(
                       fontSize: 18.sp,

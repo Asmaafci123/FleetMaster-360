@@ -83,7 +83,11 @@ class SaveStep2StartTimeFail extends Take5States{
 
 class SaveStep1FalseIdsLoading extends Take5States{}
 
-class  SaveStep1FalseIdsSuccess extends Take5States{}
+class  SaveStep1FalseIdsSuccess extends Take5States{
+  final String? screen;
+
+  SaveStep1FalseIdsSuccess(this.screen);
+}
 
 class SaveStep1FalseIdsFail extends Take5States{
   final String? message;
@@ -152,3 +156,6 @@ class SaveSelectedLocationFail extends  Take5States{
 
   SaveSelectedLocationFail(this.message);
 }
+
+
+class ChangeReturnQtyFlagSuccess extends  Take5States{}

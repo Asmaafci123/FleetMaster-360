@@ -1,7 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
 import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:fms/core/constants/app_constants.dart';
 import 'package:fms/data/data_sources/secure_storage.dart';
 import 'package:fms/data/models/answered_take5_questions/answered_take5_questions.dart';
@@ -30,7 +29,6 @@ import '../models/responses/get_user_info_response/get_user_info_response.dart';
 import '../models/responses/post_tools_result_response/post_tools_result_response.dart';
 import '../models/responses/send_fuel_data_response/send_fuel_data_response.dart';
 import '../models/responses/send_start_time_response/send_start_time_response.dart';
-import '../models/responses/send_stop_data_response/send_stop_data_response.dart';
 import '../models/responses/send_take5_response/send_take5_response.dart';
 import '../models/responses/truck_installation_response/truck_installation_response.dart';
 import 'package:http/http.dart' as http;
@@ -220,6 +218,7 @@ abstract class RemoteDataSource {
       required String truckId,
       required String tripId,
       required String type,
+        required String responsibleOption,
       String? token,
       required DateTime? startTime});
 
@@ -234,6 +233,7 @@ abstract class RemoteDataSource {
     required String truckId,
     required String tripId,
     required String type,
+    required String responsibleOption,
     String? token,
   });
 
@@ -1345,6 +1345,7 @@ class RemoteDataSourceImpl extends RemoteDataSource {
       required String truckId,
       required String tripId,
       required String type,
+        required String responsibleOption,
       String? token,
       required DateTime? startTime}) async {
     final response =
@@ -1357,6 +1358,7 @@ class RemoteDataSourceImpl extends RemoteDataSource {
               {
                 "languageId": languageId,
                 "userNumber": userNumber,
+                "responsibleOption":responsibleOption,
                 "causeOfFailure": causeOfFailure,
                 "wayOfDeal": wayOfDeal,
                 "driverComment": driverComment,
@@ -1368,10 +1370,28 @@ class RemoteDataSourceImpl extends RemoteDataSource {
                 "startTime": startTime?.toIso8601String()
               },
             ));
+    print("##############################################################");
+    print({
+      "languageId": languageId,
+      "userNumber": userNumber,
+      "responsibleOption":responsibleOption,
+      "causeOfFailure": causeOfFailure,
+      "wayOfDeal": wayOfDeal,
+      "driverComment": driverComment,
+      "lat": lat,
+      "lng": lng,
+      "truckId": truckId,
+      "tripId": tripId,
+      "type": type,
+      "startTime": startTime?.toIso8601String()
+    },);
+    print("##############################################################");
     if (response.statusCode == 200) {
       Map<String, dynamic> result = jsonDecode(response.body);
       SendStartTimeResponse sendStartTimeResponse =
           SendStartTimeResponse.fromJson(result);
+      print(sendStartTimeResponse);
+      print("##############################################################");
       return sendStartTimeResponse;
     } else if (response.statusCode == 401) {
       await refreshUserToken(languageId);
@@ -1379,6 +1399,7 @@ class RemoteDataSourceImpl extends RemoteDataSource {
           languageId: languageId,
           token: AppConstants.accessToken,
           userNumber: userNumber,
+          responsibleOption:responsibleOption,
           causeOfFailure: causeOfFailure,
           wayOfDeal: wayOfDeal,
           driverComment: driverComment,
@@ -1410,6 +1431,7 @@ class RemoteDataSourceImpl extends RemoteDataSource {
     required String truckId,
     required String tripId,
     required String type,
+    required String responsibleOption,
     String? token,
   }) async {
     final response =
@@ -1429,9 +1451,27 @@ class RemoteDataSourceImpl extends RemoteDataSource {
                 "lng": lng,
                 "truckId": truckId,
                 "tripId": tripId,
-                "type": type
+                "type": type,
+                "responsibleOption":responsibleOption
               },
             ));
+    print("@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@");
+    print({
+      "languageId": languageId,
+      "userNumber": userNumber,
+      "causeOfFailure": causeOfFailure,
+      "wayOfDeal": wayOfDeal,
+      "driverComment": driverComment,
+      "lat": lat,
+      "lng": lng,
+      "truckId": truckId,
+      "tripId": tripId,
+      "type": type,
+      "responsibleOption":responsibleOption
+    },);
+    print("@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@");
+    print(response.body);
+    print("@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@");
     if (response.statusCode == 200) {
       Map<String, dynamic> result = jsonDecode(response.body);
       return result['data'];
@@ -1448,6 +1488,7 @@ class RemoteDataSourceImpl extends RemoteDataSource {
           lng: lng,
           truckId: truckId,
           tripId: tripId,
+          responsibleOption:responsibleOption,
           type: type);
     } else {
       Map<String, dynamic> result = jsonDecode(response.body);
@@ -1583,9 +1624,26 @@ class RemoteDataSourceImpl extends RemoteDataSource {
           if (unLoading != null) "unLoading": unLoading.toJson(),
         }));
 
+    print("@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@");
+    print(jsonEncode({
+      "languageId": languageId,
+      "userNumber": userNumber,
+      "truckId": truckId,
+      "tripId": tripId,
+      "tripLocationId": tripLocationId,
+      if (step1 != null) "step1": step1.toJson(),
+      if (step2 != null) "step2": step2.toJson(),
+      if (onSiteRisks != null)
+        "onSiteRisks": onSiteRisks.map((risk) => risk.toJson()).toList(),
+      if (unLoading != null) "unLoading": unLoading.toJson(),
+    }));
+    print("@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@");
     if (response.statusCode == 200) {
       Map<String, dynamic> result = jsonDecode(response.body);
       SendTake5ResponseModel sendTake5ResponseModel=SendTake5ResponseModel.fromJson(result);
+      print("@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@");
+      print(sendTake5ResponseModel);
+      print("@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@");
       return sendTake5ResponseModel;
     } else if (response.statusCode == 401) {
       await refreshUserToken(languageId);
@@ -1885,10 +1943,28 @@ class RemoteDataSourceImpl extends RemoteDataSource {
             "date": date.toIso8601String(),
           },
         ));
+    print("@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@");
+    print(jsonEncode(
+      {
+        "userNumber": userNumber,
+        "truckId": truckId,
+        "tripId": tripId,
+        "languageId": languageId,
+        "questionIds": questionIds,
+        "lat": lat,
+        "lng": lng,
+        "category": category,
+        "date": date.toIso8601String(),
+      },
+    ),);
+    print("@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@");
     if (response.statusCode == 200) {
       Map<String, dynamic> result = jsonDecode(response.body);
       PostToolsResultResponseModel postToolsResultResponseModel =
       PostToolsResultResponseModel.fromJson(result);
+      print("@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@");
+      print(postToolsResultResponseModel);
+      print("@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@");
       return postToolsResultResponseModel;
     } else if (response.statusCode == 401) {
       await refreshUserToken(languageId);
@@ -1977,7 +2053,7 @@ class RemoteDataSourceImpl extends RemoteDataSource {
     String? token,
   })async
   {
-    final response = await client.post(Uri.parse(AppEndpoints.leavePlant),
+    final response = await client.post(Uri.parse(AppEndpoints.getWeightInfo),
         headers: {
           'Content-Type': 'application/json',
           'Authorization': 'Bearer $token',

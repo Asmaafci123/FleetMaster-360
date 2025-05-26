@@ -24,13 +24,14 @@ class StopModelAdapter extends TypeAdapter<StopModel> {
       lng: fields[4] as double?,
       startTime: fields[5] as DateTime?,
       type: fields[6] as String?,
+      responsibleOption: fields[7] as String?,
     );
   }
 
   @override
   void write(BinaryWriter writer, StopModel obj) {
     writer
-      ..writeByte(7)
+      ..writeByte(8)
       ..writeByte(0)
       ..write(obj.causeOfFailure)
       ..writeByte(1)
@@ -44,7 +45,9 @@ class StopModelAdapter extends TypeAdapter<StopModel> {
       ..writeByte(5)
       ..write(obj.startTime)
       ..writeByte(6)
-      ..write(obj.type);
+      ..write(obj.type)
+      ..writeByte(7)
+      ..write(obj.responsibleOption);
   }
 
   @override
@@ -73,6 +76,7 @@ _$StopModelImpl _$$StopModelImplFromJson(Map<String, dynamic> json) =>
           ? null
           : DateTime.parse(json['startTime'] as String),
       type: json['type'] as String?,
+      responsibleOption: json['responsibleOption'] as String?,
     );
 
 Map<String, dynamic> _$$StopModelImplToJson(_$StopModelImpl instance) =>
@@ -84,4 +88,5 @@ Map<String, dynamic> _$$StopModelImplToJson(_$StopModelImpl instance) =>
       'lng': instance.lng,
       'startTime': instance.startTime?.toIso8601String(),
       'type': instance.type,
+      'responsibleOption': instance.responsibleOption,
     };

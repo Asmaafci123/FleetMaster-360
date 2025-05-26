@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import '../../presentation/screens/driver_shipments/driver_shipments.dart';
 import '../../presentation/screens/fuel/fuel_screen.dart';
 import '../../presentation/screens/home/home_screen.dart';
-import '../../presentation/screens/loading/loading_screen.dart';
 import '../../presentation/screens/maintenance/maintenance_screen.dart';
 import '../../presentation/screens/notification/notification_screen.dart';
 import '../../presentation/screens/on_Road/trip.dart';
@@ -13,6 +12,7 @@ import '../../presentation/screens/selected_sub_trip/sub_trip_details_screen.dar
 import '../../presentation/screens/splash/splash_screen.dart';
 import '../../presentation/screens/splsh/splash-screen.dart';
 import '../../presentation/screens/take5/dangers_screen.dart';
+import '../../presentation/screens/take5/loading_screen.dart';
 import '../../presentation/screens/take5/take5_step1.dart';
 import '../../presentation/screens/take5/take5_step2.dart';
 import '../../presentation/screens/terms_and_conditions/terms_and_conditions_screen.dart';
@@ -21,6 +21,7 @@ import '../../presentation/screens/take5/unloading_screen.dart';
 import '../../presentation/screens/truck_logout/truck_logout.dart';
 import '../../presentation/screens/user_login/user_login_screen.dart';
 import '../../presentation/screens/waiting_plant/waiting_plant_screen.dart';
+import '../../presentation/screens/weight/weight_screen.dart';
 
 
 class AppRoutes {
@@ -76,6 +77,9 @@ class AppRoutes {
 
       case UnloadingScreen.routeName:
         return _materialRoute(UnloadingScreen(),UnloadingScreen.routeName);
+
+      case LoadingScreen.routeName:
+        return _materialRoute(LoadingScreen(),LoadingScreen.routeName);
 
       case WaitingPlantScreen.routeName:
         return _materialRoute(WaitingPlantScreen(),WaitingPlantScreen.routeName);

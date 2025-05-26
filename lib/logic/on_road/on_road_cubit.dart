@@ -159,6 +159,8 @@ class OnRoadCubit extends Cubit<OnRoadStates> {
 
   List<CauseOfTruckFailureModel> causesOfTruckFailure = [];
   List<WayToDealWithTruckBreakdownsModel> waysToDealWithTruckBreakdowns = [];
+  String? selectedResponsible;
+  List<String> responsibleOptions =[];
   Future<void> getMaintenanceData() async {
     emit(GetMaintenanceDataLoading());
     final result = await appRepository.getMaintenanceData(
@@ -174,8 +176,15 @@ class OnRoadCubit extends Cubit<OnRoadStates> {
           getMaintenanceDataResponse.data.causesOfTruckFailure;
       waysToDealWithTruckBreakdowns =
           getMaintenanceDataResponse.data.waysToDealWithTruckBreakdowns;
+      responsibleOptions=getMaintenanceDataResponse.data.responsibleOptions;
       emit(GetMaintenanceDataSuccess());
     });
+  }
+
+
+  void changeSelectedResponsibleOptions(String? value) {
+    selectedResponsible= value;
+    emit(ChangeSelectedResponsibleOptionsSuccess());
   }
 
   CauseOfTruckFailureModel? selectedCauseOfTruckFailure;
@@ -209,6 +218,7 @@ class OnRoadCubit extends Cubit<OnRoadStates> {
         truckId: AppConstants.installedTruck?.truckId ?? "",
         driverComment:
             type == "Maintenance" ? maintenanceNoteController.text : "",
+       responsibleOption:selectedResponsible??"",
         causeOfFailure: type == "Maintenance"
             ? selectedCauseOfTruckFailure?.id ?? ""
             : selectedStopOption?.id ?? "",
@@ -225,6 +235,7 @@ class OnRoadCubit extends Cubit<OnRoadStates> {
     });
   }
 
+  String maintenanceFeedback="";
   Future<void> sendStopEndTime(String type) async {
     emit(SendStopEndTimeLoading());
     var loc = LocationService();
@@ -238,13 +249,15 @@ class OnRoadCubit extends Cubit<OnRoadStates> {
         tripId: AppConstants.currentSubTrip?.tripId ?? "",
         truckId: AppConstants.installedTruck?.truckId ?? "",
         driverComment: AppConstants.stopModel?.driverComment ?? "",
+        responsibleOption: AppConstants.stopModel?.responsibleOption??"",
         causeOfFailure: AppConstants.stopModel?.causeOfFailure ?? "",
         wayOfDeal: AppConstants.stopModel?.wayOfDeal ?? "",
         type: type);
     result.fold((failure) {
       emit(SendStopEndTimeFail(failure.message));
-    }, (sendStopStartTimeResponse) {
-      emit(SendStopEndTimeSuccess());
+    }, (sendStopEndTimeTimeResponse) {
+      maintenanceFeedback=sendStopEndTimeTimeResponse;
+      emit(SendStopEndTimeSuccess(maintenanceFeedback));
     });
   }
 

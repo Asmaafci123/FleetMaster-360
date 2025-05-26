@@ -23,13 +23,14 @@ class Take5UnLoadingModelAdapter extends TypeAdapter<Take5UnLoadingModel> {
       seconds: fields[3] as int?,
       lat: fields[4] as double?,
       lng: fields[5] as double?,
+      locationStatus: fields[6] as bool?,
     );
   }
 
   @override
   void write(BinaryWriter writer, Take5UnLoadingModel obj) {
     writer
-      ..writeByte(6)
+      ..writeByte(7)
       ..writeByte(0)
       ..write(obj.receivedQty)
       ..writeByte(1)
@@ -41,7 +42,9 @@ class Take5UnLoadingModelAdapter extends TypeAdapter<Take5UnLoadingModel> {
       ..writeByte(4)
       ..write(obj.lat)
       ..writeByte(5)
-      ..write(obj.lng);
+      ..write(obj.lng)
+      ..writeByte(6)
+      ..write(obj.locationStatus);
   }
 
   @override
@@ -68,6 +71,7 @@ _$Take5UnLoadingModelImpl _$$Take5UnLoadingModelImplFromJson(
       seconds: (json['seconds'] as num?)?.toInt(),
       lat: (json['lat'] as num?)?.toDouble(),
       lng: (json['lng'] as num?)?.toDouble(),
+      locationStatus: json['locationStatus'] as bool?,
     );
 
 Map<String, dynamic> _$$Take5UnLoadingModelImplToJson(
@@ -79,4 +83,5 @@ Map<String, dynamic> _$$Take5UnLoadingModelImplToJson(
       'seconds': instance.seconds,
       'lat': instance.lat,
       'lng': instance.lng,
+      'locationStatus': instance.locationStatus,
     };

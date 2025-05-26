@@ -122,7 +122,7 @@ class _StopDialogState extends State<StopDialog> {
                                 StopDialogInfo(
                                   title: "🛠️ طريقة التعامل:",
                                   value: AppConstants.stopModel?.type=="Ban"?"":
-                                  cubit.selectedWayToDealWithTruckBreakdowns?.name ?? "",
+                                  AppConstants.stopModel?.wayOfDeal ?? "",
                                 ),
                                 StopDialogInfo(
                                   title: "📝 ملاحظات:",
