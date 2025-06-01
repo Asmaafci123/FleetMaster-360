@@ -114,4 +114,6 @@ class AppConstants {
   static LocationModel? plant;
   static DateTime? plantMaintenanceStartTime;
   static DateTime? loadingUnLoadingDateTime;
+
+  static double? lastDistance=0;
 }

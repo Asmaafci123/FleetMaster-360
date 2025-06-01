@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../core/thems/app_colors.dart';
 import '../../widgets/custom_app_bar.dart';
+import '../../widgets/custom_drawer.dart';
 
 class NotificationItem {
   final IconData icon;
@@ -20,9 +21,15 @@ class NotificationItem {
   });
 }
 
-class NotificationScreen extends StatelessWidget {
+class NotificationScreen extends StatefulWidget {
   static const routeName = 'NotificationScreen';
   const NotificationScreen({super.key});
+
+  @override
+  State<NotificationScreen> createState() => _NotificationScreenState();
+}
+
+class _NotificationScreenState extends State<NotificationScreen> {
   @override
   Widget build(BuildContext context) {
     final List<NotificationItem> notifications = [
@@ -52,10 +59,19 @@ class NotificationScreen extends StatelessWidget {
 
     return Scaffold(
         backgroundColor: Colors.white,
-        appBar: CustomAppBar(
-            title: 'الاشعارات',
-            onMenuPressed: () {},
-            onNotificationPressed: null),
+        drawer: CustomDrawer(),
+        appBar: PreferredSize(
+          preferredSize: Size.fromHeight(kToolbarHeight),
+          child: Builder(
+            builder: (context) => CustomAppBar(
+              title: 'الاشعارات',
+              onMenuPressed: () {
+                Scaffold.of(context).openDrawer();
+              },
+              onNotificationPressed: null,
+            ),
+          ),
+        ),
         body: ListView.separated(
             padding: EdgeInsets.all(10),
             itemCount: notifications.length,

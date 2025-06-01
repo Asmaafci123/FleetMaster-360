@@ -15,7 +15,9 @@ import 'package:lottie/lottie.dart';
 
 import '../../../utilis/dialogs/message_dialog.dart';
 import '../../widgets/custom_app_bar.dart';
+import '../../widgets/custom_drawer.dart';
 import '../maintenance/widgets/time_unit.dart';
+import '../notification/notification_screen.dart';
 
 class UnloadingScreen extends StatefulWidget {
   static const routeName = 'UnloadingScreen';
@@ -107,10 +109,15 @@ class _UnloadingScreenState extends State<UnloadingScreen> {
         var cubit = Take5Cubit.get(context);
         return Scaffold(
           backgroundColor: Colors.white,
+          drawer: CustomDrawer(),
           appBar: CustomAppBar(
               title:"تعتيق الحمولة",
-              onMenuPressed: () {},
-              onNotificationPressed: () {}),
+              onMenuPressed: () {
+                Scaffold.of(context).openDrawer();
+              },
+              onNotificationPressed: () {
+                Navigator.of(context).pushNamed(NotificationScreen.routeName);
+              }),
           body: SingleChildScrollView(
             child: Padding(
               padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 10.h),

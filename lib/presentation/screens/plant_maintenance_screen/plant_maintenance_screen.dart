@@ -14,6 +14,7 @@ import '../../../core/constants/app_constants.dart';
 import '../../../core/constants/app_strings.dart';
 import '../../../injection_container.dart';
 import '../../../utilis/dialogs/message_dialog.dart';
+import '../../helper.dart';
 import '../../widgets/custom_app_bar.dart';
 import '../../widgets/custom_drawer.dart';
 import '../maintenance/widgets/time_widget.dart';
@@ -67,7 +68,7 @@ class _PlantMaintenanceScreenState extends State<PlantMaintenanceScreen> {
                   isSucceeded: false,
                   message: state.message,
                   onPressedOk: () {
-                    // logOut(context);
+                    logOut(context,false);
                   });
             } else {
               showMessageDialog(
@@ -118,10 +119,11 @@ class _PlantMaintenanceScreenState extends State<PlantMaintenanceScreen> {
           drawer: CustomDrawer(),
           appBar: CustomAppBar(
               title: "حالة الشاحنة",
-              onMenuPressed: () {},
+              onMenuPressed: () {
+                Scaffold.of(context).openDrawer();
+              },
               onNotificationPressed: () {
-                Navigator.of(context)
-                    .pushReplacementNamed(NotificationScreen.routeName);
+                Navigator.of(context).pushNamed(NotificationScreen.routeName);
               }),
           body: Column(
             children: [

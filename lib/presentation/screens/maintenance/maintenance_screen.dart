@@ -48,6 +48,10 @@ class _CarInspectionScreenState extends State<CarInspectionScreen> {
     if (AppConstants.maintenanceStartDateTime != null) {
       loadStartTime();
     }
+    else
+      {
+        startTimer();
+      }
     setupWebSocket();
   }
 
@@ -156,7 +160,6 @@ class _CarInspectionScreenState extends State<CarInspectionScreen> {
           loadingAlertDialog(context);
         }
         if (state is GetTruckMaintenanceResultSuccess) {
-          Navigator.pop(context);
           showMessageDialog(
               context: context,
               message: state.message,
@@ -180,7 +183,7 @@ class _CarInspectionScreenState extends State<CarInspectionScreen> {
                 isSucceeded: false,
                 message: state.message,
                 onPressedOk: () {
-                  logOut(context);
+                  logOut(context,false);
                 });
           } else {
             showMessageDialog(
@@ -199,9 +202,11 @@ class _CarInspectionScreenState extends State<CarInspectionScreen> {
           drawer: CustomDrawer(),
           appBar: CustomAppBar(
               title: "حالة الشاحنة",
-              onMenuPressed: () {},
+              onMenuPressed: () {
+                Scaffold.of(context).openDrawer();
+              },
               onNotificationPressed: () {
-                Navigator.of(context).pushReplacementNamed(NotificationScreen.routeName);
+                Navigator.of(context).pushNamed(NotificationScreen.routeName);
               }),
           body: Padding(
             padding: EdgeInsets.symmetric(vertical: 20.h, horizontal: 16.w),

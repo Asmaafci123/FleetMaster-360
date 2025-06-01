@@ -364,14 +364,14 @@ class Take5Cubit extends Cubit<Take5States> {
       final receivedQty = double.tryParse(receivedQtyController.text) ?? 0.0;
       if (sendTake5DataResponse.data?.parentFlag == true) //راجع للمصنع
       {
-        localDataSource.cachePlantLocation(sendTake5DataResponse.data?.plant);
-        AppConstants.plant = sendTake5DataResponse.data?.plant;
         double? distance=await calculateDistanceToPlant();
         if(distance!<10000)
           {
             screen="FuelScreen";
           }
         else{
+          localDataSource.cachePlantLocation(sendTake5DataResponse.data?.plant);
+          AppConstants.plant = sendTake5DataResponse.data?.plant;
           screen = "SplashWidget";
         }
       } else if (sendTake5DataResponse.data?.parentFlag == false &&

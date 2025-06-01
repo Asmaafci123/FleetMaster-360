@@ -15,7 +15,9 @@ import '../../../logic/take5/take5_cubit.dart';
 import '../../../logic/take5/take5_state.dart';
 import '../../../utilis/dialogs/message_dialog.dart';
 import '../../widgets/custom_app_bar.dart';
+import '../../widgets/custom_drawer.dart';
 import '../../widgets/main_button.dart';
+import '../notification/notification_screen.dart';
 import 'dangers_screen.dart';
 
 class Take5Step1Screen extends StatefulWidget {
@@ -61,10 +63,15 @@ class _Take5Step1ScreenState extends State<Take5Step1Screen> {
       builder: (context, state) {
         return Scaffold(
           backgroundColor: Colors.white,
+          drawer: CustomDrawer(),
           appBar: CustomAppBar(
               title: "الفحص الأولي للموقع",
-              onMenuPressed: () {},
-              onNotificationPressed: () {}),
+              onMenuPressed: () {
+                Scaffold.of(context).openDrawer();
+              },
+              onNotificationPressed: () {
+                Navigator.of(context).pushNamed(NotificationScreen.routeName);
+              }),
           body: Padding(
             padding: EdgeInsets.symmetric(vertical: 10.h, horizontal: 15.w),
             child: Column(

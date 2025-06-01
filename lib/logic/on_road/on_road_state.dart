@@ -106,6 +106,8 @@ class ChangeSelectedCauseOfTruckFailureSuccess extends OnRoadStates {}
 
 class ChangeSelectedResponsibleOptionsSuccess extends OnRoadStates {}
 
+class ShowStopBarSuccess extends OnRoadStates {}
+
 class ChangeSelectedWayToDealWithTruckBreakdownsSuccess extends OnRoadStates {}
 
 
@@ -143,3 +145,6 @@ class LeavePlantFail extends OnRoadStates {
   final String? message;
   LeavePlantFail(this.message);
 }
+
+
+class ChangeBodyIndexSuccess extends OnRoadStates {}

@@ -18,7 +18,9 @@ import '../../../injection_container.dart';
 import '../../../utilis/dialogs/message_dialog.dart';
 import '../../helper.dart';
 import '../../widgets/custom_app_bar.dart';
+import '../../widgets/custom_drawer.dart';
 import '../fuel/fuel_screen.dart';
+import '../notification/notification_screen.dart';
 import '../on_Road/widgets/jodsite_card.dart';
 import '../precheck_tools/precheck_tools_screen.dart';
 import '../waiting_plant/waiting_plant_screen.dart';
@@ -46,13 +48,14 @@ class _TripDetailsPageState extends State<TripDetailsPage> {
       child: BlocConsumer<HomeCubit, HomeStates>(
         listener: (context, state) {
           if (state is GetSubTripDetailsFail) {
+            Navigator.pop(context);
             if (state.message == AppStrings.sessionHasBeenExpired.tr()) {
               showMessageDialog(
                   context: context,
                   isSucceeded: false,
                   message: state.message,
                   onPressedOk: () {
-                    // logOut(context);
+                     logOut(context,false);
                   });
             } else {
               showMessageDialog(
@@ -430,10 +433,16 @@ class _TripDetailsPageState extends State<TripDetailsPage> {
           var _cubit = HomeCubit.get(context);
           return Scaffold(
             backgroundColor: Colors.white,
+            drawer: CustomDrawer(),
             appBar: CustomAppBar(
                 title: "تفاصيل الرحلة",
-                onMenuPressed: () {},
-                onNotificationPressed: () {}),
+                onMenuPressed: () {
+                  Scaffold.of(context).openDrawer();
+                },
+                onNotificationPressed: () {
+                  Navigator.of(context)
+                      .pushNamed(NotificationScreen.routeName);
+                }),
             body: (state is GetSubTripDetailsLoading ||
                     _cubit.subTripModel == null)
                 ? Scaffold(

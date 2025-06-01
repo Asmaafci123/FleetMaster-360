@@ -1,11 +1,13 @@
 import 'dart:convert';
 import 'dart:io';
 import 'package:dartz/dartz.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:fms/core/constants/app_constants.dart';
 import 'package:fms/data/models/answered_take5_questions/answered_take5_questions.dart';
 import 'package:fms/data/models/location_model/location_model.dart';
 import 'package:fms/data/models/onsite_risk_model/onsite_risk_model.dart';
 import 'package:fms/data/models/un_loading_model/un_loading_model.dart';
+import '../../core/constants/app_strings.dart';
 import '../../core/error/exceptions.dart';
 import '../../core/error/failure.dart';
 import '../data_sources/local_data_source.dart';
@@ -880,7 +882,9 @@ class AppRepositoryImpl extends AppRepository {
           wayOfDeal: wayOfDeal,
           responsibleOption:responsibleOption,
           type: type);
-      localDataSource.clearCollection();
+      if(result== AppStrings.maintenanceCompleted.tr()|| type=="Ban") {
+        localDataSource.clearCollection();
+      }
       return Right(result);
     } on ServerException catch (e) {
       return Left(ServerFailure(e.message));

@@ -14,6 +14,8 @@ import '../../../logic/take5/take5_cubit.dart';
 import '../../../logic/take5/take5_state.dart';
 import '../../../utilis/dialogs/message_dialog.dart';
 import '../../widgets/custom_app_bar.dart';
+import '../../widgets/custom_drawer.dart';
+import '../notification/notification_screen.dart';
 import 'loading_screen.dart';
 
 class RiskSelectionScreen extends StatefulWidget {
@@ -106,10 +108,15 @@ class _RiskSelectionScreenState extends State<RiskSelectionScreen> {
         var cubit = Take5Cubit.get(context);
         return Scaffold(
           backgroundColor: Colors.white,
+          drawer: CustomDrawer(),
           appBar: CustomAppBar(
               title: "المخاطر",
-              onMenuPressed: () {},
-              onNotificationPressed: () {}),
+              onMenuPressed: () {
+                Scaffold.of(context).openDrawer();
+              },
+              onNotificationPressed: () {
+                Navigator.of(context).pushNamed(NotificationScreen.routeName);
+              }),
           body: SingleChildScrollView(
             padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 10.h),
             child: Column(

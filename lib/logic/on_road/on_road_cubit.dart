@@ -17,6 +17,10 @@ import '../../data/models/risk_model/risk_model.dart';
 import '../../data/models/way_to_deal_with_truck_breakdowns/way_to_deal_with_truck_breakdowns.dart';
 import '../../data/repositories/app_rep.dart';
 import '../../data/services/location/location.dart';
+import '../../presentation/screens/on_Road/widgets/failure_widget.dart';
+import '../../presentation/screens/on_Road/widgets/fuel.dart';
+import '../../presentation/screens/on_Road/widgets/map.dart';
+import '../../presentation/screens/on_Road/widgets/stop_widget.dart';
 import 'on_road_state.dart';
 
 class OnRoadCubit extends Cubit<OnRoadStates> {
@@ -118,15 +122,15 @@ class OnRoadCubit extends Cubit<OnRoadStates> {
   List<File> imagesNumberOfKilometers = [];
   List<File> images = [];
   Future<void> pickImages(int index) async {
-    if (index == 0) {
-      final pickedFiles = await ImagePicker().pickMultiImage();
-      imagesNumberOfKilometers =
-          pickedFiles.map((file) => File(file.path)).toList();
-    } else {
-      final pickedFiles = await ImagePicker().pickMultiImage();
-      images = pickedFiles.map((file) => File(file.path)).toList();
-    }
-    emit(SelectImagesNumberOfKilometersSuccess());
+      final pickedFile = await ImagePicker().pickImage(source: ImageSource.camera);
+      if (pickedFile != null) {
+        if (index == 0) {
+          imagesNumberOfKilometers = [File(pickedFile.path)];
+        } else {
+          images = [File(pickedFile.path)];
+        }
+        emit(SelectImagesNumberOfKilometersSuccess());
+      }
   }
 
   Future<void> sendFuelData() async {
@@ -153,6 +157,14 @@ class OnRoadCubit extends Cubit<OnRoadStates> {
     result.fold((failure) {
       emit(SendFuelDataFail(failure.message));
     }, (sendFuelDataResponse) {
+      selectedGasStation=null;
+      numberOfKilometersController.clear();
+      doubleFuelQuantityInnLitersController.clear();
+      fuelCostController.clear();
+      selectedCashPaymentMethodModel=null;
+      driverCommentController.clear();
+      images.clear();
+      imagesNumberOfKilometers.clear();
       emit(SendFuelDataSuccess());
     });
   }
@@ -181,6 +193,12 @@ class OnRoadCubit extends Cubit<OnRoadStates> {
     });
   }
 
+  bool showStopBar = false;
+
+  void toggleStopBar(bool value) {
+    showStopBar = value;
+    emit(ShowStopBarSuccess());
+  }
 
   void changeSelectedResponsibleOptions(String? value) {
     selectedResponsible= value;
@@ -231,6 +249,9 @@ class OnRoadCubit extends Cubit<OnRoadStates> {
       emit(SendStopStartTimeFail(failure.message));
     }, (sendStopStartTimeResponse) {
       AppConstants.stopModel = sendStopStartTimeResponse.data;
+      print("@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@");
+      print( AppConstants.stopModel );
+      print("@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@");
       emit(SendStopStartTimeSuccess());
     });
   }
@@ -257,6 +278,8 @@ class OnRoadCubit extends Cubit<OnRoadStates> {
       emit(SendStopEndTimeFail(failure.message));
     }, (sendStopEndTimeTimeResponse) {
       maintenanceFeedback=sendStopEndTimeTimeResponse;
+      selectedStopOption=null;
+      AppConstants.stopModel=null;
       emit(SendStopEndTimeSuccess(maintenanceFeedback));
     });
   }
@@ -317,4 +340,18 @@ class OnRoadCubit extends Cubit<OnRoadStates> {
       emit(LeavePlantSuccess());
     });
   }
+
+  late final List<Widget>screens=[
+    Fuel(),
+    FailureWidget(),
+    MapWidget(),
+    StopWidget()
+  ];
+  int bodyIndex=2;
+  void changeBodyIndex(int index)
+  {
+    bodyIndex=index;
+    emit(ChangeBodyIndexSuccess());
+  }
+
 }

@@ -1092,11 +1092,24 @@ class RemoteDataSourceImpl extends RemoteDataSource {
                 "lng": lng,
               },
             ));
+    print("########################################################");
+    print({
+      "userNumber": userNumber,
+      "truckId": truckId,
+      "tripId": tripId,
+      "languageId": languageId,
+      "lat": lat,
+      "lng": lng,
+    },);
+    print("########################################################");
     if (response.statusCode == 200) {
       Map<String, dynamic> result = jsonDecode(response.body);
       GetTruckMaintenanceResultResponseModel
           getTruckMaintenanceResultResponseModel =
           GetTruckMaintenanceResultResponseModel.fromJson(result);
+      print("########################################################");
+      print(getTruckMaintenanceResultResponseModel);
+      print("########################################################");
       return getTruckMaintenanceResultResponseModel;
     } else if (response.statusCode == 401) {
       await refreshUserToken(languageId);
@@ -1147,7 +1160,21 @@ class RemoteDataSourceImpl extends RemoteDataSource {
                 "loadingDriverComment": loadingDriverComment
               },
             ));
-
+    print('@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@');
+    print(jsonEncode(
+      {
+        "userNumber": userNumber,
+        "truckId": truckId,
+        "tripId": tripId,
+        "languageId": languageId,
+        "lat": lat,
+        "lng": lng,
+        "loadingDriverComment": loadingDriverComment
+      },
+    ));
+    print('@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@');
+    print(response.body);
+    print('@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@');
     if (response.statusCode == 200) {
       Map<String, dynamic> result = jsonDecode(response.body);
       return result['data'];
@@ -1526,6 +1553,9 @@ class RemoteDataSourceImpl extends RemoteDataSource {
       Map<String, dynamic> result = jsonDecode(response.body);
       GetMaintenanceDataResponse getMaintenanceDataResponse =
           GetMaintenanceDataResponse.fromJson(result);
+      print("@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@");
+      print(getMaintenanceDataResponse);
+      print("@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@");
       return getMaintenanceDataResponse;
     } else if (response.statusCode == 401) {
       await refreshUserToken(languageId);

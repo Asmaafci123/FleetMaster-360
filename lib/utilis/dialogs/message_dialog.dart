@@ -10,6 +10,7 @@ showMessageDialog({
   String? message,
   required bool isSucceeded,
   VoidCallback? onPressedOk,
+  bool? warning
 }) {
   showDialog(
     barrierDismissible: false,
@@ -32,6 +33,16 @@ showMessageDialog({
                     child: Column(
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
+                          warning==true?
+                          Text(
+                            "warning".tr(),
+                            style: TextStyle(
+                              fontSize: 18.sp,
+                              fontWeight: FontWeight.bold,
+                              fontFamily: "Almarai",
+                              color: isSucceeded ? AppColors.mainColor :  AppColors.redColor,
+                            ),
+                          ):
                           Text(
                             isSucceeded ? 'Succeeded'.tr() :message=="there is no notes".tr()||message=="there is no dangers".tr()?"warning".tr(): 'Failed'.tr(),
                             style: TextStyle(

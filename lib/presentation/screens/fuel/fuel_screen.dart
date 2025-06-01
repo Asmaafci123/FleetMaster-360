@@ -13,6 +13,7 @@ import '../../../core/constants/app_strings.dart';
 import '../../../core/thems/app_colors.dart';
 import '../../../logic/on_road/on_road_cubit.dart';
 import '../../../utilis/dialogs/message_dialog.dart';
+import '../../helper.dart';
 import '../../widgets/custom_app_bar.dart';
 import '../notification/notification_screen.dart';
 import '../on_Road/widgets/cash_payment_method.dart';
@@ -82,13 +83,14 @@ class _FuelScreenState extends State<FuelScreen> {
         }
         if(state is SendFuelDataFail)
         {
+          Navigator.pop(context);
           if (state.message == AppStrings.sessionHasBeenExpired.tr()) {
             showMessageDialog(
                 context: context,
                 isSucceeded: false,
                 message: state.message,
                 onPressedOk: () {
-                  // logOut(context);
+                   logOut(context,false);
                 });
           } else {
             showMessageDialog(

@@ -9,7 +9,9 @@ import '../../../core/constants/app_strings.dart';
 import '../../../injection_container.dart';
 import '../../../logic/home/home_cubit.dart';
 import '../../../utilis/dialogs/message_dialog.dart';
+import '../../helper.dart';
 import '../../widgets/custom_drawer.dart';
+import '../notification/notification_screen.dart';
 import 'Widgets/no_trips.dart';
 import 'Widgets/parent_trip.dart';
 import 'Widgets/welcom_driver.dart';
@@ -31,7 +33,7 @@ class TripsScreen extends StatelessWidget {
                   isSucceeded: false,
                   message: state.message,
                   onPressedOk: () {
-                    // logOut(context);
+                    logOut(context,false);
                   });
             } else {
               showMessageDialog(
@@ -65,16 +67,16 @@ class TripsScreen extends StatelessWidget {
                   padding: EdgeInsets.all(12.sp),
                   icon: Icon(Icons.notifications_none_sharp,
                       color: AppColors.mainColor),
-                  onPressed: () {
-                    // فتح الإعدادات
+                  onPressed: ()
+                  {
+                    Navigator.of(context).pushNamed(NotificationScreen.routeName);
                   },
-                ),
+                )
               ],
               leading: Builder(builder: (context) {
                 return IconButton(
                   iconSize: 28.sp,
-                  padding:
-                      EdgeInsets.symmetric(vertical: 10.h, horizontal: 2.w),
+                  padding: EdgeInsets.all(12.sp),
                   icon: Icon(Icons.menu),
                   onPressed: () {
                     Scaffold.of(context).openDrawer();

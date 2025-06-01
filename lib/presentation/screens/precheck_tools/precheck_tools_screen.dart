@@ -14,6 +14,8 @@ import '../../../logic/home/home_cubit.dart';
 import '../../../utilis/dialogs/message_dialog.dart';
 import '../../helper.dart';
 import '../../widgets/custom_app_bar.dart';
+import '../../widgets/custom_drawer.dart';
+import '../notification/notification_screen.dart';
 import '../precheck/precheck_screen.dart';
 
 class PreCheckToolsScreen extends StatefulWidget {
@@ -32,15 +34,15 @@ class _PreCheckToolsScreenState extends State<PreCheckToolsScreen> {
         ..getTools(int.parse(AppConstants.currentSubTrip?.tripId ?? "")),
       child: BlocConsumer<HomeCubit, HomeStates>(
         listener: (context, state) {
-
             if (state is GetToolsFail) {
+              Navigator.pop(context);
             if (state.message == AppStrings.sessionHasBeenExpired.tr()) {
               showMessageDialog(
                   context: context,
                   isSucceeded: false,
                   message: state.message,
                   onPressedOk: () {
-                    logOut(context);
+                    logOut(context,false);
                   });
             } else {
               showMessageDialog(
@@ -74,13 +76,14 @@ class _PreCheckToolsScreenState extends State<PreCheckToolsScreen> {
           }
 
           if (state is PostToolsResultFail) {
+            Navigator.pop(context);
             if (state.message == AppStrings.sessionHasBeenExpired.tr()) {
               showMessageDialog(
                   context: context,
                   isSucceeded: false,
                   message: state.message,
                   onPressedOk: () {
-                    logOut(context);
+                    logOut(context,false);
                   });
             } else {
               showMessageDialog(
@@ -96,14 +99,20 @@ class _PreCheckToolsScreenState extends State<PreCheckToolsScreen> {
           var _cubit = HomeCubit.get(context);
           return Scaffold(
             backgroundColor: Color(0xFFf9f9f9),
+            drawer: CustomDrawer(),
             appBar: CustomAppBar(
                 title: _cubit.nextWidget == 0
                     ? "أدوات الأمان و العدة"
                     : _cubit.nextWidget == 1
                         ? "شنطة الاسعافات"
                         : "ادوات الامان والعدة",
-                onMenuPressed: () {},
-                onNotificationPressed: () {}),
+                onMenuPressed: () {
+                  Scaffold.of(context).openDrawer();
+                },
+                onNotificationPressed: () {
+                  Navigator.of(context)
+                      .pushNamed(NotificationScreen.routeName);
+                }),
             body: state is GetToolsLoading
                 ? Scaffold(
                     backgroundColor: Color(0xFFF9F9F9),

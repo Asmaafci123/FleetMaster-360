@@ -15,6 +15,7 @@ import '../../helper.dart';
 import '../../widgets/custom_app_bar.dart';
 import '../../widgets/custom_drawer.dart';
 import '../../widgets/main_button.dart';
+import '../notification/notification_screen.dart';
 
 class PreCheckScreen extends StatefulWidget {
   static const routeName = 'PreCheckScreen';
@@ -84,7 +85,7 @@ class _PreCheckScreenState extends State<PreCheckScreen> {
                   isSucceeded: false,
                   message: state.message,
                   onPressedOk: () {
-                    logOut(context);
+                    logOut(context,false);
                   });
             } else {
               showMessageDialog(
@@ -101,10 +102,21 @@ class _PreCheckScreenState extends State<PreCheckScreen> {
           return Scaffold(
               backgroundColor: Colors.white,
               drawer: CustomDrawer(),
-              appBar: CustomAppBar(
-                  title: AppStrings.preCheck.tr(),
-                  onMenuPressed: () {},
-                  onNotificationPressed: () {}),
+              appBar: PreferredSize(
+                preferredSize: Size.fromHeight(kToolbarHeight),
+                child: Builder(
+                  builder: (context) => CustomAppBar(
+                      title: AppStrings.preCheck.tr(),
+                    onMenuPressed: () {
+                      Scaffold.of(context).openDrawer();
+                    },
+                      onNotificationPressed: () {
+                        Navigator.of(context)
+                            .pushNamed(NotificationScreen.routeName);
+                      }
+                  ),
+                ),
+              ),
               body: SafeArea(
                 child: Padding(
                   padding:

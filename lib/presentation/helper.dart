@@ -63,7 +63,7 @@ final validRoutes = {
 
 
 
-void logOut(BuildContext context) async{
+void logOut(BuildContext context,bool isAdmin) async{
   //clear global cubits state
   // HomeCubit.get(context).clearData();
   final result = await sl<AppRepository>().clearUserData();
@@ -72,13 +72,14 @@ void logOut(BuildContext context) async{
               final service = FlutterBackgroundService();
               service.invoke('stopService');
               showMessageDialog(context: context,
-                  isSucceeded: true,
-                  message: "Success Logout".tr(),
+                  isSucceeded: false,
+                  warning: true,
+                  message: "هل أنت متأكد أنك تريد تسجيل الخروج؟",
                   onPressedOk: () {
                     Navigator.of(context).pushNamedAndRemoveUntil(
                       UserLoginScreen.routeName,
                           (Route<dynamic> route) => false,
-                      arguments: false
+                      arguments: isAdmin
                     );
                   });
             });

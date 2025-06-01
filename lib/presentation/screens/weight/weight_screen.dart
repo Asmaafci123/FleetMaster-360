@@ -19,6 +19,7 @@ import '../../../logic/loading/loading_states.dart';
 import '../../../utilis/dialogs/message_dialog.dart';
 import '../../helper.dart';
 import '../../widgets/custom_app_bar.dart';
+import '../../widgets/custom_drawer.dart';
 import '../../widgets/custom_text_field.dart';
 import '../notification/notification_screen.dart';
 
@@ -222,12 +223,15 @@ class _WeightDetailsPageState extends State<WeightDetailsPage> {
       builder: (context, state) {
         return Scaffold(
           backgroundColor: Colors.white,
+          drawer: CustomDrawer(),
           appBar: CustomAppBar(
               title: "تفاصيل الوزن",
-              onMenuPressed: () {},
+              onMenuPressed: () {
+                Scaffold.of(context).openDrawer();
+              },
               onNotificationPressed: () {
                 Navigator.of(context)
-                    .pushReplacementNamed(NotificationScreen.routeName);
+                    .pushNamed(NotificationScreen.routeName);
               }),
           body: state is SendLoadingDriverCommentLoading
               ? Scaffold(

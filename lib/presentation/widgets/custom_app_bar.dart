@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../core/thems/app_colors.dart';
+import '../helper.dart';
 
 class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
   final String title;
@@ -44,7 +45,10 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
                 padding: EdgeInsets.all(12.sp),
                 icon: Icon(Icons.logout,
                     color: AppColors.mainColor),
-                onPressed: onNotificationPressed,
+                onPressed: ()
+                {
+                  logOut(context,true);
+                },
               ):SizedBox(),
             ],
 

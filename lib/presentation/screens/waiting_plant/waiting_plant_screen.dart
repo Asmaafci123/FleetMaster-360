@@ -13,6 +13,8 @@ import '../../../core/constants/app_strings.dart';
 import '../../../core/thems/app_colors.dart';
 import '../../../utilis/dialogs/message_dialog.dart';
 import '../../widgets/custom_app_bar.dart';
+import '../../widgets/custom_drawer.dart';
+import '../notification/notification_screen.dart';
 import '../splsh/splash-screen.dart';
 
 class WaitingPlantScreen extends StatefulWidget {
@@ -128,10 +130,22 @@ class _WaitingPlantScreenState extends State<WaitingPlantScreen> {
       },
       builder: (context, state) {
         return Scaffold(
-          appBar: CustomAppBar(
-              title: 'قيد الانتظار',
-              onMenuPressed: () {},
-              onNotificationPressed: () {}),
+          drawer: CustomDrawer(),
+          appBar: PreferredSize(
+            preferredSize: Size.fromHeight(kToolbarHeight),
+            child: Builder(
+              builder: (context) => CustomAppBar(
+                  title: 'قيد الانتظار',
+                  onMenuPressed: () {
+                    Scaffold.of(context).openDrawer();
+                  },
+                  onNotificationPressed: () {
+                    Navigator.of(context)
+                        .pushNamed(NotificationScreen.routeName);
+                  }
+              ),
+            ),
+          ),
           body: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
