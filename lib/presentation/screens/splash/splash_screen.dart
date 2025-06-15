@@ -178,7 +178,6 @@ class _SplashScreenState extends State<SplashScreen> {
         user = cachedAdmin;
         AppConstants.accessToken = savedUser['accessToken'];
         AppConstants.refreshToken = savedUser['refreshToken'];
-        // AppConstants.adminNumber = int.parse(savedUser['adminNumber']);
         AppConstants.userNumber = int.parse(userId ?? "0");
         AppConstants.deviceId = deviceId;
         AppConstants.termsAndConditionsAccept =

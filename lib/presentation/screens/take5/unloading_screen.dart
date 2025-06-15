@@ -40,9 +40,7 @@ class _UnloadingScreenState extends State<UnloadingScreen> {
   @override
   void initState() {
     super.initState();
-
     final cubit = Take5Cubit.get(context);
-
     if (AppConstants.loadingUnLoadingDateTime != null) {
       cubit.startUnloading();
     }
@@ -60,7 +58,7 @@ class _UnloadingScreenState extends State<UnloadingScreen> {
         if(state is SaveTake5UnLoadingSuccess)
           {
             Navigator.pop(context);
-            Take5Cubit.get(context).saveStartTimeStep2();
+            Take5Cubit.get(context).startUnloading();
           }
         if(state is SaveTake5UnLoadingFail)
         {
@@ -124,7 +122,9 @@ class _UnloadingScreenState extends State<UnloadingScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  AppConstants.currentSubTrip?.tripType!=3?Column(
+                  if (AppConstants.loadingUnLoadingDateTime == null) ...[
+                  AppConstants.currentSubTrip?.tripType!=3?
+                  Column(
                     children: [
                       Padding(
                         padding:EdgeInsets.symmetric(vertical: 16.0.h),
@@ -234,7 +234,7 @@ class _UnloadingScreenState extends State<UnloadingScreen> {
                   Center(
                     child: ElevatedButton(
                       onPressed: (){
-                        cubit.startUnloading();
+                        cubit.saveTake5UnLoading();
                       },
                       child: Text(
                         "بدء المهمة",
@@ -251,8 +251,9 @@ class _UnloadingScreenState extends State<UnloadingScreen> {
                       ),
                     ),
                   ),
+                  ],
                   if (cubit.showDetails) ...[
-                    if (cubit.isUnloading) ...[
+                    if (AppConstants.loadingUnLoadingDateTime != null)...[
                       SizedBox(height: 10.h),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
@@ -316,7 +317,7 @@ class _UnloadingScreenState extends State<UnloadingScreen> {
                                       fontFamily: "Almarai"),),
                                   onPressed: () {
                                     Navigator.pop(context);
-                                    cubit.saveTake5UnLoading();
+                                    cubit.saveStartTimeStep2();
                                   },
                                 ),
                               ],
@@ -340,7 +341,7 @@ class _UnloadingScreenState extends State<UnloadingScreen> {
                     cubit.isUnloading == false
                         ? ElevatedButton(
                             onPressed: (){
-                              cubit.startUnloading();
+                              cubit.saveTake5UnLoading();
                             },
                             child: Text(
                               AppStrings.startUnloading.tr(),

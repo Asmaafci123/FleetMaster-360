@@ -14,6 +14,7 @@ import 'package:fms/utilis/dialogs/loading_dialog.dart';
 import 'package:lottie/lottie.dart';
 
 import '../../../utilis/dialogs/message_dialog.dart';
+import '../../helper.dart';
 import '../../widgets/custom_app_bar.dart';
 import '../../widgets/custom_drawer.dart';
 import '../maintenance/widgets/time_unit.dart';
@@ -28,9 +29,6 @@ class LoadingScreen extends StatefulWidget {
 }
 
 class _LoadingScreenState extends State<LoadingScreen> {
-
-
-
   String convertToArabicNumbers(int number) {
     final arabicDigits = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
     return number.toString().split('').map((digit) {
@@ -61,7 +59,7 @@ class _LoadingScreenState extends State<LoadingScreen> {
         if(state is SaveTake5UnLoadingSuccess)
         {
           Navigator.pop(context);
-          Take5Cubit.get(context).saveStartTimeStep2();
+          Take5Cubit.get(context).startUnloading();
         }
         if(state is SaveTake5UnLoadingFail)
         {
@@ -72,7 +70,7 @@ class _LoadingScreenState extends State<LoadingScreen> {
                 isSucceeded: false,
                 message: state.message,
                 onPressedOk: () {
-                  // logOut(context);
+                  logOut(context,false);
                 });
           } else {
             showMessageDialog(
@@ -124,169 +122,200 @@ class _LoadingScreenState extends State<LoadingScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  AppConstants.currentSubTrip?.tripType!=3?
-                  Column(
-                    children: [
-                      Padding(
-                        padding:EdgeInsets.symmetric(vertical: 16.0.h),
-                        child: Text(
-                          'أدخل كمية المادة واضغط "بدء التحميل" للمتابعة.',
-                          style: TextStyle(
-                            fontSize: 18.sp,
-                            fontWeight: FontWeight.w500,
-                            color: AppColors.mainColor,
-                            fontFamily: "Almarai",
-                          ),
-                          textAlign: TextAlign.center,
+                  if (AppConstants.loadingUnLoadingDateTime == null) ...[
+                    AppConstants.currentSubTrip?.tripType != 3
+                        ? Column(
+                            children: [
+                              Padding(
+                                padding: EdgeInsets.symmetric(vertical: 16.0.h),
+                                child: Text(
+                                  'أدخل كمية المادة واضغط "بدء التحميل" للمتابعة.',
+                                  style: TextStyle(
+                                    fontSize: 18.sp,
+                                    fontWeight: FontWeight.w500,
+                                    color: AppColors.mainColor,
+                                    fontFamily: "Almarai",
+                                  ),
+                                  textAlign: TextAlign.center,
+                                ),
+                              ),
+                              SizedBox(height: 10.h),
+                              TextField(
+                                controller: cubit.receivedQtyController,
+                                decoration: InputDecoration(
+                                  labelText: 'أدخل كمية المادة',
+                                  labelStyle: TextStyle(
+                                      fontSize: 16.sp,
+                                      fontWeight: FontWeight.w400,
+                                      color: AppColors.greyColor,
+                                      fontFamily: "Almarai"),
+                                  border: OutlineInputBorder(),
+                                  filled: true,
+                                  fillColor: Colors.white,
+                                  prefixIcon: Icon(Icons.local_shipping,
+                                      color: AppColors.greyColor),
+                                  suffix: Padding(
+                                    padding: EdgeInsets.only(right: 8.w),
+                                    child: Text(
+                                      "طن",
+                                      style: TextStyle(
+                                          fontSize: 16.sp,
+                                          fontWeight: FontWeight.w400,
+                                          color: AppColors.greyColor,
+                                          fontFamily: "Almarai"),
+                                    ),
+                                  ),
+                                  focusedBorder: OutlineInputBorder(
+                                    borderSide: BorderSide(
+                                        color: cubit.amountErrorText != null
+                                            ? Colors.red
+                                            : AppColors.mainColor,
+                                        width: 2.0.w),
+                                  ),
+                                  enabledBorder: OutlineInputBorder(
+                                    borderSide: BorderSide(
+                                        color: cubit.amountErrorText != null
+                                            ? Colors.red
+                                            : Colors.grey,
+                                        width: 1.0.w),
+                                  ),
+                                  hintText:
+                                      'مثال: ${AppConstants.take5dataModel?.locationQtyData?.remainingQty ?? 0} طن',
+                                  hintStyle: TextStyle(
+                                      fontSize: 16.sp,
+                                      fontWeight: FontWeight.w400,
+                                      color: AppColors.greyColor,
+                                      fontFamily: "Almarai"),
+                                  errorStyle: TextStyle(
+                                      fontSize: 14.sp,
+                                      fontWeight: FontWeight.w400,
+                                      color: AppColors.redColor,
+                                      fontFamily: "Almarai"),
+                                  errorText:
+                                      cubit.amountErrorText, // عرض رسالة الخطأ
+                                ),
+                                style: TextStyle(
+                                    fontSize: 16.sp,
+                                    fontWeight: FontWeight.w400,
+                                    fontFamily: "Almarai"),
+                                keyboardType: TextInputType.number,
+                                onChanged: (String value) {
+                                  cubit.onAmountEntered(value);
+                                },
+                              ),
+                              SizedBox(height: 20.h),
+                            ],
+                          )
+                        : Center(
+                          child: ElevatedButton(
+                              onPressed: () {
+                                cubit.saveTake5UnLoading();
+                              },
+                              child: Text(
+                                "بدء المهمة",
+                                style: TextStyle(
+                                    fontSize: 20.sp,
+                                    fontWeight: FontWeight.w700,
+                                    color: Colors.white,
+                                    fontFamily: "Almarai"),
+                              ),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: AppColors.mainColor,
+                                padding: EdgeInsets.symmetric(
+                                    horizontal: 20.w, vertical: 12.h),
+                              ),
+                            ),
                         ),
-                      ),
-                      SizedBox(height: 10.h),
-                      TextField(
-                        controller: cubit.receivedQtyController,
-                        decoration: InputDecoration(
-                          labelText: 'أدخل كمية المادة',
-                          labelStyle: TextStyle(
-                              fontSize: 16.sp,
-                              fontWeight: FontWeight.w400,
-                              color: AppColors.greyColor,
-                              fontFamily: "Almarai"),
-                          border: OutlineInputBorder(),
-                          filled: true,
-                          fillColor: Colors.white,
-                          prefixIcon:
-                          Icon(Icons.local_shipping, color: AppColors.greyColor),
-                          suffix: Padding(
-                            padding: EdgeInsets.only(right: 8.w),
-                            child: Text("طن", style: TextStyle(
-                                fontSize: 16.sp,
-                                fontWeight: FontWeight.w400,
-                                color: AppColors.greyColor,
-                                fontFamily: "Almarai"),),
-                          ),
-                          focusedBorder: OutlineInputBorder(
-                            borderSide: BorderSide(
-                                color: cubit. amountErrorText != null
-                                    ? Colors.red
-                                    : AppColors.mainColor,
-                                width: 2.0.w),
-                          ),
-                          enabledBorder: OutlineInputBorder(
-                            borderSide: BorderSide(
-                                color:cubit. amountErrorText != null
-                                    ? Colors.red
-                                    : Colors.grey,
-                                width: 1.0.w),
-                          ),
-                          hintText: 'مثال: ${AppConstants.take5dataModel?.locationQtyData?.remainingQty??0} طن',
-                          hintStyle: TextStyle(
-                              fontSize: 16.sp,
-                              fontWeight: FontWeight.w400,
-                              color: AppColors.greyColor,
-                              fontFamily: "Almarai"),
-                          errorStyle: TextStyle(
-                              fontSize: 14.sp,
-                              fontWeight: FontWeight.w400,
-                              color: AppColors.redColor,
-                              fontFamily: "Almarai"),
-                          errorText: cubit. amountErrorText, // عرض رسالة الخطأ
-                        ),
-                        style: TextStyle(
-                            fontSize: 16.sp,
-                            fontWeight: FontWeight.w400,
-                            fontFamily: "Almarai"),
-                        keyboardType: TextInputType.number,
-                        onChanged:(String value)
-                        {
-                          cubit.onAmountEntered( value);
-                        },
-                      ),
-                      SizedBox(height: 20.h),
-                    ],
-                  ):
-                  ElevatedButton(
-                    onPressed: (){
-                      cubit.startUnloading();
-                    },
-                    child: Text(
-                      "بدء المهمة",
-                      style: TextStyle(
-                          fontSize: 20.sp,
-                          fontWeight: FontWeight.w700,
-                          color: Colors.white,
-                          fontFamily: "Almarai"),
-                    ),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.mainColor,
-                      padding: EdgeInsets.symmetric(
-                          horizontal: 20.w, vertical: 12.h),
-                    ),
-                  ),
+                  ],
                   if (cubit.showDetails) ...[
-                    if (cubit.isUnloading) ...[
+                    if (AppConstants.loadingUnLoadingDateTime != null) ...[
                       SizedBox(height: 10.h),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           TimeUnit(
-                              value: (cubit.elapsedTimeLoadingUnLoading.inSeconds) ~/ 3600,
+                              value: (cubit
+                                      .elapsedTimeLoadingUnLoading.inSeconds) ~/
+                                  3600,
                               unit: "ساعة",
                               dividerFlag: true),
                           SizedBox(width: 16.w),
                           TimeUnit(
-                              value: (cubit.elapsedTimeLoadingUnLoading.inSeconds % 36000) ~/ 60,
+                              value:
+                                  (cubit.elapsedTimeLoadingUnLoading.inSeconds %
+                                          36000) ~/
+                                      60,
                               unit: "دقيقة",
                               dividerFlag: true),
                           SizedBox(width: 16.w),
                           TimeUnit(
-                              value: (cubit.elapsedTimeLoadingUnLoading.inSeconds)% 60,
+                              value: (cubit
+                                      .elapsedTimeLoadingUnLoading.inSeconds) %
+                                  60,
                               unit: "ثانية",
                               dividerFlag: false),
                         ],
                       ),
-                      AppConstants.currentSubTrip?.tripType!=3?Column(
-                        children: [
-                          SizedBox(height: 20.h),
-                          Lottie.asset('assets/animations/loading.json', height: 250),
-                          SizedBox(height: 20.h),
-                        ],
-                      ): SizedBox(),
+                      AppConstants.currentSubTrip?.tripType != 3
+                          ? Column(
+                              children: [
+                                SizedBox(height: 20.h),
+                                Lottie.asset('assets/animations/loading.json',
+                                    height: 250),
+                                SizedBox(height: 20.h),
+                              ],
+                            )
+                          : SizedBox(),
+                      SizedBox(height: 20.h),
                       ElevatedButton.icon(
-                        icon: Icon(Icons.check_circle_outline,color: Colors.white,size: 25.sp,),
+                        icon: Icon(
+                          Icons.check_circle_outline,
+                          color: Colors.white,
+                          size: 25.sp,
+                        ),
                         onPressed: () {
                           showDialog(
                             context: context,
                             builder: (_) => AlertDialog(
-                              title: Text("تأكيد",style: TextStyle(
-                                  fontSize: 16.sp,
-                                  fontWeight: FontWeight.w400,
-                                  color: AppColors.greyColor,
-                                  fontFamily: "Almarai")),
-                              content: Text(
-                                  AppConstants.currentSubTrip?.tripType!=3?  "هل أنت متأكد من إنهاء عملية التحميل؟":
-                                  "هل أنت متأكد من إنهاء المهمة؟",
+                              title: Text("تأكيد",
                                   style: TextStyle(
-                                  fontSize: 16.sp,
-                                  fontWeight: FontWeight.w400,
-                                  color: AppColors.greyColor,
-                                  fontFamily: "Almarai")),
-                              actions: [
-                                TextButton(
-                                  child: Text("إلغاء",style: TextStyle(
                                       fontSize: 16.sp,
                                       fontWeight: FontWeight.w400,
-                                      color: AppColors.redColor,
-                                      fontFamily: "Almarai"),),
+                                      color: AppColors.greyColor,
+                                      fontFamily: "Almarai")),
+                              content: Text(
+                                  AppConstants.currentSubTrip?.tripType != 3
+                                      ? "هل أنت متأكد من إنهاء عملية التحميل؟"
+                                      : "هل أنت متأكد من إنهاء المهمة؟",
+                                  style: TextStyle(
+                                      fontSize: 16.sp,
+                                      fontWeight: FontWeight.w400,
+                                      color: AppColors.greyColor,
+                                      fontFamily: "Almarai")),
+                              actions: [
+                                TextButton(
+                                  child: Text(
+                                    "إلغاء",
+                                    style: TextStyle(
+                                        fontSize: 16.sp,
+                                        fontWeight: FontWeight.w400,
+                                        color: AppColors.redColor,
+                                        fontFamily: "Almarai"),
+                                  ),
                                   onPressed: () => Navigator.pop(context),
                                 ),
                                 TextButton(
-                                  child: Text("نعم",style: TextStyle(
-                                      fontSize: 18.sp,
-                                      fontWeight: FontWeight.w600,
-                                      color:Colors.green,
-                                      fontFamily: "Almarai"),),
+                                  child: Text(
+                                    "نعم",
+                                    style: TextStyle(
+                                        fontSize: 18.sp,
+                                        fontWeight: FontWeight.w600,
+                                        color: Colors.green,
+                                        fontFamily: "Almarai"),
+                                  ),
                                   onPressed: () {
                                     Navigator.pop(context);
-                                    cubit.saveTake5UnLoading();
+                                    cubit.saveStartTimeStep2();
                                   },
                                 ),
                               ],
@@ -294,38 +323,42 @@ class _LoadingScreenState extends State<LoadingScreen> {
                           );
                         },
                         label: Text(
-                            AppConstants.currentSubTrip?.tripType!=3? "انهاء التحميل":"انهاء المهمة",
+                            AppConstants.currentSubTrip?.tripType != 3
+                                ? "انهاء التحميل"
+                                : "انهاء المهمة",
                             style: TextStyle(
                                 fontSize: 20.sp,
                                 fontWeight: FontWeight.w700,
                                 color: Colors.white,
                                 fontFamily: "Almarai")),
                         style: ElevatedButton.styleFrom(
-                          backgroundColor:Colors.green,
+                          backgroundColor: Colors.green,
                           padding: EdgeInsets.symmetric(
                               horizontal: 20.w, vertical: 12.h),
                         ),
                       )
                     ],
-                    (AppConstants.currentSubTrip?.tripType!=3 && cubit.isUnloading == false)
+                    (AppConstants.currentSubTrip?.tripType != 3 &&
+                        AppConstants.loadingUnLoadingDateTime == null)
                         ? ElevatedButton(
-                      onPressed: (){
-                        cubit.startUnloading();
-                      },
-                      child: Text(
-                        "بدء التحميل",
-                        style: TextStyle(
-                            fontSize: 20.sp,
-                            fontWeight: FontWeight.w700,
-                            color: Colors.white,
-                            fontFamily: "Almarai"),
-                      ),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.mainColor,
-                        padding: EdgeInsets.symmetric(
-                            horizontal: 20.w, vertical: 12.h),
-                      ),
-                    )
+                            onPressed: () {
+                           //   cubit.startUnloading();
+                              cubit.saveTake5UnLoading();
+                            },
+                            child: Text(
+                              "بدء التحميل",
+                              style: TextStyle(
+                                  fontSize: 20.sp,
+                                  fontWeight: FontWeight.w700,
+                                  color: Colors.white,
+                                  fontFamily: "Almarai"),
+                            ),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: AppColors.mainColor,
+                              padding: EdgeInsets.symmetric(
+                                  horizontal: 20.w, vertical: 12.h),
+                            ),
+                          )
                         : SizedBox(),
                   ],
                 ],

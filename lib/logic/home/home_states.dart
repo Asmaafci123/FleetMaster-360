@@ -5,6 +5,7 @@ class InitialHomeState extends HomeStates{}
 class GetTripsLoading extends HomeStates{}
 
 class GetTripsSuccess extends HomeStates{}
+class NotificationCountChangeSuccess extends HomeStates{}
 
 class GetTripsFail extends HomeStates{
   final String? message;
@@ -21,6 +22,17 @@ class GetSubTripDetailsFail extends HomeStates{
 
   GetSubTripDetailsFail(this.message);
 }
+
+
+class GetNotificationsLoading extends HomeStates{}
+
+class GetNotificationsSuccess extends HomeStates{}
+
+class GetNotificationsFail extends HomeStates{
+  final String? message;
+  GetNotificationsFail(this.message);
+}
+
 
 
 class StartSubTripLoading extends HomeStates{}

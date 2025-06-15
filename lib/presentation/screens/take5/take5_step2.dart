@@ -7,10 +7,14 @@ import 'package:fms/presentation/screens/home/home_screen.dart';
 import 'package:fms/presentation/screens/splsh/splash-screen.dart';
 import 'package:fms/presentation/screens/take5/widgets/headline.dart';
 import 'package:fms/presentation/screens/take5/widgets/question.dart';
+import 'package:fms/utilis/dialogs/loading_dialog.dart';
 import '../../../core/constants/app_constants.dart';
+import '../../../core/constants/app_strings.dart';
 import '../../../core/thems/app_colors.dart';
 import '../../../logic/take5/take5_cubit.dart';
 import '../../../logic/take5/take5_state.dart';
+import '../../../utilis/dialogs/message_dialog.dart';
+import '../../helper.dart';
 import '../../widgets/custom_app_bar.dart';
 import '../../widgets/main_button.dart';
 import '../fuel/fuel_screen.dart';
@@ -38,8 +42,33 @@ class _Take5Step2ScreenState extends State<Take5Step2Screen> {
   Widget build(BuildContext context) {
     return BlocConsumer<Take5Cubit, Take5States>(
       listener: (context, state) {
+        if(state is SaveStep2FalseIdsLoading)
+          {
+            loadingAlertDialog(context);
+          }
+        if(state is SaveStep2FalseIdsFail)
+          {
+            Navigator.pop(context);
+            if (state.message == AppStrings.sessionHasBeenExpired.tr()) {
+              showMessageDialog(
+                  context: context,
+                  isSucceeded: false,
+                  message: state.message,
+                  onPressedOk: () {
+                    logOut(context,false);
+                  });
+            } else {
+              showMessageDialog(
+                context: context,
+                isSucceeded: false,
+                message: state.message,
+                //onPressedOk: () => Navigator.pop(context),
+              );
+            }
+          }
         if(state is SaveStep2FalseIdsSuccess)
           {
+            Navigator.pop(context);
             Take5Cubit.get(context).sendTake5Data();
           }
         if(state is SendTake5DataSuccess)
@@ -87,7 +116,7 @@ class _Take5Step2ScreenState extends State<Take5Step2Screen> {
               );
             }
             else
-           {
+            {
                 Navigator.of(context).pushReplacement(
                   PageRouteBuilder(
                     transitionDuration: Duration(milliseconds: 500),
@@ -107,7 +136,7 @@ class _Take5Step2ScreenState extends State<Take5Step2Screen> {
                   ),
                 );
               }
-          }
+        }
       },
       builder: (context, state) {
         var cubit=Take5Cubit.get(context);

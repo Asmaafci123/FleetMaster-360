@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fms/core/thems/app_colors.dart';
+import 'package:fms/data/models/notification_model/notification_model.dart';
 import 'package:fms/data/models/question_model/question_model.dart';
 import 'package:fms/data/models/sub_trip/sub_trip.dart';
 import 'package:fms/data/models/trip_model/trip_model.dart';
@@ -16,6 +17,25 @@ class HomeCubit extends Cubit<HomeStates> {
 
   HomeCubit({required this.appRepository}) : super(InitialHomeState());
 
+
+
+  List<NotificationModel>notifications=[];
+  Future<void> getNotifications()async
+  {
+    emit(GetNotificationsLoading());
+    final result = await appRepository.getNotification(
+        userNumber: AppConstants.userNumber??0,
+        truckId: AppConstants.installedTruck?.truckId.toString() ?? "",
+        languageId: AppConstants.languageId ?? 2);
+    result.fold((failure) {
+      emit(GetNotificationsFail(failure.message));
+    }, (getNotificationsResponse) {
+      notifications =getNotificationsResponse.data;
+      print(notifications);
+      emit(GetNotificationsSuccess());
+    });
+
+  }
   List<TripModel> currentTrips = [];
   Future<void> getTrips() async {
     emit(GetTripsLoading());
@@ -31,9 +51,17 @@ class HomeCubit extends Cubit<HomeStates> {
         AppConstants.currentParentTrip = currentTrips[0];
       }
       AppConstants.userModel = getTripsResponse.data.driver;
+      AppConstants.userUnSeenNotificationCount=getTripsResponse.data.userUnSeenNotificationCount;
       emit(GetTripsSuccess());
     });
   }
+
+  void changeNotificationCount(int count) {
+    AppConstants.userUnSeenNotificationCount= count;
+    emit(NotificationCountChangeSuccess());
+  }
+
+
 
   SubTripModel? subTripModel;
   Future<void> getSubTripDetails(int tripId) async {

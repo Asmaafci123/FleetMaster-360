@@ -21,6 +21,8 @@ class AppEndpoints {
   static const String getPreCheckQuestions= '$baseUrl/TripAPI/getPreCheck';
   static const String postToolsResult= '$baseUrl/TripAPI/postPreCheckAnswers';
   static const String leavePlant= '$baseUrl/TripAPI/leavePlant';
+  static const String showTenNotifications= '$baseUrl/TruckAPI/ShowTenNotifications';
+
   static const String getWeightInfo= '$baseUrl/TripAPI/getWeightInfo';
   static const String getMalFunctions= '$baseUrl/TripAPI/truckFaults';
   static const String getTruckMaintenanceResult= '$baseUrl/TripAPI/getTruckMaintenanceResult';

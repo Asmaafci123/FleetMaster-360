@@ -1182,7 +1182,7 @@ class _MapWidgetState extends State<MapWidget> {
                                           color: Colors.white, size: 40),
                                       onPressed: () async {
                                         const phoneNumber =
-                                            'tel:+201026751344'; // استبدل برقم الهاتف المطلوب
+                                            'tel:+201028599555'; // استبدل برقم الهاتف المطلوب
                                         if (await canLaunchUrl(
                                             Uri.parse(phoneNumber))) {
                                           await launchUrl(

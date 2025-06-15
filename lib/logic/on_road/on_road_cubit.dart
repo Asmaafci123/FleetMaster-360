@@ -249,9 +249,6 @@ class OnRoadCubit extends Cubit<OnRoadStates> {
       emit(SendStopStartTimeFail(failure.message));
     }, (sendStopStartTimeResponse) {
       AppConstants.stopModel = sendStopStartTimeResponse.data;
-      print("@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@");
-      print( AppConstants.stopModel );
-      print("@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@");
       emit(SendStopStartTimeSuccess());
     });
   }

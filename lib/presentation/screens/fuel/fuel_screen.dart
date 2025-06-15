@@ -32,6 +32,11 @@ class _FuelScreenState extends State<FuelScreen> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      LocalDataSource
+      localDataSource =
+      LocalDataSourceImpl();
+      localDataSource
+          .clearPlantLocation();
       OnRoadCubit.get(context).getFuelData();
     });
   }

@@ -16,7 +16,6 @@ import '../../helper.dart';
 import '../../widgets/custom_app_bar.dart';
 import '../../widgets/custom_drawer.dart';
 import '../notification/notification_screen.dart';
-import '../precheck/precheck_screen.dart';
 
 class PreCheckToolsScreen extends StatefulWidget {
   static const routeName = 'PreCheckToolsScreen';
@@ -97,6 +96,9 @@ class _PreCheckToolsScreenState extends State<PreCheckToolsScreen> {
         },
         builder: (context, state) {
           var _cubit = HomeCubit.get(context);
+          print("@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@");
+          print( AppConstants.userUnSeenNotificationCount);
+          print("@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@");
           return Scaffold(
             backgroundColor: Color(0xFFf9f9f9),
             drawer: CustomDrawer(),
@@ -112,7 +114,9 @@ class _PreCheckToolsScreenState extends State<PreCheckToolsScreen> {
                 onNotificationPressed: () {
                   Navigator.of(context)
                       .pushNamed(NotificationScreen.routeName);
-                }),
+                },
+              notificationCount: AppConstants.userUnSeenNotificationCount,
+            ),
             body: state is GetToolsLoading
                 ? Scaffold(
                     backgroundColor: Color(0xFFF9F9F9),

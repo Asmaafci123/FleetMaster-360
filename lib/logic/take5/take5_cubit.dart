@@ -246,7 +246,7 @@ class Take5Cubit extends Cubit<Take5States> {
         localDataSource.cacheLoadingUnLoadingStartTime(DateTime.now());
         AppConstants.loadingUnLoadingDateTime=await localDataSource.getLoadingUnLoadingStartTime();
       }
-    if (AppConstants.currentSubTrip?.tripType!=3 && !isAmountValid) return;
+    //if (AppConstants.currentSubTrip?.tripType==3) return;
     isUnloading = true;
     showDetails = true;
     _timer?.cancel();
@@ -255,6 +255,7 @@ class Take5Cubit extends Cubit<Take5States> {
     elapsedTimeLoadingUnLoading += DateTime.now().difference( startLoadingUnLoadingDate!);
     _timer = Timer.periodic(Duration(seconds: 1), (timer) {
       elapsedTimeLoadingUnLoading+= Duration(seconds: 1);
+
       emit(UpdateUnloadingTimeState());
     });
     emit(StartUnLoadingSuccess());
@@ -284,7 +285,10 @@ class Take5Cubit extends Cubit<Take5States> {
 
   void saveStartTimeStep2() async {
     emit(SaveStep2StartTimeLoading());
-    await appRepository.saveTake5Step2StartTime(start: DateTime.now());
+    int hours = elapsedTimeLoadingUnLoading.inSeconds ~/ 3600;
+    int minutes = elapsedTimeLoadingUnLoading.inSeconds % 3600 ~/ 60;
+    int seconds = elapsedTimeLoadingUnLoading.inSeconds % 60;
+    await appRepository.saveTake5Step2StartTime(start: DateTime.now(),hours: hours,minutes:minutes,seconds :seconds  );
     step2Answer = List.filled(step2.length, null);
     emit(SaveStep2StartTimeSuccess());
   }
@@ -361,8 +365,8 @@ class Take5Cubit extends Cubit<Take5States> {
     result.fold((failure) {
       emit(SendTake5DataFail(failure.message));
     }, (sendTake5DataResponse) async {
-      final receivedQty = double.tryParse(receivedQtyController.text) ?? 0.0;
-      if (sendTake5DataResponse.data?.parentFlag == true) //راجع للمصنع
+      final receivedQty = unLoading?.receivedQty??0;
+      if (sendTake5DataResponse.data?.parentFlag == true)
       {
         double? distance=await calculateDistanceToPlant();
         if(distance!<10000)
@@ -372,6 +376,10 @@ class Take5Cubit extends Cubit<Take5States> {
         else{
           localDataSource.cachePlantLocation(sendTake5DataResponse.data?.plant);
           AppConstants.plant = sendTake5DataResponse.data?.plant;
+          print("#############################################################");
+          print(AppConstants.currentSubTrip);
+          print(AppConstants.currentParentTrip);
+          print("#############################################################");
           screen = "SplashWidget";
         }
       } else if (sendTake5DataResponse.data?.parentFlag == false &&
@@ -436,6 +444,7 @@ class Take5Cubit extends Cubit<Take5States> {
       falseQuestionsStep2Ids.clear();
       receivedQtyController.clear();
       returnQty = false;
+      AppConstants.loadingUnLoadingDateTime=null;
       emit(SendTake5DataSuccess(screen));
     });
   }

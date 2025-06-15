@@ -24,6 +24,8 @@ mixin _$HomeDataModel {
   UserModel get driver => throw _privateConstructorUsedError;
   @HiveField(1)
   List<TripModel> get trips => throw _privateConstructorUsedError;
+  @HiveField(2)
+  int get userUnSeenNotificationCount => throw _privateConstructorUsedError;
 
   /// Serializes this HomeDataModel to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
@@ -42,7 +44,9 @@ abstract class $HomeDataModelCopyWith<$Res> {
       _$HomeDataModelCopyWithImpl<$Res, HomeDataModel>;
   @useResult
   $Res call(
-      {@HiveField(0) UserModel driver, @HiveField(1) List<TripModel> trips});
+      {@HiveField(0) UserModel driver,
+      @HiveField(1) List<TripModel> trips,
+      @HiveField(2) int userUnSeenNotificationCount});
 
   $UserModelCopyWith<$Res> get driver;
 }
@@ -64,6 +68,7 @@ class _$HomeDataModelCopyWithImpl<$Res, $Val extends HomeDataModel>
   $Res call({
     Object? driver = null,
     Object? trips = null,
+    Object? userUnSeenNotificationCount = null,
   }) {
     return _then(_value.copyWith(
       driver: null == driver
@@ -74,6 +79,10 @@ class _$HomeDataModelCopyWithImpl<$Res, $Val extends HomeDataModel>
           ? _value.trips
           : trips // ignore: cast_nullable_to_non_nullable
               as List<TripModel>,
+      userUnSeenNotificationCount: null == userUnSeenNotificationCount
+          ? _value.userUnSeenNotificationCount
+          : userUnSeenNotificationCount // ignore: cast_nullable_to_non_nullable
+              as int,
     ) as $Val);
   }
 
@@ -97,7 +106,9 @@ abstract class _$$HomeDataModelImplCopyWith<$Res>
   @override
   @useResult
   $Res call(
-      {@HiveField(0) UserModel driver, @HiveField(1) List<TripModel> trips});
+      {@HiveField(0) UserModel driver,
+      @HiveField(1) List<TripModel> trips,
+      @HiveField(2) int userUnSeenNotificationCount});
 
   @override
   $UserModelCopyWith<$Res> get driver;
@@ -118,6 +129,7 @@ class __$$HomeDataModelImplCopyWithImpl<$Res>
   $Res call({
     Object? driver = null,
     Object? trips = null,
+    Object? userUnSeenNotificationCount = null,
   }) {
     return _then(_$HomeDataModelImpl(
       driver: null == driver
@@ -128,6 +140,10 @@ class __$$HomeDataModelImplCopyWithImpl<$Res>
           ? _value._trips
           : trips // ignore: cast_nullable_to_non_nullable
               as List<TripModel>,
+      userUnSeenNotificationCount: null == userUnSeenNotificationCount
+          ? _value.userUnSeenNotificationCount
+          : userUnSeenNotificationCount // ignore: cast_nullable_to_non_nullable
+              as int,
     ));
   }
 }
@@ -137,7 +153,8 @@ class __$$HomeDataModelImplCopyWithImpl<$Res>
 class _$HomeDataModelImpl implements _HomeDataModel {
   _$HomeDataModelImpl(
       {@HiveField(0) required this.driver,
-      @HiveField(1) required final List<TripModel> trips})
+      @HiveField(1) required final List<TripModel> trips,
+      @HiveField(2) required this.userUnSeenNotificationCount})
       : _trips = trips;
 
   factory _$HomeDataModelImpl.fromJson(Map<String, dynamic> json) =>
@@ -156,8 +173,12 @@ class _$HomeDataModelImpl implements _HomeDataModel {
   }
 
   @override
+  @HiveField(2)
+  final int userUnSeenNotificationCount;
+
+  @override
   String toString() {
-    return 'HomeDataModel(driver: $driver, trips: $trips)';
+    return 'HomeDataModel(driver: $driver, trips: $trips, userUnSeenNotificationCount: $userUnSeenNotificationCount)';
   }
 
   @override
@@ -166,13 +187,17 @@ class _$HomeDataModelImpl implements _HomeDataModel {
         (other.runtimeType == runtimeType &&
             other is _$HomeDataModelImpl &&
             (identical(other.driver, driver) || other.driver == driver) &&
-            const DeepCollectionEquality().equals(other._trips, _trips));
+            const DeepCollectionEquality().equals(other._trips, _trips) &&
+            (identical(other.userUnSeenNotificationCount,
+                    userUnSeenNotificationCount) ||
+                other.userUnSeenNotificationCount ==
+                    userUnSeenNotificationCount));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode => Object.hash(
-      runtimeType, driver, const DeepCollectionEquality().hash(_trips));
+  int get hashCode => Object.hash(runtimeType, driver,
+      const DeepCollectionEquality().hash(_trips), userUnSeenNotificationCount);
 
   /// Create a copy of HomeDataModel
   /// with the given fields replaced by the non-null parameter values.
@@ -193,7 +218,8 @@ class _$HomeDataModelImpl implements _HomeDataModel {
 abstract class _HomeDataModel implements HomeDataModel {
   factory _HomeDataModel(
           {@HiveField(0) required final UserModel driver,
-          @HiveField(1) required final List<TripModel> trips}) =
+          @HiveField(1) required final List<TripModel> trips,
+          @HiveField(2) required final int userUnSeenNotificationCount}) =
       _$HomeDataModelImpl;
 
   factory _HomeDataModel.fromJson(Map<String, dynamic> json) =
@@ -205,6 +231,9 @@ abstract class _HomeDataModel implements HomeDataModel {
   @override
   @HiveField(1)
   List<TripModel> get trips;
+  @override
+  @HiveField(2)
+  int get userUnSeenNotificationCount;
 
   /// Create a copy of HomeDataModel
   /// with the given fields replaced by the non-null parameter values.

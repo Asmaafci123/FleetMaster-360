@@ -19,17 +19,20 @@ class HomeDataModelAdapter extends TypeAdapter<HomeDataModel> {
     return HomeDataModel(
       driver: fields[0] as UserModel,
       trips: (fields[1] as List).cast<TripModel>(),
+      userUnSeenNotificationCount: fields[2] as int,
     );
   }
 
   @override
   void write(BinaryWriter writer, HomeDataModel obj) {
     writer
-      ..writeByte(2)
+      ..writeByte(3)
       ..writeByte(0)
       ..write(obj.driver)
       ..writeByte(1)
-      ..write(obj.trips);
+      ..write(obj.trips)
+      ..writeByte(2)
+      ..write(obj.userUnSeenNotificationCount);
   }
 
   @override
@@ -53,10 +56,13 @@ _$HomeDataModelImpl _$$HomeDataModelImplFromJson(Map<String, dynamic> json) =>
       trips: (json['trips'] as List<dynamic>)
           .map((e) => TripModel.fromJson(e as Map<String, dynamic>))
           .toList(),
+      userUnSeenNotificationCount:
+          (json['userUnSeenNotificationCount'] as num).toInt(),
     );
 
 Map<String, dynamic> _$$HomeDataModelImplToJson(_$HomeDataModelImpl instance) =>
     <String, dynamic>{
       'driver': instance.driver,
       'trips': instance.trips,
+      'userUnSeenNotificationCount': instance.userUnSeenNotificationCount,
     };

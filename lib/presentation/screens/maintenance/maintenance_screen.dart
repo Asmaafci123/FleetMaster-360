@@ -11,6 +11,7 @@ import 'package:fms/presentation/screens/maintenance/widgets/truck_issues.dart';
 import 'package:fms/presentation/screens/precheck/precheck_screen.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/thems/app_colors.dart';
+import '../../../data/data_sources/secure_storage.dart';
 import '../../../data/models/truck_model/truck_model.dart';
 import '../../../logic/truck_faults/truck_faults_states.dart';
 import '../../../utilis/dialogs/loading_dialog.dart';
@@ -75,6 +76,9 @@ class _CarInspectionScreenState extends State<CarInspectionScreen> {
         print('✅ WebSocket Connected. First message received: $message');
         try {
           final data = jsonDecode(message);
+          final SecureStorage secureStorage=SecureStorageImpl();
+          secureStorage.deleteSecureData('maintenance start time');
+          AppConstants.maintenanceStartDateTime = null;
           if (data['status'] == 'maintenance_done') {
             stopTimer();
             setState(() {
@@ -91,6 +95,7 @@ class _CarInspectionScreenState extends State<CarInspectionScreen> {
             Navigator.of(context).pushReplacementNamed(TripsScreen.routeName);
           }
         } catch (e) {
+
           if (message.contains('maintenance_done')) {
             stopTimer();
             setState(() {
@@ -177,6 +182,7 @@ class _CarInspectionScreenState extends State<CarInspectionScreen> {
               });
         }
         if (state is GetTruckMaintenanceResultFail) {
+          Navigator.pop(context);
           if (state.message == AppStrings.sessionHasBeenExpired.tr()) {
             showMessageDialog(
                 context: context,

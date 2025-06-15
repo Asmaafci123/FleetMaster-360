@@ -13,6 +13,8 @@ class HomeDataModel with _$HomeDataModel{
   @HiveField(0) required final UserModel driver,
   @HiveField(1)
   required final List<TripModel> trips,
+  @HiveField(2)
+  required int userUnSeenNotificationCount,
   }) = _HomeDataModel;
   factory  HomeDataModel.fromJson(Map<String, dynamic> json) => _$HomeDataModelFromJson(json);
 }

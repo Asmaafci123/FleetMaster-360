@@ -2,6 +2,8 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:ui';
+import 'package:audioplayers/audioplayers.dart';
+import 'package:dartz/dartz_streaming.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
@@ -10,6 +12,7 @@ import 'package:flutter_background_service/flutter_background_service.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_tts/flutter_tts.dart';
 import 'package:fms/core/config/routes.dart';
 import 'package:fms/core/constants/app_constants.dart';
 import 'package:fms/core/constants/keys.dart';
@@ -26,6 +29,7 @@ import 'package:fms/presentation/screens/splash/splash_screen.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:hive/hive.dart';
 import 'package:hive_flutter/adapters.dart';
+import 'package:ping_discover_network_forked/ping_discover_network_forked.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'core/constants/app_api_end_points.dart';
 import 'core/constants/app_assets.dart';
@@ -38,11 +42,12 @@ import 'data/models/risk_model/risk_model.dart';
 import 'data/models/stop_model/stop_model.dart';
 import 'data/services/location/location.dart';
 import 'injection_container.dart' as di;
+import 'logic/home/home_cubit.dart';
 import 'logic/loading/loading_cubit.dart';
 import 'logic/on_road/on_road_cubit.dart';
 import 'package:http/http.dart' as http;
 import 'package:flutter_background_service_android/flutter_background_service_android.dart';
-
+import 'package:timeago/timeago.dart' as timeago;
 import 'logic/take5/take5_cubit.dart';
 import 'logic/truck_faults/truck_faults_cubit.dart';
 class MyHttpOverrides extends HttpOverrides{
@@ -52,7 +57,91 @@ class MyHttpOverrides extends HttpOverrides{
       ..badCertificateCallback = (X509Certificate cert, String host, int port)=> true;
   }
 }
-
+startListeningBroadcast(int port) async {
+  final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin =
+  FlutterLocalNotificationsPlugin();
+  final FlutterTts flutterTts = FlutterTts();
+  int sleepingCounter = 0;
+  final RawDatagramSocket socket = await RawDatagramSocket.bind(
+    InternetAddress.anyIPv4,
+    port,
+    reuseAddress: true,
+    reusePort: true, // ضروري لبعض الشبكات
+  );
+  List<String>sleeping=[
+    " شكلك مرهق.. يا بطل! السلامة أهم من الوصول... خذ لك استراحة. بسيطة. وارجع كمل. الطريق. بأمان.",
+    "واضح إنك محتاج راحة... خذ لك دقيقة، شد حيلك، وارجع للطريق بتركيز. سلامتك بالدنيا يا بطل.",
+    "لو حاسس إنك مرهق، لا تتردد... خذ لك لحظة راحة، لأن الوصول ما يسوى بدون سلامة.",
+    "التعب واضح عليك... مافي شيء أهم من راحتك. وقف شوي، ريّح، وكمّل بأمان.",
+    "سلامتك أهم من أي مشوار... لحظة راحة الحين، أحسن من ندم بعدين."
+  ];
+  final player = AudioPlayer();
+  socket.listen((RawSocketEvent event) async {
+    if (event == RawSocketEvent.read) {
+      final datagram = socket.receive();
+      if (datagram != null) {
+        final message = utf8.decode(datagram.data);
+        final senderIp = datagram.address.address;
+        await flutterTts.setLanguage("ar-XA");
+        await flutterTts.setSpeechRate(0.5);
+        await flutterTts.setPitch(1.1);
+        await flutterTts.setVoice({
+          'name': 'ar-sa-x-ase#female_1-local',
+          'locale': 'ar-SA',
+        });
+        if(message=="Sleeping"){
+          sleepingCounter++;
+         await flutterTts.speak(sleeping[sleepingCounter % 5]);
+         //  await player.play(
+         //    UrlSource('https://www.example.com/audio/sleeping1.mp3'),
+         //  );
+          await flutterLocalNotificationsPlugin.show(
+            889,
+            '🔴 سلوك غير طبيعي تم رصده',
+            message,
+            const NotificationDetails(
+              android: AndroidNotificationDetails(
+                'my_foreground',
+                'MY FOREGROUND SERVICE',
+                icon: 'ic_bg_service_small',
+                importance: Importance.high,
+                priority: Priority.high,
+                playSound: true,
+              ),
+            ),
+          );
+        }
+        else if(message=="Texting" || message=="Calling" )
+          {
+            await flutterTts.speak(" من فضلك، انتبه للطريق... الطريق أهم من أي رسالة أو مكالمة! سلامتك. بالدنيا.");
+          }
+        else if(message=="Drinking")
+        {
+          await flutterTts.speak(" عارف إنك عطشان ، بس لحظة واحدة. وإيدك مش على الدركسيون.. ممكن تكلّفك. كتير. من فضلك، انتبه للطريق");
+        }
+        else if(message=="Districted")
+        {
+          await flutterTts.speak("عينك مش على الطريق! ثواني من الشرود ممكن تكلّف .. كتير، ركّز لو سمحت.");
+        }
+          await flutterLocalNotificationsPlugin.show(
+          889,
+          '🔴 سلوك غير طبيعي تم رصده',
+          message,
+          const NotificationDetails(
+            android: AndroidNotificationDetails(
+              'my_foreground',
+              'MY FOREGROUND SERVICE',
+              icon: 'ic_bg_service_small',
+              importance: Importance.high,
+              priority: Priority.high,
+              playSound: true,
+            ),
+          ),
+        );
+      }
+    }
+  });
+}
 Future<void> initializeService() async {
   final service = FlutterBackgroundService();
 
@@ -102,10 +191,6 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   await Firebase.initializeApp();
   print('Handling a background message ${message.messageId}');
 }
-
-// to ensure this is executed
-// run app from xcode, then from xcode menu, select Simulate Background Fetch
-
 @pragma('vm:entry-point')
 Future<bool> onIosBackground(ServiceInstance service) async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -123,7 +208,7 @@ Future<bool> onIosBackground(ServiceInstance service) async {
 void onStart(ServiceInstance service) async {
   HttpOverrides.global = MyHttpOverrides();
   DartPluginRegistrant.ensureInitialized();
-
+  startListeningBroadcast(5005);
 
   /// OPTIONAL when use custom notification
   final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin =
@@ -200,8 +285,7 @@ void onStart(ServiceInstance service) async {
         flutterLocalNotificationsPlugin.show(
           888,
           ' ${currentTruck?.truckNumber??""} موقع الشاحنة',
-          " lat:$lat     long:$long           $responseMessage",
-          // 'Awesome ${DateTime.now()}',
+          " lat:$lat ,long:$long, $responseMessage",
           const NotificationDetails(
             android: AndroidNotificationDetails(
               'my_foreground',
@@ -250,6 +334,7 @@ void main() async{
   var loc = LocationService();
   await loc.checkPermission();
   await initializeService();
+  timeago.setLocaleMessages('ar', timeago.ArMessages());
   runApp(
       EasyLocalization(
           path: AppAssets.appTranslations,
@@ -278,6 +363,7 @@ class _MyAppState extends State<MyApp> {
   Widget build(BuildContext context) {
     return MultiBlocProvider(
       providers: [
+        BlocProvider<HomeCubit>( create: (context) => di.sl<HomeCubit>(),),
         BlocProvider<TripBloc>(
           create: (BuildContext context) => TripBloc(),
         ),
@@ -293,7 +379,7 @@ class _MyAppState extends State<MyApp> {
           supportedLocales: context.supportedLocales,
           locale: context.locale,
           debugShowCheckedModeBanner: false,
-          title: 'FMS',
+          title: 'Fleet Master 360',
           theme: ThemeData(
             colorScheme: ColorScheme.fromSeed(seedColor: AppColors.mainColor),
             useMaterial3: true,

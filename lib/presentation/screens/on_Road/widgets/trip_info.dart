@@ -103,7 +103,7 @@ class TripInfo extends StatelessWidget {
                           ),
                           DistanceTimeTrip(
                             title: "المسافة",
-                            value:  distance.toString(),
+                            value:  "${(distance/1000).toStringAsFixed(2)} كم",
                           ),
                           SizedBox(
                             width: 15.w,

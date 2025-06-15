@@ -6,6 +6,7 @@ import 'package:fms/core/constants/app_constants.dart';
 import 'package:fms/data/models/answered_take5_questions/answered_take5_questions.dart';
 import 'package:fms/data/models/location_model/location_model.dart';
 import 'package:fms/data/models/onsite_risk_model/onsite_risk_model.dart';
+import 'package:fms/data/models/responses/get_notification_response/get_notification_response.dart';
 import 'package:fms/data/models/un_loading_model/un_loading_model.dart';
 import '../../core/constants/app_strings.dart';
 import '../../core/error/exceptions.dart';
@@ -249,7 +250,7 @@ abstract class AppRepository {
   Future<Either<Failure, String>> saveTake5UnLoading(
       {Take5UnLoadingModel? take5UnLoadingModel});
 
-  Future<Either<Failure, String>> saveTake5Step2StartTime({DateTime? start});
+  Future<Either<Failure, String>> saveTake5Step2StartTime({DateTime? start,int? hours,int? minutes,int? seconds});
 
   Future<Either<Failure, String>> saveTake5Step2Answers(
       {AnsweredTake5QuestionsModel? answeredTake5QuestionsModel});
@@ -352,6 +353,13 @@ abstract class AppRepository {
     required int userNumber,
     required int languageId,
     required TruckModel? installedTruck,
+    String? token,
+  });
+
+  Future<Either<Failure,GetNotificationResponseModel>>  getNotification({
+    required int userNumber,
+    required int languageId,
+    required String truckId,
     String? token,
   });
 }
@@ -647,7 +655,7 @@ class AppRepositoryImpl extends AppRepository {
     required double lng,
     String? token,
   }) async {
-    if (await networkInfo.isConnected == false) {
+    if(await networkInfo.isConnected == false) {
       return const Left(DeviceConnectivityFailure());
     }
     try {
@@ -660,8 +668,10 @@ class AppRepositoryImpl extends AppRepository {
               lat: lat,
               lng: lng,
               tripId: tripId);
-      secureStorage.writeSecureData(
-          'maintenance start time', result.data.startTime?.toIso8601String());
+      if (AppConstants.maintenanceStartDateTime == null) {
+        secureStorage.writeSecureData(
+            'maintenance start time', result.data.startTime?.toIso8601String());
+      }
       return Right(result);
     } on ServerException catch (e) {
       return Left(ServerFailure(e.message));
@@ -692,7 +702,9 @@ class AppRepositoryImpl extends AppRepository {
               lat: lat,
               lng: lng,
               tripId: tripId);
-      secureStorage.deleteSecureData('maintenance start time');
+      if(result.message==AppStrings.maintenanceCompleted.tr()) {
+        secureStorage.deleteSecureData('maintenance start time');
+      }
       return Right(result);
     } on ServerException catch (e) {
       return Left(ServerFailure(e.message));
@@ -829,6 +841,9 @@ class AppRepositoryImpl extends AppRepository {
         required String responsibleOption,
       String? token,
       required DateTime? startTime}) async {
+    if (await networkInfo.isConnected == false) {
+      return const Left(DeviceConnectivityFailure());
+    }
     try {
       SendStartTimeResponse result = await remoteDataSource.sendStopStartTime(
           languageId: languageId,
@@ -868,6 +883,9 @@ class AppRepositoryImpl extends AppRepository {
     required String responsibleOption,
     String? token,
   }) async {
+    if (await networkInfo.isConnected == false) {
+      return const Left(DeviceConnectivityFailure());
+    }
     try {
       String result = await remoteDataSource.sendStopEndTime(
           languageId: languageId,
@@ -899,6 +917,9 @@ class AppRepositoryImpl extends AppRepository {
     required String tripId,
     String? token,
   }) async {
+    if (await networkInfo.isConnected == false) {
+      return const Left(DeviceConnectivityFailure());
+    }
     try {
       GetMaintenanceDataResponse result =
           await remoteDataSource.getMaintenanceData(
@@ -923,6 +944,9 @@ class AppRepositoryImpl extends AppRepository {
     required int tripLocationId,
     String? token,
   }) async {
+    if (await networkInfo.isConnected == false) {
+      return const Left(DeviceConnectivityFailure());
+    }
     try {
       GetTake5ResponseModel result = await remoteDataSource.getTake5Data(
         languageId: languageId,
@@ -942,6 +966,7 @@ class AppRepositoryImpl extends AppRepository {
   @override
   Future<Either<Failure, String>> saveTake5Step1StartTime(
       {DateTime? start}) async {
+
     try {
       localDataSource.cacheTake5Step1StartDateTime(start);
       return Right("done");
@@ -976,9 +1001,6 @@ class AppRepositoryImpl extends AppRepository {
   Future<Either<Failure, String>> saveTake5OnSiteRisks(
       {List<OnSiteRiskModel>? onSiteRisks}) async {
     try {
-      print("@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@");
-      print(onSiteRisks);
-      print("@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@");
       localDataSource.cacheTake5OnSiteRisks(onSiteRisks ?? []);
       return Right("done");
     } on ServerException catch (e) {
@@ -991,7 +1013,15 @@ class AppRepositoryImpl extends AppRepository {
       {Take5UnLoadingModel? take5UnLoadingModel}) async {
     try {
       localDataSource.cacheTake5UnLoading(take5UnLoadingModel);
-      localDataSource.cacheTake5Step('Take5Step2Screen');
+      LocationModel? currentLocation=localDataSource.getSelectedLocation();
+      if(currentLocation!=null && currentLocation.locationType==1)
+      {
+        localDataSource.cacheTake5Step('LoadingScreen');
+      }
+      else
+      {
+        localDataSource.cacheTake5Step('UnloadingScreen');
+      }
       return Right("done");
     } on ServerException catch (e) {
       return Left(ServerFailure(e.message));
@@ -1000,9 +1030,17 @@ class AppRepositoryImpl extends AppRepository {
 
   @override
   Future<Either<Failure, String>> saveTake5Step2StartTime(
-      {DateTime? start}) async {
+      {DateTime? start,int? hours,int? minutes,int? seconds}) async {
     try {
-      localDataSource.cacheTake5Step2StartDateTime(start);
+      Take5UnLoadingModel? unLoading = localDataSource.getTake5UnLoading();
+       unLoading = unLoading?.copyWith(
+        hours: hours,
+        minutes:minutes,
+        seconds:  seconds,
+      );
+       localDataSource.cacheTake5UnLoading(unLoading);
+       localDataSource.cacheTake5Step2StartDateTime(start);
+      localDataSource.cacheTake5Step("Take5Step2Screen");
       return Right("done");
     } on ServerException catch (e) {
       return Left(ServerFailure(e.message));
@@ -1033,6 +1071,9 @@ class AppRepositoryImpl extends AppRepository {
     required int tripLocationId,
     String? token,
   }) async {
+    if (await networkInfo.isConnected == false) {
+      return const Left(DeviceConnectivityFailure());
+    }
     try {
       SendTake5ResponseModel result = await remoteDataSource.sendTake5Data(
           languageId: languageId,
@@ -1077,6 +1118,9 @@ class AppRepositoryImpl extends AppRepository {
     required int userNumber,
     String? token,
   }) async {
+    if (await networkInfo.isConnected == false) {
+      return const Left(DeviceConnectivityFailure());
+    }
     try {
       String result = await remoteDataSource.sendArrivalData(
           languageId: languageId,
@@ -1089,6 +1133,7 @@ class AppRepositoryImpl extends AppRepository {
           lng: lng,
           dateTime: dateTime,
           userNumber: userNumber);
+      localDataSource.clearPlantLocation();
       return Right(result);
     } on ServerException catch (e) {
       return Left(ServerFailure(e.message));
@@ -1126,6 +1171,9 @@ class AppRepositoryImpl extends AppRepository {
     String? token,
   })async
   {
+    if (await networkInfo.isConnected == false) {
+      return const Left(DeviceConnectivityFailure());
+    }
     try {
       String result = await remoteDataSource.sendMaintenanceStartTime(
           languageId: languageId,
@@ -1139,9 +1187,6 @@ class AppRepositoryImpl extends AppRepository {
       secureStorage.writeSecureData(
           'plant maintenance start time', DateTime.now().toIso8601String());
       final startTimeString = await secureStorage.readSecureData('plant maintenance start time');
-      print("@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@");
-      print(startTimeString);
-      print("@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@");
       AppConstants.plantMaintenanceStartTime=DateTime.now();
       return Right(result);
     } on ServerException catch (e) {
@@ -1162,6 +1207,9 @@ class AppRepositoryImpl extends AppRepository {
     String? token,
   })async
   {
+    if (await networkInfo.isConnected == false) {
+      return const Left(DeviceConnectivityFailure());
+    }
     try {
       String result = await remoteDataSource.sendMaintenanceEndTime(
           languageId: languageId,
@@ -1190,6 +1238,9 @@ class AppRepositoryImpl extends AppRepository {
     String? token,
   })async
   {
+    if (await networkInfo.isConnected == false) {
+      return const Left(DeviceConnectivityFailure());
+    }
     try {
       GetSubTripStartResponse result = await remoteDataSource.startSubTip(
           languageId: languageId,
@@ -1254,6 +1305,9 @@ class AppRepositoryImpl extends AppRepository {
     String? token,
   })async
   {
+    if (await networkInfo.isConnected == false) {
+      return const Left(DeviceConnectivityFailure());
+    }
     try {
        String result =
       await remoteDataSource.leavePlant(
@@ -1280,6 +1334,9 @@ class AppRepositoryImpl extends AppRepository {
     String? token,
   })async
   {
+    if (await networkInfo.isConnected == false) {
+      return const Left(DeviceConnectivityFailure());
+    }
     try {
       GetWeightResponseModel result =
       await remoteDataSource.getWeightInfo(
@@ -1302,6 +1359,9 @@ class AppRepositoryImpl extends AppRepository {
     String? token,
   })async
   {
+    if (await networkInfo.isConnected == false) {
+      return const Left(DeviceConnectivityFailure());
+    }
     try {
       String result =
       await remoteDataSource.logoutTruck(
@@ -1311,6 +1371,31 @@ class AppRepositoryImpl extends AppRepository {
           userNumber: userNumber,
           );
       secureStorage.deleteSecureData('installed truck');
+      return Right(result);
+    } on ServerException catch (e) {
+      return Left(ServerFailure(e.message));
+    }
+  }
+
+  @override
+  Future<Either<Failure,GetNotificationResponseModel>>  getNotification({
+    required int userNumber,
+    required int languageId,
+    required String truckId,
+    String? token,
+  })async
+  {
+    if (await networkInfo.isConnected == false) {
+      return const Left(DeviceConnectivityFailure());
+    }
+    try {
+      GetNotificationResponseModel result =
+      await remoteDataSource.getNotification(
+        languageId: languageId,
+        token: token,
+        userNumber: userNumber,
+        truckId: truckId,
+      );
       return Right(result);
     } on ServerException catch (e) {
       return Left(ServerFailure(e.message));

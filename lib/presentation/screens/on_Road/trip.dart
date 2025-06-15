@@ -79,7 +79,9 @@ class TripsWidgetState extends State<TripsWidget>with SingleTickerProviderStateM
                 backgroundColor: Colors.white,
                 drawer: CustomDrawer(),
                 appBar: CustomAppBar(
-                    title: "جارى النقل", onMenuPressed: () {}, onNotificationPressed: () {}),
+                    title:AppConstants.plant!=null?"عودة لأسمنت أسيوط"
+                   : "جارى النقل",
+                    onMenuPressed: () {}, onNotificationPressed: () {}),
                 body: OnRoadCubit.get(context)
                     .screens[OnRoadCubit.get(context).bodyIndex],
                 bottomNavigationBar: AnimatedBuilder(
