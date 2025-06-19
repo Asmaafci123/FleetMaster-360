@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -29,7 +30,25 @@ class Take5Cubit extends Cubit<Take5States> {
   List step2Answer = [];
   List<String> onsiteRisksCategories = [];
   TextEditingController receivedQtyController = TextEditingController();
+  List<String> waysToDealWithOnSiteRisk = [];
+  List<OnSiteRiskModel> onSiteRisksBasedOnCategory = [];
+
+  List<String> selectedSolutions = [];
+
+  List<OnSiteRiskModel> selectedRisks = [];
   Future<void> getTake5Data() async {
+    step1 = [];
+    step2 = [];
+    step1Answer = [];
+    step2Answer = [];
+    onsiteRisksCategories = [];
+    onsiteRisks = [];
+    selectedCategory=null;
+    selectedRisk=null;
+    waysToDealWithOnSiteRisk = [];
+    onSiteRisksBasedOnCategory = [];
+    selectedSolutions = [];
+    selectedRisks = [];
     emit(GetTake5DataLoading());
     LocalDataSource localDataSource = LocalDataSourceImpl();
     LocationModel? locationModel = localDataSource.getSelectedLocation();
@@ -104,12 +123,7 @@ class Take5Cubit extends Cubit<Take5States> {
     emit(SaveStep1StartTimeSuccess());
   }
 
-  List<String> waysToDealWithOnSiteRisk = [];
-  List<OnSiteRiskModel> onSiteRisksBasedOnCategory = [];
 
-  List<String> selectedSolutions = [];
-
-  List<OnSiteRiskModel> selectedRisks = [];
   void addRisk() {
     if (selectedRisk != null && selectedSolutions.isNotEmpty) {
       final riskToAdd = OnSiteRiskModel(
@@ -160,7 +174,7 @@ class Take5Cubit extends Cubit<Take5States> {
   bool returnQty = false;
 
   void changeReturnQty(bool value) {
-    returnQty =value;
+    returnQty = value;
     emit(ChangeReturnQtyFlagSuccess());
   }
 
@@ -193,9 +207,6 @@ class Take5Cubit extends Cubit<Take5States> {
       emit(SaveStep1FalseIdsFail(failure.message));
     }, (saveStep1FalseIdsResponse) {
       String screen = saveStep1FalseIdsResponse;
-      print("***************************************************************");
-      print(screen);
-      print("***************************************************************");
       emit(SaveStep1FalseIdsSuccess(screen));
     });
   }
@@ -210,6 +221,7 @@ class Take5Cubit extends Cubit<Take5States> {
     amountErrorText = null;
     showDetails = false;
     isAmountValid = false;
+    isUnloading = false;
     if (value.isNotEmpty) {
       try {
         double enteredQty = double.parse(value);
@@ -234,27 +246,27 @@ class Take5Cubit extends Cubit<Take5States> {
     emit(OnAmountEnteredSuccess());
   }
 
-
   Timer? timer;
-  Duration elapsedTimeLoadingUnLoading= Duration.zero;
+  Duration elapsedTimeLoadingUnLoading = Duration.zero;
 
   DateTime? startLoadingUnLoadingDate;
   Future<void> startUnloading() async {
-    LocalDataSource localDataSource=LocalDataSourceImpl();
-    if(AppConstants.loadingUnLoadingDateTime==null)
-      {
-        localDataSource.cacheLoadingUnLoadingStartTime(DateTime.now());
-        AppConstants.loadingUnLoadingDateTime=await localDataSource.getLoadingUnLoadingStartTime();
-      }
+    LocalDataSource localDataSource = LocalDataSourceImpl();
+    if (AppConstants.loadingUnLoadingDateTime == null) {
+      localDataSource.cacheLoadingUnLoadingStartTime(DateTime.now());
+      AppConstants.loadingUnLoadingDateTime =
+          await localDataSource.getLoadingUnLoadingStartTime();
+    }
     //if (AppConstants.currentSubTrip?.tripType==3) return;
     isUnloading = true;
     showDetails = true;
     _timer?.cancel();
-    elapsedTimeLoadingUnLoading= Duration.zero;
+    elapsedTimeLoadingUnLoading = Duration.zero;
     startLoadingUnLoadingDate = AppConstants.loadingUnLoadingDateTime;
-    elapsedTimeLoadingUnLoading += DateTime.now().difference( startLoadingUnLoadingDate!);
+    elapsedTimeLoadingUnLoading +=
+        DateTime.now().difference(startLoadingUnLoadingDate!);
     _timer = Timer.periodic(Duration(seconds: 1), (timer) {
-      elapsedTimeLoadingUnLoading+= Duration(seconds: 1);
+      elapsedTimeLoadingUnLoading += Duration(seconds: 1);
 
       emit(UpdateUnloadingTimeState());
     });
@@ -271,13 +283,17 @@ class Take5Cubit extends Cubit<Take5States> {
     int minutes = elapsedTimeLoadingUnLoading.inSeconds % 3600 ~/ 60;
     int seconds = elapsedTimeLoadingUnLoading.inSeconds % 60;
     Take5UnLoadingModel? unLoading = Take5UnLoadingModel(
-      receivedQty:AppConstants.currentSubTrip?.tripType==3?0: double.parse(receivedQtyController.text),
+      receivedQty: AppConstants.currentSubTrip?.tripType == 3
+          ? 0
+          : double.parse(receivedQtyController.text),
       hours: hours,
       minutes: minutes,
       seconds: seconds,
       lat: p.latitude,
       lng: p.longitude,
-      locationStatus:AppConstants.currentSubTrip!.tripType==1?isLocationFinished():true,
+      locationStatus: AppConstants.currentSubTrip!.tripType == 1
+          ? isLocationFinished()
+          : true,
     );
     await appRepository.saveTake5UnLoading(take5UnLoadingModel: unLoading);
     emit(SaveTake5UnLoadingSuccess());
@@ -288,14 +304,17 @@ class Take5Cubit extends Cubit<Take5States> {
     int hours = elapsedTimeLoadingUnLoading.inSeconds ~/ 3600;
     int minutes = elapsedTimeLoadingUnLoading.inSeconds % 3600 ~/ 60;
     int seconds = elapsedTimeLoadingUnLoading.inSeconds % 60;
-    await appRepository.saveTake5Step2StartTime(start: DateTime.now(),hours: hours,minutes:minutes,seconds :seconds  );
+    await appRepository.saveTake5Step2StartTime(
+        start: DateTime.now(),
+        hours: hours,
+        minutes: minutes,
+        seconds: seconds);
     step2Answer = List.filled(step2.length, null);
     emit(SaveStep2StartTimeSuccess());
   }
 
-  void initialStep2Answers( List step2AnswerInitial)
-  {
-    step2Answer=step2AnswerInitial;
+  void initialStep2Answers(List step2AnswerInitial) {
+    step2Answer = step2AnswerInitial;
   }
 
   void saveStep2FalseIds() async {
@@ -316,7 +335,6 @@ class Take5Cubit extends Cubit<Take5States> {
   }
 
   Future<double?> calculateDistanceToPlant() async {
-
     LocationPermission permission = await Geolocator.checkPermission();
     if (permission == LocationPermission.denied) {
       permission = await Geolocator.requestPermission();
@@ -332,12 +350,15 @@ class Take5Cubit extends Cubit<Take5States> {
 
     if (plantLat != null && plantLng != null) {
       double distanceInMeters = Geolocator.distanceBetween(
-        currentLat, currentLng, plantLat, plantLng,
+        currentLat,
+        currentLng,
+        plantLat,
+        plantLng,
       );
 
-     return distanceInMeters;
+      return distanceInMeters;
     } else {
-    return double.infinity;
+      return double.infinity;
     }
   }
 
@@ -365,21 +386,14 @@ class Take5Cubit extends Cubit<Take5States> {
     result.fold((failure) {
       emit(SendTake5DataFail(failure.message));
     }, (sendTake5DataResponse) async {
-      final receivedQty = unLoading?.receivedQty??0;
-      if (sendTake5DataResponse.data?.parentFlag == true)
-      {
-        double? distance=await calculateDistanceToPlant();
-        if(distance!<10000)
-          {
-            screen="FuelScreen";
-          }
-        else{
+      final receivedQty = unLoading?.receivedQty ?? 0;
+      if (sendTake5DataResponse.data?.parentFlag == true) {
+        double? distance = await calculateDistanceToPlant();
+        if (distance! < 10000) {
+          screen = "FuelScreen";
+        } else {
           localDataSource.cachePlantLocation(sendTake5DataResponse.data?.plant);
           AppConstants.plant = sendTake5DataResponse.data?.plant;
-          print("#############################################################");
-          print(AppConstants.currentSubTrip);
-          print(AppConstants.currentParentTrip);
-          print("#############################################################");
           screen = "SplashWidget";
         }
       } else if (sendTake5DataResponse.data?.parentFlag == false &&
@@ -433,6 +447,9 @@ class Take5Cubit extends Cubit<Take5States> {
               toLocations: modifiableList,
             );
           }
+          final secureStorage = SecureStorageImpl();
+          secureStorage.writeSecureData('current sub trip',
+              jsonEncode(AppConstants.currentSubTrip!.toJson()));
         }
       } else if (sendTake5DataResponse.data?.parentFlag == false &&
           sendTake5DataResponse.data?.subTripFlag == true) {
@@ -444,7 +461,7 @@ class Take5Cubit extends Cubit<Take5States> {
       falseQuestionsStep2Ids.clear();
       receivedQtyController.clear();
       returnQty = false;
-      AppConstants.loadingUnLoadingDateTime=null;
+      AppConstants.loadingUnLoadingDateTime = null;
       emit(SendTake5DataSuccess(screen));
     });
   }

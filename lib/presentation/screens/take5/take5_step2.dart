@@ -140,206 +140,228 @@ class _Take5Step2ScreenState extends State<Take5Step2Screen> {
       },
       builder: (context, state) {
         var cubit=Take5Cubit.get(context);
-        return Scaffold(
-            backgroundColor: Colors.white,
-            appBar: CustomAppBar(
-                title: "استعدادات ما بعد العمل",
-                onMenuPressed: () {},
-                onNotificationPressed: () {
-                  Navigator.of(context).pushReplacementNamed(NotificationScreen.routeName);
-                }),
-            body: Padding(
-                padding: EdgeInsets.symmetric(vertical: 20.h, horizontal: 16.w),
-                child: FormBuilder(
-                  //     key: _formKey,
-                  autovalidateMode: AutovalidateMode.disabled,
-                  child: Column(children: [
-                    Headline(
-                      icon: "✅",
-                      title: "answer these questions".tr(),
-                    ),
-                    SizedBox(
-                      height: 10.h,
-                    ),
-                    Row(
-                      children: [
-                        Spacer(),
-                        Text("نعم",
-                            style: TextStyle(
-                                fontSize: 16.sp,
-                                fontWeight: FontWeight.w600,
-                                color: Colors.black,
-                                fontFamily: "Almarai")),
-                        SizedBox(
-                          width: 38.w,
-                        ),
-                        Text("لا",
-                            style: TextStyle(
-                                fontSize: 16.sp,
-                                fontWeight: FontWeight.w600,
-                                color: Colors.black,
-                                fontFamily: "Almarai")),
-                        SizedBox(
-                          width: 20.w,
-                        ),
-                      ],
-                    ),
-                    SizedBox(
-                      height: 10.h,
-                    ),
-                    SizedBox(
-                      height: 400.h,
-                      child: Scrollbar(
-                        thickness: 6,
-                        radius: Radius.circular(10.r),
-                        thumbVisibility: true,
-                        child: ListView.separated(
-                          itemCount:
-                              AppConstants.take5dataModel?.stepTwo?.length ?? 0,
-                          separatorBuilder: (context, index) =>
-                              SizedBox(height: 5.h),
-                          itemBuilder: (context, index) => Question(
-                            index: index,
-                            category: 1,
-                            question:
-                                AppConstants.take5dataModel?.stepTwo?[index],
-                            answers:Take5Cubit.get(context).step2Answer[index],
+        return  WillPopScope(
+          onWillPop: () async => false,
+          child: Scaffold(
+              backgroundColor: Colors.white,
+              appBar: CustomAppBar(
+                  title: "استعدادات ما بعد العمل",
+                  onMenuPressed: () {},
+                  onNotificationPressed: () {
+                    Navigator.of(context).pushReplacementNamed(NotificationScreen.routeName);
+                  }),
+              body: Padding(
+                  padding: EdgeInsets.symmetric(vertical: 20.h, horizontal: 16.w),
+                  child: FormBuilder(
+                    //     key: _formKey,
+                    autovalidateMode: AutovalidateMode.disabled,
+                    child: Column(children: [
+                      Headline(
+                        icon: "✅",
+                        title: "answer these questions".tr(),
+                      ),
+                      SizedBox(
+                        height: 10.h,
+                      ),
+                      Row(
+                        children: [
+                          Spacer(),
+                          Text("نعم",
+                              style: TextStyle(
+                                  fontSize: 16.sp,
+                                  fontWeight: FontWeight.w600,
+                                  color: Colors.black,
+                                  fontFamily: "Almarai")),
+                          SizedBox(
+                            width: 38.w,
+                          ),
+                          Text("لا",
+                              style: TextStyle(
+                                  fontSize: 16.sp,
+                                  fontWeight: FontWeight.w600,
+                                  color: Colors.black,
+                                  fontFamily: "Almarai")),
+                          SizedBox(
+                            width: 20.w,
+                          ),
+                        ],
+                      ),
+                      SizedBox(
+                        height: 10.h,
+                      ),
+                      SizedBox(
+                        height: 400.h,
+                        child: Scrollbar(
+                          thickness: 6,
+                          radius: Radius.circular(10.r),
+                          thumbVisibility: true,
+                          child: ListView.separated(
+                            itemCount:
+                                AppConstants.take5dataModel?.stepTwo?.length ?? 0,
+                            separatorBuilder: (context, index) =>
+                                SizedBox(height: 5.h),
+                            itemBuilder: (context, index) => Question(
+                              index: index,
+                              category: 1,
+                              question:
+                                  AppConstants.take5dataModel?.stepTwo?[index],
+                              answers:Take5Cubit.get(context).step2Answer[index],
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                    Spacer(),
-                    MainButton(
-                        title: "التالي",
-                        onPressed: () {
-                          showDialog(
-                            context: context,
-                            barrierDismissible: true,
-                            builder: (BuildContext context) {
-                              return AlertDialog(
-                                title: Center(
-                                  child: Text('تأكيد الفحص',
-                                      style: TextStyle(
-                                          fontSize: 18.sp,
-                                          fontWeight:
-                                          FontWeight.w600,
-                                          color:
-                                          AppColors.mainColor,
-                                          fontFamily: "Almarai")),
+                      Spacer(),
+                      MainButton(
+                          title: "التالي",
+                          onPressed: () {
+                            final cubit = Take5Cubit.get(context);
+
+                            final allAnswered = cubit.step2Answer.length ==
+                                (AppConstants.take5dataModel?.stepTwo?.length ?? 0) &&
+                                !cubit.step2Answer.contains(null);
+
+                            if (!allAnswered) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text("يجب الإجابة على جميع الأسئلة أولًا",style: TextStyle(
+                                      fontSize: 18.sp,
+                                      fontWeight: FontWeight.w600,
+                                      color: Colors.white,
+                                      fontFamily: "Almarai"),),
+                                  backgroundColor: AppColors.redColor,
                                 ),
-                                content: Container(
-                                  width: 250.w,
-                                  constraints: BoxConstraints(
-                                    maxHeight: MediaQuery.of(
-                                        context)
-                                        .size
-                                        .height *
-                                        0.6,
-                                  ),
-                                  child: ListView.separated(
-                                      shrinkWrap: true,
-                                      itemBuilder:
-                                          (context, index) {
-                                        return Column(
-                                          crossAxisAlignment:
-                                          CrossAxisAlignment
-                                              .start,
-                                          mainAxisSize:
-                                          MainAxisSize.min,
-                                          children: [
-                                            Row(
-                                              crossAxisAlignment:
-                                              CrossAxisAlignment
-                                                  .start,
-                                              children: [
-                                                Text(
-                                                    "${index + 1} .",
-                                                    style: TextStyle(
-                                                        fontSize:
-                                                        18.sp,
-                                                        fontWeight:
-                                                        FontWeight
-                                                            .w800,
-                                                        color: Colors
-                                                            .black,
-                                                        fontFamily:
-                                                        "Almarai")),
-                                                Expanded(
-                                                  child: Text(
-                                                      cubit.falseQuestionsStep2[index].questionName??"",
-                                                      style: TextStyle(
-                                                          fontSize:
-                                                          16.sp,
-                                                          fontWeight:
-                                                          FontWeight
-                                                              .w400,
-                                                          color: Colors
-                                                              .black,
-                                                          fontFamily:
-                                                          "Almarai")),
-                                                ),
-                                              ],
-                                            ),
-                                            Text(
-                                                'الإجابة: ${isChecked ? 'نعم' : 'لا'}',
-                                                style: TextStyle(
-                                                    fontSize: 16.sp,
-                                                    fontWeight:
-                                                    FontWeight
-                                                        .w400,
-                                                    color: AppColors
-                                                        .redColor,
-                                                    fontFamily:
-                                                    "Almarai")),
-                                          ],
-                                        );
-                                      },
-                                      separatorBuilder:
-                                          (context, index) =>
-                                          SizedBox(
-                                            height: 5,
-                                          ),
-                                      itemCount:cubit.falseQuestionsStep2.length),
-                                ),
-                                actions: [
-                                  TextButton(
-                                    onPressed: () {
-                                      Navigator.of(context)
-                                          .pop(); // إغلاق الـ dialog
-                                    },
-                                    child: Text('إلغاء',
+                              );
+                              return;
+                            }
+                            showDialog(
+                              context: context,
+                              barrierDismissible: true,
+                              builder: (BuildContext context) {
+                                return AlertDialog(
+                                  title: Center(
+                                    child: Text('تأكيد الفحص',
                                         style: TextStyle(
                                             fontSize: 18.sp,
                                             fontWeight:
-                                            FontWeight.w400,
-                                            color:
-                                            AppColors.redColor,
-                                            fontFamily: "Almarai")),
-                                  ),
-                                  TextButton(
-                                    onPressed: () {
-                                      setState(() {
-                                        cubit.saveStep2FalseIds();
-                                      });
-                                      Navigator.of(context)
-                                          .pop(); // إغلاق الـ dialog
-                                    },
-                                    child: Text('تأكيد',
-                                        style: TextStyle(
-                                            fontSize: 18.sp,
-                                            fontWeight:
-                                            FontWeight.w400,
+                                            FontWeight.w600,
                                             color:
                                             AppColors.mainColor,
                                             fontFamily: "Almarai")),
                                   ),
-                                ],
-                              );
-                            },
-                          );
-                        })
-                  ]),
-                )));
+                                  content: Container(
+                                    width: 250.w,
+                                    constraints: BoxConstraints(
+                                      maxHeight: MediaQuery.of(
+                                          context)
+                                          .size
+                                          .height *
+                                          0.6,
+                                    ),
+                                    child: ListView.separated(
+                                        shrinkWrap: true,
+                                        itemBuilder:
+                                            (context, index) {
+                                          return Column(
+                                            crossAxisAlignment:
+                                            CrossAxisAlignment
+                                                .start,
+                                            mainAxisSize:
+                                            MainAxisSize.min,
+                                            children: [
+                                              Row(
+                                                crossAxisAlignment:
+                                                CrossAxisAlignment
+                                                    .start,
+                                                children: [
+                                                  Text(
+                                                      "${index + 1} .",
+                                                      style: TextStyle(
+                                                          fontSize:
+                                                          18.sp,
+                                                          fontWeight:
+                                                          FontWeight
+                                                              .w800,
+                                                          color: Colors
+                                                              .black,
+                                                          fontFamily:
+                                                          "Almarai")),
+                                                  Expanded(
+                                                    child: Text(
+                                                        cubit.falseQuestionsStep2[index].questionName??"",
+                                                        style: TextStyle(
+                                                            fontSize:
+                                                            16.sp,
+                                                            fontWeight:
+                                                            FontWeight
+                                                                .w400,
+                                                            color: Colors
+                                                                .black,
+                                                            fontFamily:
+                                                            "Almarai")),
+                                                  ),
+                                                ],
+                                              ),
+                                              Text(
+                                                  'الإجابة: ${isChecked ? 'نعم' : 'لا'}',
+                                                  style: TextStyle(
+                                                      fontSize: 16.sp,
+                                                      fontWeight:
+                                                      FontWeight
+                                                          .w400,
+                                                      color: AppColors
+                                                          .redColor,
+                                                      fontFamily:
+                                                      "Almarai")),
+                                            ],
+                                          );
+                                        },
+                                        separatorBuilder:
+                                            (context, index) =>
+                                            SizedBox(
+                                              height: 5,
+                                            ),
+                                        itemCount:cubit.falseQuestionsStep2.length),
+                                  ),
+                                  actions: [
+                                    TextButton(
+                                      onPressed: () {
+                                        Navigator.of(context)
+                                            .pop(); // إغلاق الـ dialog
+                                      },
+                                      child: Text('إلغاء',
+                                          style: TextStyle(
+                                              fontSize: 18.sp,
+                                              fontWeight:
+                                              FontWeight.w400,
+                                              color:
+                                              AppColors.redColor,
+                                              fontFamily: "Almarai")),
+                                    ),
+                                    TextButton(
+                                      onPressed: () {
+                                        setState(() {
+                                          cubit.saveStep2FalseIds();
+                                        });
+                                        Navigator.of(context)
+                                            .pop(); // إغلاق الـ dialog
+                                      },
+                                      child: Text('تأكيد',
+                                          style: TextStyle(
+                                              fontSize: 18.sp,
+                                              fontWeight:
+                                              FontWeight.w400,
+                                              color:
+                                              AppColors.mainColor,
+                                              fontFamily: "Almarai")),
+                                    ),
+                                  ],
+                                );
+                              },
+                            );
+                          })
+                    ]),
+                  ))),
+        );
       },
     );
   }

@@ -157,7 +157,7 @@ class TripsWidgetState extends State<TripsWidget>with SingleTickerProviderStateM
                                     ? AppColors.redColor
                                     : Colors.black),
                             Text(
-                              "الطريق",
+                              "الخريطة",
                               style: TextStyle(
                                   fontSize: 14,
                                   fontWeight: FontWeight.w500,

@@ -135,7 +135,7 @@ class _WaitingPlantScreenState extends State<WaitingPlantScreen> {
             preferredSize: Size.fromHeight(kToolbarHeight),
             child: Builder(
               builder: (context) => CustomAppBar(
-                  title: 'قيد الانتظار',
+                  title: 'بدء الرحلة',
                   onMenuPressed: () {
                     Scaffold.of(context).openDrawer();
                   },
@@ -160,7 +160,7 @@ class _WaitingPlantScreenState extends State<WaitingPlantScreen> {
               SizedBox(height: 20.h),
               // Waiting Text
               Text(
-                'يرجى الانتظار حتى تصبح جاهزًا للانطلاق...',
+                'اضغط ابدأ الرحلة حينما تكون جاهز للتحرك...',
                 style: TextStyle(
                   fontSize: 16.sp,
                   fontWeight: FontWeight.bold,

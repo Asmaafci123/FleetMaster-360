@@ -14,7 +14,7 @@ class CommentDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     return AlertDialog(
       title: Text(
-        "ملاحظاتك لسواق الطريق",
+        "ملاحظاتك لسائق السفر",
         style: TextStyle(
           fontSize: 16.sp,
           fontWeight: FontWeight.bold,

@@ -14,6 +14,7 @@ import '../../../injection_container.dart';
 import '../../../logic/take5/take5_cubit.dart';
 import '../../../logic/take5/take5_state.dart';
 import '../../../utilis/dialogs/message_dialog.dart';
+import '../../helper.dart';
 import '../../widgets/custom_app_bar.dart';
 import '../../widgets/custom_drawer.dart';
 import '../../widgets/main_button.dart';
@@ -32,15 +33,22 @@ class _Take5Step1ScreenState extends State<Take5Step1Screen> {
   bool isChecked = false;
 
   @override
-  void initState() {
+  void initState(){
     super.initState();
-    Take5Cubit.get(context).getTake5Data();
+    _initData();
   }
 
+  Future<void> _initData() async {
+    await Take5Cubit.get(context).getTake5Data();
+  }
   @override
   Widget build(BuildContext context) {
     return BlocConsumer<Take5Cubit, Take5States>(
       listener: (context, state) {
+        // if(state is GetTake5DataLoading)
+        //   {
+        //     loadingAlertDialog(context);
+        //   }
         if (state is GetTake5DataFail) {
           if (state.message == AppStrings.sessionHasBeenExpired.tr()) {
             showMessageDialog(
@@ -48,7 +56,7 @@ class _Take5Step1ScreenState extends State<Take5Step1Screen> {
                 isSucceeded: false,
                 message: state.message,
                 onPressedOk: () {
-                  // logOut(context);
+                 logOut(context,false);
                 });
           } else {
             showMessageDialog(
@@ -59,6 +67,10 @@ class _Take5Step1ScreenState extends State<Take5Step1Screen> {
             );
           }
         }
+        // if(state is GetTake5DataSuccess)
+        //   {
+        //     Navigator.pop(context);
+        //   }
       },
       builder: (context, state) {
         return Scaffold(
@@ -117,7 +129,8 @@ class _Take5Step1ScreenState extends State<Take5Step1Screen> {
                           ),
                         ),
                     )
-                    : FormBuilder(
+                    :
+                FormBuilder(
                       //    key: _formKey,
                         autovalidateMode: AutovalidateMode.disabled,
                         child: Column(
@@ -185,10 +198,25 @@ class _Take5Step1ScreenState extends State<Take5Step1Screen> {
                             ),
                             MainButton(
                                 onPressed: () {
-                                  // if (_formKey.currentState?.validate() ==
-                                  //     true) {
-                                  //   cubit.toggleToDangers();
-                                  // }
+                                  final cubit = Take5Cubit.get(context);
+
+                                  final allAnswered = cubit.step1Answer.length ==
+                                      (AppConstants.take5dataModel?.stepOne?.length ?? 0) &&
+                                      !cubit.step1Answer.contains(null);
+
+                                  if (!allAnswered) {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(
+                                        content: Text("يجب الإجابة على جميع الأسئلة أولًا",style: TextStyle(
+                                            fontSize: 18.sp,
+                                            fontWeight: FontWeight.w600,
+                                            color: Colors.white,
+                                            fontFamily: "Almarai"),),
+                                        backgroundColor: AppColors.redColor,
+                                      ),
+                                    );
+                                    return;
+                                  }
                                   showDialog(
                                     context: context,
                                     barrierDismissible: true,
