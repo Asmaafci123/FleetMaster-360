@@ -27,16 +27,33 @@ class SplashScreen extends StatefulWidget {
   State<SplashScreen> createState() => _SplashScreenState();
 }
 
-class _SplashScreenState extends State<SplashScreen> {
+class _SplashScreenState extends State<SplashScreen>  with SingleTickerProviderStateMixin  {
   String? user;
   String? userId;
   int? langId;
   TruckModel? installedTruck;
+  late AnimationController _animationController;
+  late Animation<double> _scaleAnimation;
+  late Animation<double> _fadeAnimation;
 
   String? deviceId;
   @override
   void initState() {
     super.initState();
+    _animationController = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 2),
+    );
+
+    _scaleAnimation = Tween<double>(begin: 0.5, end: 1.2).animate(
+      CurvedAnimation(parent: _animationController, curve: Curves.slowMiddle),
+    );
+
+    _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
+      CurvedAnimation(parent: _animationController, curve: Curves.easeIn),
+    );
+
+    _animationController.forward();
     _goNext();
   }
 
@@ -185,49 +202,52 @@ class _SplashScreenState extends State<SplashScreen> {
       }
     });
   }
+  @override
+  void dispose() {
+    _animationController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
-          child: Column(
-        children: [
-          Center(
-            child: Hero(
-              tag: 'logo',
-              child: Image.asset(
-                'assets/logo/fms_logo.png',
-                height: 209.h,
-                width: 275.w,
+          child: Stack(
+            children: [
+              Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Spacer(),
+                  Center(
+                    child: AnimatedBuilder(
+                      animation: _animationController,
+                      builder: (context, child) {
+                        return FadeTransition(
+                          opacity: _fadeAnimation,
+                          child: Transform.scale(
+                            scale: _scaleAnimation.value,
+                            child: child,
+                          ),
+                        );
+                      },
+                      child: Padding(
+                        padding: const EdgeInsets.all(16.0),
+                        child: Image.asset("assets/images/splash_image_1.png"),
+                      ),
+                    ),
+                  ),
+                  const Spacer(),
+                  const CircularProgressIndicator(
+                    color: AppColors.mainColor,
+                    backgroundColor: Colors.white,
+                    strokeWidth: 2.5,
+                  ),
+                  SizedBox(height: 25.h),
+                ],
               ),
-            ),
-          ),
-          SizedBox(
-            height: 8.h,
-          ),
-          Text(
-            // version ??
-            'unknown',
-            style: TextStyle(fontSize: 12.sp),
-          ),
-          Spacer(),
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: 50.w),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(6),
-              child: LinearProgressIndicator(
-                color: AppColors.mainColor,
-              ),
-            ),
-          ),
-          Spacer(),
-          PoweredByCEMEX(),
-          SizedBox(
-            height: 40.h,
-          )
-        ],
-      )),
+            ],
+          )),
     );
   }
 }

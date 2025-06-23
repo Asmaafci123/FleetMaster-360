@@ -90,6 +90,7 @@ dependencies:
   timeago: ^3.7.1
   network_info_plus: ^6.1.4
   ping_discover_network_forked: ^0.0.1
+  flutter_native_splash: ^2.4.4
 
 
 
@@ -121,7 +122,7 @@ dev_dependencies:
 flutter_icons:
   android: true
   ios: true
-  image_path: "assets/app_icon/app_icon_1.png"
+  image_path: "assets/app_icon/app_icon_8.png"
 
 
 flutter:

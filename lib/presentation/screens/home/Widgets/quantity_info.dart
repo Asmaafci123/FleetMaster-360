@@ -14,7 +14,7 @@ class QuantityInfo extends StatelessWidget {
           color: AppColors.lightBlue,
           borderRadius: BorderRadius.circular(12.r)),
       child: Padding(
-        padding: EdgeInsets.symmetric(vertical: 5.h, horizontal: 6.w),
+        padding: EdgeInsets.symmetric(vertical: 8.h, horizontal:8.w),
         child: Row(
           children: [
             Icon(FontAwesomeIcons.truckFast, color: AppColors.mainColor,size: 14.sp,),
@@ -24,7 +24,7 @@ class QuantityInfo extends StatelessWidget {
             Text(
               quantity,
               style: TextStyle(
-                  fontSize: 10.sp,
+                  fontSize: 11.sp,
                   fontWeight: FontWeight.w700,
                   color: AppColors.mainColor,
                   fontFamily: "Almarai"),

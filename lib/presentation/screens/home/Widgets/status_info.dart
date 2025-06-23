@@ -49,7 +49,7 @@ class StatusInfo extends StatelessWidget {
         ],
       ),
       child: Padding(
-        padding: EdgeInsets.symmetric(vertical: 5.h, horizontal: 6.w),
+        padding: EdgeInsets.symmetric(vertical: 8.h, horizontal: 6.w),
         child: Row(
           children: [
             getTripStatusIcon(subTripStatus),
@@ -57,7 +57,7 @@ class StatusInfo extends StatelessWidget {
             Text(
              subTripStatus,
               style: TextStyle(
-                fontSize: 12.sp, // حجم خط أكبر
+                fontSize: 13.sp, // حجم خط أكبر
                 fontWeight: FontWeight.bold, // خط عريض
                 color: Colors.white, // لون نص مميز
                 fontFamily: "Almarai",

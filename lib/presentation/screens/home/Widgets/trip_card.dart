@@ -27,11 +27,11 @@ class TripCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                MaterialInfo(material:  subTrip.material??"",),
+                MaterialInfo(material:  subTrip.material??"-------",),
                 SizedBox(
                   width: 5.w,
                 ),
-                QuantityInfo(quantity: "${ subTrip.quantity.toString()??""} طن" ,),
+                QuantityInfo(quantity: "${ subTrip.quantity.toString()??"-------"} طن" ,),
                 Spacer(),
                 StatusInfo(subTripStatus: subTrip.status.toString(),)
               ],
@@ -40,30 +40,30 @@ class TripCard extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                AddressAndDateInfo(date: subTrip.fromDate.toString()??"",address:subTrip.fromAddress.toString()??"",),
+                AddressAndDateInfo(date: subTrip.fromDate.toString()??"-------",address:subTrip.fromAddress??"-------",),
                 SizedBox(
                     width:  5.w
                 ),
                 const FromToTruckIcon(),
                 SizedBox(width: 5.w),
-                AddressAndDateInfo(date: subTrip.toDate.toString()??"",address:   subTrip.toAddress.toString()??"",),
+                AddressAndDateInfo(date: subTrip.toDate.toString()??"-------",address:subTrip.toAddress??"-------",),
               ],
             ),
             SizedBox(height: 20.h),
             ElevatedButton(
               onPressed: subTrip.start!=1?null: () {
-              Navigator.pushNamed(context, TripDetailsPage.routeName,arguments: int.parse(subTrip.tripId??""));
+              Navigator.pushNamed(context, TripDetailsPage.routeName,arguments: int.parse(subTrip.tripId??"-------"));
               },
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.mainColor,
-                padding: EdgeInsets.symmetric(vertical: 10.h),
+                padding: EdgeInsets.symmetric(vertical: 15.h),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(10.r),
                 ),
               ),
               child: Center(
                 child:Text(
-                  subTrip.status== AppStrings.pendingStatus.tr()?"ابدأ الرحلة":"تابع تنفيذ الرحلة",
+                    subTrip.start!=2?( subTrip.status== AppStrings.pendingStatus.tr()?"ابدأ الرحلة":"تابع تنفيذ الرحلة"):"الرحلة مكتملة",
                   style: TextStyle(
                     fontSize: 16.sp,
                     fontWeight: FontWeight.w400,

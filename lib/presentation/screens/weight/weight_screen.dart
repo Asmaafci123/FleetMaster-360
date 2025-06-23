@@ -9,6 +9,7 @@ import 'package:fms/core/constants/app_constants.dart';
 import 'package:fms/logic/loading/loading_cubit.dart';
 import 'package:fms/presentation/screens/weight/widgets/comment_dialog.dart';
 import 'package:fms/presentation/screens/weight/widgets/end_empty_weight_hint.dart';
+import 'package:fms/presentation/screens/weight/widgets/headline.dart';
 import 'package:fms/presentation/screens/weight/widgets/weight_card.dart';
 import 'package:fms/presentation/widgets/main_button.dart';
 import 'package:fms/utilis/dialogs/loading_dialog.dart';
@@ -187,6 +188,7 @@ class _WeightDetailsPageState extends State<WeightDetailsPage> {
           });
         }
         if (state is SendLoadingDriverCommentFail) {
+          Navigator.pop(context);
           showMessageDialog(
               context: context, message: state.message, isSucceeded: false);
         }
@@ -248,24 +250,7 @@ class _WeightDetailsPageState extends State<WeightDetailsPage> {
                         EdgeInsets.symmetric(vertical: 20.h, horizontal: 16.w),
                     child: Column(
                       children: [
-                        Row(
-                          children: [
-                            Icon(Icons.info_outline,
-                                color: AppColors.mainColor, size: 24.sp),
-                            SizedBox(width: 8.w),
-                            Expanded(
-                              child: Text(
-                                "فيما يلي تفاصيل الوزن القائم والوزن الفارغ، مع توقيت البداية والنهاية لكل وزن لضمان الدقة والمتابعة الفعالة.",
-                                style: TextStyle(
-                                    fontSize: 16.sp,
-                                    fontWeight: FontWeight.w500,
-                                    color: AppColors.greyColor,
-                                    fontFamily: "Almarai",
-                                    height: 2),
-                              ),
-                            ),
-                          ],
-                        ),
+                        const HeadlineForWeight(),
                         SizedBox(height: 16.h),
                         state is SetEmptyEndTimeSuccess
                             ?  EndEmptyWeightHint()

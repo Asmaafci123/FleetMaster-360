@@ -374,6 +374,7 @@ class _MyAppState extends State<MyApp> {
         BlocProvider<MaintenancePlantCubit>(  create: (context) =>di.sl<MaintenancePlantCubit>()),
       ],
       child: ScreenUtilInit(
+        designSize: const Size(375, 812),
         child: MaterialApp(
           localizationsDelegates: context.localizationDelegates,
           supportedLocales: context.supportedLocales,

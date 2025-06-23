@@ -4,6 +4,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_tts/flutter_tts.dart';
 import 'package:fms/core/constants/app_constants.dart';
 import 'package:fms/logic/on_road/on_road_cubit.dart';
 import 'package:fms/logic/on_road/on_road_state.dart';
@@ -18,9 +19,14 @@ import '../../../../utilis/dialogs/message_dialog.dart';
 import '../../../helper.dart';
 import '../../maintenance/widgets/time_unit.dart';
 
-class StopWidget extends StatelessWidget {
+class StopWidget extends StatefulWidget {
   const StopWidget({super.key});
 
+  @override
+  State<StopWidget> createState() => _StopWidgetState();
+}
+
+class _StopWidgetState extends State<StopWidget> {
   Color hexToColor(String hex) {
     hex = hex.replaceAll('#', ''); // يشيل لو كان فيه # بدل 0x
     if (hex.startsWith('0x')) {
@@ -38,7 +44,19 @@ class StopWidget extends StatelessWidget {
     };
     return iconMap[name];
   }
-
+  late FlutterTts flutterTts;
+  @override
+  void initState() {
+    super.initState();
+    flutterTts = FlutterTts();
+  }
+  Future<void> _speakWarningMessage() async {
+    await flutterTts.setLanguage("ar");
+    await flutterTts.setSpeechRate(0.5); // سرعة القراءة
+    await flutterTts.speak(
+      "الرجاء عزل السيارة أثناء التوقف ووضع اثنين صدادة تحت الكوتش. الرجاء إطفاء المحرك لتجنب استهلاك الوقود.",
+    );
+  }
   @override
   Widget build(BuildContext context) {
     return BlocConsumer<OnRoadCubit, OnRoadStates>(
@@ -75,6 +93,7 @@ class StopWidget extends StatelessWidget {
           Navigator.pop(context);
           OnRoadCubit.get(context).startMaintenanceTimer();
           OnRoadCubit.get(context).toggleStopBar(true);
+          _speakWarningMessage();
           // Navigator.of(context).pop();
           // showGeneralDialog(
           //   context: context,
@@ -263,6 +282,18 @@ class StopWidget extends StatelessWidget {
                       ),
                     ),
                     SizedBox(height: 10.h),
+                    Center(
+                      child: Text("الرجاء عزل السيارة اثناء التوقف ووضع 2 صداده تحت الكوتش \n الرجاء اطفاء المحرك لتجنب استهلاك الوقود",
+                        style: TextStyle(
+                          fontSize: 18.sp,
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.redColor,
+                          fontFamily: "Almarai",
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+                    SizedBox(height: 10.h),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
@@ -398,9 +429,15 @@ class StopWidget extends StatelessWidget {
                   IntrinsicWidth(
                     child: ElevatedButton(
                       onPressed: () {
-                        if (cubit.selectedStopOption!=null) {
-                          cubit.sendStopStartTime("Ban");
-                        }
+                         if (cubit.selectedStopOption!=null) {
+                           // showMessageDialog(
+                           //   context: context,
+                           //   isSucceeded: true,
+                           //   message: "الرجاء عزل السيارة اثناء التوقف ووضع 2 صداده تحت الكوتش \n الرجاء اطفاء المحرك لتجنب استهلاك الوقود",
+                           //   onPressedOk: () => cubit.sendStopStartTime("Ban")
+                           // );
+                           cubit.sendStopStartTime("Ban");
+                         }
                       },
                       child: Padding(
                         padding:EdgeInsets.symmetric(horizontal: 8.w,vertical: 10.h),

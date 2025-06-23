@@ -500,9 +500,6 @@ class _MapWidgetState extends State<MapWidget> {
   //   controller.animateCamera(CameraUpdate.newCameraPosition(_cameraPosition));
   // }
 
-  _launchCaller() {
-    _bloc.add(SupportMobileEvent());
-  }
 
   _callSupport(mobile) async {
     final url = "tel:$mobile";
@@ -1163,52 +1160,22 @@ class _MapWidgetState extends State<MapWidget> {
                           distance: shortestDistanceForDesign,
                         ),
                         Positioned(
-                            top: 110,
-                            left: 20,
-                            right: 20,
-                            child: Column(
+                            top: 110.h,
+                            left: 10.w,
+                            right:10.w,
+                            child: Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Material(
-                                  elevation: 10, // ظل
-                                  shape: CircleBorder(),
-                                  color: Colors.green,
-                                  child: CircleAvatar(
-                                    radius: 28,
-                                    backgroundColor: Colors.green,
-                                    child: IconButton(
-                                      icon: Icon(Icons.phone,
-                                          color: Colors.white, size: 40),
-                                      onPressed: () async {
-                                        const phoneNumber =
-                                            'tel:+201028599555'; // استبدل برقم الهاتف المطلوب
-                                        if (await canLaunchUrl(
-                                            Uri.parse(phoneNumber))) {
-                                          await launchUrl(
-                                              Uri.parse(phoneNumber));
-                                        } else {
-                                          print('Could not launch phone call');
-                                        }
-                                      },
+                                Expanded(
+                                  child: Material(
+                                    elevation: 10,
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(12.r),
                                     ),
-                                  ),
-                                ),
-                                SizedBox(
-                                  height: 10.h,
-                                ),
-                                Material(
-                                  elevation: 10,
-                                  shape: CircleBorder(),
-                                  color: Colors.green,
-                                  child: CircleAvatar(
-                                    radius: 28,
-                                    backgroundColor: Colors.green,
-                                    child: IconButton(
-                                      icon: Icon(Icons.location_on_outlined,
-                                          color: Colors.white,
-                                          size: 32), // تغيير الأيقونة
-                                      onPressed: () async {
+                                    color: Colors.green,
+                                    child: InkWell(
+                                      onTap: () async {
                                         if (AppConstants.plant == null) {
                                           List<LocationModel>
                                           fromLocations = AppConstants
@@ -1381,33 +1348,97 @@ class _MapWidgetState extends State<MapWidget> {
                                           }
                                         }
                                       },
-                                      tooltip:
-                                      'اضغط هنا عند الوصول', // نص يظهر عند الضغط المطول
+                                      borderRadius: BorderRadius.circular(12.r),
+                                      child: Padding(
+                                        padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 12.h),
+                                        child: Center(
+                                          child: Row(
+                                            children: [
+                                              Icon(Icons.location_on_outlined,size: 20.sp,color: Colors.white,),
+                                              SizedBox(width: 4.w),
+                                              Text(
+                                                'وصول الموقع', // الكلمة اللي هتظهر بدل الأيقونة
+                                                style: TextStyle(
+                                                  color: Colors.white,
+                                                  fontSize: 16.sp,
+                                                  fontWeight: FontWeight.bold,
+                                                  fontFamily: 'Almarai',
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
                                     ),
                                   ),
-                                )
+                                ),
+                                SizedBox(width: 12.w),
+                                Expanded(child: Material(
+                                  elevation: 10,
+                                  shape: const StadiumBorder(),
+                                  color: AppColors.redColor,
+                                  child: InkWell(
+                                    borderRadius: BorderRadius.circular(12.r),
+                                    onTap: () {
+                                      addNewRisk();
+                                    },
+                                    child: Container(
+                                      padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 12.h),
+                                      decoration: BoxDecoration(
+                                        color: AppColors.redColor,
+                                        borderRadius: BorderRadius.circular(12.r),
+                                      ),
+                                      child: Center(
+                                        child: Row(
+                                          children: [
+                                            Icon(Icons.add,size: 20.sp,color: Colors.white,),
+                                            SizedBox(width: 4.w),
+                                            Text(
+                                              "إضافة خطر",
+                                              style: TextStyle(
+                                                fontFamily: "Almarai",
+                                                color: Colors.white,
+                                                fontSize: 16.sp,
+                                                fontWeight: FontWeight.bold,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),)
+
                               ],
                             )),
                         Positioned(
                           bottom: 60.h,
                           left: 16.w,
-                            child:Material(
-                              elevation: 10,
-                              shape: CircleBorder(),
-                              color: AppColors.redColor,
-                              child: CircleAvatar(
-                                radius: 28,
-                                backgroundColor: AppColors.redColor,
-                                child: IconButton(
-                                  icon: Icon(Icons.warning_amber_outlined,
-                                      color: Colors.white,
-                                      size: 40), // تغيير الأيقونة
-                                  onPressed: (){},
-                                  tooltip:
-                                  'add_hazard', // نص يظهر عند الضغط المطول
-                                ),
+                          child: Material(
+                            elevation: 10, // ظل
+                            shape: CircleBorder(),
+                            color: Colors.green,
+                            child: CircleAvatar(
+                              radius: 28,
+                              backgroundColor: Colors.green,
+                              child: IconButton(
+                                icon: Icon(Icons.phone,
+                                    color: Colors.white, size: 40),
+                                onPressed: () async {
+                                  const phoneNumber =
+                                      'tel:+201028599555'; // استبدل برقم الهاتف المطلوب
+                                  if (await canLaunchUrl(
+                                      Uri.parse(phoneNumber))) {
+                                    await launchUrl(
+                                        Uri.parse(phoneNumber));
+                                  } else {
+                                    print('Could not launch phone call');
+                                  }
+                                },
                               ),
-                            ),),
+                            ),
+                          ),
+                        ),
                         if (state is RunRiskState)
                           Column(
                             mainAxisAlignment: MainAxisAlignment.end,

@@ -79,7 +79,7 @@ class ParentTrip extends StatelessWidget {
                       ],
                     ),
                     SizedBox(
-                      width: 300.w,
+                      width: 310.w,
                       child: TripCard(
                         subTrip: subTrip,
                       ),
