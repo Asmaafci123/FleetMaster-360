@@ -250,7 +250,7 @@ abstract class AppRepository {
   Future<Either<Failure, String>> saveTake5UnLoading(
       {Take5UnLoadingModel? take5UnLoadingModel});
 
-  Future<Either<Failure, String>> saveTake5Step2StartTime({DateTime? start,int? hours,int? minutes,int? seconds});
+  Future<Either<Failure, String>> saveTake5Step2StartTime({DateTime? start,int? hours,int? minutes,int? seconds,double? finalQuantity});
 
   Future<Either<Failure, String>> saveTake5Step2Answers(
       {AnsweredTake5QuestionsModel? answeredTake5QuestionsModel});
@@ -266,6 +266,7 @@ abstract class AppRepository {
     Take5UnLoadingModel? unLoading,
     required int tripLocationId,
     String? token,
+    required int stage
   });
 
   Future<Either<Failure, String>> saveSelectedLocation(
@@ -1030,13 +1031,14 @@ class AppRepositoryImpl extends AppRepository {
 
   @override
   Future<Either<Failure, String>> saveTake5Step2StartTime(
-      {DateTime? start,int? hours,int? minutes,int? seconds}) async {
+      {DateTime? start,int? hours,int? minutes,int? seconds,double? finalQuantity}) async {
     try {
       Take5UnLoadingModel? unLoading = localDataSource.getTake5UnLoading();
        unLoading = unLoading?.copyWith(
         hours: hours,
         minutes:minutes,
         seconds:  seconds,
+         receivedQty:finalQuantity
       );
        localDataSource.cacheTake5UnLoading(unLoading);
        localDataSource.cacheTake5Step2StartDateTime(start);
@@ -1070,6 +1072,7 @@ class AppRepositoryImpl extends AppRepository {
     Take5UnLoadingModel? unLoading,
     required int tripLocationId,
     String? token,
+    required int stage
   }) async {
     if (await networkInfo.isConnected == false) {
       return const Left(DeviceConnectivityFailure());
@@ -1085,6 +1088,7 @@ class AppRepositoryImpl extends AppRepository {
           step1: step1,
           step2: step2,
           onSiteRisks: onSiteRisks,
+          stage:stage,
           unLoading: unLoading);
       localDataSource.clearTake5();
       return Right(result);

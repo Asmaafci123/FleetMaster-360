@@ -271,7 +271,6 @@ class LocalDataSourceImpl implements LocalDataSource {
     box6.delete(take5MasterDataModelKey);
     box7.delete(selectedLocationKey);
     box8.delete(takeLoadingUnLoadingStartTimeKey);
-    print("**************************************************************");
   }
 
   @override

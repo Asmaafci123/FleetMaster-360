@@ -11,7 +11,8 @@ class DestinationsGroup extends StatefulWidget {
   final bool view;
   final String title;
   final double minDistance;
-  const DestinationsGroup({super.key,required this.view,required this.locations,required this.title,required this.minDistance});
+  final bool distanceValidation;
+  const DestinationsGroup({super.key,required this.view,required this.locations,required this.title,required this.minDistance,required this.distanceValidation});
 
   @override
   State<DestinationsGroup> createState() => _DestinationsGroupState();
@@ -50,7 +51,10 @@ class _DestinationsGroupState extends State<DestinationsGroup> {
                 child: ListView.builder(
                     itemCount: widget.locations.length,
                     itemBuilder: (context, index) {
-                      return JobSiteInfo(locationModel:widget.locations[index] ,view: widget.view, closest:(widget.locations.length==1)?true: (index == 0 && widget.minDistance<=4000),);
+                      return JobSiteInfo(
+                        locationModel:widget.locations[index] ,
+                        view: widget.view,
+                        closest:(widget.locations.length==1)?true: (index == 0 && widget.minDistance<=4000),distanceValidation: widget.distanceValidation,);
                     }),
               ),
             ),

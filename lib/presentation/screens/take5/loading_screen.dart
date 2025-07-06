@@ -83,6 +83,32 @@ class _LoadingScreenState extends State<LoadingScreen> {
         }
         if(state is SaveStep2StartTimeSuccess)
         {
+          Navigator.pop(context);
+          Take5Cubit.get(context).sendTake5Data(stage: 2);
+        }
+        if (state is SendTake5DataLoading) {
+          loadingAlertDialog(context);
+        }
+        if (state is SendTake5DataFail) {
+          Navigator.pop(context);
+          if (state.message == AppStrings.sessionHasBeenExpired.tr()) {
+            showMessageDialog(
+                context: context,
+                isSucceeded: false,
+                message: state.message,
+                onPressedOk: () {
+                  logOut(context, false);
+                });
+          } else {
+            showMessageDialog(
+              context: context,
+              isSucceeded: false,
+              message: state.message,
+              //onPressedOk: () => Navigator.pop(context),
+            );
+          }
+        }
+        if (state is SendTake5DataSuccess) {
           Navigator.of(context).pushReplacement(
             PageRouteBuilder(
               transitionDuration: Duration(milliseconds: 500),
@@ -279,16 +305,97 @@ class _LoadingScreenState extends State<LoadingScreen> {
                             showDialog(
                               context: context,
                               builder: (_) => AlertDialog(
-                                title: Text("تأكيد",
-                                    style: TextStyle(
-                                        fontSize: 16.sp,
-                                        fontWeight: FontWeight.w400,
-                                        color: AppColors.greyColor,
-                                        fontFamily: "Almarai")),
-                                content: Text(
-                                    AppConstants.currentSubTrip?.tripType != 3
-                                        ? "هل أنت متأكد من إنهاء عملية التحميل؟"
-                                        : "هل أنت متأكد من إنهاء المهمة؟",
+                                backgroundColor: Colors.white,
+
+                                title: Center(
+                                  child: Text("تأكيد",
+                                      style: TextStyle(
+                                          fontSize: 20.sp,
+                                          fontWeight: FontWeight.w500,
+                                          color: AppColors.mainColor,
+                                          fontFamily: "Almarai")),
+                                ),
+                                content: AppConstants.currentSubTrip?.tripType != 3?SingleChildScrollView(
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      TextField(
+                                        controller: cubit.receivedQtyController,
+                                        decoration: InputDecoration(
+                                          labelText: 'أدخل كمية المادة',
+                                          labelStyle: TextStyle(
+                                              fontSize: 16.sp,
+                                              fontWeight: FontWeight.w400,
+                                              color: AppColors.greyColor,
+                                              fontFamily: "Almarai"),
+                                          border: OutlineInputBorder(),
+                                          filled: true,
+                                          fillColor: Colors.white,
+                                          prefixIcon: Icon(Icons.local_shipping,
+                                              color: AppColors.greyColor),
+                                          suffix: Padding(
+                                            padding: EdgeInsets.only(right: 8.w),
+                                            child: Text(
+                                              "طن",
+                                              style: TextStyle(
+                                                  fontSize: 16.sp,
+                                                  fontWeight: FontWeight.w400,
+                                                  color: AppColors.greyColor,
+                                                  fontFamily: "Almarai"),
+                                            ),
+                                          ),
+                                          focusedBorder: OutlineInputBorder(
+                                            borderSide: BorderSide(
+                                                color: cubit.amountErrorText != null
+                                                    ? Colors.red
+                                                    : AppColors.mainColor,
+                                                width: 2.0.w),
+                                          ),
+                                          enabledBorder: OutlineInputBorder(
+                                            borderSide: BorderSide(
+                                                color: cubit.amountErrorText != null
+                                                    ? Colors.red
+                                                    : Colors.grey,
+                                                width: 1.0.w),
+                                          ),
+                                          hintText:
+                                          'مثال: ${AppConstants.take5dataModel?.locationQtyData?.remainingQty ?? 0} طن',
+                                          hintStyle: TextStyle(
+                                              fontSize: 16.sp,
+                                              fontWeight: FontWeight.w400,
+                                              color: AppColors.greyColor,
+                                              fontFamily: "Almarai"),
+                                          errorStyle: TextStyle(
+                                              fontSize: 14.sp,
+                                              fontWeight: FontWeight.w400,
+                                              color: AppColors.redColor,
+                                              fontFamily: "Almarai"),
+                                          errorText:
+                                          cubit.amountErrorText, // عرض رسالة الخطأ
+                                        ),
+                                        style: TextStyle(
+                                            fontSize: 16.sp,
+                                            fontWeight: FontWeight.w400,
+                                            fontFamily: "Almarai"),
+                                        keyboardType: TextInputType.number,
+                                        onChanged: (String value) {
+                                          cubit.onAmountEntered(value);
+                                        },
+                                      ),
+                                      SizedBox(
+                                        height: 20.h,
+                                      ),
+                                      Text(
+                                        "هل أنت متأكد من إنهاء عملية التحميل؟",
+                                          style: TextStyle(
+                                              fontSize: 16.sp,
+                                              fontWeight: FontWeight.w400,
+                                              color: AppColors.greyColor,
+                                              fontFamily: "Almarai")),
+                                    ],
+                                  ),
+                                ):Text(
+                                    "هل أنت متأكد من إنهاء المهمة؟",
                                     style: TextStyle(
                                         fontSize: 16.sp,
                                         fontWeight: FontWeight.w400,

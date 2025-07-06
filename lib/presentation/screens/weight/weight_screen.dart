@@ -133,7 +133,7 @@ class _WeightDetailsPageState extends State<WeightDetailsPage> {
                   builder: (context, setState) {
                     return AlertDialog(
                       title: Text(
-                        "ملاحظاتك لسواق الطريق",
+                        "ملاحظاتك لسائق السفر",
                         style: TextStyle(
                           fontSize: 16.sp,
                           fontWeight: FontWeight.bold,

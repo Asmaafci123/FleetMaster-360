@@ -457,129 +457,133 @@ class _TripDetailsPageState extends State<TripDetailsPage> {
                     ),
                   ),
                 )
-              : Padding(
-                  padding:
-                      EdgeInsets.symmetric(vertical: 10.h, horizontal: 16.w),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      TripInfoWidget(subTripModel: _cubit.subTripModel!),
-                      Expanded(child: Scrollbar(
-                        thickness: 6,
-                        radius: Radius.circular(10.r),
-                        thumbVisibility: true,
-                        controller: _scrollController,
-                        child: SingleChildScrollView(
+              : SafeArea(
+                child: Padding(
+                    padding:
+                        EdgeInsets.symmetric(vertical: 10.h, horizontal: 16.w),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        TripInfoWidget(subTripModel: _cubit.subTripModel!),
+                        Expanded(child: Scrollbar(
+                          thickness: 6,
+                          radius: Radius.circular(10.r),
+                          thumbVisibility: true,
                           controller: _scrollController,
-                          child: Padding(padding:    EdgeInsets.only(left: 5.w),
-                          child: Column(
-                            children: [
-                              (_cubit.subTripModel?.fromLocations!=null && _cubit.subTripModel!.fromLocations!.isNotEmpty)?
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  SizedBox(height: 10.h),
-                                  Text(
-                                      'نقاط التحميل(${_cubit.subTripModel?.fromLocations?.length} )',
-                                      style: TextStyle(
-                                          fontSize: 22.sp,
-                                          fontWeight: FontWeight.w600,
-                                          color: AppColors.mainColor,
-                                          fontFamily: "Almarai")),
-                                  SizedBox(height: 5.h),
-                                  Column(
-                                    children:_cubit.subTripModel!.fromLocations!
-                                        .map((fromLocation) => IntrinsicHeight(
-                                      child: Row(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
-                                        children: [
-                                          Column(
-                                            children: [
-                                              CircleAvatar(
-                                                radius: 6.r,
-                                                backgroundColor: AppColors.mainColor,
-                                              ),
-                                              Expanded(
-                                                child: Container(
-                                                  width: 2,
-                                                  color: AppColors.mainColor,
+                          child: SingleChildScrollView(
+                            controller: _scrollController,
+                            child: Padding(padding:    EdgeInsets.only(left: 5.w),
+                            child: Column(
+                              children: [
+                                (_cubit.subTripModel?.fromLocations!=null && _cubit.subTripModel!.fromLocations!.isNotEmpty)?
+                                Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    SizedBox(height: 10.h),
+                                    Text(
+                                        'نقاط التحميل(${_cubit.subTripModel?.fromLocations?.length} )',
+                                        style: TextStyle(
+                                            fontSize: 22.sp,
+                                            fontWeight: FontWeight.w600,
+                                            color: AppColors.mainColor,
+                                            fontFamily: "Almarai")),
+                                    SizedBox(height: 5.h),
+                                    Column(
+                                      children:_cubit.subTripModel!.fromLocations!
+                                          .map((fromLocation) => IntrinsicHeight(
+                                        child: Row(
+                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          children: [
+                                            Column(
+                                              children: [
+                                                CircleAvatar(
+                                                  radius: 6.r,
+                                                  backgroundColor: AppColors.mainColor,
                                                 ),
-                                              ),
-                                            ],
-                                          ),
-                                          Flexible(
-                                            //width: 300.w,
-                                            child: JobSiteInfo(locationModel: fromLocation, view: true, closest: false,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ))
-                                        .toList(),
-                                  ),
-                                ],
-                              ):SizedBox(),
-                              (_cubit.subTripModel?.toLocations!=null &&_cubit.subTripModel!.toLocations!.isNotEmpty) ? Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  SizedBox(height: 10.h),
-                                  Text(
-                                      'نقاط التسليم(${_cubit.subTripModel?.toLocations?.length} )',
-                                      style: TextStyle(
-                                          fontSize: 22.sp,
-                                          fontWeight: FontWeight.w600,
-                                          color: AppColors.mainColor,
-                                          fontFamily: "Almarai")),
-                                  SizedBox(height: 5.h),
-                                  Column(
-                                    children:_cubit.subTripModel!.toLocations!
-                                        .map((toLocation) => IntrinsicHeight(
-                                      child: Row(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
-                                        children: [
-                                          Column(
-                                            children: [
-                                              CircleAvatar(
-                                                radius: 6.r,
-                                                backgroundColor: AppColors.mainColor,
-                                              ),
-                                              Expanded(
-                                                child: Container(
-                                                  width: 2,
-                                                  color: AppColors.mainColor,
+                                                Expanded(
+                                                  child: Container(
+                                                    width: 2,
+                                                    color: AppColors.mainColor,
+                                                  ),
                                                 ),
-                                              ),
-                                            ],
-                                          ),
-                                          Flexible(
-                                            //width: 300.w,
-                                            child: JobSiteInfo(locationModel: toLocation, view: true, closest: false,
+                                              ],
                                             ),
-                                          ),
-                                        ],
-                                      ),
-                                    ))
-                                        .toList(),
-                                  ),
-                                ],
-                              ):SizedBox(),
-                            ],
-                          ),)
+                                            Flexible(
+                                              //width: 300.w,
+                                              child: JobSiteInfo(locationModel: fromLocation, view: true, closest: false,distanceValidation: false,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ))
+                                          .toList(),
+                                    ),
+                                  ],
+                                ):SizedBox(),
+                                (_cubit.subTripModel?.toLocations!=null &&_cubit.subTripModel!.toLocations!.isNotEmpty) ? Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    SizedBox(height: 10.h),
+                                    Text(
+                                        'نقاط التسليم(${_cubit.subTripModel?.toLocations?.length} )',
+                                        style: TextStyle(
+                                            fontSize: 22.sp,
+                                            fontWeight: FontWeight.w600,
+                                            color: AppColors.mainColor,
+                                            fontFamily: "Almarai")),
+                                    SizedBox(height: 5.h),
+                                    Column(
+                                      children:_cubit.subTripModel!.toLocations!
+                                          .map((toLocation) => IntrinsicHeight(
+                                        child: Row(
+                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          children: [
+                                            Column(
+                                              children: [
+                                                CircleAvatar(
+                                                  radius: 6.r,
+                                                  backgroundColor: AppColors.mainColor,
+                                                ),
+                                                Expanded(
+                                                  child: Container(
+                                                    width: 2,
+                                                    color: AppColors.mainColor,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                            Flexible(
+                                              //width: 300.w,
+                                              child: JobSiteInfo(locationModel: toLocation, view: true, closest: false,
+                                                distanceValidation: false,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ))
+                                          .toList(),
+                                    ),
+                                  ],
+                                ):SizedBox(),
+                              ],
+                            ),)
+                          ),
+                        ),),
+                        SizedBox(height: 10.h),
+                        MainButton(
+                          title: _cubit.subTripModel?.status ==
+                                  AppStrings.pendingStatus.tr()
+                              ? "ابدا الرحلة"
+                              : "تابع تنفيذ الرحلة",
+                          onPressed: () {
+                            _cubit.startSubTrip();
+                          },
                         ),
-                      ),),
-                      SizedBox(height: 20.h),
-                      MainButton(
-                        title: _cubit.subTripModel?.status ==
-                                AppStrings.pendingStatus.tr()
-                            ? "ابدا الرحلة"
-                            : "تابع تنفيذ الرحلة",
-                        onPressed: () {
-                          _cubit.startSubTrip();
-                        },
-                      )
-                    ],
+                        SizedBox(height: 10.h),
+                      ],
+                    ),
                   ),
-                ),
+              ),
         );
       },
     );

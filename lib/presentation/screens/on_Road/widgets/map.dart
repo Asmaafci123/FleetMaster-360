@@ -242,6 +242,7 @@ class _MapWidgetState extends State<MapWidget> {
                           borderRadius: BorderRadius.circular(15.r)),
                       child: DestinationsGroup(
                         view: false,
+                        distanceValidation: true,
                         locations: sortedList,
                         title: "نقاط التسليم",
                         minDistance: minDist,
@@ -264,6 +265,7 @@ class _MapWidgetState extends State<MapWidget> {
                           borderRadius: BorderRadius.circular(15.r)),
                       child: DestinationsGroup(
                         view: false,
+                        distanceValidation: true,
                         locations: sortedList,
                         title: "نقاط التحميل",
                         minDistance: minDist,
@@ -1160,7 +1162,7 @@ class _MapWidgetState extends State<MapWidget> {
                           distance: shortestDistanceForDesign,
                         ),
                         Positioned(
-                            top: 110.h,
+                            top: 90.h,
                             left: 10.w,
                             right:10.w,
                             child: Row(
@@ -1239,6 +1241,7 @@ class _MapWidgetState extends State<MapWidget> {
                                                       )
                                                           : DestinationsGroup(
                                                         view: false,
+                                                        distanceValidation: false,
                                                         locations:
                                                         sortedList,
                                                         title:
@@ -1259,6 +1262,7 @@ class _MapWidgetState extends State<MapWidget> {
                                             result['minDistance'];
                                             showDialog(
                                                 context: context,
+                                                barrierDismissible: true,
                                                 builder: (context) {
                                                   return Dialog(
                                                       backgroundColor:
@@ -1296,6 +1300,7 @@ class _MapWidgetState extends State<MapWidget> {
                                                       )
                                                           : DestinationsGroup(
                                                         view: false,
+                                                        distanceValidation: false,
                                                         locations:
                                                         sortedList,
                                                         title:

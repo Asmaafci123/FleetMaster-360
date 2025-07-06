@@ -32,115 +32,129 @@ class _Take5Step2ScreenState extends State<Take5Step2Screen> {
   bool isChecked = false;
 
   @override
-  void initState()
-  {
+  void initState() {
     super.initState();
-    List answers=List.filled(AppConstants.take5dataModel!.stepTwo!.length, null);
+    List answers =
+        List.filled(AppConstants.take5dataModel!.stepTwo!.length, null);
     Take5Cubit.get(context).initialStep2Answers(answers);
   }
+
   @override
   Widget build(BuildContext context) {
     return BlocConsumer<Take5Cubit, Take5States>(
       listener: (context, state) {
-        if(state is SaveStep2FalseIdsLoading)
-          {
-            loadingAlertDialog(context);
-          }
-        if(state is SaveStep2FalseIdsFail)
-          {
-            Navigator.pop(context);
-            if (state.message == AppStrings.sessionHasBeenExpired.tr()) {
-              showMessageDialog(
-                  context: context,
-                  isSucceeded: false,
-                  message: state.message,
-                  onPressedOk: () {
-                    logOut(context,false);
-                  });
-            } else {
-              showMessageDialog(
+        if (state is SaveStep2FalseIdsLoading) {
+          loadingAlertDialog(context);
+        }
+        if (state is SaveStep2FalseIdsFail) {
+          Navigator.pop(context);
+          if (state.message == AppStrings.sessionHasBeenExpired.tr()) {
+            showMessageDialog(
                 context: context,
                 isSucceeded: false,
                 message: state.message,
-                //onPressedOk: () => Navigator.pop(context),
-              );
-            }
+                onPressedOk: () {
+                  logOut(context, false);
+                });
+          } else {
+            showMessageDialog(
+              context: context,
+              isSucceeded: false,
+              message: state.message,
+              //onPressedOk: () => Navigator.pop(context),
+            );
           }
-        if(state is SaveStep2FalseIdsSuccess)
-          {
-            Navigator.pop(context);
-            Take5Cubit.get(context).sendTake5Data();
+        }
+        if (state is SaveStep2FalseIdsSuccess) {
+          Navigator.pop(context);
+          Take5Cubit.get(context).sendTake5Data(stage: 3);
+        }
+        if (state is SendTake5DataLoading) {
+          loadingAlertDialog(context);
+        }
+        if (state is SendTake5DataFail) {
+          Navigator.pop(context);
+          if (state.message == AppStrings.sessionHasBeenExpired.tr()) {
+            showMessageDialog(
+                context: context,
+                isSucceeded: false,
+                message: state.message,
+                onPressedOk: () {
+                  logOut(context, false);
+                });
+          } else {
+            showMessageDialog(
+              context: context,
+              isSucceeded: false,
+              message: state.message,
+              //onPressedOk: () => Navigator.pop(context),
+            );
           }
-        if(state is SendTake5DataSuccess)
-          {
-            if(state.screen=="SplashWidget")
-            {
-              Navigator.of(context).pushReplacement(
-                PageRouteBuilder(
-                  transitionDuration: Duration(milliseconds: 500),
-                  pageBuilder: (_, __, ___) => SplashWidget(),
-                  transitionsBuilder: (_, animation, __, child) {
-                    return SlideTransition(
-                      position: Tween<Offset>(
-                        begin: const Offset(0, 1), // يبدأ من الأسفل
-                        end: Offset.zero,
-                      ).animate(CurvedAnimation(
-                        parent: animation,
-                        curve: Curves.easeOut,
-                      )),
-                      child: child,
-                    );
-                  },
-                ),
-              );
-            }
-            else if(state.screen=="FuelScreen")
-            {
-              Navigator.of(context).pushReplacement(
-                PageRouteBuilder(
-                  transitionDuration: Duration(milliseconds: 500),
-                  pageBuilder: (_, __, ___) => FuelScreen(),
-                  transitionsBuilder: (_, animation, __, child) {
-                    return SlideTransition(
-                      position: Tween<Offset>(
-                        begin: const Offset(0, 1), // يبدأ من الأسفل
-                        end: Offset.zero,
-                      ).animate(CurvedAnimation(
-                        parent: animation,
-                        curve: Curves.easeOut,
-                      )),
-                      child: child,
-                    );
-                  },
-                ),
-              );
-            }
-            else
-            {
-                Navigator.of(context).pushReplacement(
-                  PageRouteBuilder(
-                    transitionDuration: Duration(milliseconds: 500),
-                    pageBuilder: (_, __, ___) => TripsScreen(),
-                    transitionsBuilder: (_, animation, __, child) {
-                      return SlideTransition(
-                        position: Tween<Offset>(
-                          begin: const Offset(0, 1), // يبدأ من الأسفل
-                          end: Offset.zero,
-                        ).animate(CurvedAnimation(
-                          parent: animation,
-                          curve: Curves.easeOut,
-                        )),
-                        child: child,
-                      );
-                    },
-                  ),
-                );
-              }
+        }
+        if (state is SendTake5DataSuccess) {
+          if (state.screen == "SplashWidget") {
+            Navigator.of(context).pushReplacement(
+              PageRouteBuilder(
+                transitionDuration: Duration(milliseconds: 500),
+                pageBuilder: (_, __, ___) => SplashWidget(),
+                transitionsBuilder: (_, animation, __, child) {
+                  return SlideTransition(
+                    position: Tween<Offset>(
+                      begin: const Offset(0, 1), // يبدأ من الأسفل
+                      end: Offset.zero,
+                    ).animate(CurvedAnimation(
+                      parent: animation,
+                      curve: Curves.easeOut,
+                    )),
+                    child: child,
+                  );
+                },
+              ),
+            );
+          } else if (state.screen == "FuelScreen") {
+            Navigator.of(context).pushReplacement(
+              PageRouteBuilder(
+                transitionDuration: Duration(milliseconds: 500),
+                pageBuilder: (_, __, ___) => FuelScreen(),
+                transitionsBuilder: (_, animation, __, child) {
+                  return SlideTransition(
+                    position: Tween<Offset>(
+                      begin: const Offset(0, 1), // يبدأ من الأسفل
+                      end: Offset.zero,
+                    ).animate(CurvedAnimation(
+                      parent: animation,
+                      curve: Curves.easeOut,
+                    )),
+                    child: child,
+                  );
+                },
+              ),
+            );
+          } else {
+            Navigator.of(context).pushReplacement(
+              PageRouteBuilder(
+                transitionDuration: Duration(milliseconds: 500),
+                pageBuilder: (_, __, ___) => TripsScreen(),
+                transitionsBuilder: (_, animation, __, child) {
+                  return SlideTransition(
+                    position: Tween<Offset>(
+                      begin: const Offset(0, 1), // يبدأ من الأسفل
+                      end: Offset.zero,
+                    ).animate(CurvedAnimation(
+                      parent: animation,
+                      curve: Curves.easeOut,
+                    )),
+                    child: child,
+                  );
+                },
+              ),
+            );
+          }
         }
       },
       builder: (context, state) {
-        var cubit=Take5Cubit.get(context);
-        return  WillPopScope(
+        var cubit = Take5Cubit.get(context);
+        return WillPopScope(
           onWillPop: () async => false,
           child: Scaffold(
               backgroundColor: Colors.white,
@@ -148,10 +162,12 @@ class _Take5Step2ScreenState extends State<Take5Step2Screen> {
                   title: "استعدادات ما بعد العمل",
                   onMenuPressed: () {},
                   onNotificationPressed: () {
-                    Navigator.of(context).pushReplacementNamed(NotificationScreen.routeName);
+                    Navigator.of(context)
+                        .pushReplacementNamed(NotificationScreen.routeName);
                   }),
               body: Padding(
-                  padding: EdgeInsets.symmetric(vertical: 20.h, horizontal: 16.w),
+                  padding:
+                      EdgeInsets.symmetric(vertical: 20.h, horizontal: 16.w),
                   child: FormBuilder(
                     //     key: _formKey,
                     autovalidateMode: AutovalidateMode.disabled,
@@ -197,7 +213,8 @@ class _Take5Step2ScreenState extends State<Take5Step2Screen> {
                           thumbVisibility: true,
                           child: ListView.separated(
                             itemCount:
-                                AppConstants.take5dataModel?.stepTwo?.length ?? 0,
+                                AppConstants.take5dataModel?.stepTwo?.length ??
+                                    0,
                             separatorBuilder: (context, index) =>
                                 SizedBox(height: 5.h),
                             itemBuilder: (context, index) => Question(
@@ -205,7 +222,8 @@ class _Take5Step2ScreenState extends State<Take5Step2Screen> {
                               category: 1,
                               question:
                                   AppConstants.take5dataModel?.stepTwo?[index],
-                              answers:Take5Cubit.get(context).step2Answer[index],
+                              answers:
+                                  Take5Cubit.get(context).step2Answer[index],
                             ),
                           ),
                         ),
@@ -217,17 +235,22 @@ class _Take5Step2ScreenState extends State<Take5Step2Screen> {
                             final cubit = Take5Cubit.get(context);
 
                             final allAnswered = cubit.step2Answer.length ==
-                                (AppConstants.take5dataModel?.stepTwo?.length ?? 0) &&
+                                    (AppConstants
+                                            .take5dataModel?.stepTwo?.length ??
+                                        0) &&
                                 !cubit.step2Answer.contains(null);
 
                             if (!allAnswered) {
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(
-                                  content: Text("يجب الإجابة على جميع الأسئلة أولًا",style: TextStyle(
-                                      fontSize: 18.sp,
-                                      fontWeight: FontWeight.w600,
-                                      color: Colors.white,
-                                      fontFamily: "Almarai"),),
+                                  content: Text(
+                                    "يجب الإجابة على جميع الأسئلة أولًا",
+                                    style: TextStyle(
+                                        fontSize: 18.sp,
+                                        fontWeight: FontWeight.w600,
+                                        color: Colors.white,
+                                        fontFamily: "Almarai"),
+                                  ),
                                   backgroundColor: AppColors.redColor,
                                 ),
                               );
@@ -242,62 +265,51 @@ class _Take5Step2ScreenState extends State<Take5Step2Screen> {
                                     child: Text('تأكيد الفحص',
                                         style: TextStyle(
                                             fontSize: 18.sp,
-                                            fontWeight:
-                                            FontWeight.w600,
-                                            color:
-                                            AppColors.mainColor,
+                                            fontWeight: FontWeight.w600,
+                                            color: AppColors.mainColor,
                                             fontFamily: "Almarai")),
                                   ),
                                   content: Container(
                                     width: 250.w,
                                     constraints: BoxConstraints(
-                                      maxHeight: MediaQuery.of(
-                                          context)
-                                          .size
-                                          .height *
-                                          0.6,
+                                      maxHeight:
+                                          MediaQuery.of(context).size.height *
+                                              0.6,
                                     ),
                                     child: ListView.separated(
                                         shrinkWrap: true,
-                                        itemBuilder:
-                                            (context, index) {
+                                        itemBuilder: (context, index) {
                                           return Column(
                                             crossAxisAlignment:
-                                            CrossAxisAlignment
-                                                .start,
-                                            mainAxisSize:
-                                            MainAxisSize.min,
+                                                CrossAxisAlignment.start,
+                                            mainAxisSize: MainAxisSize.min,
                                             children: [
                                               Row(
                                                 crossAxisAlignment:
-                                                CrossAxisAlignment
-                                                    .start,
+                                                    CrossAxisAlignment.start,
                                                 children: [
-                                                  Text(
-                                                      "${index + 1} .",
+                                                  Text("${index + 1} .",
                                                       style: TextStyle(
-                                                          fontSize:
-                                                          18.sp,
+                                                          fontSize: 18.sp,
                                                           fontWeight:
-                                                          FontWeight
-                                                              .w800,
-                                                          color: Colors
-                                                              .black,
+                                                              FontWeight.w800,
+                                                          color: Colors.black,
                                                           fontFamily:
-                                                          "Almarai")),
+                                                              "Almarai")),
                                                   Expanded(
                                                     child: Text(
-                                                        cubit.falseQuestionsStep2[index].questionName??"",
+                                                        cubit
+                                                                .falseQuestionsStep2[
+                                                                    index]
+                                                                .questionName ??
+                                                            "",
                                                         style: TextStyle(
-                                                            fontSize:
-                                                            16.sp,
+                                                            fontSize: 16.sp,
                                                             fontWeight:
-                                                            FontWeight
-                                                                .w400,
-                                                            color: Colors
-                                                                .black,
+                                                                FontWeight.w400,
+                                                            color: Colors.black,
                                                             fontFamily:
-                                                            "Almarai")),
+                                                                "Almarai")),
                                                   ),
                                                 ],
                                               ),
@@ -306,21 +318,18 @@ class _Take5Step2ScreenState extends State<Take5Step2Screen> {
                                                   style: TextStyle(
                                                       fontSize: 16.sp,
                                                       fontWeight:
-                                                      FontWeight
-                                                          .w400,
-                                                      color: AppColors
-                                                          .redColor,
-                                                      fontFamily:
-                                                      "Almarai")),
+                                                          FontWeight.w400,
+                                                      color: AppColors.redColor,
+                                                      fontFamily: "Almarai")),
                                             ],
                                           );
                                         },
-                                        separatorBuilder:
-                                            (context, index) =>
+                                        separatorBuilder: (context, index) =>
                                             SizedBox(
                                               height: 5,
                                             ),
-                                        itemCount:cubit.falseQuestionsStep2.length),
+                                        itemCount:
+                                            cubit.falseQuestionsStep2.length),
                                   ),
                                   actions: [
                                     TextButton(
@@ -331,10 +340,8 @@ class _Take5Step2ScreenState extends State<Take5Step2Screen> {
                                       child: Text('إلغاء',
                                           style: TextStyle(
                                               fontSize: 18.sp,
-                                              fontWeight:
-                                              FontWeight.w400,
-                                              color:
-                                              AppColors.redColor,
+                                              fontWeight: FontWeight.w400,
+                                              color: AppColors.redColor,
                                               fontFamily: "Almarai")),
                                     ),
                                     TextButton(
@@ -348,10 +355,8 @@ class _Take5Step2ScreenState extends State<Take5Step2Screen> {
                                       child: Text('تأكيد',
                                           style: TextStyle(
                                               fontSize: 18.sp,
-                                              fontWeight:
-                                              FontWeight.w400,
-                                              color:
-                                              AppColors.mainColor,
+                                              fontWeight: FontWeight.w400,
+                                              color: AppColors.mainColor,
                                               fontFamily: "Almarai")),
                                     ),
                                   ],

@@ -110,6 +110,7 @@ class SaveTake5OnSiteRisksFail extends Take5States{
 class SaveTake5UnLoadingLoading extends Take5States{}
 
 class  SaveTake5UnLoadingSuccess extends Take5States{}
+class  ConfirmSaveTake5UnLoadingSuccess extends Take5States{}
 
 class SaveTake5UnLoadingFail extends Take5States{
   final String? message;

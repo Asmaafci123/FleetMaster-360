@@ -82,7 +82,7 @@ startListeningBroadcast(int port) async {
       if (datagram != null) {
         final message = utf8.decode(datagram.data);
         final senderIp = datagram.address.address;
-        await flutterTts.setLanguage("ar-XA");
+        await flutterTts.setLanguage("ar-EG");
         await flutterTts.setSpeechRate(0.5);
         await flutterTts.setPitch(1.1);
         await flutterTts.setVoice({
@@ -380,7 +380,7 @@ class _MyAppState extends State<MyApp> {
           supportedLocales: context.supportedLocales,
           locale: context.locale,
           debugShowCheckedModeBanner: false,
-          title: 'Fleet Master 360',
+          title: 'FleetMaster 360',
           theme: ThemeData(
             colorScheme: ColorScheme.fromSeed(seedColor: AppColors.mainColor),
             useMaterial3: true,

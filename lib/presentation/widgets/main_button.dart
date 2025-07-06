@@ -15,10 +15,10 @@ class MainButton extends StatelessWidget {
     return Center(
       child: SizedBox(
         width:width?? double.infinity,
-        height: 50.h,
         child: ElevatedButton(
           style: ElevatedButton.styleFrom(
             backgroundColor: backgroundColor??AppColors.mainColor,
+            padding: EdgeInsets.symmetric(vertical: 15.h),
             shape: RoundedRectangleBorder(
                 borderRadius:
                 BorderRadius.circular(8.r)),
@@ -29,7 +29,7 @@ class MainButton extends StatelessWidget {
               fontWeight: FontWeight.w700,
               color: Colors.white,
               fontFamily: "Almarai")
-    ))
+            )),
       ),
     );
   }

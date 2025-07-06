@@ -62,6 +62,7 @@ class _PlantMaintenanceScreenState extends State<PlantMaintenanceScreen> {
           }
         if(state is SendMaintenancePlantStartTimeFail)
           {
+            Navigator.pop(context);
             if (state.message == AppStrings.sessionHasBeenExpired.tr()) {
               showMessageDialog(
                   context: context,
@@ -89,13 +90,14 @@ class _PlantMaintenanceScreenState extends State<PlantMaintenanceScreen> {
         }
         if(state is SendMaintenancePlantEndTimeFail)
         {
+          Navigator.pop(context);
           if (state.message == AppStrings.sessionHasBeenExpired.tr()) {
             showMessageDialog(
                 context: context,
                 isSucceeded: false,
                 message: state.message,
                 onPressedOk: () {
-                  // logOut(context);
+                logOut(context,false);
                 });
           } else {
             showMessageDialog(

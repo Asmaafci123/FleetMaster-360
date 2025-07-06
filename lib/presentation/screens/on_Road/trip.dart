@@ -73,202 +73,204 @@ class TripsWidgetState extends State<TripsWidget>with SingleTickerProviderStateM
       },
       builder: (context, state) {
         bool hasStopModel = AppConstants.stopModel != null;
-        return  Stack(
-          children: [
-            Scaffold(
-                backgroundColor: Colors.white,
-                drawer: CustomDrawer(),
-                appBar: CustomAppBar(
-                    title:AppConstants.plant!=null?"عودة لأسمنت أسيوط"
-                   : "جارى النقل",
-                    onMenuPressed: () {}, onNotificationPressed: () {}),
-                body: OnRoadCubit.get(context)
-                    .screens[OnRoadCubit.get(context).bodyIndex],
-                bottomNavigationBar: AnimatedBuilder(
-                  animation: _shakeAnimation,
-                  builder: (context, child) {
-                    return Transform.translate(
-                      offset: Offset(_shakeAnimation.value, 0),
-                      child: child,
-                    );
-                  },
-                  child: CurvedNavigationBar(
-                    key: _bottomNavigationKey,
-                    backgroundColor: Color(0xFFF6F6F6),
-                    height: 60,
-                    color: Colors.white,
-                    items: <Widget>[
-                      Padding(
-                        padding: const EdgeInsets.all(8.0),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(Icons.local_gas_station,
-                                size: OnRoadCubit.get(context). bodyIndex == 0
-                                    ? 40
-                                    : 30,
-                                color: OnRoadCubit.get(context). bodyIndex == 0
-                                    ? AppColors.redColor
-                                    : Colors.black),
-                            Text(
-                              "بنزين",
-                              style: TextStyle(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w500,
-                                  fontFamily: "Almarai"),
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ],
-                        ),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.all(8.0),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(Icons.build,
-                                size: OnRoadCubit.get(context). bodyIndex== 1
-                                    ? 40
-                                    : 30,
-                                color: OnRoadCubit.get(context). bodyIndex== 1
-                                    ? AppColors.redColor
-                                    : Colors.black),
-                            Text(
-                              "عطل",
-                              style: TextStyle(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w500,
-                                  fontFamily: "Almarai"),
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ],
-                        ),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.all(8.0),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(Icons.route,
-                                size: OnRoadCubit.get(context). bodyIndex== 2
-                                    ? 40
-                                    : 30,
-                                color: OnRoadCubit.get(context). bodyIndex== 2
-                                    ? AppColors.redColor
-                                    : Colors.black),
-                            Text(
-                              "الخريطة",
-                              style: TextStyle(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w500,
-                                  fontFamily: "Almarai"),
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ],
-                        ),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.all(8.0),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(Icons.block,
-                                size: OnRoadCubit.get(context). bodyIndex == 3
-                                    ? 40
-                                    : 30,
-                                color: OnRoadCubit.get(context). bodyIndex== 3
-                                    ? AppColors.redColor
-                                    : Colors.black),
-                            Text(
-                              "توقف",
-                              style: TextStyle(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w500,
-                                  fontFamily: "Almarai"),
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                    index: OnRoadCubit.get(context). bodyIndex,
-                    onTap: (index) async {
-                      if(AppConstants.stopModel==null)
-                        {
-                          if (index == 0) {
-                            await OnRoadCubit.get(context).getFuelData();
-                          } else if (index == 1) {
-                            await OnRoadCubit.get(context).getMaintenanceData();
-                          } else if (index == 3) {
-                            await OnRoadCubit.get(context).getStopOptions();
-                          }
-                          OnRoadCubit.get(context).changeBodyIndex(index);
-                        }
-                      else {
-                        // _shakeController.forward();
-                        // ScaffoldMessenger.of(context).showSnackBar(
-                        //   SnackBar(content: Text("لا يمكن التنقل أثناء التوقف",style: TextStyle(
-                        //       fontSize: 16.sp,
-                        //       fontWeight:
-                        //       FontWeight.w600,
-                        //       color: Colors.white,
-                        //       fontFamily:
-                        //       "Almarai"),)),
-                        // );
-                        return;
-                      }
+        return  SafeArea(
+          child: Stack(
+            children: [
+              Scaffold(
+                  backgroundColor: Colors.white,
+                  drawer: CustomDrawer(),
+                  appBar: CustomAppBar(
+                      title:AppConstants.plant!=null?"عودة لأسمنت أسيوط"
+                     : "جارى النقل",
+                      onMenuPressed: () {}, onNotificationPressed: () {}),
+                  body: OnRoadCubit.get(context)
+                      .screens[OnRoadCubit.get(context).bodyIndex],
+                  bottomNavigationBar: AnimatedBuilder(
+                    animation: _shakeAnimation,
+                    builder: (context, child) {
+                      return Transform.translate(
+                        offset: Offset(_shakeAnimation.value, 0),
+                        child: child,
+                      );
                     },
-                  ),
-                )),
-            if (hasStopModel)
-              Positioned(
-                left: 0,
-                right: 0,
-                bottom: 0,
-                child: GestureDetector(
-                  onTap: () {
-                 //   _shakeController.forward();
-                    _flashController.forward(from: 0);
-                  },
-                  child: Material(
-                    color: Colors.transparent,
-                    child: Flash(
-                      duration: Duration(milliseconds: 1000),
-                      manualTrigger: true,
-                      controller: (controller) => _flashController = controller,
-                      child: Container(
-                        height: 60.h,
-                        decoration: BoxDecoration(
-                          color: Colors.black.withOpacity(0.7),
-                          border: Border(
-                            top: BorderSide.none,
-                          ),
-                        ),
-                        child: Center(
-                          child: Row(
+                    child: CurvedNavigationBar(
+                      key: _bottomNavigationKey,
+                      backgroundColor: Color(0xFFF6F6F6),
+                      height: 60,
+                      color: Colors.white,
+                      items: <Widget>[
+                        Padding(
+                          padding: const EdgeInsets.all(8.0),
+                          child: Column(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              Icon(Icons.lock, color: Colors.white),
-                              SizedBox(width: 8.w),
+                              Icon(Icons.local_gas_station,
+                                  size: OnRoadCubit.get(context). bodyIndex == 0
+                                      ? 40
+                                      : 30,
+                                  color: OnRoadCubit.get(context). bodyIndex == 0
+                                      ? AppColors.redColor
+                                      : Colors.black),
                               Text(
-                                "لا يمكن التنقل أثناء التوقف",
+                                "بنزين",
                                 style: TextStyle(
-                                  fontSize: 16.sp,
-                                  fontWeight: FontWeight.w600,
-                                  color: Colors.white,
-                                  fontFamily: "Almarai",
-                                  decoration: TextDecoration.none, // عشان نتأكد مفيش خطوط تحت
-                                ),
-                              )
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w500,
+                                    fontFamily: "Almarai"),
+                                overflow: TextOverflow.ellipsis,
+                              ),
                             ],
+                          ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.all(8.0),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(Icons.build,
+                                  size: OnRoadCubit.get(context). bodyIndex== 1
+                                      ? 40
+                                      : 30,
+                                  color: OnRoadCubit.get(context). bodyIndex== 1
+                                      ? AppColors.redColor
+                                      : Colors.black),
+                              Text(
+                                "عطل",
+                                style: TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w500,
+                                    fontFamily: "Almarai"),
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ],
+                          ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.all(8.0),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(Icons.route,
+                                  size: OnRoadCubit.get(context). bodyIndex== 2
+                                      ? 40
+                                      : 30,
+                                  color: OnRoadCubit.get(context). bodyIndex== 2
+                                      ? AppColors.redColor
+                                      : Colors.black),
+                              Text(
+                                "الخريطة",
+                                style: TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w500,
+                                    fontFamily: "Almarai"),
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ],
+                          ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.all(8.0),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(Icons.block,
+                                  size: OnRoadCubit.get(context). bodyIndex == 3
+                                      ? 40
+                                      : 30,
+                                  color: OnRoadCubit.get(context). bodyIndex== 3
+                                      ? AppColors.redColor
+                                      : Colors.black),
+                              Text(
+                                "توقف",
+                                style: TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w500,
+                                    fontFamily: "Almarai"),
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                      index: OnRoadCubit.get(context). bodyIndex,
+                      onTap: (index) async {
+                        if(AppConstants.stopModel==null)
+                          {
+                            if (index == 0) {
+                              await OnRoadCubit.get(context).getFuelData();
+                            } else if (index == 1) {
+                              await OnRoadCubit.get(context).getMaintenanceData();
+                            } else if (index == 3) {
+                              await OnRoadCubit.get(context).getStopOptions();
+                            }
+                            OnRoadCubit.get(context).changeBodyIndex(index);
+                          }
+                        else {
+                          // _shakeController.forward();
+                          // ScaffoldMessenger.of(context).showSnackBar(
+                          //   SnackBar(content: Text("لا يمكن التنقل أثناء التوقف",style: TextStyle(
+                          //       fontSize: 16.sp,
+                          //       fontWeight:
+                          //       FontWeight.w600,
+                          //       color: Colors.white,
+                          //       fontFamily:
+                          //       "Almarai"),)),
+                          // );
+                          return;
+                        }
+                      },
+                    ),
+                  )),
+              if (hasStopModel)
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  child: GestureDetector(
+                    onTap: () {
+                   //   _shakeController.forward();
+                      _flashController.forward(from: 0);
+                    },
+                    child: Material(
+                      color: Colors.transparent,
+                      child: Flash(
+                        duration: Duration(milliseconds: 1000),
+                        manualTrigger: true,
+                        controller: (controller) => _flashController = controller,
+                        child: Container(
+                          height: 60.h,
+                          decoration: BoxDecoration(
+                            color: Colors.black.withOpacity(0.7),
+                            border: Border(
+                              top: BorderSide.none,
+                            ),
+                          ),
+                          child: Center(
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Icon(Icons.lock, color: Colors.white),
+                                SizedBox(width: 8.w),
+                                Text(
+                                  "لا يمكن التنقل أثناء التوقف",
+                                  style: TextStyle(
+                                    fontSize: 16.sp,
+                                    fontWeight: FontWeight.w600,
+                                    color: Colors.white,
+                                    fontFamily: "Almarai",
+                                    decoration: TextDecoration.none, // عشان نتأكد مفيش خطوط تحت
+                                  ),
+                                )
+                              ],
+                            ),
                           ),
                         ),
                       ),
                     ),
                   ),
                 ),
-              ),
-          ],
+            ],
+          ),
         );
       },
     );

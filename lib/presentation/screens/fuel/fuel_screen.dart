@@ -61,13 +61,14 @@ class _FuelScreenState extends State<FuelScreen> {
           }
         if(state is GetFuelDataFail)
           {
+            Navigator.pop(context);
             if (state.message == AppStrings.sessionHasBeenExpired.tr()) {
               showMessageDialog(
                   context: context,
                   isSucceeded: false,
                   message: state.message,
                   onPressedOk: () {
-                    // logOut(context);
+                     logOut(context,false);
                   });
             } else {
               showMessageDialog(

@@ -16,11 +16,13 @@ class JobSiteInfo extends StatelessWidget {
   final bool view;
   final LocationModel locationModel;
   final bool closest;
+  final bool distanceValidation;
   const JobSiteInfo(
       {super.key,
       required this.locationModel,
       required this.view,
-      required this.closest});
+      required this.closest,
+      required this.distanceValidation});
 
   @override
   Widget build(BuildContext context) {
@@ -80,22 +82,29 @@ class JobSiteInfo extends StatelessWidget {
                         ),
                       );
                     } else {
-                      if (distance < 4000) {
-                        cubit.saveSelectedLocation(locationModel);
-                      } else {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(
-                                "أنت بعيد عن الموقع المحدد بمسافة اكتر 10 كيلومتر تقريبًا.",
-                                style: TextStyle(
-                                    fontSize: 16.sp,
-                                    fontWeight: FontWeight.w600,
-                                    color: Colors.white,
-                                    fontFamily: "Almarai")),
-                            backgroundColor: AppColors.redColor,
-                          ),
-                        );
-                      }
+                      if(distanceValidation==false)
+                        {
+                          cubit.saveSelectedLocation(locationModel);
+                        }
+                   else
+                     {
+                       if (distance < 4000) {
+                         cubit.saveSelectedLocation(locationModel);
+                       } else {
+                         ScaffoldMessenger.of(context).showSnackBar(
+                           SnackBar(
+                             content: Text(
+                                 "أنت بعيد عن الموقع المحدد بمسافة اكتر 4 كيلومتر تقريبًا.",
+                                 style: TextStyle(
+                                     fontSize: 16.sp,
+                                     fontWeight: FontWeight.w600,
+                                     color: Colors.white,
+                                     fontFamily: "Almarai")),
+                             backgroundColor: AppColors.redColor,
+                           ),
+                         );
+                       }
+                     }
                     }
                   }
                 }

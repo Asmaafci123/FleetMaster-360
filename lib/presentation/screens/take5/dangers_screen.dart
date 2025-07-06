@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:fms/presentation/helper.dart';
 import 'package:fms/presentation/screens/take5/unloading_screen.dart';
 import 'package:fms/presentation/screens/take5/widgets/action_button.dart';
 import 'package:fms/presentation/screens/take5/widgets/category_drop_down.dart';
@@ -27,6 +28,7 @@ class RiskSelectionScreen extends StatefulWidget {
 }
 
 class _RiskSelectionScreenState extends State<RiskSelectionScreen> {
+  String screen="";
   @override
   Widget build(BuildContext context) {
     return BlocConsumer<Take5Cubit, Take5States>(
@@ -60,48 +62,75 @@ class _RiskSelectionScreenState extends State<RiskSelectionScreen> {
           }
         }
         if (state is SaveStep1FalseIdsSuccess) {
-          if(state.screen=="UnloadingScreen")
-            {
-              Navigator.of(context).pushReplacement(
-                PageRouteBuilder(
-                  transitionDuration: Duration(milliseconds: 200),
-                  pageBuilder: (_, __, ___) => UnloadingScreen(),
-                  transitionsBuilder: (_, animation, __, child) {
-                    return SlideTransition(
-                      position: Tween<Offset>(
-                        begin: const Offset(0, 1), // يبدأ من الأسفل
-                        end: Offset.zero,
-                      ).animate(CurvedAnimation(
-                        parent: animation,
-                        curve: Curves.easeOut,
-                      )),
-                      child: child,
-                    );
-                  },
-                ),
-              );
-            }
+          screen=state.screen??"";
+          Navigator.pop(context);
+          Take5Cubit.get(context).sendTake5Data(stage: 1);
+        }
+        if (state is SendTake5DataLoading) {
+          loadingAlertDialog(context);
+        }
+        if (state is SendTake5DataFail) {
+          Navigator.pop(context);
+          if (state.message == AppStrings.sessionHasBeenExpired.tr()) {
+            showMessageDialog(
+                context: context,
+                isSucceeded: false,
+                message: state.message,
+                onPressedOk: () {
+                  logOut(context, false);
+                });
+          } else {
+            showMessageDialog(
+              context: context,
+              isSucceeded: false,
+              message: state.message,
+              //onPressedOk: () => Navigator.pop(context),
+            );
+          }
+        }
+        if (state is SendTake5DataSuccess) {
+          if(screen=="UnloadingScreen")
+          {
+            Navigator.of(context).pushReplacement(
+              PageRouteBuilder(
+                transitionDuration: Duration(milliseconds: 200),
+                pageBuilder: (_, __, ___) => UnloadingScreen(),
+                transitionsBuilder: (_, animation, __, child) {
+                  return SlideTransition(
+                    position: Tween<Offset>(
+                      begin: const Offset(0, 1), // يبدأ من الأسفل
+                      end: Offset.zero,
+                    ).animate(CurvedAnimation(
+                      parent: animation,
+                      curve: Curves.easeOut,
+                    )),
+                    child: child,
+                  );
+                },
+              ),
+            );
+          }
           else
-            {
-              Navigator.of(context).pushReplacement(
-                PageRouteBuilder(
-                  transitionDuration: Duration(milliseconds: 200),
-                  pageBuilder: (_, __, ___) =>LoadingScreen(),
-                  transitionsBuilder: (_, animation, __, child) {
-                    return SlideTransition(
-                      position: Tween<Offset>(
-                        begin: const Offset(0, 1), // يبدأ من الأسفل
-                        end: Offset.zero,
-                      ).animate(CurvedAnimation(
-                        parent: animation,
-                        curve: Curves.easeOut,
-                      )),
-                      child: child,
-                    );
-                  },
-                ),
-              );
-            }
+          {
+            Navigator.of(context).pushReplacement(
+              PageRouteBuilder(
+                transitionDuration: Duration(milliseconds: 200),
+                pageBuilder: (_, __, ___) =>LoadingScreen(),
+                transitionsBuilder: (_, animation, __, child) {
+                  return SlideTransition(
+                    position: Tween<Offset>(
+                      begin: const Offset(0, 1), // يبدأ من الأسفل
+                      end: Offset.zero,
+                    ).animate(CurvedAnimation(
+                      parent: animation,
+                      curve: Curves.easeOut,
+                    )),
+                    child: child,
+                  );
+                },
+              ),
+            );
+          }
         }
       },
       builder: (context, state) {

@@ -43,8 +43,8 @@ class Take5Cubit extends Cubit<Take5States> {
     step2Answer = [];
     onsiteRisksCategories = [];
     onsiteRisks = [];
-    selectedCategory=null;
-    selectedRisk=null;
+    selectedCategory = null;
+    selectedRisk = null;
     waysToDealWithOnSiteRisk = [];
     onSiteRisksBasedOnCategory = [];
     selectedSolutions = [];
@@ -122,7 +122,6 @@ class Take5Cubit extends Cubit<Take5States> {
     await appRepository.saveTake5Step1StartTime(start: DateTime.now());
     emit(SaveStep1StartTimeSuccess());
   }
-
 
   void addRisk() {
     if (selectedRisk != null && selectedSolutions.isNotEmpty) {
@@ -305,10 +304,14 @@ class Take5Cubit extends Cubit<Take5States> {
     int minutes = elapsedTimeLoadingUnLoading.inSeconds % 3600 ~/ 60;
     int seconds = elapsedTimeLoadingUnLoading.inSeconds % 60;
     await appRepository.saveTake5Step2StartTime(
-        start: DateTime.now(),
-        hours: hours,
-        minutes: minutes,
-        seconds: seconds);
+      start: DateTime.now(),
+      hours: hours,
+      minutes: minutes,
+      seconds: seconds,
+      finalQuantity: AppConstants.currentSubTrip?.tripType == 3
+          ? 0
+          : double.parse(receivedQtyController.text),
+    );
     step2Answer = List.filled(step2.length, null);
     emit(SaveStep2StartTimeSuccess());
   }
@@ -363,7 +366,7 @@ class Take5Cubit extends Cubit<Take5States> {
   }
 
   String? screen;
-  Future<void> sendTake5Data() async {
+  Future<void> sendTake5Data({ required int stage}) async {
     emit(SendTake5DataLoading());
     LocalDataSource localDataSource = LocalDataSourceImpl();
     AnsweredTake5QuestionsModel? step1 = localDataSource.getTake5Step1FalseId();
@@ -379,6 +382,7 @@ class Take5Cubit extends Cubit<Take5States> {
         tripId: AppConstants.currentSubTrip?.tripId ?? "",
         truckId: AppConstants.installedTruck?.truckId ?? "",
         tripLocationId: locationModel?.tripLocationId ?? 0,
+        stage: stage,
         step1: step1,
         step2: step2,
         onSiteRisks: onSiteSelectedRisks,
@@ -389,7 +393,7 @@ class Take5Cubit extends Cubit<Take5States> {
       final receivedQty = unLoading?.receivedQty ?? 0;
       if (sendTake5DataResponse.data?.parentFlag == true) {
         double? distance = await calculateDistanceToPlant();
-        if (distance! < 10000) {
+        if (distance! < 1000) {
           screen = "FuelScreen";
         } else {
           localDataSource.cachePlantLocation(sendTake5DataResponse.data?.plant);

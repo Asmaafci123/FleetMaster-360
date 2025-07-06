@@ -9,6 +9,7 @@ import 'package:fms/core/constants/app_strings.dart';
 import 'package:fms/core/thems/app_colors.dart';
 import 'package:fms/logic/take5/take5_cubit.dart';
 import 'package:fms/logic/take5/take5_state.dart';
+import 'package:fms/presentation/helper.dart';
 import 'package:fms/presentation/screens/take5/take5_step2.dart';
 import 'package:fms/utilis/dialogs/loading_dialog.dart';
 import 'package:lottie/lottie.dart';
@@ -86,25 +87,51 @@ class _UnloadingScreenState extends State<UnloadingScreen> {
         }
         if(state is SaveStep2StartTimeSuccess)
           {
-            Navigator.of(context).pushReplacement(
-              PageRouteBuilder(
-                transitionDuration: Duration(milliseconds: 500),
-                pageBuilder: (_, __, ___) => Take5Step2Screen(),
-                transitionsBuilder: (_, animation, __, child) {
-                  return SlideTransition(
-                    position: Tween<Offset>(
-                      begin: const Offset(0, 1), // يبدأ من الأسفل
-                      end: Offset.zero,
-                    ).animate(CurvedAnimation(
-                      parent: animation,
-                      curve: Curves.easeOut,
-                    )),
-                    child: child,
-                  );
-                },
-              ),
+            Navigator.pop(context);
+            Take5Cubit.get(context).sendTake5Data(stage: 2);
+          }
+        if (state is SendTake5DataLoading) {
+          loadingAlertDialog(context);
+        }
+        if (state is SendTake5DataFail) {
+          Navigator.pop(context);
+          if (state.message == AppStrings.sessionHasBeenExpired.tr()) {
+            showMessageDialog(
+                context: context,
+                isSucceeded: false,
+                message: state.message,
+                onPressedOk: () {
+                  logOut(context, false);
+                });
+          } else {
+            showMessageDialog(
+              context: context,
+              isSucceeded: false,
+              message: state.message,
+              //onPressedOk: () => Navigator.pop(context),
             );
           }
+        }
+        if (state is SendTake5DataSuccess) {
+          Navigator.of(context).pushReplacement(
+            PageRouteBuilder(
+              transitionDuration: Duration(milliseconds: 500),
+              pageBuilder: (_, __, ___) => Take5Step2Screen(),
+              transitionsBuilder: (_, animation, __, child) {
+                return SlideTransition(
+                  position: Tween<Offset>(
+                    begin: const Offset(0, 1), // يبدأ من الأسفل
+                    end: Offset.zero,
+                  ).animate(CurvedAnimation(
+                    parent: animation,
+                    curve: Curves.easeOut,
+                  )),
+                  child: child,
+                );
+              },
+            ),
+          );
+        }
         if(state is ChangeReturnQtyFlagSuccess){}
       },
       builder: (context, state) {

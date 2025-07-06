@@ -12,6 +12,7 @@ import 'package:geolocator/geolocator.dart';
 import '../../../core/constants/app_strings.dart';
 import '../../../core/thems/app_colors.dart';
 import '../../../utilis/dialogs/message_dialog.dart';
+import '../../helper.dart';
 import '../../widgets/custom_app_bar.dart';
 import '../../widgets/custom_drawer.dart';
 import '../notification/notification_screen.dart';
@@ -71,13 +72,12 @@ class _WaitingPlantScreenState extends State<WaitingPlantScreen> {
         targetLat, targetLng,
       );
 
-      if (distance >= 1000) {
+      if (distance <= 3000) {
         _distanceTimer?.cancel();
         if (mounted) {
           Navigator.pushReplacementNamed(context, SplashWidget.routeName);
         }
       }
-
     } catch (e) {
       debugPrint('Error checking distance: $e');
     }
@@ -102,13 +102,14 @@ class _WaitingPlantScreenState extends State<WaitingPlantScreen> {
           }
         if(state is LeavePlantFail)
           {
+            Navigator.pop(context);
             if (state.message == AppStrings.sessionHasBeenExpired.tr()) {
               showMessageDialog(
                   context: context,
                   isSucceeded: false,
                   message: state.message,
                   onPressedOk: () {
-                    // logOut(context);
+                   logOut(context,false);
                   });
             } else {
               showMessageDialog(
