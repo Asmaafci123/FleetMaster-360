@@ -70,31 +70,4 @@ class UserCubit extends Cubit<UserStates> {
   }
 
 
-  Future<void> getAssignedTrips() async {
-    emit(GetAssignedTripsLoading());
-    final result = await userRepository.getAssignedTrips(
-        driverNumber: int.parse(serialNumberController.text.split(" ").join("")));//delete spaces in password
-    result.fold((failure) {
-      errorMessage = failure.message;
-      emit(GetAssignedTripsFail(failure.message));
-    },(getAssignedTripsResponse){
-      //  AppConstants.user = userResponse.data.userAPIModel;
-     // AppConstants.userModel=getAssignedTripsResponse.data.
-      emit(GetAssignedTripsSuccess());
-    });
-  }
-
-  Future<void> getCurrentTrip() async {
-    emit(GetCurrentTripLoading());
-    final result = await userRepository.getCurrentTrip(
-        driverNumber: int.parse(serialNumberController.text.split(" ").join("")));
-    result.fold((failure) {
-      errorMessage = failure.message;
-      emit(GetCurrentTripFail(failure.message));
-    },(userResponse){
-      //  AppConstants.user = userResponse.data.userAPIModel;
-      emit(GetCurrentTripSuccess());
-    });
-  }
-
 }
