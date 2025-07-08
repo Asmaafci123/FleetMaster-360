@@ -19,7 +19,7 @@ class TripInfoWidget extends StatelessWidget {
           Container(
             height: 80,
             decoration: BoxDecoration(
-                color: AppColors.mainColor,
+                color: AppColors.primaryLight,
                 borderRadius: BorderRadius.circular(10.r)),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -31,9 +31,8 @@ class TripInfoWidget extends StatelessWidget {
                 SizedBox(
                   width: 12.w,
                 ),
-                TripInfoDivider(
-                  //  color: AppColors.greyColor,
-                  color: Colors.white,
+                const TripInfoDivider(
+                   color: AppColors.textPrimary,
                 ),
                 SizedBox(
                   width: 12.w,
@@ -45,9 +44,8 @@ class TripInfoWidget extends StatelessWidget {
                 SizedBox(
                   width: 12.w,
                 ),
-                TripInfoDivider(
-                  //  color: AppColors.greyColor,
-                  color: Colors.white,
+                const TripInfoDivider(
+                  color: AppColors.textPrimary,
                 ),
                 SizedBox(
                   width: 12.w,
@@ -59,9 +57,8 @@ class TripInfoWidget extends StatelessWidget {
                 SizedBox(
                   width: 12.w,
                 ),
-                TripInfoDivider(
-                  //  color: AppColors.greyColor,
-                  color: Colors.white,
+                const  TripInfoDivider(
+                  color: AppColors.textPrimary,
                 ),
                 SizedBox(
                   width: 12.w,

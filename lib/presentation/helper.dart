@@ -13,10 +13,10 @@ import 'package:fms/presentation/screens/precheck_tools/precheck_tools_screen.da
 import 'package:fms/presentation/screens/selected_sub_trip/sub_trip_details_screen.dart';
 import 'package:fms/presentation/screens/splash/splash_screen.dart';
 import 'package:fms/presentation/screens/splsh/splash-screen.dart';
-import 'package:fms/presentation/screens/take5/dangers_screen.dart';
-import 'package:fms/presentation/screens/take5/take5_step1.dart';
-import 'package:fms/presentation/screens/take5/take5_step2.dart';
-import 'package:fms/presentation/screens/take5/unloading_screen.dart';
+import 'package:fms/presentation/screens/take5/onsite_risks/dangers_screen.dart';
+import 'package:fms/presentation/screens/take5/Step1/take5_step1.dart';
+import 'package:fms/presentation/screens/take5/step2/take5_step2.dart';
+import 'package:fms/presentation/screens/take5/unloading/unloading_screen.dart';
 import 'package:fms/presentation/screens/terms_and_conditions/terms_and_conditions_screen.dart';
 import 'package:fms/presentation/screens/truck_login/truck_login_screen.dart';
 import 'package:fms/presentation/screens/user_login/user_login_screen.dart';

@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:fms/core/utils/app_styles.dart';
 import '../../core/thems/app_colors.dart';
 
 class MyTextFormField extends StatelessWidget {
@@ -37,11 +38,9 @@ class MyTextFormField extends StatelessWidget {
     return Padding(
       padding: EdgeInsets.symmetric(vertical: 16.h),
       child: TextFormField(
-          style: TextStyle(
-              fontWeight: FontWeight.w300,
-              fontSize: 14.sp,
-              color: Colors.grey[600],
-              fontFamily: "Almarai"),
+          style: TextStyles.font20Medium(
+            context,
+          ).copyWith(color:AppColors.darkGray),
           controller: controller,
           maxLines: maxLines,
           keyboardType: keyboardType,
@@ -52,11 +51,9 @@ class MyTextFormField extends StatelessWidget {
             alignLabelWithHint: true,
             errorText: errorText,
             labelText: label.tr(),
-            labelStyle: TextStyle(
-                fontWeight: FontWeight.w600,
-                fontSize: 14.sp,
-                color: Colors.grey[600],
-                fontFamily: "Almarai"),
+            labelStyle:TextStyles.font18Medium(
+            context,
+          ).copyWith(color:AppColors.darkGray),
             // prefixIconConstraints: BoxConstraints(maxWidth: 50,maxHeight: 50),
             prefixIcon: Icon(
               prefixIcon,
@@ -77,11 +74,9 @@ class MyTextFormField extends StatelessWidget {
                     ),
                   )
                 : null,
-            errorStyle: TextStyle(
-                fontWeight: FontWeight.w400,
-                fontSize: 12.sp,
-                color: AppColors.redColor,
-                fontFamily: "Almarai"),
+            errorStyle: TextStyles.font18Medium(
+              context,
+            ).copyWith(color:AppColors.redColor),
             isDense: true,
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(8.r),
@@ -89,11 +84,11 @@ class MyTextFormField extends StatelessWidget {
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(8.r),
-              borderSide: BorderSide(color: AppColors.mainColor, width: 2.0),
+              borderSide: BorderSide(color: AppColors.primaryDark, width: 2.0.w),
             ),
             errorBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(8.r),
-              borderSide: BorderSide(color: Colors.red),
+              borderSide: BorderSide(color:AppColors.redColor ,width: 2.0.w),
             ),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(8.r),

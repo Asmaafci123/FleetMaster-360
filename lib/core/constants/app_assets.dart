@@ -5,7 +5,7 @@ class AppAssets {
 
   // the properties are static so that we can use them without a class instance
   // e.g. can be retrieved by `LocalStorageKey.saveUserId`.
-  static const String appLogo = 'assets/logo/fms_logo.png';
+  static const String appLogo = 'assets/app_icon/app_icon_8.png';
   static const String login = 'assets/icons/sign-in-alt 1.png';
   static const String cemexLogo = 'assets/logo/cemex_logo.jpg';
   static const String youtubeLogo = 'assets/images/youtube_logo.png';

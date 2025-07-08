@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
-
-import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fms/data/data_sources/local_data_source.dart';
 import 'package:fms/data/data_sources/secure_storage.dart';
@@ -256,7 +255,6 @@ class Take5Cubit extends Cubit<Take5States> {
       AppConstants.loadingUnLoadingDateTime =
           await localDataSource.getLoadingUnLoadingStartTime();
     }
-    //if (AppConstants.currentSubTrip?.tripType==3) return;
     isUnloading = true;
     showDetails = true;
     _timer?.cancel();
@@ -266,7 +264,6 @@ class Take5Cubit extends Cubit<Take5States> {
         DateTime.now().difference(startLoadingUnLoadingDate!);
     _timer = Timer.periodic(Duration(seconds: 1), (timer) {
       elapsedTimeLoadingUnLoading += Duration(seconds: 1);
-
       emit(UpdateUnloadingTimeState());
     });
     emit(StartUnLoadingSuccess());
@@ -375,6 +372,7 @@ class Take5Cubit extends Cubit<Take5States> {
         localDataSource.getTake5OnSiteRisks();
     Take5UnLoadingModel? unLoading = localDataSource.getTake5UnLoading();
     LocationModel? locationModel = localDataSource.getSelectedLocation();
+    DateTime? startOperation=   await localDataSource.getLoadingUnLoadingStartTime();
     final result = await appRepository.sendTake5Data(
         languageId: AppConstants.languageId ?? 2,
         userNumber: AppConstants.userNumber ?? 0,
@@ -386,6 +384,7 @@ class Take5Cubit extends Cubit<Take5States> {
         step1: step1,
         step2: step2,
         onSiteRisks: onSiteSelectedRisks,
+        startOperation:startOperation,
         unLoading: unLoading);
     result.fold((failure) {
       emit(SendTake5DataFail(failure.message));

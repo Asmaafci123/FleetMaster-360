@@ -12,8 +12,6 @@ import '../../core/constants/app_api_end_points.dart';
 import '../../core/constants/app_strings.dart';
 import '../../core/error/exceptions.dart';
 import '../models/responses/get_all_risks/get_all_risks_response.dart';
-import '../models/responses/get_assigned_trips/get_assigned_trips_response.dart';
-import '../models/responses/get_current_trip/get_current_trip_response.dart';
 import '../models/responses/get_fuel_data_response/get_fuel_data_response.dart';
 import '../models/responses/get_maintenance_data_reponse/get_maintenance_data_response.dart';
 import '../models/responses/get_precheck_questions_response/get_precheck_questions_response.dart';
@@ -49,11 +47,6 @@ abstract class RemoteDataSource {
     required int languageId,
     String? token,
   });
-  Future<GetAssignedTripsResponseModel> getAssignedTrips(
-      {required int driverNumber});
-
-  Future<GetCurrentTripResponseModel> getCurrentTrip(
-      {required int driverNumber});
 
   Future<GetAllRisksResponseModel> getAllRisks();
   Future<void> refreshUserToken(int? languageCode);
@@ -255,19 +248,19 @@ abstract class RemoteDataSource {
     String? token,
   });
 
-  Future<SendTake5ResponseModel> sendTake5Data({
-    required int userNumber,
-    required int languageId,
-    required String truckId,
-    required String tripId,
-    AnsweredTake5QuestionsModel? step1,
-    AnsweredTake5QuestionsModel? step2,
-    List<OnSiteRiskModel>? onSiteRisks,
-    Take5UnLoadingModel? unLoading,
-    required int tripLocationId,
-    String? token,
-    required int stage
-  });
+  Future<SendTake5ResponseModel> sendTake5Data(
+      {required int userNumber,
+      required int languageId,
+      required String truckId,
+      required String tripId,
+      AnsweredTake5QuestionsModel? step1,
+      AnsweredTake5QuestionsModel? step2,
+      List<OnSiteRiskModel>? onSiteRisks,
+      DateTime? startOperation,
+      Take5UnLoadingModel? unLoading,
+      required int tripLocationId,
+      String? token,
+      required int stage});
   Future<String> sendArrivalData({
     required String truckId,
     required int userNumber,
@@ -353,60 +346,6 @@ abstract class RemoteDataSource {
 class RemoteDataSourceImpl extends RemoteDataSource {
   final http.Client client;
   RemoteDataSourceImpl({required this.client});
-
-  @override
-  Future<GetAssignedTripsResponseModel> getAssignedTrips(
-      {required int driverNumber}) async {
-    final response = await client.post(Uri.parse(AppEndpoints.userLogin),
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: jsonEncode(
-          {
-            "driverNumber": driverNumber,
-          },
-        ));
-    if (response.statusCode == 200) {
-      Map<String, dynamic> result = jsonDecode(response.body);
-      GetAssignedTripsResponseModel getAssignedTripsResponseModel =
-          GetAssignedTripsResponseModel.fromJson(result);
-      return getAssignedTripsResponseModel;
-    } else {
-      Map<String, dynamic> result = jsonDecode(response.body);
-      if (result.isNotEmpty && result['message'] != null) {
-        throw ServerException(result['message']);
-      } else {
-        throw ServerException(AppStrings.somethingWentWrong.tr());
-      }
-    }
-  }
-
-  @override
-  Future<GetCurrentTripResponseModel> getCurrentTrip(
-      {required int driverNumber}) async {
-    final response = await client.post(Uri.parse(AppEndpoints.currentTrip),
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: jsonEncode(
-          {
-            "driverNumber": driverNumber,
-          },
-        ));
-    if (response.statusCode == 200) {
-      Map<String, dynamic> result = jsonDecode(response.body);
-      GetCurrentTripResponseModel getCurrentTripResponseModel =
-          GetCurrentTripResponseModel.fromJson(result);
-      return getCurrentTripResponseModel;
-    } else {
-      Map<String, dynamic> result = jsonDecode(response.body);
-      if (result.isNotEmpty && result['message'] != null) {
-        throw ServerException(result['message']);
-      } else {
-        throw ServerException(AppStrings.somethingWentWrong.tr());
-      }
-    }
-  }
 
   @override
   Future<GetAllRisksResponseModel> getAllRisks() async {
@@ -1553,19 +1492,32 @@ class RemoteDataSourceImpl extends RemoteDataSource {
   }
 
   @override
-  Future<SendTake5ResponseModel> sendTake5Data({
-    required int userNumber,
-    required int languageId,
-    required String truckId,
-    required String tripId,
-    AnsweredTake5QuestionsModel? step1,
-    AnsweredTake5QuestionsModel? step2,
-    List<OnSiteRiskModel>? onSiteRisks,
-    Take5UnLoadingModel? unLoading,
-    required int tripLocationId,
-    String? token,
-    required int stage
-  }) async {
+  Future<SendTake5ResponseModel> sendTake5Data(
+      {required int userNumber,
+      required int languageId,
+      required String truckId,
+      required String tripId,
+      AnsweredTake5QuestionsModel? step1,
+      AnsweredTake5QuestionsModel? step2,
+      List<OnSiteRiskModel>? onSiteRisks,
+      DateTime? startOperation,
+      Take5UnLoadingModel? unLoading,
+      required int tripLocationId,
+      String? token,
+      required int stage}) async {
+    print({
+      "languageId": languageId,
+      "userNumber": userNumber,
+      "truckId": truckId,
+      "tripId": tripId,
+      "tripLocationId": tripLocationId,
+      "step1": step1?.toJson(),
+      "step2": step2?.toJson(),
+      "onSiteRisks": onSiteRisks?.map((risk) => risk.toJson()).toList(),
+      "unLoading": unLoading?.toJson(),
+     // "startOperation": startOperation,
+      "stage":stage
+    });
     final response = await client.post(Uri.parse(AppEndpoints.sendTake5Data),
         headers: {
           'Content-Type': 'application/json',
@@ -1577,12 +1529,15 @@ class RemoteDataSourceImpl extends RemoteDataSource {
           "truckId": truckId,
           "tripId": tripId,
           "tripLocationId": tripLocationId,
-          if (step1 != null) "step1": step1.toJson(),
-          if (step2 != null) "step2": step2.toJson(),
-          if (onSiteRisks != null)
-            "onSiteRisks": onSiteRisks.map((risk) => risk.toJson()).toList(),
-          if (unLoading != null) "unLoading": unLoading.toJson(),
+          "step1": step1?.toJson(),
+          "step2": step2?.toJson(),
+          "onSiteRisks": onSiteRisks?.map((risk) => risk.toJson()).toList(),
+          "unLoading": unLoading?.toJson(),
+         // "startOperation": startOperation,
+          "stage":stage
         }));
+    print(response.statusCode );
+    print(response.body);
     if (response.statusCode == 200) {
       Map<String, dynamic> result = jsonDecode(response.body);
       SendTake5ResponseModel sendTake5ResponseModel =
@@ -1600,6 +1555,7 @@ class RemoteDataSourceImpl extends RemoteDataSource {
           step1: step1,
           step2: step2,
           stage: stage,
+          startOperation: startOperation,
           onSiteRisks: onSiteRisks);
     } else {
       Map<String, dynamic> result = jsonDecode(response.body);
@@ -1610,49 +1566,6 @@ class RemoteDataSourceImpl extends RemoteDataSource {
       }
     }
   }
-
-  // @override
-  // Future<String> sendTruckTracking({
-  //   required String truckId,
-  //   required double lat,
-  //   required double lng,
-  //   required DateTime dateTime,
-  //   String? token,
-  //   required int languageId,
-  // }) async {
-  //   final response = await client.post(Uri.parse(AppEndpoints.getTake5lData),
-  //       headers: {
-  //         'Content-Type': 'application/json',
-  //         'Authorization': 'Bearer $token',
-  //       },
-  //       body: jsonEncode({
-  //         "truckId": truckId,
-  //         "lat": lat,
-  //         "lng": lng,
-  //         "dateTime": dateTime,
-  //       }));
-  //
-  //   if (response.statusCode == 200) {
-  //     Map<String, dynamic> result = jsonDecode(response.body);
-  //     return result['message'];
-  //   } else if (response.statusCode == 401) {
-  //     await refreshUserToken(languageId);
-  //     return sendTruckTracking(
-  //         languageId: languageId,
-  //         token: AppConstants.accessToken,
-  //         truckId: truckId,
-  //         lat: lat,
-  //         lng: lng,
-  //         dateTime: dateTime);
-  //   } else {
-  //     Map<String, dynamic> result = jsonDecode(response.body);
-  //     if (result.isNotEmpty && result['message'] != null) {
-  //       throw ServerException(result['message']);
-  //     } else {
-  //       throw ServerException(AppStrings.someThingWentWrong.tr());
-  //     }
-  //   }
-  // }
 
   @override
   Future<String> sendArrivalData({
@@ -2055,18 +1968,19 @@ class RemoteDataSourceImpl extends RemoteDataSource {
     required String truckId,
     String? token,
   }) async {
-    final response = await client.post(Uri.parse(AppEndpoints.showTenNotifications),
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': 'Bearer $token',
-        },
-        body: jsonEncode(
-          {
-            "userNumber": userNumber,
-            "truckId": truckId,
-            "languageId": languageId,
-          },
-        ));
+    final response =
+        await client.post(Uri.parse(AppEndpoints.showTenNotifications),
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': 'Bearer $token',
+            },
+            body: jsonEncode(
+              {
+                "userNumber": userNumber,
+                "truckId": truckId,
+                "languageId": languageId,
+              },
+            ));
     if (response.statusCode == 200) {
       Map<String, dynamic> result = jsonDecode(response.body);
       GetNotificationResponseModel getNotificationResponseModel =

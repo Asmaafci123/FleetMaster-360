@@ -36,7 +36,7 @@ class HomeCubit extends Cubit<HomeStates> {
     });
 
   }
-  List<TripModel> currentTrips = [];
+  //List<TripModel> currentTrips = [];
   Future<void> getTrips() async {
     emit(GetTripsLoading());
     final result = await appRepository.getTrips(
@@ -46,13 +46,13 @@ class HomeCubit extends Cubit<HomeStates> {
     result.fold((failure) {
       emit(GetTripsFail(failure.message));
     }, (getTripsResponse) {
-      currentTrips = getTripsResponse.data.trips;
-      if (currentTrips.isNotEmpty) {
-        AppConstants.currentParentTrip = currentTrips[0];
+    //  currentTrips = getTripsResponse.data.trips;
+      if (getTripsResponse.data.trips.isNotEmpty) {
+        AppConstants.currentParentTrip = getTripsResponse.data.trips[0];
       }
       AppConstants.userModel = getTripsResponse.data.driver;
       AppConstants.userUnSeenNotificationCount=getTripsResponse.data.userUnSeenNotificationCount;
-      emit(GetTripsSuccess());
+      emit(GetTripsSuccess(getTripsResponse));
     });
   }
 

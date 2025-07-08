@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:fms/core/utils/app_styles.dart';
 
 import '../../../../core/thems/app_colors.dart';
 class AddressAndDateInfo extends StatelessWidget {
@@ -9,26 +10,27 @@ class AddressAndDateInfo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Flexible(
+    return SizedBox(
+      width: 90.w,
       child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Text(
             date,
-            style: TextStyle(
-                fontSize: 12.sp,
-                fontWeight: FontWeight.w700,
-                color: AppColors.greyColor,
-                fontFamily: "Almarai"),
-            maxLines: 3,
+            style: TextStyles.font14Medium(
+              context,
+            ).copyWith(color: AppColors.textPrimary),
             textAlign: TextAlign.center,
+          ),
+          SizedBox(
+            height: 4.h,
           ),
           Text(
             address,
-            style: TextStyle(
-                fontSize: 14.sp,
-                fontWeight: FontWeight.w700,
-                color: Colors.black,
-                fontFamily: "Almarai"),
+            style: TextStyles.font18Medium(
+              context,
+            ).copyWith(color: AppColors.textPrimary),
             maxLines: 3,
             textAlign: TextAlign.center,
           ),

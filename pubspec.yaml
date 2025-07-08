@@ -91,6 +91,8 @@ dependencies:
   network_info_plus: ^6.1.4
   ping_discover_network_forked: ^0.0.1
   flutter_native_splash: ^2.4.4
+  shimmer: ^3.0.0
+  auto_size_text: ^3.0.0
 
 
 
@@ -141,20 +143,16 @@ flutter:
 
     #example:
   fonts:
-    - family: Roboto
+    - family: Changa
       fonts:
-       - asset: assets/fonts/Roboto-Italic-VariableFont_wdth,wght.ttf
-         weight: 200
-  #       - asset: fonts/Schyler-Italic.ttf
-  #         style: italic
-    - family: Almarai
-      fonts:
-        - asset: assets/fonts/Almarai-Bold.ttf
-          weight: 700
-        - asset: assets/fonts/Almarai-Regular.ttf
+        - asset: assets/fonts/Changa-Regular.ttf
           weight: 400
-        - asset: assets/fonts/Almarai-Regular.ttf
-          weight: 200
+        - asset: assets/fonts/Changa-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Changa-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Changa-Bold.ttf
+          weight: 700
   #
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/to/font-from-package

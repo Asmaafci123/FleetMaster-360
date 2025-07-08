@@ -21,10 +21,12 @@ HomeDataModel _$HomeDataModelFromJson(Map<String, dynamic> json) {
 /// @nodoc
 mixin _$HomeDataModel {
   @HiveField(0)
-  UserModel get driver => throw _privateConstructorUsedError;
+  bool? get isConverted => throw _privateConstructorUsedError;
   @HiveField(1)
-  List<TripModel> get trips => throw _privateConstructorUsedError;
+  UserModel get driver => throw _privateConstructorUsedError;
   @HiveField(2)
+  List<TripModel> get trips => throw _privateConstructorUsedError;
+  @HiveField(3)
   int get userUnSeenNotificationCount => throw _privateConstructorUsedError;
 
   /// Serializes this HomeDataModel to a JSON map.
@@ -44,9 +46,10 @@ abstract class $HomeDataModelCopyWith<$Res> {
       _$HomeDataModelCopyWithImpl<$Res, HomeDataModel>;
   @useResult
   $Res call(
-      {@HiveField(0) UserModel driver,
-      @HiveField(1) List<TripModel> trips,
-      @HiveField(2) int userUnSeenNotificationCount});
+      {@HiveField(0) bool? isConverted,
+      @HiveField(1) UserModel driver,
+      @HiveField(2) List<TripModel> trips,
+      @HiveField(3) int userUnSeenNotificationCount});
 
   $UserModelCopyWith<$Res> get driver;
 }
@@ -66,11 +69,16 @@ class _$HomeDataModelCopyWithImpl<$Res, $Val extends HomeDataModel>
   @pragma('vm:prefer-inline')
   @override
   $Res call({
+    Object? isConverted = freezed,
     Object? driver = null,
     Object? trips = null,
     Object? userUnSeenNotificationCount = null,
   }) {
     return _then(_value.copyWith(
+      isConverted: freezed == isConverted
+          ? _value.isConverted
+          : isConverted // ignore: cast_nullable_to_non_nullable
+              as bool?,
       driver: null == driver
           ? _value.driver
           : driver // ignore: cast_nullable_to_non_nullable
@@ -106,9 +114,10 @@ abstract class _$$HomeDataModelImplCopyWith<$Res>
   @override
   @useResult
   $Res call(
-      {@HiveField(0) UserModel driver,
-      @HiveField(1) List<TripModel> trips,
-      @HiveField(2) int userUnSeenNotificationCount});
+      {@HiveField(0) bool? isConverted,
+      @HiveField(1) UserModel driver,
+      @HiveField(2) List<TripModel> trips,
+      @HiveField(3) int userUnSeenNotificationCount});
 
   @override
   $UserModelCopyWith<$Res> get driver;
@@ -127,11 +136,16 @@ class __$$HomeDataModelImplCopyWithImpl<$Res>
   @pragma('vm:prefer-inline')
   @override
   $Res call({
+    Object? isConverted = freezed,
     Object? driver = null,
     Object? trips = null,
     Object? userUnSeenNotificationCount = null,
   }) {
     return _then(_$HomeDataModelImpl(
+      isConverted: freezed == isConverted
+          ? _value.isConverted
+          : isConverted // ignore: cast_nullable_to_non_nullable
+              as bool?,
       driver: null == driver
           ? _value.driver
           : driver // ignore: cast_nullable_to_non_nullable
@@ -152,9 +166,10 @@ class __$$HomeDataModelImplCopyWithImpl<$Res>
 @JsonSerializable()
 class _$HomeDataModelImpl implements _HomeDataModel {
   _$HomeDataModelImpl(
-      {@HiveField(0) required this.driver,
-      @HiveField(1) required final List<TripModel> trips,
-      @HiveField(2) required this.userUnSeenNotificationCount})
+      {@HiveField(0) this.isConverted,
+      @HiveField(1) required this.driver,
+      @HiveField(2) required final List<TripModel> trips,
+      @HiveField(3) required this.userUnSeenNotificationCount})
       : _trips = trips;
 
   factory _$HomeDataModelImpl.fromJson(Map<String, dynamic> json) =>
@@ -162,10 +177,13 @@ class _$HomeDataModelImpl implements _HomeDataModel {
 
   @override
   @HiveField(0)
+  final bool? isConverted;
+  @override
+  @HiveField(1)
   final UserModel driver;
   final List<TripModel> _trips;
   @override
-  @HiveField(1)
+  @HiveField(2)
   List<TripModel> get trips {
     if (_trips is EqualUnmodifiableListView) return _trips;
     // ignore: implicit_dynamic_type
@@ -173,12 +191,12 @@ class _$HomeDataModelImpl implements _HomeDataModel {
   }
 
   @override
-  @HiveField(2)
+  @HiveField(3)
   final int userUnSeenNotificationCount;
 
   @override
   String toString() {
-    return 'HomeDataModel(driver: $driver, trips: $trips, userUnSeenNotificationCount: $userUnSeenNotificationCount)';
+    return 'HomeDataModel(isConverted: $isConverted, driver: $driver, trips: $trips, userUnSeenNotificationCount: $userUnSeenNotificationCount)';
   }
 
   @override
@@ -186,6 +204,8 @@ class _$HomeDataModelImpl implements _HomeDataModel {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is _$HomeDataModelImpl &&
+            (identical(other.isConverted, isConverted) ||
+                other.isConverted == isConverted) &&
             (identical(other.driver, driver) || other.driver == driver) &&
             const DeepCollectionEquality().equals(other._trips, _trips) &&
             (identical(other.userUnSeenNotificationCount,
@@ -196,7 +216,7 @@ class _$HomeDataModelImpl implements _HomeDataModel {
 
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode => Object.hash(runtimeType, driver,
+  int get hashCode => Object.hash(runtimeType, isConverted, driver,
       const DeepCollectionEquality().hash(_trips), userUnSeenNotificationCount);
 
   /// Create a copy of HomeDataModel
@@ -217,9 +237,10 @@ class _$HomeDataModelImpl implements _HomeDataModel {
 
 abstract class _HomeDataModel implements HomeDataModel {
   factory _HomeDataModel(
-          {@HiveField(0) required final UserModel driver,
-          @HiveField(1) required final List<TripModel> trips,
-          @HiveField(2) required final int userUnSeenNotificationCount}) =
+          {@HiveField(0) final bool? isConverted,
+          @HiveField(1) required final UserModel driver,
+          @HiveField(2) required final List<TripModel> trips,
+          @HiveField(3) required final int userUnSeenNotificationCount}) =
       _$HomeDataModelImpl;
 
   factory _HomeDataModel.fromJson(Map<String, dynamic> json) =
@@ -227,12 +248,15 @@ abstract class _HomeDataModel implements HomeDataModel {
 
   @override
   @HiveField(0)
-  UserModel get driver;
+  bool? get isConverted;
   @override
   @HiveField(1)
-  List<TripModel> get trips;
+  UserModel get driver;
   @override
   @HiveField(2)
+  List<TripModel> get trips;
+  @override
+  @HiveField(3)
   int get userUnSeenNotificationCount;
 
   /// Create a copy of HomeDataModel

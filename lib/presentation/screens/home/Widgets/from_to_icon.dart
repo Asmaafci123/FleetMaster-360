@@ -12,13 +12,13 @@ class FromToTruckIcon extends StatelessWidget {
         Container(
           height: 0.4,
           width: 15.w,
-          color: AppColors.greyColor,
+          color: AppColors.darkGray,
         ),
         SizedBox(
             width:  5.w
         ),
         CircleAvatar(
-          backgroundColor:AppColors.mainColor ,
+          backgroundColor:AppColors.primaryColor,
           radius: 14.r,
           child: Transform(
             transform: Matrix4.rotationY(3.14159),
@@ -36,7 +36,7 @@ class FromToTruckIcon extends StatelessWidget {
         Container(
           height: 0.4,
           width: 15.w,
-          color: AppColors.greyColor,
+          color: AppColors.darkGray,
         ),
         Icon(Icons.arrow_forward_ios_rounded, size: 12.sp),
       ],

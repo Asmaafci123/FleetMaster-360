@@ -1,10 +1,15 @@
+import 'package:fms/data/models/responses/get_trips_response/get_trips_response.dart';
+
 abstract class HomeStates {}
 
 class InitialHomeState extends HomeStates{}
 
 class GetTripsLoading extends HomeStates{}
 
-class GetTripsSuccess extends HomeStates{}
+class GetTripsSuccess extends HomeStates{
+  final GetTripsResponseModel? tripsResponseModel;
+  GetTripsSuccess(this.tripsResponseModel);
+}
 class NotificationCountChangeSuccess extends HomeStates{}
 
 class GetTripsFail extends HomeStates{

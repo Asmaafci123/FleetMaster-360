@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:fms/core/constants/app_constants.dart';
+import 'package:fms/core/utils/app_styles.dart';
 import 'package:fms/logic/take5/take5_cubit.dart';
 import 'package:fms/logic/take5/take5_state.dart';
 import 'package:geolocator/geolocator.dart';
@@ -10,7 +11,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../../core/thems/app_colors.dart';
 import '../../../../data/data_sources/sqlite.dart';
 import '../../../../data/models/location_model/location_model.dart';
-import '../../take5/take5_step1.dart';
+import '../../take5/Step1/take5_step1.dart';
 
 class JobSiteInfo extends StatelessWidget {
   final bool view;
@@ -120,7 +121,7 @@ class JobSiteInfo extends StatelessWidget {
                           )
                         : BorderSide.none),
                 color:locationModel.locationStatus==false
-                    ? Colors.grey.shade300 // لون رمادي عند النفاد
+                    ? Colors.grey.shade300
                     : Colors.white,
                 elevation: 10,
                 margin: EdgeInsets.symmetric(horizontal: 8.w, vertical: 8.h),
@@ -132,20 +133,15 @@ class JobSiteInfo extends StatelessWidget {
                     children: [
                       Text(
                         locationModel.customerName ?? "_",
-                        style: TextStyle(
-                          fontSize: 16.sp,
-                          fontWeight: FontWeight.bold,
-                          fontFamily: "Almarai",
-                        ),
+                        style: TextStyles.font20Medium(
+                          context,
+                        ).copyWith(color: AppColors.textPrimary),
                       ),
                       SizedBox(height: 4.h),
                       Text("📍 ${locationModel.address}",
-                          style: TextStyle(
-                            fontSize: 14.sp,
-                            color: Colors.grey[700],
-                            fontWeight: FontWeight.w700,
-                            fontFamily: "Almarai",
-                          )),
+                        style: TextStyles.font20Medium(
+                          context,
+                        ).copyWith(color: AppColors.textPrimary),),
                       SizedBox(height: 8.h),
                       ...((locationModel.customerPhoneNumber ?? "").split(","))
                           .map((phone) => GestureDetector(
@@ -165,10 +161,9 @@ class JobSiteInfo extends StatelessWidget {
                                         size: 16, color: Colors.green),
                                     SizedBox(width: 6),
                                     Text(phone,
-                                        style: TextStyle(
-                                          fontSize: 14.sp,
-                                          fontFamily: "Almarai",
-                                        )),
+                                      style: TextStyles.font20Medium(
+                                        context,
+                                      ).copyWith(color: AppColors.textPrimary),),
                                   ],
                                 ),
                               )),
@@ -185,17 +180,13 @@ class JobSiteInfo extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text("📦 المادة: ",
-                                    style: TextStyle(
-                                      fontSize: 12.sp,
-                                      fontWeight: FontWeight.w500,
-                                      fontFamily: "Almarai",
-                                    )),
+                                  style: TextStyles.font18Medium(
+                                    context,
+                                  ).copyWith(color: AppColors.textPrimary),),
                                 Text(locationModel.materialType ?? "",
-                                    style: TextStyle(
-                                      fontSize: 12.sp,
-                                      fontWeight: FontWeight.bold,
-                                      fontFamily: "Almarai",
-                                    )),
+                                  style: TextStyles.font20Medium(
+                                    context,
+                                  ).copyWith(color: AppColors.textPrimary),),
                               ],
                             ),
                           ),
@@ -204,47 +195,35 @@ class JobSiteInfo extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text("🔢 الكمية الكلية: ",
-                                    style: TextStyle(
-                                      fontSize: 12.sp,
-                                      fontWeight: FontWeight.w500,
-                                      fontFamily: "Almarai",
-                                    )),
+                                  style: TextStyles.font18Medium(
+                                    context,
+                                  ).copyWith(color: AppColors.textPrimary),),
                                 Text("${locationModel.qty} طن",
-                                    style: TextStyle(
-                                      fontSize: 12.sp,
-                                      fontWeight: FontWeight.bold,
-                                      fontFamily: "Almarai",
-                                    )),
+                                  style: TextStyles.font20Medium(
+                                    context,
+                                  ).copyWith(color: AppColors.textPrimary),),
                               ],
                             ),
                           ),
                         ],
                       ),
                        SizedBox(height: 8.h),
-                      //
-                      // ✅ شريط التقدم
-                      // if (locations[index].remainingQty != null)
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           LinearProgressIndicator(
                               value:(locationModel.qty != null && locationModel.qty == 0 && receivedQty == 0) ?0:(receivedQty / locationModel.qty!)
                                   .clamp(0.0, 1.0),
-                              // value: (10 / locationModel.qty!).clamp(0.0, 1.0),
                               backgroundColor: Colors.grey[300],
                               color: Colors.green,
                               minHeight: 6.h,
                               borderRadius: BorderRadius.circular(10.r)),
                           SizedBox(height: 5.h),
                           Text(
-                            // "تم التسليم: ${locations[index].qty! - locations[index].remainingQty!} طن | المتبقي: ${locations[index].remainingQty!.toStringAsFixed(1)} طن",
                             "تم التسليم: $receivedQty طن  |  المتبقي: $remainQty طن",
-                            style: TextStyle(
-                              fontSize: 13.sp,
-                              color: Colors.grey[700],
-                              fontWeight: FontWeight.w600,
-                              fontFamily: "Almarai",
-                            ),
+                            style: TextStyles.font20Medium(
+                              context,
+                            ).copyWith(color: AppColors.textPrimary),
                           ),
                         ],
                       ),
@@ -268,12 +247,9 @@ class JobSiteInfo extends StatelessWidget {
                             horizontal: 8.w, vertical: 4.h),
                         child: Text(
                           "الأقرب لموقعك",
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 12.sp,
-                            fontWeight: FontWeight.bold,
-                            fontFamily: "Almarai",
-                          ),
+                          style: TextStyles.font20Medium(
+                            context,
+                          ).copyWith(color: Colors.white),
                         ),
                       ),
                     )
@@ -288,12 +264,9 @@ class JobSiteInfo extends StatelessWidget {
                     ),
                     child: Text(
                       "تم التسليم بالكامل",
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 14.sp,
-                        fontWeight: FontWeight.bold,
-                        fontFamily: "Almarai",
-                      ),
+                      style: TextStyles.font20Medium(
+                        context,
+                      ).copyWith(color: Colors.white),
                     ),
                   ),
                 ),

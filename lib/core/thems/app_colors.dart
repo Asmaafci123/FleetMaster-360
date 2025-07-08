@@ -40,4 +40,27 @@ class AppColors {
   static Color lightGrey = Color(0xFFF9FAFB);
   static Color darkGrey = Color(0xFFA6AAB4);
   static Color greyHint = Colors.grey;
+
+
+
+  static const Color primaryColor = Color(0xFF1A9B91); // Teal Green
+  static const Color primaryDark = Color(0xFF0E3A52);  // Navy Blue
+
+  // Neutral / Background / Borders
+  static const Color background = Colors.white;
+  static const Color lightGray = Color(0xFFCCCCCC);
+  static const Color mediumGray = Color(0xFFB3B3B3);
+  static const Color darkGray = Color(0xFF666666);
+
+  // Semantic colors
+  static const Color error = Color(0xFFE53935);
+  static const Color success = Color(0xFF4CAF50);
+  static const Color warning = Color(0xFFFFA000);
+  static const Color info = Color(0xFF2196F3);
+
+  // Text Colors
+  static const Color textPrimary = Color(0xFF0E3A52); // Same as primaryDark
+  static const Color textSecondary = Color(0xFF666666);
+  static const Color primaryLight = Color(0xFFD5F4F2);    // Light version of primaryColor
+  static const Color ultraLightGray = Color(0xFFF5F5F5);
 }

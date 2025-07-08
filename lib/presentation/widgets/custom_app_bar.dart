@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:fms/core/utils/app_styles.dart';
 import 'package:fms/logic/home/home_cubit.dart';
 import '../../../core/thems/app_colors.dart';
 import '../../core/constants/app_constants.dart';
@@ -29,12 +30,9 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
       centerTitle: true,
       title: Text(
         title,
-        style: TextStyle(
-          fontSize: 20.sp,
-          fontWeight: FontWeight.w800,
-          color: AppColors.mainColor,
-          fontFamily: "Almarai",
-        ),
+        style: TextStyles.font24Medium(
+          context,
+        ).copyWith(color: AppColors.textPrimary),
       ),
       actions: [
         onNotificationPressed != null
@@ -68,12 +66,9 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
                         ),
                         child: Text(
                           '${ AppConstants.userUnSeenNotificationCount}',
-                          style: TextStyle(
-                              fontSize: 14.sp,
-                              fontWeight: FontWeight.w700,
-                              color: Colors.white,
-                              fontFamily: "Almarai",
-                              height: 2),
+                          style: TextStyles.font24Medium(
+                            context,
+                          ).copyWith(color: AppColors.textPrimary),
                           textAlign: TextAlign.center,
                         ),
                       ),

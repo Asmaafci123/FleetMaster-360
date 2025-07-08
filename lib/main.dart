@@ -33,6 +33,7 @@ import 'package:ping_discover_network_forked/ping_discover_network_forked.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'core/constants/app_api_end_points.dart';
 import 'core/constants/app_assets.dart';
+import 'core/helper/bloc_observer.dart';
 import 'data/data_sources/secure_storage.dart';
 import 'data/models/answered_take5_questions/answered_take5_questions.dart';
 import 'data/models/location_qty_data_model/location_qty_data_model.dart';
@@ -307,6 +308,7 @@ void main() async{
   FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
   await di.init();
   await Hive.initFlutter();
+  Bloc.observer = MyBlocObserver();
   Hive.registerAdapter(StopModelAdapter());
   Hive.registerAdapter(QuestionModelAdapter());
   Hive.registerAdapter(OnSiteRiskModelAdapter());

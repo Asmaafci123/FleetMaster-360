@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:fms/core/utils/app_styles.dart';
 import 'package:fms/data/models/location_model/location_model.dart';
 import 'package:fms/logic/home/home_cubit.dart';
 import 'package:fms/logic/home/home_states.dart';
@@ -481,12 +482,10 @@ class _TripDetailsPageState extends State<TripDetailsPage> {
                                   children: [
                                     SizedBox(height: 10.h),
                                     Text(
-                                        'نقاط التحميل(${_cubit.subTripModel?.fromLocations?.length} )',
-                                        style: TextStyle(
-                                            fontSize: 22.sp,
-                                            fontWeight: FontWeight.w600,
-                                            color: AppColors.mainColor,
-                                            fontFamily: "Almarai")),
+                                        'نقاط التحميل ( ${_cubit.subTripModel?.fromLocations?.length} )',
+                                      style: TextStyles.font20Medium(
+                                        context,
+                                      ).copyWith(color: AppColors.textPrimary),),
                                     SizedBox(height: 5.h),
                                     Column(
                                       children:_cubit.subTripModel!.fromLocations!
@@ -498,12 +497,12 @@ class _TripDetailsPageState extends State<TripDetailsPage> {
                                               children: [
                                                 CircleAvatar(
                                                   radius: 6.r,
-                                                  backgroundColor: AppColors.mainColor,
+                                                  backgroundColor: AppColors.primaryGreen,
                                                 ),
                                                 Expanded(
                                                   child: Container(
                                                     width: 2,
-                                                    color: AppColors.mainColor,
+                                                    color: AppColors.primaryColor,
                                                   ),
                                                 ),
                                               ],
@@ -525,12 +524,10 @@ class _TripDetailsPageState extends State<TripDetailsPage> {
                                   children: [
                                     SizedBox(height: 10.h),
                                     Text(
-                                        'نقاط التسليم(${_cubit.subTripModel?.toLocations?.length} )',
-                                        style: TextStyle(
-                                            fontSize: 22.sp,
-                                            fontWeight: FontWeight.w600,
-                                            color: AppColors.mainColor,
-                                            fontFamily: "Almarai")),
+                                        'نقاط التسليم ( ${_cubit.subTripModel?.toLocations?.length} )',
+                                        style: TextStyles.font20Medium(
+                                          context,
+                                        ).copyWith(color: AppColors.textPrimary),),
                                     SizedBox(height: 5.h),
                                     Column(
                                       children:_cubit.subTripModel!.toLocations!
@@ -542,12 +539,12 @@ class _TripDetailsPageState extends State<TripDetailsPage> {
                                               children: [
                                                 CircleAvatar(
                                                   radius: 6.r,
-                                                  backgroundColor: AppColors.mainColor,
+                                                  backgroundColor: AppColors.primaryColor
                                                 ),
                                                 Expanded(
                                                   child: Container(
                                                     width: 2,
-                                                    color: AppColors.mainColor,
+                                                    color: AppColors.primaryColor
                                                   ),
                                                 ),
                                               ],

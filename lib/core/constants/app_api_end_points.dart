@@ -1,9 +1,5 @@
 class AppEndpoints {
-  // add a private constructor to prevent this class being instantiated
-  // e.g. invoke `LocalStorageKey()` accidentally
   AppEndpoints._();
-  // the properties are static so that we can use them without a class instance
-  // e.g. can be retrieved by `LocalStorageKey.saveUserId`.
   static const String baseUrl = 'https://more4u.cemex.com.eg/fmstesting/api';
   static const String userLogin = '$baseUrl/DriverAPI/userLogin';
   static const String currentTrip = '$baseUrl/TripAPI/GetCurrentTripForDriver';
@@ -31,7 +27,7 @@ class AppEndpoints {
   static const String getTake5Data= '$baseUrl/TripAPI/getTake5Data';
   static const String sendMaintenanceStartTime= '$baseUrl/TripAPI/sendMaintenanceStartTime';
   static const String sendMaintenanceEndTime= '$baseUrl/TripAPI/sendMaintenanceEndTime';
-  static const String sendTake5Data= '$baseUrl/TripAPI/sendTake5Data';
+  static const String sendTake5Data= '$baseUrl/TripAPI/sendTake5DataByStage';
   static const String sendFuelData= '$baseUrl/TripAPI/sendFuelData';
   static const String getMaintenanceData= '$baseUrl/TripAPI/getMaintenanceData';
   static const String sendStopData= '$baseUrl/TripAPI/sendStopData';
