@@ -9,16 +9,16 @@ import 'package:fms/core/constants/app_strings.dart';
 import 'package:fms/core/thems/app_colors.dart';
 import 'package:fms/logic/take5/take5_cubit.dart';
 import 'package:fms/logic/take5/take5_state.dart';
-import 'package:fms/presentation/screens/take5/take5_step2.dart';
+import 'package:fms/presentation/screens/take5/step2/take5_step2.dart';
 import 'package:fms/utilis/dialogs/loading_dialog.dart';
 import 'package:lottie/lottie.dart';
 
-import '../../../utilis/dialogs/message_dialog.dart';
-import '../../helper.dart';
-import '../../widgets/custom_app_bar.dart';
-import '../../widgets/custom_drawer.dart';
-import '../maintenance/widgets/time_unit.dart';
-import '../notification/notification_screen.dart';
+import '../../../../utilis/dialogs/message_dialog.dart';
+import '../../../helper.dart';
+import '../../../widgets/custom_app_bar.dart';
+import '../../../widgets/custom_drawer.dart';
+import '../../maintenance/widgets/time_unit.dart';
+import '../../notification/notification_screen.dart';
 
 class LoadingScreen extends StatefulWidget {
   static const routeName = 'LoadingScreen';
