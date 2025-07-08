@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:fms/core/thems/app_colors.dart';
+import 'package:fms/core/utils/app_styles.dart';
 class PlaceHolder extends StatelessWidget {
   const PlaceHolder({super.key});
 
@@ -14,11 +16,9 @@ class PlaceHolder extends StatelessWidget {
         SizedBox(height: 10.h),
         Text(
           "لم يتم اختيار شاحنة بعد",
-          style: TextStyle(
-            fontSize: 18.sp,
-            color: Colors.grey[600],
-            fontFamily: "Almarai",
-          ),
+          style: TextStyles.font14Medium(
+            context,
+          ).copyWith(color: AppColors.darkGrey),
           textAlign: TextAlign.center,
         ),
       ],

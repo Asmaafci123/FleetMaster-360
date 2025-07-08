@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:fms/core/utils/app_styles.dart';
 import '../../core/thems/app_colors.dart';
 class TruckDetailsRow extends StatelessWidget {
   final IconData iconData;
@@ -13,22 +14,18 @@ class TruckDetailsRow extends StatelessWidget {
       padding: EdgeInsets.symmetric(vertical: 6.h),
       child: Row(
         children: [
-          Icon(iconData, color: AppColors.mainColor, size: 22.sp),
+          Icon(iconData, color: AppColors.primaryDark, size: 22.sp),
           SizedBox(width: 10.w),
           Text("$label:",
-              style: TextStyle(
-                  fontSize: 16.sp,
-                  fontWeight: FontWeight.bold,
-                  fontFamily: "Almarai",
-                  color: AppColors.mainColor)),
+            style: TextStyles.font20Medium(
+              context,
+            ).copyWith(color: AppColors.primaryDark),),
           SizedBox(width: 8.w),
           Expanded(
             child: Text(value,
-                style: TextStyle(
-                    fontSize: 16.sp,
-                    fontWeight: FontWeight.w600,
-                    fontFamily: "Almarai",
-                    color: Colors.black54)),
+              style: TextStyles.font20Medium(
+                context,
+              ).copyWith(color: AppColors.darkGrey),),
           ),
         ],
       ),
