@@ -31,7 +31,6 @@ class HomeCubit extends Cubit<HomeStates> {
       emit(GetNotificationsFail(failure.message));
     }, (getNotificationsResponse) {
       notifications =getNotificationsResponse.data;
-      print(notifications);
       emit(GetNotificationsSuccess());
     });
 
@@ -101,7 +100,7 @@ class HomeCubit extends Cubit<HomeStates> {
       if (healthQuestions != null) {
         answersHealth = List.filled(healthQuestions!.length, null);
       }
-      emit(StartSubTripSuccess(screen));
+      emit(StartSubTripSuccess(startSubTripResponse));
     });
   }
 
@@ -158,7 +157,10 @@ class HomeCubit extends Cubit<HomeStates> {
     result.fold((failure) {
       emit(PostToolsResultFail(failure.message));
     }, (postToolsResultResponse) {
-      emit(PostToolsResultSuccess(postToolsResultResponse.data.route));
+      print("postToolsResultResponse"*10);
+      print(postToolsResultResponse);
+      print("postToolsResultResponse"*10);
+      emit(PostToolsResultSuccess(postToolsResultResponse));
     });
   }
 
@@ -293,7 +295,7 @@ class HomeCubit extends Cubit<HomeStates> {
     result.fold((failure) {
       emit(PostPreCheckResultFail(failure.message));
     }, (postPreCheckResultResponse) {
-      emit(PostPreCheckResultSuccess(postPreCheckResultResponse.data.route));
+      emit(PostPreCheckResultSuccess(postPreCheckResultResponse));
     });
   }
 
@@ -315,7 +317,7 @@ class HomeCubit extends Cubit<HomeStates> {
     result.fold((failure) {
       emit(PostHealthResultFail(failure.message));
     }, (postHealthResultResponse) {
-      emit(PostHealthResultSuccess(postHealthResultResponse.data.route ?? ""));
+      emit(PostHealthResultSuccess(postHealthResultResponse));
     });
   }
 

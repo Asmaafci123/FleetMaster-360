@@ -17,7 +17,7 @@ class TruckSelectionScreen extends StatelessWidget {
       create: (context) => sl<TruckCubit>(),
       child: Scaffold(
           backgroundColor: Colors.white,
-          drawer: CustomDrawer(
+          drawer: const CustomDrawer(
             isAdmin: true,
           ),
           appBar: CustomAppBar(

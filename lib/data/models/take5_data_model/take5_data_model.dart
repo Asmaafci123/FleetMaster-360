@@ -14,6 +14,7 @@ class Take5DataModel with _$Take5DataModel {
     @HiveField(1) final List<OnSiteRiskModel>? onSiteRisks,
     @HiveField(2) final LocationQtyDataModel? locationQtyData,
     @HiveField(3) final List<QuestionModel>? stepTwo,
+    @HiveField(4) final bool? isConverted,
   }) = _Take5DataModel;
   factory Take5DataModel.fromJson(Map<String, dynamic> json) =>
       _$Take5DataModelFromJson(json);

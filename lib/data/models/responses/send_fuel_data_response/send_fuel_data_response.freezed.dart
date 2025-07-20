@@ -25,7 +25,7 @@ mixin _$SendFuelDataResponse {
   @HiveField(1)
   String get message => throw _privateConstructorUsedError;
   @HiveField(2)
-  String? get data => throw _privateConstructorUsedError;
+  SendFuelDataModel? get data => throw _privateConstructorUsedError;
 
   /// Serializes this SendFuelDataResponse to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
@@ -46,7 +46,9 @@ abstract class $SendFuelDataResponseCopyWith<$Res> {
   $Res call(
       {@HiveField(0) bool flag,
       @HiveField(1) String message,
-      @HiveField(2) String? data});
+      @HiveField(2) SendFuelDataModel? data});
+
+  $SendFuelDataModelCopyWith<$Res>? get data;
 }
 
 /// @nodoc
@@ -81,8 +83,22 @@ class _$SendFuelDataResponseCopyWithImpl<$Res,
       data: freezed == data
           ? _value.data
           : data // ignore: cast_nullable_to_non_nullable
-              as String?,
+              as SendFuelDataModel?,
     ) as $Val);
+  }
+
+  /// Create a copy of SendFuelDataResponse
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $SendFuelDataModelCopyWith<$Res>? get data {
+    if (_value.data == null) {
+      return null;
+    }
+
+    return $SendFuelDataModelCopyWith<$Res>(_value.data!, (value) {
+      return _then(_value.copyWith(data: value) as $Val);
+    });
   }
 }
 
@@ -97,7 +113,10 @@ abstract class _$$SendFuelDataResponseImplCopyWith<$Res>
   $Res call(
       {@HiveField(0) bool flag,
       @HiveField(1) String message,
-      @HiveField(2) String? data});
+      @HiveField(2) SendFuelDataModel? data});
+
+  @override
+  $SendFuelDataModelCopyWith<$Res>? get data;
 }
 
 /// @nodoc
@@ -129,7 +148,7 @@ class __$$SendFuelDataResponseImplCopyWithImpl<$Res>
       data: freezed == data
           ? _value.data
           : data // ignore: cast_nullable_to_non_nullable
-              as String?,
+              as SendFuelDataModel?,
     ));
   }
 }
@@ -153,7 +172,7 @@ class _$SendFuelDataResponseImpl implements _SendFuelDataResponse {
   final String message;
   @override
   @HiveField(2)
-  final String? data;
+  final SendFuelDataModel? data;
 
   @override
   String toString() {
@@ -194,9 +213,10 @@ class _$SendFuelDataResponseImpl implements _SendFuelDataResponse {
 
 abstract class _SendFuelDataResponse implements SendFuelDataResponse {
   factory _SendFuelDataResponse(
-      {@HiveField(0) required final bool flag,
-      @HiveField(1) required final String message,
-      @HiveField(2) required final String? data}) = _$SendFuelDataResponseImpl;
+          {@HiveField(0) required final bool flag,
+          @HiveField(1) required final String message,
+          @HiveField(2) required final SendFuelDataModel? data}) =
+      _$SendFuelDataResponseImpl;
 
   factory _SendFuelDataResponse.fromJson(Map<String, dynamic> json) =
       _$SendFuelDataResponseImpl.fromJson;
@@ -209,7 +229,7 @@ abstract class _SendFuelDataResponse implements SendFuelDataResponse {
   String get message;
   @override
   @HiveField(2)
-  String? get data;
+  SendFuelDataModel? get data;
 
   /// Create a copy of SendFuelDataResponse
   /// with the given fields replaced by the non-null parameter values.

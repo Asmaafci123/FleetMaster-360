@@ -20,19 +20,22 @@ class TripUpdatesAdapter extends TypeAdapter<TripUpdates> {
       parentFlag: fields[0] as bool?,
       subTripFlag: fields[1] as bool?,
       plant: fields[2] as LocationModel?,
+      isConverted: fields[3] as bool?,
     );
   }
 
   @override
   void write(BinaryWriter writer, TripUpdates obj) {
     writer
-      ..writeByte(3)
+      ..writeByte(4)
       ..writeByte(0)
       ..write(obj.parentFlag)
       ..writeByte(1)
       ..write(obj.subTripFlag)
       ..writeByte(2)
-      ..write(obj.plant);
+      ..write(obj.plant)
+      ..writeByte(3)
+      ..write(obj.isConverted);
   }
 
   @override
@@ -57,6 +60,7 @@ _$TripUpdatesImpl _$$TripUpdatesImplFromJson(Map<String, dynamic> json) =>
       plant: json['plant'] == null
           ? null
           : LocationModel.fromJson(json['plant'] as Map<String, dynamic>),
+      isConverted: json['isConverted'] as bool?,
     );
 
 Map<String, dynamic> _$$TripUpdatesImplToJson(_$TripUpdatesImpl instance) =>
@@ -64,4 +68,5 @@ Map<String, dynamic> _$$TripUpdatesImplToJson(_$TripUpdatesImpl instance) =>
       'parentFlag': instance.parentFlag,
       'subTripFlag': instance.subTripFlag,
       'plant': instance.plant,
+      'isConverted': instance.isConverted,
     };

@@ -23,6 +23,8 @@ class StopModel with _$StopModel{
     required final String? type,
     @HiveField(7)
     required final String? responsibleOption,
+    @HiveField(8)
+    required final bool? isConverted,
   }) = _StopModel;
   factory  StopModel.fromJson(Map<String, dynamic> json) => _$StopModelFromJson(json);
 }

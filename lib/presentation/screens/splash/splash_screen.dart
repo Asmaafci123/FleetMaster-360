@@ -10,12 +10,14 @@ import 'package:fms/data/models/truck_model/truck_model.dart';
 import 'package:fms/presentation/screens/fuel/fuel_screen.dart';
 import 'package:fms/presentation/screens/home/home_screen.dart';
 import 'package:fms/presentation/screens/splsh/splash-screen.dart';
+import 'package:fms/presentation/screens/take5/mission/mission_screen.dart';
 import 'package:fms/presentation/widgets/powered_by.dart';
 import 'package:fms/utilis/dialogs/loading_dialog.dart';
 import '../../../data/data_sources/secure_storage.dart';
 import '../../../data/models/responses/truck_installation_response/truck_installation_response.dart';
 import '../../../data/models/user_model/user_model.dart';
 import '../plant_maintenance_screen/plant_maintenance_screen.dart';
+import '../take5/Step1/take5_step1.dart';
 import '../truck_login/truck_login_screen.dart';
 import '../user_login/user_login_screen.dart';
 
@@ -118,14 +120,13 @@ class _SplashScreenState extends State<SplashScreen>  with SingleTickerProviderS
                   else
                   {
                     Navigator.of(context).pushNamedAndRemoveUntil(
-                        screen, (Route<dynamic> route) => false);
+                        Take5Step1Screen.routeName, (Route<dynamic> route) => false);
                   }
                 }
               // Navigator.of(context).pushNamedAndRemoveUntil(
               //     PlantMaintenanceScreen.routeName, (Route<dynamic> route) => false);
 
             }
-
         }
       }
     }

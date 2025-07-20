@@ -110,7 +110,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
       builder: (context, state) {
         return Scaffold(
             backgroundColor: Colors.white,
-            drawer: CustomDrawer(),
+            drawer:  const CustomDrawer(isAdmin: false,),
             appBar: PreferredSize(
               preferredSize: Size.fromHeight(kToolbarHeight),
               child: Builder(

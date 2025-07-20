@@ -42,7 +42,7 @@ class TripInfo extends StatelessWidget {
                             fontFamily: "Almarai",
                           ),),
                       ):
-                      DestinationsGroup(view: false,locations:sortedList ,title: "نقاط التحميل",minDistance: minDist,distanceValidation: true,));
+                      DestinationsGroup(view: false,locations:sortedList ,title: "نقاط التحميل",minDistance: minDist));
                 });
           }
           else
@@ -65,7 +65,7 @@ class TripInfo extends StatelessWidget {
                             fontFamily: "Almarai",
                           ),),
                       ):
-                      DestinationsGroup(view: false,locations:sortedList  ,title: "نقاط التسليم",minDistance:  minDist,distanceValidation: true,));
+                      DestinationsGroup(view: false,locations:sortedList  ,title: "نقاط التسليم",minDistance:  minDist));
                 });
           }
         },

@@ -205,7 +205,7 @@ class _CarInspectionScreenState extends State<CarInspectionScreen> {
         var _cubit = TruckFaultsCubit.get(context);
         return Scaffold(
           backgroundColor: Colors.white,
-          drawer: CustomDrawer(),
+          drawer:  const CustomDrawer(isAdmin: false,),
           appBar: CustomAppBar(
               title: "حالة الشاحنة",
               onMenuPressed: () {

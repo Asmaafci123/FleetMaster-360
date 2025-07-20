@@ -22,6 +22,8 @@ DataInfoModel _$DataInfoModelFromJson(Map<String, dynamic> json) {
 mixin _$DataInfoModel {
   @HiveField(0)
   String get route => throw _privateConstructorUsedError;
+  @HiveField(1)
+  bool? get isConverted => throw _privateConstructorUsedError;
 
   /// Serializes this DataInfoModel to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
@@ -39,7 +41,7 @@ abstract class $DataInfoModelCopyWith<$Res> {
           DataInfoModel value, $Res Function(DataInfoModel) then) =
       _$DataInfoModelCopyWithImpl<$Res, DataInfoModel>;
   @useResult
-  $Res call({@HiveField(0) String route});
+  $Res call({@HiveField(0) String route, @HiveField(1) bool? isConverted});
 }
 
 /// @nodoc
@@ -58,12 +60,17 @@ class _$DataInfoModelCopyWithImpl<$Res, $Val extends DataInfoModel>
   @override
   $Res call({
     Object? route = null,
+    Object? isConverted = freezed,
   }) {
     return _then(_value.copyWith(
       route: null == route
           ? _value.route
           : route // ignore: cast_nullable_to_non_nullable
               as String,
+      isConverted: freezed == isConverted
+          ? _value.isConverted
+          : isConverted // ignore: cast_nullable_to_non_nullable
+              as bool?,
     ) as $Val);
   }
 }
@@ -76,7 +83,7 @@ abstract class _$$DataInfoModelImplCopyWith<$Res>
       __$$DataInfoModelImplCopyWithImpl<$Res>;
   @override
   @useResult
-  $Res call({@HiveField(0) String route});
+  $Res call({@HiveField(0) String route, @HiveField(1) bool? isConverted});
 }
 
 /// @nodoc
@@ -93,12 +100,17 @@ class __$$DataInfoModelImplCopyWithImpl<$Res>
   @override
   $Res call({
     Object? route = null,
+    Object? isConverted = freezed,
   }) {
     return _then(_$DataInfoModelImpl(
       route: null == route
           ? _value.route
           : route // ignore: cast_nullable_to_non_nullable
               as String,
+      isConverted: freezed == isConverted
+          ? _value.isConverted
+          : isConverted // ignore: cast_nullable_to_non_nullable
+              as bool?,
     ));
   }
 }
@@ -106,7 +118,9 @@ class __$$DataInfoModelImplCopyWithImpl<$Res>
 /// @nodoc
 @JsonSerializable()
 class _$DataInfoModelImpl implements _DataInfoModel {
-  _$DataInfoModelImpl({@HiveField(0) required this.route});
+  _$DataInfoModelImpl(
+      {@HiveField(0) required this.route,
+      @HiveField(1) required this.isConverted});
 
   factory _$DataInfoModelImpl.fromJson(Map<String, dynamic> json) =>
       _$$DataInfoModelImplFromJson(json);
@@ -114,10 +128,13 @@ class _$DataInfoModelImpl implements _DataInfoModel {
   @override
   @HiveField(0)
   final String route;
+  @override
+  @HiveField(1)
+  final bool? isConverted;
 
   @override
   String toString() {
-    return 'DataInfoModel(route: $route)';
+    return 'DataInfoModel(route: $route, isConverted: $isConverted)';
   }
 
   @override
@@ -125,12 +142,14 @@ class _$DataInfoModelImpl implements _DataInfoModel {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is _$DataInfoModelImpl &&
-            (identical(other.route, route) || other.route == route));
+            (identical(other.route, route) || other.route == route) &&
+            (identical(other.isConverted, isConverted) ||
+                other.isConverted == isConverted));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode => Object.hash(runtimeType, route);
+  int get hashCode => Object.hash(runtimeType, route, isConverted);
 
   /// Create a copy of DataInfoModel
   /// with the given fields replaced by the non-null parameter values.
@@ -149,8 +168,9 @@ class _$DataInfoModelImpl implements _DataInfoModel {
 }
 
 abstract class _DataInfoModel implements DataInfoModel {
-  factory _DataInfoModel({@HiveField(0) required final String route}) =
-      _$DataInfoModelImpl;
+  factory _DataInfoModel(
+      {@HiveField(0) required final String route,
+      @HiveField(1) required final bool? isConverted}) = _$DataInfoModelImpl;
 
   factory _DataInfoModel.fromJson(Map<String, dynamic> json) =
       _$DataInfoModelImpl.fromJson;
@@ -158,6 +178,9 @@ abstract class _DataInfoModel implements DataInfoModel {
   @override
   @HiveField(0)
   String get route;
+  @override
+  @HiveField(1)
+  bool? get isConverted;
 
   /// Create a copy of DataInfoModel
   /// with the given fields replaced by the non-null parameter values.

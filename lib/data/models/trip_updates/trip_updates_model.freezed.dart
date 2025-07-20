@@ -26,6 +26,8 @@ mixin _$TripUpdates {
   bool? get subTripFlag => throw _privateConstructorUsedError;
   @HiveField(2)
   LocationModel? get plant => throw _privateConstructorUsedError;
+  @HiveField(3)
+  bool? get isConverted => throw _privateConstructorUsedError;
 
   /// Serializes this TripUpdates to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
@@ -46,7 +48,8 @@ abstract class $TripUpdatesCopyWith<$Res> {
   $Res call(
       {@HiveField(0) bool? parentFlag,
       @HiveField(1) bool? subTripFlag,
-      @HiveField(2) LocationModel? plant});
+      @HiveField(2) LocationModel? plant,
+      @HiveField(3) bool? isConverted});
 
   $LocationModelCopyWith<$Res>? get plant;
 }
@@ -69,6 +72,7 @@ class _$TripUpdatesCopyWithImpl<$Res, $Val extends TripUpdates>
     Object? parentFlag = freezed,
     Object? subTripFlag = freezed,
     Object? plant = freezed,
+    Object? isConverted = freezed,
   }) {
     return _then(_value.copyWith(
       parentFlag: freezed == parentFlag
@@ -83,6 +87,10 @@ class _$TripUpdatesCopyWithImpl<$Res, $Val extends TripUpdates>
           ? _value.plant
           : plant // ignore: cast_nullable_to_non_nullable
               as LocationModel?,
+      isConverted: freezed == isConverted
+          ? _value.isConverted
+          : isConverted // ignore: cast_nullable_to_non_nullable
+              as bool?,
     ) as $Val);
   }
 
@@ -112,7 +120,8 @@ abstract class _$$TripUpdatesImplCopyWith<$Res>
   $Res call(
       {@HiveField(0) bool? parentFlag,
       @HiveField(1) bool? subTripFlag,
-      @HiveField(2) LocationModel? plant});
+      @HiveField(2) LocationModel? plant,
+      @HiveField(3) bool? isConverted});
 
   @override
   $LocationModelCopyWith<$Res>? get plant;
@@ -134,6 +143,7 @@ class __$$TripUpdatesImplCopyWithImpl<$Res>
     Object? parentFlag = freezed,
     Object? subTripFlag = freezed,
     Object? plant = freezed,
+    Object? isConverted = freezed,
   }) {
     return _then(_$TripUpdatesImpl(
       parentFlag: freezed == parentFlag
@@ -148,6 +158,10 @@ class __$$TripUpdatesImplCopyWithImpl<$Res>
           ? _value.plant
           : plant // ignore: cast_nullable_to_non_nullable
               as LocationModel?,
+      isConverted: freezed == isConverted
+          ? _value.isConverted
+          : isConverted // ignore: cast_nullable_to_non_nullable
+              as bool?,
     ));
   }
 }
@@ -158,7 +172,8 @@ class _$TripUpdatesImpl implements _TripUpdates {
   _$TripUpdatesImpl(
       {@HiveField(0) required this.parentFlag,
       @HiveField(1) required this.subTripFlag,
-      @HiveField(2) required this.plant});
+      @HiveField(2) required this.plant,
+      @HiveField(3) required this.isConverted});
 
   factory _$TripUpdatesImpl.fromJson(Map<String, dynamic> json) =>
       _$$TripUpdatesImplFromJson(json);
@@ -172,10 +187,13 @@ class _$TripUpdatesImpl implements _TripUpdates {
   @override
   @HiveField(2)
   final LocationModel? plant;
+  @override
+  @HiveField(3)
+  final bool? isConverted;
 
   @override
   String toString() {
-    return 'TripUpdates(parentFlag: $parentFlag, subTripFlag: $subTripFlag, plant: $plant)';
+    return 'TripUpdates(parentFlag: $parentFlag, subTripFlag: $subTripFlag, plant: $plant, isConverted: $isConverted)';
   }
 
   @override
@@ -187,12 +205,15 @@ class _$TripUpdatesImpl implements _TripUpdates {
                 other.parentFlag == parentFlag) &&
             (identical(other.subTripFlag, subTripFlag) ||
                 other.subTripFlag == subTripFlag) &&
-            (identical(other.plant, plant) || other.plant == plant));
+            (identical(other.plant, plant) || other.plant == plant) &&
+            (identical(other.isConverted, isConverted) ||
+                other.isConverted == isConverted));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode => Object.hash(runtimeType, parentFlag, subTripFlag, plant);
+  int get hashCode =>
+      Object.hash(runtimeType, parentFlag, subTripFlag, plant, isConverted);
 
   /// Create a copy of TripUpdates
   /// with the given fields replaced by the non-null parameter values.
@@ -214,7 +235,8 @@ abstract class _TripUpdates implements TripUpdates {
   factory _TripUpdates(
       {@HiveField(0) required final bool? parentFlag,
       @HiveField(1) required final bool? subTripFlag,
-      @HiveField(2) required final LocationModel? plant}) = _$TripUpdatesImpl;
+      @HiveField(2) required final LocationModel? plant,
+      @HiveField(3) required final bool? isConverted}) = _$TripUpdatesImpl;
 
   factory _TripUpdates.fromJson(Map<String, dynamic> json) =
       _$TripUpdatesImpl.fromJson;
@@ -228,6 +250,9 @@ abstract class _TripUpdates implements TripUpdates {
   @override
   @HiveField(2)
   LocationModel? get plant;
+  @override
+  @HiveField(3)
+  bool? get isConverted;
 
   /// Create a copy of TripUpdates
   /// with the given fields replaced by the non-null parameter values.

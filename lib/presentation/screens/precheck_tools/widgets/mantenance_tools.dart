@@ -78,7 +78,7 @@ class MaintenanceTools extends StatelessWidget {
                             children: [
                               Text("🔧 معدات الصيانة",
                                   style: TextStyle(
-                                      fontSize: 16.sp,
+                                      fontSize: 14.sp,
                                       fontWeight: FontWeight.w800,
                                       color: Colors.black,
                                       fontFamily: "Almarai")),
@@ -97,7 +97,7 @@ class MaintenanceTools extends StatelessWidget {
                                           child: Text(
                                             item.questionName ?? "",
                                             style: TextStyle(
-                                                fontSize: 12.sp,
+                                                fontSize: 10.sp,
                                                 fontWeight: FontWeight.normal,
                                                 color: Colors.black,
                                                 fontFamily: "Almarai"),

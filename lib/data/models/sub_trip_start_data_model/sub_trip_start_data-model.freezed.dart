@@ -26,6 +26,8 @@ mixin _$SubTripStartDataModel {
   @HiveField(1)
   String? get screen => throw _privateConstructorUsedError;
   @HiveField(2)
+  bool? get isConverted => throw _privateConstructorUsedError;
+  @HiveField(3)
   List<QuestionModel>? get preCheckQuestions =>
       throw _privateConstructorUsedError;
 
@@ -48,7 +50,8 @@ abstract class $SubTripStartDataModelCopyWith<$Res> {
   $Res call(
       {@HiveField(0) bool? medicalStatus,
       @HiveField(1) String? screen,
-      @HiveField(2) List<QuestionModel>? preCheckQuestions});
+      @HiveField(2) bool? isConverted,
+      @HiveField(3) List<QuestionModel>? preCheckQuestions});
 }
 
 /// @nodoc
@@ -69,6 +72,7 @@ class _$SubTripStartDataModelCopyWithImpl<$Res,
   $Res call({
     Object? medicalStatus = freezed,
     Object? screen = freezed,
+    Object? isConverted = freezed,
     Object? preCheckQuestions = freezed,
   }) {
     return _then(_value.copyWith(
@@ -80,6 +84,10 @@ class _$SubTripStartDataModelCopyWithImpl<$Res,
           ? _value.screen
           : screen // ignore: cast_nullable_to_non_nullable
               as String?,
+      isConverted: freezed == isConverted
+          ? _value.isConverted
+          : isConverted // ignore: cast_nullable_to_non_nullable
+              as bool?,
       preCheckQuestions: freezed == preCheckQuestions
           ? _value.preCheckQuestions
           : preCheckQuestions // ignore: cast_nullable_to_non_nullable
@@ -100,7 +108,8 @@ abstract class _$$SubTripStartDataModelImplCopyWith<$Res>
   $Res call(
       {@HiveField(0) bool? medicalStatus,
       @HiveField(1) String? screen,
-      @HiveField(2) List<QuestionModel>? preCheckQuestions});
+      @HiveField(2) bool? isConverted,
+      @HiveField(3) List<QuestionModel>? preCheckQuestions});
 }
 
 /// @nodoc
@@ -119,6 +128,7 @@ class __$$SubTripStartDataModelImplCopyWithImpl<$Res>
   $Res call({
     Object? medicalStatus = freezed,
     Object? screen = freezed,
+    Object? isConverted = freezed,
     Object? preCheckQuestions = freezed,
   }) {
     return _then(_$SubTripStartDataModelImpl(
@@ -130,6 +140,10 @@ class __$$SubTripStartDataModelImplCopyWithImpl<$Res>
           ? _value.screen
           : screen // ignore: cast_nullable_to_non_nullable
               as String?,
+      isConverted: freezed == isConverted
+          ? _value.isConverted
+          : isConverted // ignore: cast_nullable_to_non_nullable
+              as bool?,
       preCheckQuestions: freezed == preCheckQuestions
           ? _value._preCheckQuestions
           : preCheckQuestions // ignore: cast_nullable_to_non_nullable
@@ -144,7 +158,8 @@ class _$SubTripStartDataModelImpl implements _SubTripStartDataModel {
   _$SubTripStartDataModelImpl(
       {@HiveField(0) required this.medicalStatus,
       @HiveField(1) required this.screen,
-      @HiveField(2) required final List<QuestionModel>? preCheckQuestions})
+      @HiveField(2) required this.isConverted,
+      @HiveField(3) required final List<QuestionModel>? preCheckQuestions})
       : _preCheckQuestions = preCheckQuestions;
 
   factory _$SubTripStartDataModelImpl.fromJson(Map<String, dynamic> json) =>
@@ -156,9 +171,12 @@ class _$SubTripStartDataModelImpl implements _SubTripStartDataModel {
   @override
   @HiveField(1)
   final String? screen;
-  final List<QuestionModel>? _preCheckQuestions;
   @override
   @HiveField(2)
+  final bool? isConverted;
+  final List<QuestionModel>? _preCheckQuestions;
+  @override
+  @HiveField(3)
   List<QuestionModel>? get preCheckQuestions {
     final value = _preCheckQuestions;
     if (value == null) return null;
@@ -170,7 +188,7 @@ class _$SubTripStartDataModelImpl implements _SubTripStartDataModel {
 
   @override
   String toString() {
-    return 'SubTripStartDataModel(medicalStatus: $medicalStatus, screen: $screen, preCheckQuestions: $preCheckQuestions)';
+    return 'SubTripStartDataModel(medicalStatus: $medicalStatus, screen: $screen, isConverted: $isConverted, preCheckQuestions: $preCheckQuestions)';
   }
 
   @override
@@ -181,6 +199,8 @@ class _$SubTripStartDataModelImpl implements _SubTripStartDataModel {
             (identical(other.medicalStatus, medicalStatus) ||
                 other.medicalStatus == medicalStatus) &&
             (identical(other.screen, screen) || other.screen == screen) &&
+            (identical(other.isConverted, isConverted) ||
+                other.isConverted == isConverted) &&
             const DeepCollectionEquality()
                 .equals(other._preCheckQuestions, _preCheckQuestions));
   }
@@ -188,7 +208,7 @@ class _$SubTripStartDataModelImpl implements _SubTripStartDataModel {
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   int get hashCode => Object.hash(runtimeType, medicalStatus, screen,
-      const DeepCollectionEquality().hash(_preCheckQuestions));
+      isConverted, const DeepCollectionEquality().hash(_preCheckQuestions));
 
   /// Create a copy of SubTripStartDataModel
   /// with the given fields replaced by the non-null parameter values.
@@ -211,7 +231,8 @@ abstract class _SubTripStartDataModel implements SubTripStartDataModel {
   factory _SubTripStartDataModel(
           {@HiveField(0) required final bool? medicalStatus,
           @HiveField(1) required final String? screen,
-          @HiveField(2)
+          @HiveField(2) required final bool? isConverted,
+          @HiveField(3)
           required final List<QuestionModel>? preCheckQuestions}) =
       _$SubTripStartDataModelImpl;
 
@@ -226,6 +247,9 @@ abstract class _SubTripStartDataModel implements SubTripStartDataModel {
   String? get screen;
   @override
   @HiveField(2)
+  bool? get isConverted;
+  @override
+  @HiveField(3)
   List<QuestionModel>? get preCheckQuestions;
 
   /// Create a copy of SubTripStartDataModel

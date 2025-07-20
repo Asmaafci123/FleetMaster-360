@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_svg/svg.dart';
 import 'package:fms/core/constants/app_constants.dart';
 import 'package:fms/core/utils/app_styles.dart';
 import 'package:fms/logic/take5/take5_cubit.dart';
 import 'package:fms/logic/take5/take5_state.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -12,18 +14,20 @@ import '../../../../core/thems/app_colors.dart';
 import '../../../../data/data_sources/sqlite.dart';
 import '../../../../data/models/location_model/location_model.dart';
 import '../../take5/Step1/take5_step1.dart';
+import 'custom_jobsite_card_headline_info.dart';
+import 'custom_jobsite_card_info.dart';
+import 'custom_jobsite_card_quantity_summary.dart';
 
 class JobSiteInfo extends StatelessWidget {
   final bool view;
   final LocationModel locationModel;
   final bool closest;
-  final bool distanceValidation;
-  const JobSiteInfo(
-      {super.key,
-      required this.locationModel,
-      required this.view,
-      required this.closest,
-      required this.distanceValidation});
+  const JobSiteInfo({
+    super.key,
+    required this.locationModel,
+    required this.view,
+    required this.closest,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -65,8 +69,8 @@ class JobSiteInfo extends StatelessWidget {
                     locationModel.lat!,
                     locationModel.lng!,
                   );
-                  if (locationModel.locationStatus!= null) {
-                    if (locationModel.locationStatus ==false) {
+                  if (locationModel.locationStatus != null) {
+                    if (locationModel.locationStatus == false) {
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
                           content: Text(
@@ -83,29 +87,7 @@ class JobSiteInfo extends StatelessWidget {
                         ),
                       );
                     } else {
-                      if(distanceValidation==false)
-                        {
-                          cubit.saveSelectedLocation(locationModel);
-                        }
-                   else
-                     {
-                       if (distance < 4000) {
-                         cubit.saveSelectedLocation(locationModel);
-                       } else {
-                         ScaffoldMessenger.of(context).showSnackBar(
-                           SnackBar(
-                             content: Text(
-                                 "أنت بعيد عن الموقع المحدد بمسافة اكتر 4 كيلومتر تقريبًا.",
-                                 style: TextStyle(
-                                     fontSize: 16.sp,
-                                     fontWeight: FontWeight.w600,
-                                     color: Colors.white,
-                                     fontFamily: "Almarai")),
-                             backgroundColor: AppColors.redColor,
-                           ),
-                         );
-                       }
-                     }
+                      cubit.saveSelectedLocation(locationModel);
                     }
                   }
                 }
@@ -120,34 +102,31 @@ class JobSiteInfo extends StatelessWidget {
                             color: Colors.green,
                           )
                         : BorderSide.none),
-                color:locationModel.locationStatus==false
+                color: locationModel.locationStatus == false
                     ? Colors.grey.shade300
                     : Colors.white,
                 elevation: 10,
-                margin: EdgeInsets.symmetric(horizontal: 8.w, vertical: 8.h),
+                margin: EdgeInsets.symmetric(horizontal: 2.w, vertical: 8.h),
                 child: Padding(
                   padding:
                       EdgeInsets.symmetric(horizontal: 10.w, vertical: 12.h),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        locationModel.customerName ?? "_",
-                        style: TextStyles.font20Medium(
-                          context,
-                        ).copyWith(color: AppColors.textPrimary),
+                      CustomJobSiteCardInfo(
+                        value: locationModel.customerName,
+                        icon: Icon(Icons.person_outline_outlined,color: AppColors.darkGrey,),
                       ),
                       SizedBox(height: 4.h),
-                      Text("📍 ${locationModel.address}",
-                        style: TextStyles.font20Medium(
-                          context,
-                        ).copyWith(color: AppColors.textPrimary),),
+                      CustomJobSiteCardInfo(
+                        value: locationModel.address,
+                        icon: Icon(Icons.location_on_outlined,color:AppColors.darkGrey,),
+                      ),
                       SizedBox(height: 8.h),
                       ...((locationModel.customerPhoneNumber ?? "").split(","))
                           .map((phone) => GestureDetector(
                                 onTap: () async {
-                                  const phoneNumber =
-                                      'tel:+201026751344';
+                                  var phoneNumber = 'tel:+2$phone';
                                   if (await canLaunchUrl(
                                       Uri.parse(phoneNumber))) {
                                     await launchUrl(Uri.parse(phoneNumber));
@@ -155,19 +134,12 @@ class JobSiteInfo extends StatelessWidget {
                                     print('Could not launch phone call');
                                   }
                                 },
-                                child: Row(
-                                  children: [
-                                    Icon(Icons.phone,
-                                        size: 16, color: Colors.green),
-                                    SizedBox(width: 6),
-                                    Text(phone,
-                                      style: TextStyles.font20Medium(
-                                        context,
-                                      ).copyWith(color: AppColors.textPrimary),),
-                                  ],
+                                child: CustomJobSiteCardInfo(
+                                  value: phone,
+                                  icon: Icon(Icons.phone_rounded ,color:AppColors.darkGrey,),
                                 ),
                               )),
-                      Divider(
+                      const Divider(
                         color: AppColors.greyColor,
                         thickness: 0.35,
                       ),
@@ -175,56 +147,65 @@ class JobSiteInfo extends StatelessWidget {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Expanded(
-                            flex: 2,
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text("📦 المادة: ",
+                                CustomJobSiteCardHeadlineInfo(
+                                  value: "الحمولة",
+                                  icon: SvgPicture.asset(
+                                    'assets/images/material.svg',
+                                  ),
+                                ),
+                                Text(
+                                  locationModel.materialType ?? "",
                                   style: TextStyles.font18Medium(
                                     context,
-                                  ).copyWith(color: AppColors.textPrimary),),
-                                Text(locationModel.materialType ?? "",
-                                  style: TextStyles.font20Medium(
-                                    context,
-                                  ).copyWith(color: AppColors.textPrimary),),
+                                  ).copyWith(color: AppColors.textPrimary),
+                                ),
                               ],
                             ),
+                          ),
+                          SizedBox(
+                            width: 5.w,
                           ),
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text("🔢 الكمية الكلية: ",
+                                CustomJobSiteCardHeadlineInfo(
+                                  value: "الكمية الكلية",
+                                  icon: SvgPicture.asset(
+                                    'assets/images/material.svg',
+                                  ),
+                                ),
+                                Text(
+                                  "${locationModel.qty} طن",
                                   style: TextStyles.font18Medium(
                                     context,
-                                  ).copyWith(color: AppColors.textPrimary),),
-                                Text("${locationModel.qty} طن",
-                                  style: TextStyles.font20Medium(
-                                    context,
-                                  ).copyWith(color: AppColors.textPrimary),),
+                                  ).copyWith(color: AppColors.textPrimary),
+                                ),
                               ],
                             ),
                           ),
                         ],
                       ),
-                       SizedBox(height: 8.h),
+                      SizedBox(height: 8.h),
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           LinearProgressIndicator(
-                              value:(locationModel.qty != null && locationModel.qty == 0 && receivedQty == 0) ?0:(receivedQty / locationModel.qty!)
-                                  .clamp(0.0, 1.0),
+                              value: (locationModel.qty != null &&
+                                      locationModel.qty == 0 &&
+                                      receivedQty == 0)
+                                  ? 0
+                                  : (receivedQty / locationModel.qty!)
+                                      .clamp(0.0, 1.0),
                               backgroundColor: Colors.grey[300],
                               color: Colors.green,
                               minHeight: 6.h,
                               borderRadius: BorderRadius.circular(10.r)),
                           SizedBox(height: 5.h),
-                          Text(
-                            "تم التسليم: $receivedQty طن  |  المتبقي: $remainQty طن",
-                            style: TextStyles.font20Medium(
-                              context,
-                            ).copyWith(color: AppColors.textPrimary),
-                          ),
+                          CustomJobSiteCardQuantitySummary(receivedQty: receivedQty, remainQty: remainQty,),
                         ],
                       ),
                     ],
@@ -254,7 +235,7 @@ class JobSiteInfo extends StatelessWidget {
                       ),
                     )
                   : SizedBox(),
-              if (locationModel.locationStatus==false)
+              if (locationModel.locationStatus == false)
                 Positioned.fill(
                   child: Container(
                     alignment: Alignment.center,

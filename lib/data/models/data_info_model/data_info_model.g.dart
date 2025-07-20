@@ -18,15 +18,18 @@ class DataInfoModelAdapter extends TypeAdapter<DataInfoModel> {
     };
     return DataInfoModel(
       route: fields[0] as String,
+      isConverted: fields[1] as bool?,
     );
   }
 
   @override
   void write(BinaryWriter writer, DataInfoModel obj) {
     writer
-      ..writeByte(1)
+      ..writeByte(2)
       ..writeByte(0)
-      ..write(obj.route);
+      ..write(obj.route)
+      ..writeByte(1)
+      ..write(obj.isConverted);
   }
 
   @override
@@ -47,9 +50,11 @@ class DataInfoModelAdapter extends TypeAdapter<DataInfoModel> {
 _$DataInfoModelImpl _$$DataInfoModelImplFromJson(Map<String, dynamic> json) =>
     _$DataInfoModelImpl(
       route: json['route'] as String,
+      isConverted: json['isConverted'] as bool?,
     );
 
 Map<String, dynamic> _$$DataInfoModelImplToJson(_$DataInfoModelImpl instance) =>
     <String, dynamic>{
       'route': instance.route,
+      'isConverted': instance.isConverted,
     };

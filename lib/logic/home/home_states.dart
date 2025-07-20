@@ -1,4 +1,6 @@
+import 'package:fms/data/models/responses/get_start_sub_trip_response/get_sub_trip_start_response.dart';
 import 'package:fms/data/models/responses/get_trips_response/get_trips_response.dart';
+import 'package:fms/data/models/responses/post_tools_result_response/post_tools_result_response.dart';
 
 abstract class HomeStates {}
 
@@ -43,8 +45,8 @@ class GetNotificationsFail extends HomeStates{
 class StartSubTripLoading extends HomeStates{}
 
 class  StartSubTripSuccess extends HomeStates{
-  final String? screen;
-  StartSubTripSuccess(this.screen);
+  final GetSubTripStartResponse? getSubTripStartResponse;
+  StartSubTripSuccess(this.getSubTripStartResponse);
 }
 
 class  StartSubTripFail extends HomeStates{
@@ -71,9 +73,9 @@ class  GetToolsFail extends HomeStates{
 class PostPreCheckResultLoading extends HomeStates{}
 
 class PostPreCheckResultSuccess extends HomeStates{
-  final String? screen;
+  final PostToolsResultResponseModel? postToolsResultResponseModel;
 
-  PostPreCheckResultSuccess(this.screen);
+  PostPreCheckResultSuccess(this.postToolsResultResponseModel);
 }
 
 class  PostPreCheckResultFail extends HomeStates{
@@ -86,9 +88,8 @@ class  PostPreCheckResultFail extends HomeStates{
 class PostToolsResultLoading extends HomeStates{}
 
 class PostToolsResultSuccess extends HomeStates{
-  final String? screen;
-
-  PostToolsResultSuccess(this.screen);
+  final PostToolsResultResponseModel? postToolsResultResponseModel;
+  PostToolsResultSuccess(this.postToolsResultResponseModel);
 }
 
 class  PostToolsResultFail extends HomeStates{
@@ -112,9 +113,9 @@ class  PostLoadingToolsResultFail extends HomeStates{
 class PostHealthResultLoading extends HomeStates{}
 
 class PostHealthResultSuccess extends HomeStates{
-  final String? screen;
+  final PostToolsResultResponseModel? postToolsResultResponseModel;
 
-  PostHealthResultSuccess(this.screen);
+  PostHealthResultSuccess(this.postToolsResultResponseModel);
 }
 
 class  PostHealthResultFail extends HomeStates{

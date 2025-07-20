@@ -9,6 +9,7 @@ import 'data/repositories/app_rep.dart';
 import 'data/repositories/user_repo.dart';
 import 'data/services/device_info_service/device_info_service.dart';
 import 'data/services/network/network.dart';
+import 'logic/confirm _convert/confirm_convert_trip_cubit.dart';
 import 'logic/home/home_cubit.dart';
 import 'logic/loading/loading_cubit.dart';
 import 'logic/on_road/on_road_cubit.dart';
@@ -29,6 +30,7 @@ Future<void> init() async {
   sl.registerFactory(() => LoadingCubit(appRepository: sl()));
   sl.registerFactory(() =>TruckFaultsCubit(appRepository: sl()));
   sl.registerFactory(() =>MaintenancePlantCubit(appRepository: sl()));
+  sl.registerFactory(() =>ConfirmConvertTripCubit(appRepository: sl()));
   sl.registerLazySingleton<UserRepository>(() => UserRepositoryImpl(
       remoteDataSource: sl(),networkInfo:sl(),secureStorage: sl()));
   sl.registerLazySingleton<AppRepository>(() => AppRepositoryImpl(

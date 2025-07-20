@@ -22,7 +22,7 @@ class CustomDrawer extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             UserAccountsDrawerHeader(
-              decoration: BoxDecoration(color: AppColors.mainColor),
+              decoration: const BoxDecoration(color: AppColors.primaryColor),
               accountName: Padding(
                 padding: EdgeInsets.only(top: 5.h),
                 child: Text(
@@ -78,7 +78,7 @@ class CustomDrawer extends StatelessWidget {
                     color: AppColors.mainColor,
                     onTap: () {},
                   ),
-                  isAdmin != true ? Divider(thickness: 1.2) : SizedBox(),
+                  isAdmin != true ? Divider(thickness: 1.2.h) : SizedBox(),
                   isAdmin != true
                       ? _buildExpansionTile(
                           icon: Icons.build,
@@ -100,7 +100,7 @@ class CustomDrawer extends StatelessWidget {
                           ],
                         )
                       : SizedBox(),
-                  isAdmin != true ? Divider(thickness: 1.2) : SizedBox(),
+                  isAdmin != true ? Divider(thickness: 1.2.h) : SizedBox(),
                   isAdmin != true
                       ? _buildExpansionTile(
                           icon: Icons.directions_car,
@@ -122,7 +122,7 @@ class CustomDrawer extends StatelessWidget {
                           ],
                         )
                       : SizedBox(),
-                  isAdmin != true ? Divider(thickness: 1.2) : SizedBox(),
+                  isAdmin != true ? Divider(thickness: 1.2.h) : SizedBox(),
                   _buildListTile(
                     icon: Icons.notifications_none_sharp,
                     text: "الاشعارات",
@@ -149,14 +149,13 @@ class CustomDrawer extends StatelessWidget {
                 ],
               ),
             ),
-            Divider(thickness: 1.2),
+            Divider(thickness: 1.2.h),
             _buildListTile(
               icon: Icons.logout,
               text: "تسجيل الخروج",
               color: AppColors.redColor,
               onTap: () {
-                Navigator.pop(context);
-                logOut(context, false);
+                logOut(context, isAdmin??true);
               },
             ),
             SizedBox(height: 20.h),

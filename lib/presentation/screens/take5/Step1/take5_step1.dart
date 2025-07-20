@@ -13,7 +13,7 @@ class Take5Step1Screen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
-      drawer: CustomDrawer(),
+      drawer:  const CustomDrawer(isAdmin: false,),
       appBar: CustomAppBar(
           title: "الفحص الأولي للموقع",
           onMenuPressed: () {

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:fms/presentation/screens/take5/mission/mission_screen.dart';
 import '../../presentation/screens/driver_shipments/driver_shipments.dart';
 import '../../presentation/screens/fuel/fuel_screen.dart';
 import '../../presentation/screens/home/home_screen.dart';
@@ -80,6 +81,10 @@ class AppRoutes {
 
       case LoadingScreen.routeName:
         return _materialRoute(LoadingScreen(),LoadingScreen.routeName);
+
+      case  MissionScreen.routeName:
+        return _materialRoute(MissionScreen(),MissionScreen.routeName);
+
 
       case WaitingPlantScreen.routeName:
         return _materialRoute(WaitingPlantScreen(),WaitingPlantScreen.routeName);

@@ -7,6 +7,7 @@ import 'package:fms/data/models/answered_take5_questions/answered_take5_question
 import 'package:fms/data/models/location_model/location_model.dart';
 import 'package:fms/data/models/onsite_risk_model/onsite_risk_model.dart';
 import 'package:fms/data/models/responses/get_notification_response/get_notification_response.dart';
+import 'package:fms/data/models/responses/send_stop_end_time_response/send_stop_end_time_response.dart';
 import 'package:fms/data/models/un_loading_model/un_loading_model.dart';
 import '../../core/constants/app_strings.dart';
 import '../../core/error/exceptions.dart';
@@ -30,6 +31,7 @@ import '../models/responses/get_truck_maintenance_result_response/get_truck_main
 import '../models/responses/get_weight_response/get_weight_response.dart';
 import '../models/responses/post_tools_result_response/post_tools_result_response.dart';
 import '../models/responses/send_fuel_data_response/send_fuel_data_response.dart';
+import '../models/responses/send_loading_driver_comment_response/send_loading_driver_comment_response.dart';
 import '../models/responses/send_start_time_response/send_start_time_response.dart';
 import '../models/responses/send_take5_response/send_take5_response.dart';
 import '../models/responses/truck_installation_response/truck_installation_response.dart';
@@ -151,7 +153,7 @@ abstract class AppRepository {
     String? token,
   });
 
-  Future<Either<Failure, String>> sendLoadingDriverComment({
+  Future<Either<Failure,SendLoadingDriverCommentResponse >> sendLoadingDriverComment({
     required int userNumber,
     required int languageId,
     required String truckId,
@@ -165,6 +167,9 @@ abstract class AppRepository {
   Future<Either<Failure, GetStopOptionsResponseModel>> getStopOptions({
     required int languageId,
     String? token,
+    required int userNumber,
+    required String truckId,
+    required String tripId,
   });
 
   Future<Either<Failure, GetFuelDataResponse>> getFuelData({
@@ -206,7 +211,7 @@ abstract class AppRepository {
       required String responsibleOption,
       required DateTime? startTime});
 
-  Future<Either<Failure, String>> sendStopEndTime({
+  Future<Either<Failure,SendStopEndTimeResponse>> sendStopEndTime({
     required int userNumber,
     required int languageId,
     required String causeOfFailure,
@@ -246,8 +251,11 @@ abstract class AppRepository {
   Future<Either<Failure, String>> saveTake5OnSiteRisks(
       {List<OnSiteRiskModel>? onSiteRisks});
 
-  Future<Either<Failure, String>> saveTake5UnLoading(
-      {Take5UnLoadingModel? take5UnLoadingModel});
+  Future<Either<Failure, String>> saveTake5EndOperation(
+      {Take5OperationModel? take5EndOperationModel});
+
+  Future<Either<Failure, String>> saveTake5StartOperation(
+      {Take5OperationModel? take5StartOperationModel});
 
   Future<Either<Failure, String>> saveTake5Step2StartTime(
       {DateTime? start,
@@ -267,10 +275,10 @@ abstract class AppRepository {
       AnsweredTake5QuestionsModel? step1,
       AnsweredTake5QuestionsModel? step2,
       List<OnSiteRiskModel>? onSiteRisks,
-      Take5UnLoadingModel? unLoading,
+      Take5OperationModel? startOperation,
+      Take5OperationModel? endOperation,
       required int tripLocationId,
       String? token,
-      DateTime? startOperation,
       required int stage});
 
   Future<Either<Failure, String>> saveSelectedLocation(
@@ -325,7 +333,7 @@ abstract class AppRepository {
     String? token,
   });
 
-  Future<Either<Failure, String>> leavePlant({
+  Future<Either<Failure, bool>> leavePlant({
     required int userNumber,
     required int languageId,
     required String truckId,
@@ -355,6 +363,14 @@ abstract class AppRepository {
     required int userNumber,
     required int languageId,
     required String truckId,
+    String? token,
+  });
+
+  Future<Either<Failure, String>> confirmConvertTrip({
+    required int userNumber,
+    required int languageId,
+    required String truckId,
+    required String tripId,
     String? token,
   });
 }
@@ -711,7 +727,7 @@ class AppRepositoryImpl extends AppRepository {
   }
 
   @override
-  Future<Either<Failure, String>> sendLoadingDriverComment({
+  Future<Either<Failure, SendLoadingDriverCommentResponse >> sendLoadingDriverComment({
     required int userNumber,
     required int languageId,
     required String truckId,
@@ -725,7 +741,7 @@ class AppRepositoryImpl extends AppRepository {
       return const Left(DeviceConnectivityFailure());
     }
     try {
-      String result = await remoteDataSource.sendLoadingDriverComment(
+      SendLoadingDriverCommentResponse  result = await remoteDataSource.sendLoadingDriverComment(
           languageId: languageId,
           token: token,
           truckId: truckId,
@@ -744,6 +760,9 @@ class AppRepositoryImpl extends AppRepository {
   Future<Either<Failure, GetStopOptionsResponseModel>> getStopOptions({
     required int languageId,
     String? token,
+    required int userNumber,
+    required String truckId,
+    required String tripId,
   }) async {
     if (await networkInfo.isConnected == false) {
       return const Left(DeviceConnectivityFailure());
@@ -753,6 +772,9 @@ class AppRepositoryImpl extends AppRepository {
           await remoteDataSource.getStopOptions(
         languageId: languageId,
         token: token,
+            userNumber:userNumber,
+            truckId: truckId,
+            tripId:tripId,
       );
       return Right(result);
     } on ServerException catch (e) {
@@ -868,7 +890,7 @@ class AppRepositoryImpl extends AppRepository {
   }
 
   @override
-  Future<Either<Failure, String>> sendStopEndTime({
+  Future<Either<Failure, SendStopEndTimeResponse>> sendStopEndTime({
     required int userNumber,
     required int languageId,
     required String causeOfFailure,
@@ -886,7 +908,7 @@ class AppRepositoryImpl extends AppRepository {
       return const Left(DeviceConnectivityFailure());
     }
     try {
-      String result = await remoteDataSource.sendStopEndTime(
+      SendStopEndTimeResponse result = await remoteDataSource.sendStopEndTime(
           languageId: languageId,
           token: token,
           userNumber: userNumber,
@@ -899,7 +921,7 @@ class AppRepositoryImpl extends AppRepository {
           wayOfDeal: wayOfDeal,
           responsibleOption: responsibleOption,
           type: type);
-      if (result == AppStrings.maintenanceCompleted.tr() || type == "Ban") {
+      if (result.data?.maintenanceFeedback == AppStrings.maintenanceCompleted.tr() || type == "Ban") {
         localDataSource.clearCollection();
       }
       return Right(result);
@@ -979,11 +1001,16 @@ class AppRepositoryImpl extends AppRepository {
     try {
       localDataSource.cacheTake5Step1FalseId(answeredTake5QuestionsModel);
       localDataSource.cacheTake5Step('RiskSelectionScreen');
+
       LocationModel? currentLocation = localDataSource.getSelectedLocation();
-      if (currentLocation != null && currentLocation.locationType == 1) {
-        localDataSource.cacheTake5Step('LoadingScreen');
+      if (AppConstants.currentSubTrip?.tripType == 3) {
+        localDataSource.cacheTake5Step('MissionScreen');
       } else {
-        localDataSource.cacheTake5Step('UnloadingScreen');
+        if (currentLocation != null && currentLocation.locationType == 1) {
+          localDataSource.cacheTake5Step('LoadingScreen');
+        } else {
+          localDataSource.cacheTake5Step('UnloadingScreen');
+        }
       }
       String? screen = localDataSource.getTake5Step();
       return Right(screen ?? "Done");
@@ -1004,16 +1031,13 @@ class AppRepositoryImpl extends AppRepository {
   }
 
   @override
-  Future<Either<Failure, String>> saveTake5UnLoading(
-      {Take5UnLoadingModel? take5UnLoadingModel}) async {
+  Future<Either<Failure, String>> saveTake5EndOperation(
+      {Take5OperationModel? take5EndOperationModel}) async {
     try {
-      localDataSource.cacheTake5UnLoading(take5UnLoadingModel);
-      LocationModel? currentLocation = localDataSource.getSelectedLocation();
-      if (currentLocation != null && currentLocation.locationType == 1) {
-        localDataSource.cacheTake5Step('LoadingScreen');
-      } else {
-        localDataSource.cacheTake5Step('UnloadingScreen');
-      }
+      localDataSource.cacheTake5EndOperation(take5EndOperationModel);
+      localDataSource
+          .cacheTake5Step2StartDateTime(take5EndOperationModel?.dateTime);
+      localDataSource.cacheTake5Step("Take5Step2Screen");
       return Right("done");
     } on ServerException catch (e) {
       return Left(ServerFailure(e.message));
@@ -1028,13 +1052,13 @@ class AppRepositoryImpl extends AppRepository {
       int? seconds,
       double? finalQuantity}) async {
     try {
-      Take5UnLoadingModel? unLoading = localDataSource.getTake5UnLoading();
+      Take5OperationModel? unLoading = localDataSource.getTake5EndOperation();
       unLoading = unLoading?.copyWith(
           hours: hours,
           minutes: minutes,
           seconds: seconds,
           receivedQty: finalQuantity);
-      localDataSource.cacheTake5UnLoading(unLoading);
+      localDataSource.cacheTake5EndOperation(unLoading);
       localDataSource.cacheTake5Step2StartDateTime(start);
       localDataSource.cacheTake5Step("Take5Step2Screen");
       return Right("done");
@@ -1063,10 +1087,10 @@ class AppRepositoryImpl extends AppRepository {
       AnsweredTake5QuestionsModel? step1,
       AnsweredTake5QuestionsModel? step2,
       List<OnSiteRiskModel>? onSiteRisks,
-      Take5UnLoadingModel? unLoading,
+      Take5OperationModel? startOperation,
+      Take5OperationModel? endOperation,
       required int tripLocationId,
       String? token,
-      DateTime? startOperation,
       required int stage}) async {
     if (await networkInfo.isConnected == false) {
       return const Left(DeviceConnectivityFailure());
@@ -1083,9 +1107,9 @@ class AppRepositoryImpl extends AppRepository {
           step2: step2,
           onSiteRisks: onSiteRisks,
           stage: stage,
-          startOperation:startOperation,
-          unLoading: unLoading);
-      if(stage==3) {
+          startOperation: startOperation,
+          endOperation: endOperation);
+      if (stage == 4) {
         localDataSource.clearTake5();
       }
       return Right(result);
@@ -1287,7 +1311,7 @@ class AppRepositoryImpl extends AppRepository {
   }
 
   @override
-  Future<Either<Failure, String>> leavePlant({
+  Future<Either<Failure, bool>> leavePlant({
     required int userNumber,
     required int languageId,
     required String truckId,
@@ -1301,7 +1325,7 @@ class AppRepositoryImpl extends AppRepository {
       return const Left(DeviceConnectivityFailure());
     }
     try {
-      String result = await remoteDataSource.leavePlant(
+      bool result = await remoteDataSource.leavePlant(
           languageId: languageId,
           token: token,
           truckId: truckId,
@@ -1382,6 +1406,49 @@ class AppRepositoryImpl extends AppRepository {
         userNumber: userNumber,
         truckId: truckId,
       );
+      return Right(result);
+    } on ServerException catch (e) {
+      return Left(ServerFailure(e.message));
+    }
+  }
+
+  @override
+  Future<Either<Failure, String>> saveTake5StartOperation(
+      {Take5OperationModel? take5StartOperationModel}) async {
+    try {
+      localDataSource.cacheTake5StartOperation(take5StartOperationModel);
+      return Right("done");
+    } on ServerException catch (e) {
+      return Left(ServerFailure(e.message));
+    }
+  }
+
+  @override
+  Future<Either<Failure, String>> confirmConvertTrip({
+    required int userNumber,
+    required int languageId,
+    required String truckId,
+    required String tripId,
+    String? token,
+  }) async {
+    if (await networkInfo.isConnected == false) {
+      return const Left(DeviceConnectivityFailure());
+    }
+    try {
+      String result = await remoteDataSource.confirmConvertTrip(
+          languageId: languageId,
+          token: token,
+          userNumber: userNumber,
+          truckId: truckId,
+          tripId: tripId);
+      localDataSource.clearCollection();
+      localDataSource.clearTake5();
+      secureStorage.deleteSecureData('maintenance start time');
+      secureStorage.deleteSecureData('plant maintenance start time');
+      AppConstants.plantMaintenanceStartTime = null;
+      secureStorage.deleteSecureData('maintenance start time');
+      secureStorage.deleteSecureData('current sub trip');
+
       return Right(result);
     } on ServerException catch (e) {
       return Left(ServerFailure(e.message));

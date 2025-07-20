@@ -12,7 +12,6 @@ import 'package:flutter_polyline_points/flutter_polyline_points.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:flutter_tts/flutter_tts.dart';
-import 'package:fms/presentation/screens/on_Road/widgets/stop_dialog_info.dart';
 import 'package:fms/presentation/screens/on_Road/widgets/trip_info.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
@@ -27,11 +26,9 @@ import '../../../../data/models/location_model/location_model.dart';
 import '../../../../data/models/risk_model/risk_model.dart';
 import '../../../../data/models/user_data_model/user_data_model.dart';
 import '../../../../logic/on_road/on_road_cubit.dart';
-import '../../../../logic/on_road/on_road_state.dart';
 import '../../../../utilis/dialogs/message_dialog.dart';
 import '../../../helper.dart';
 import '../../fuel/fuel_screen.dart';
-import '../../maintenance/widgets/time_unit.dart';
 import '../bloc/job_site_bloc.dart';
 import '../bloc/risk_bloc.dart';
 import '../bloc/trip-bloc.dart';
@@ -166,6 +163,7 @@ class _MapWidgetState extends State<MapWidget> {
   }
 
   double shortestDistanceForDesign = 0;
+  bool hasSentArrival = false;
   void _onMapCreated(GoogleMapController controller) async {
     LocationPermission permission = await Geolocator.checkPermission();
     if (permission == LocationPermission.denied) {
@@ -223,7 +221,7 @@ class _MapWidgetState extends State<MapWidget> {
             double estimatedTimeInSeconds = shortestDistance! / speed;
             Duration duration =
             Duration(seconds: estimatedTimeInSeconds.round());
-            if (shortestDistance != null &&
+            if (!hasSentArrival && shortestDistance != null &&
                 shortestDistance! < 4000 &&
                 remain > 0) {
               OnRoadCubit.get(context)
@@ -242,7 +240,6 @@ class _MapWidgetState extends State<MapWidget> {
                           borderRadius: BorderRadius.circular(15.r)),
                       child: DestinationsGroup(
                         view: false,
-                        distanceValidation: true,
                         locations: sortedList,
                         title: "نقاط التسليم",
                         minDistance: minDist,
@@ -265,7 +262,6 @@ class _MapWidgetState extends State<MapWidget> {
                           borderRadius: BorderRadius.circular(15.r)),
                       child: DestinationsGroup(
                         view: false,
-                        distanceValidation: true,
                         locations: sortedList,
                         title: "نقاط التحميل",
                         minDistance: minDist,
@@ -1241,7 +1237,6 @@ class _MapWidgetState extends State<MapWidget> {
                                                       )
                                                           : DestinationsGroup(
                                                         view: false,
-                                                        distanceValidation: false,
                                                         locations:
                                                         sortedList,
                                                         title:
@@ -1300,7 +1295,6 @@ class _MapWidgetState extends State<MapWidget> {
                                                       )
                                                           : DestinationsGroup(
                                                         view: false,
-                                                        distanceValidation: false,
                                                         locations:
                                                         sortedList,
                                                         title:

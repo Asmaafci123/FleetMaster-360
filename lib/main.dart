@@ -2,8 +2,6 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:ui';
-import 'package:audioplayers/audioplayers.dart';
-import 'package:dartz/dartz_streaming.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
@@ -29,7 +27,6 @@ import 'package:fms/presentation/screens/splash/splash_screen.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:hive/hive.dart';
 import 'package:hive_flutter/adapters.dart';
-import 'package:ping_discover_network_forked/ping_discover_network_forked.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'core/constants/app_api_end_points.dart';
 import 'core/constants/app_assets.dart';
@@ -43,6 +40,7 @@ import 'data/models/risk_model/risk_model.dart';
 import 'data/models/stop_model/stop_model.dart';
 import 'data/services/location/location.dart';
 import 'injection_container.dart' as di;
+import 'logic/confirm _convert/confirm_convert_trip_cubit.dart';
 import 'logic/home/home_cubit.dart';
 import 'logic/loading/loading_cubit.dart';
 import 'logic/on_road/on_road_cubit.dart';
@@ -76,7 +74,6 @@ startListeningBroadcast(int port) async {
     "التعب واضح عليك... مافي شيء أهم من راحتك. وقف شوي، ريّح، وكمّل بأمان.",
     "سلامتك أهم من أي مشوار... لحظة راحة الحين، أحسن من ندم بعدين."
   ];
-  final player = AudioPlayer();
   socket.listen((RawSocketEvent event) async {
     if (event == RawSocketEvent.read) {
       final datagram = socket.receive();
@@ -93,9 +90,6 @@ startListeningBroadcast(int port) async {
         if(message=="Sleeping"){
           sleepingCounter++;
          await flutterTts.speak(sleeping[sleepingCounter % 5]);
-         //  await player.play(
-         //    UrlSource('https://www.example.com/audio/sleeping1.mp3'),
-         //  );
           await flutterLocalNotificationsPlugin.show(
             889,
             '🔴 سلوك غير طبيعي تم رصده',
@@ -240,7 +234,7 @@ void onStart(ServiceInstance service) async {
     }
   });
 
-  Timer.periodic(const Duration(seconds:900), (timer) async {
+  Timer.periodic(const Duration(seconds:10), (timer) async {
     final truckJson = await secureStorage.readSecureData('installed truck');
     if (truckJson != null) {
       final Map<String, dynamic> jsonMap = jsonDecode(truckJson);
@@ -275,9 +269,38 @@ void onStart(ServiceInstance service) async {
                   "locationId":0,
                 }));
             if (response.statusCode == 200) {
-              responseMessage="✅ Location sent successfully";
+              final responseJson = jsonDecode(response.body);
+              bool convertFlag = responseJson['data']?['isConverted'] == true;
+             // bool convertFlag=true;
+              print(responseJson);
+              responseMessage = "✅ Location sent successfully";
+
+              if (convertFlag) {
+                responseMessage += "\n🚛 تم التحويل بنجاح";
+
+                // إشعار خاص بحالة التحويل
+                flutterLocalNotificationsPlugin.show(
+                  889,
+                  'تحويل الرحلة',
+                  '🚛 تم تحويل الرحلة بنجاح!',
+                  const NotificationDetails(
+                    android: AndroidNotificationDetails(
+                      'convert_channel',
+                      'رحلات تم تحويلها',
+                      importance: Importance.max,
+                      priority: Priority.high,
+                      icon: 'ic_bg_service_small',
+                    ),
+                  ),
+                );
+
+                // ممكن تخزني حالة التحويل في shared preferences مثلاً
+                // SharedPreferences prefs = await SharedPreferences.getInstance();
+                // await prefs.setBool("converted", true);
+              }
+
             } else {
-              responseMessage="❌ Failed to send location: ${response.statusCode}";
+              responseMessage = "❌ Failed to send location: ${response.statusCode}";
             }
           } catch (e, stackTrace) {
             responseMessage = "❗ خطأ: $e";
@@ -306,6 +329,8 @@ void main() async{
   HttpOverrides.global = MyHttpOverrides();
   await Firebase.initializeApp();
   FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
+ // FlutterError.onError = FirebaseCrashlytics.instance.recordFlutterError;
+
   await di.init();
   await Hive.initFlutter();
   Bloc.observer = MyBlocObserver();
@@ -315,7 +340,7 @@ void main() async{
   Hive.registerAdapter(LocationQtyDataModelAdapter());
   Hive.registerAdapter(Take5DataModelAdapter());
   Hive.registerAdapter(AnsweredTake5QuestionsModelAdapter());
-  Hive.registerAdapter(Take5UnLoadingModelAdapter());
+  Hive.registerAdapter(Take5OperationModelAdapter());
   Hive.registerAdapter(LocationModelAdapter());
   Hive.registerAdapter(AnswerModelAdapter());
   Hive.registerAdapter(ReceivedQuantityModelAdapter());
@@ -327,7 +352,8 @@ void main() async{
   await Hive.openBox<DateTime>(take5Step2StartTimeKey);
   await Hive.openBox<AnsweredTake5QuestionsModel>('take5 step2 false ids');
   await Hive.openBox(take5OnSiteRisksKey);
-  await Hive.openBox<Take5UnLoadingModel>(take5UnLoadingKey);
+  await Hive.openBox<Take5OperationModel>(take5StartOperationKey);
+  await Hive.openBox<Take5OperationModel>(take5EndOperationKey);
   await Hive.openBox<LocationModel>(selectedLocationKey);
   await Hive.openBox(take5StepKey);
   await Hive.openBox<LocationModel>(selectedPlantKey);
@@ -374,6 +400,7 @@ class _MyAppState extends State<MyApp> {
         BlocProvider<TruckFaultsCubit>(create: (context) => di.sl<TruckFaultsCubit>()),
         BlocProvider<Take5Cubit>(  create: (context) =>di.sl<Take5Cubit>()),
         BlocProvider<MaintenancePlantCubit>(  create: (context) =>di.sl<MaintenancePlantCubit>()),
+        BlocProvider<ConfirmConvertTripCubit>(  create: (context) =>di.sl<ConfirmConvertTripCubit>()),
       ],
       child: ScreenUtilInit(
         designSize: const Size(375, 812),

@@ -22,6 +22,7 @@ class SubTripModel with _$SubTripModel {
     @HiveField(11) required final int? tripType,
     @HiveField(12) required final List<LocationModel>? fromLocations,
     @HiveField(13) required final List<LocationModel>? toLocations,
+    @HiveField(14) required final bool? isConverted,
   }) = _SubTripModel;
   factory SubTripModel.fromJson(Map<String, dynamic> json) =>
       _$SubTripModelFromJson(json);

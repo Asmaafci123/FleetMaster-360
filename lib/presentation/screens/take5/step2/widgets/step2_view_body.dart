@@ -7,9 +7,12 @@ import 'package:fms/core/constants/app_constants.dart';
 import 'package:fms/core/constants/app_strings.dart';
 import 'package:fms/core/thems/app_colors.dart';
 import 'package:fms/core/utils/app_styles.dart';
+import 'package:fms/logic/confirm%20_convert/confirm_convert_trip_cubit.dart';
+import 'package:fms/logic/confirm%20_convert/confirm_convert_trip_states.dart';
 import 'package:fms/logic/take5/take5_cubit.dart';
 import 'package:fms/logic/take5/take5_state.dart';
 import 'package:fms/presentation/helper.dart';
+import 'package:fms/presentation/listeners/conver_trip_listener.dart';
 import 'package:fms/presentation/screens/fuel/fuel_screen.dart';
 import 'package:fms/presentation/screens/home/home_screen.dart';
 import 'package:fms/presentation/screens/splsh/splash-screen.dart';
@@ -36,7 +39,7 @@ class _Step2ViewBodyState extends State<Step2ViewBody> {
         List.filled(AppConstants.take5dataModel!.stepTwo!.length, null);
     Take5Cubit.get(context).initialStep2Answers(answers);
   }
-
+  bool _calledOnce = false;
   @override
   Widget build(BuildContext context) {
     return SafeArea(
@@ -57,143 +60,172 @@ class _Step2ViewBodyState extends State<Step2ViewBody> {
               SizedBox(
                 height: 10.h,
               ),
-              BlocConsumer<Take5Cubit, Take5States>(
-                listener: (context, state) {
-                  if (state is SaveStep2FalseIdsLoading) {
-                    loadingAlertDialog(context);
-                  }
-                  if (state is SaveStep2FalseIdsFail) {
-                    if (Navigator.canPop(context)) {
-                      Navigator.pop(context);
-                    }
-                    if (state.message == AppStrings.sessionHasBeenExpired.tr()) {
-                      showMessageDialog(
-                          context: context,
-                          isSucceeded: false,
-                          message: state.message,
-                          onPressedOk: () {
-                            logOut(context, false);
-                          });
-                    } else {
-                      showMessageDialog(
-                        context: context,
-                        isSucceeded: false,
-                        message: state.message,
-                      );
-                    }
-                  }
-                  if (state is SaveStep2FalseIdsSuccess) {
-                    if (Navigator.canPop(context)) {
-                      Navigator.pop(context);
-                    }
-                    Take5Cubit.get(context).sendTake5Data(stage: 3);
-                  }
-                  if (state is SendTake5DataLoading) {
-                    loadingAlertDialog(context);
-                  }
-                  if (state is SendTake5DataFail) {
-                    if (Navigator.canPop(context)) {
-                      Navigator.pop(context);
-                    }
-                    if (state.message == AppStrings.sessionHasBeenExpired.tr()) {
-                      showMessageDialog(
-                          context: context,
-                          isSucceeded: false,
-                          message: state.message,
-                          onPressedOk: () {
-                            logOut(context, false);
-                          });
-                    } else {
-                      showMessageDialog(
-                        context: context,
-                        isSucceeded: false,
-                        message: state.message,
-                        //onPressedOk: () => Navigator.pop(context),
-                      );
-                    }
-                  }
-                  if (state is SendTake5DataSuccess) {
-                    if (state.screen == "SplashWidget") {
-                      Navigator.of(context).pushReplacement(
-                        PageRouteBuilder(
-                          transitionDuration: Duration(milliseconds: 500),
-                          pageBuilder: (_, __, ___) => SplashWidget(),
-                          transitionsBuilder: (_, animation, __, child) {
-                            return SlideTransition(
-                              position: Tween<Offset>(
-                                begin: const Offset(0, 1), // يبدأ من الأسفل
-                                end: Offset.zero,
-                              ).animate(CurvedAnimation(
-                                parent: animation,
-                                curve: Curves.easeOut,
-                              )),
-                              child: child,
-                            );
-                          },
-                        ),
-                      );
-                    } else if (state.screen == "FuelScreen") {
-                      Navigator.of(context).pushReplacement(
-                        PageRouteBuilder(
-                          transitionDuration: Duration(milliseconds: 500),
-                          pageBuilder: (_, __, ___) => FuelScreen(),
-                          transitionsBuilder: (_, animation, __, child) {
-                            return SlideTransition(
-                              position: Tween<Offset>(
-                                begin: const Offset(0, 1), // يبدأ من الأسفل
-                                end: Offset.zero,
-                              ).animate(CurvedAnimation(
-                                parent: animation,
-                                curve: Curves.easeOut,
-                              )),
-                              child: child,
-                            );
-                          },
-                        ),
-                      );
-                    } else {
-                      Navigator.of(context).pushReplacement(
-                        PageRouteBuilder(
-                          transitionDuration: Duration(milliseconds: 500),
-                          pageBuilder: (_, __, ___) => TripsScreen(),
-                          transitionsBuilder: (_, animation, __, child) {
-                            return SlideTransition(
-                              position: Tween<Offset>(
-                                begin: const Offset(0, 1), // يبدأ من الأسفل
-                                end: Offset.zero,
-                              ).animate(CurvedAnimation(
-                                parent: animation,
-                                curve: Curves.easeOut,
-                              )),
-                              child: child,
-                            );
-                          },
-                        ),
-                      );
-                    }
-                  }
-                },
+              BlocConsumer<ConfirmConvertTripCubit, ConfirmConvertTripStates>(
+                listener: confirmConvertTripListener,
                 builder: (context, state) {
-                  return SizedBox(
-                    height: 400.h,
-                    child: Scrollbar(
-                      thickness: 6,
-                      radius: Radius.circular(10.r),
-                      thumbVisibility: true,
-                      child: ListView.separated(
-                        itemCount:
-                            AppConstants.take5dataModel?.stepTwo?.length ?? 0,
-                        separatorBuilder: (context, index) =>
-                            SizedBox(height: 5.h),
-                        itemBuilder: (context, index) => Question(
-                          index: index,
-                          category: 1,
-                          question:
-                              AppConstants.take5dataModel?.stepTwo?[index],
-                          answers: Take5Cubit.get(context).step2Answer[index],
+                  return BlocConsumer<Take5Cubit, Take5States>(
+                    listener: (context, state) {
+                      if (state is SaveStep2FalseIdsLoading) {
+                        loadingAlertDialog(context);
+                      }
+                      if (state is SaveStep2FalseIdsFail) {
+                        if (Navigator.canPop(context)) {
+                          Navigator.pop(context);
+                        }
+                        if (state.message ==
+                            AppStrings.sessionHasBeenExpired.tr()) {
+                          showMessageDialog(
+                              context: context,
+                              isSucceeded: false,
+                              message: state.message,
+                              onPressedOk: () {
+                                logOut(context, false);
+                              });
+                        } else {
+                          showMessageDialog(
+                            context: context,
+                            isSucceeded: false,
+                            message: state.message,
+                          );
+                        }
+                      }
+                      if (state is SaveStep2FalseIdsSuccess) {
+                        Take5Cubit.get(context).sendTake5Data(stage: 4);
+                      }
+                      if (state is SendTake5DataLoading) {
+                        loadingAlertDialog(context);
+                      }
+                      if (state is SendTake5DataFail) {
+                        if (Navigator.canPop(context)) {
+                          Navigator.pop(context);
+                        }
+                        if (state.message ==
+                            AppStrings.sessionHasBeenExpired.tr()) {
+                          showMessageDialog(
+                              context: context,
+                              isSucceeded: false,
+                              message: state.message,
+                              onPressedOk: () {
+                                logOut(context, false);
+                              });
+                        } else {
+                          showMessageDialog(
+                            context: context,
+                            isSucceeded: false,
+                            message: state.message,
+                            //onPressedOk: () => Navigator.pop(context),
+                          );
+                        }
+                      }
+                      if (state is SendTake5DataSuccess) {
+                        hideLoadingDialog(context);
+                        // bool? isConverted = true;
+                        bool? isConverted=state.sendTake5ResponseModel?.data?.isConverted;
+                        if (isConverted == true && !_calledOnce) {
+                          _calledOnce = true;
+                          ConfirmConvertTripCubit.get(context).confirmConvertTrip();
+                        } else {
+                          if (state.screen == "SplashWidget") {
+                            WidgetsBinding.instance.addPostFrameCallback((_) {
+                              Navigator.of(context).pushReplacement(
+                                PageRouteBuilder(
+                                  transitionDuration: Duration(
+                                      milliseconds: 500),
+                                  pageBuilder: (_, __, ___) => SplashWidget(),
+                                  transitionsBuilder: (_, animation, __,
+                                      child) {
+                                    return SlideTransition(
+                                      position: Tween<Offset>(
+                                        begin:
+                                        const Offset(0, 1), // يبدأ من الأسفل
+                                        end: Offset.zero,
+                                      ).animate(CurvedAnimation(
+                                        parent: animation,
+                                        curve: Curves.easeOut,
+                                      )),
+                                      child: child,
+                                    );
+                                  },
+                                ),
+                              );
+                            });
+                          } else if (state.screen == "FuelScreen") {
+                            WidgetsBinding.instance.addPostFrameCallback((_) {
+                              Navigator.of(context).pushReplacement(
+                                PageRouteBuilder(
+                                  transitionDuration: Duration(
+                                      milliseconds: 500),
+                                  pageBuilder: (_, __, ___) => FuelScreen(),
+                                  transitionsBuilder: (_, animation, __,
+                                      child) {
+                                    return SlideTransition(
+                                      position: Tween<Offset>(
+                                        begin:
+                                        const Offset(0, 1), // يبدأ من الأسفل
+                                        end: Offset.zero,
+                                      ).animate(CurvedAnimation(
+                                        parent: animation,
+                                        curve: Curves.easeOut,
+                                      )),
+                                      child: child,
+                                    );
+                                  },
+                                ),
+                              );
+                            });
+                          } else {
+                            WidgetsBinding.instance.addPostFrameCallback((_) {
+                              Navigator.of(context).pushReplacement(
+                                PageRouteBuilder(
+                                  transitionDuration: Duration(
+                                      milliseconds: 500),
+                                  pageBuilder: (_, __, ___) => TripsScreen(),
+                                  transitionsBuilder: (_, animation, __,
+                                      child) {
+                                    return SlideTransition(
+                                      position: Tween<Offset>(
+                                        begin:
+                                        const Offset(0, 1), // يبدأ من الأسفل
+                                        end: Offset.zero,
+                                      ).animate(CurvedAnimation(
+                                        parent: animation,
+                                        curve: Curves.easeOut,
+                                      )),
+                                      child: child,
+                                    );
+                                  },
+                                ),
+                              );
+                            });
+                          }
+                        }
+                      }
+                    },
+                    builder: (context, state) {
+                      return SizedBox(
+                        height: 400.h,
+                        child: Scrollbar(
+                          thickness: 6,
+                          radius: Radius.circular(10.r),
+                          thumbVisibility: true,
+                          child: ListView.separated(
+                            itemCount:
+                                AppConstants.take5dataModel?.stepTwo?.length ??
+                                    0,
+                            separatorBuilder: (context, index) =>
+                                SizedBox(height: 5.h),
+                            itemBuilder: (context, index) => Question(
+                              index: index,
+                              category: 1,
+                              question:
+                                  AppConstants.take5dataModel?.stepTwo?[index],
+                              answers:
+                                  Take5Cubit.get(context).step2Answer[index],
+                            ),
+                          ),
                         ),
-                      ),
-                    ),
+                      );
+                    },
                   );
                 },
               ),
@@ -230,8 +262,7 @@ class _Step2ViewBodyState extends State<Step2ViewBody> {
                           setState(() {
                             cubit.saveStep2FalseIds();
                           });
-                          Navigator.of(context)
-                              .pop();
+                          Navigator.of(context).pop();
                         },
                       );
                     },

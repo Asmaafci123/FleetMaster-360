@@ -6,17 +6,17 @@ part of 'un_loading_model.dart';
 // TypeAdapterGenerator
 // **************************************************************************
 
-class Take5UnLoadingModelAdapter extends TypeAdapter<Take5UnLoadingModel> {
+class Take5OperationModelAdapter extends TypeAdapter<Take5OperationModel> {
   @override
   final int typeId = 121;
 
   @override
-  Take5UnLoadingModel read(BinaryReader reader) {
+  Take5OperationModel read(BinaryReader reader) {
     final numOfFields = reader.readByte();
     final fields = <int, dynamic>{
       for (int i = 0; i < numOfFields; i++) reader.readByte(): reader.read(),
     };
-    return Take5UnLoadingModel(
+    return Take5OperationModel(
       receivedQty: fields[0] as double?,
       hours: fields[1] as int?,
       minutes: fields[2] as int?,
@@ -24,13 +24,14 @@ class Take5UnLoadingModelAdapter extends TypeAdapter<Take5UnLoadingModel> {
       lat: fields[4] as double?,
       lng: fields[5] as double?,
       locationStatus: fields[6] as bool?,
+      dateTime: fields[7] as DateTime?,
     );
   }
 
   @override
-  void write(BinaryWriter writer, Take5UnLoadingModel obj) {
+  void write(BinaryWriter writer, Take5OperationModel obj) {
     writer
-      ..writeByte(7)
+      ..writeByte(8)
       ..writeByte(0)
       ..write(obj.receivedQty)
       ..writeByte(1)
@@ -44,7 +45,9 @@ class Take5UnLoadingModelAdapter extends TypeAdapter<Take5UnLoadingModel> {
       ..writeByte(5)
       ..write(obj.lng)
       ..writeByte(6)
-      ..write(obj.locationStatus);
+      ..write(obj.locationStatus)
+      ..writeByte(7)
+      ..write(obj.dateTime);
   }
 
   @override
@@ -53,7 +56,7 @@ class Take5UnLoadingModelAdapter extends TypeAdapter<Take5UnLoadingModel> {
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      other is Take5UnLoadingModelAdapter &&
+      other is Take5OperationModelAdapter &&
           runtimeType == other.runtimeType &&
           typeId == other.typeId;
 }
@@ -62,9 +65,9 @@ class Take5UnLoadingModelAdapter extends TypeAdapter<Take5UnLoadingModel> {
 // JsonSerializableGenerator
 // **************************************************************************
 
-_$Take5UnLoadingModelImpl _$$Take5UnLoadingModelImplFromJson(
+_$Take5OperationModelImpl _$$Take5OperationModelImplFromJson(
         Map<String, dynamic> json) =>
-    _$Take5UnLoadingModelImpl(
+    _$Take5OperationModelImpl(
       receivedQty: (json['receivedQty'] as num?)?.toDouble(),
       hours: (json['hours'] as num?)?.toInt(),
       minutes: (json['minutes'] as num?)?.toInt(),
@@ -72,10 +75,13 @@ _$Take5UnLoadingModelImpl _$$Take5UnLoadingModelImplFromJson(
       lat: (json['lat'] as num?)?.toDouble(),
       lng: (json['lng'] as num?)?.toDouble(),
       locationStatus: json['locationStatus'] as bool?,
+      dateTime: json['dateTime'] == null
+          ? null
+          : DateTime.parse(json['dateTime'] as String),
     );
 
-Map<String, dynamic> _$$Take5UnLoadingModelImplToJson(
-        _$Take5UnLoadingModelImpl instance) =>
+Map<String, dynamic> _$$Take5OperationModelImplToJson(
+        _$Take5OperationModelImpl instance) =>
     <String, dynamic>{
       'receivedQty': instance.receivedQty,
       'hours': instance.hours,
@@ -84,4 +90,5 @@ Map<String, dynamic> _$$Take5UnLoadingModelImplToJson(
       'lat': instance.lat,
       'lng': instance.lng,
       'locationStatus': instance.locationStatus,
+      'dateTime': instance.dateTime?.toIso8601String(),
     };

@@ -327,6 +327,14 @@ abstract class TextStyles {
       fontWeight: FontWeight.w800,
     );
   }
+  static TextStyle font30SemiBold(BuildContext context) {
+    return TextStyle(
+      fontSize: getResponsiveFontSize(context, fontSize: 30.sp),
+      color: Colors.black,
+      fontFamily: 'Changa',
+      fontWeight: FontWeight.w600,
+    );
+  }
 
 // 24 Reguler And Bold Style --------------------------------------------------------------------------------------------------->
 }

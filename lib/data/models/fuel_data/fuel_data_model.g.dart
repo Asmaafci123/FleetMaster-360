@@ -20,17 +20,20 @@ class FuelDataModelAdapter extends TypeAdapter<FuelDataModel> {
       gasStations: (fields[0] as List).cast<GasStationModel>(),
       cashPaymentMethodModel:
           (fields[1] as List).cast<CashPaymentMethodModel>(),
+      isConverted: fields[2] as bool,
     );
   }
 
   @override
   void write(BinaryWriter writer, FuelDataModel obj) {
     writer
-      ..writeByte(2)
+      ..writeByte(3)
       ..writeByte(0)
       ..write(obj.gasStations)
       ..writeByte(1)
-      ..write(obj.cashPaymentMethodModel);
+      ..write(obj.cashPaymentMethodModel)
+      ..writeByte(2)
+      ..write(obj.isConverted);
   }
 
   @override
@@ -57,10 +60,12 @@ _$FuelDataModelImpl _$$FuelDataModelImplFromJson(Map<String, dynamic> json) =>
           .map(
               (e) => CashPaymentMethodModel.fromJson(e as Map<String, dynamic>))
           .toList(),
+      isConverted: json['isConverted'] as bool,
     );
 
 Map<String, dynamic> _$$FuelDataModelImplToJson(_$FuelDataModelImpl instance) =>
     <String, dynamic>{
       'gasStations': instance.gasStations,
       'cashPaymentMethodModel': instance.cashPaymentMethodModel,
+      'isConverted': instance.isConverted,
     };

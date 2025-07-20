@@ -67,8 +67,7 @@ class LoadingCubit extends Cubit<LoadingStates> {
     result.fold((failure) {
       emit(SendLoadingDriverCommentFail(failure.message));
     }, (sendLoadingDriverCommentResponse) {
-      nextRoute=sendLoadingDriverCommentResponse;
-      emit(SendLoadingDriverCommentSuccess (nextRoute));
+      emit(SendLoadingDriverCommentSuccess (sendLoadingDriverCommentResponse));
     });
   }
 

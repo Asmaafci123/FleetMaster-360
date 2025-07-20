@@ -73,7 +73,7 @@ class Take5Cubit extends Cubit<Take5States> {
           onsiteRisksCategories.add(onsiteRisks[i].category);
         }
       }
-      emit(GetTake5DataSuccess());
+      emit(GetTake5DataSuccess(getTake5DataResponse));
     });
   }
 
@@ -176,10 +176,10 @@ class Take5Cubit extends Cubit<Take5States> {
     emit(ChangeReturnQtyFlagSuccess());
   }
 
-  bool isLocationFinished() {
+  bool isLocationFinished(double receivedQty) {
     if (returnQty) {
       return true;
-    } else if (double.parse(receivedQtyController.text) ==
+    } else if (receivedQty ==
         AppConstants.take5dataModel?.locationQtyData?.remainingQty) {
       return true;
     } else {
@@ -214,41 +214,45 @@ class Take5Cubit extends Cubit<Take5States> {
   bool isUnloading = false;
   bool showDetails = false;
   String? amountErrorText;
-
+  Timer? _debounce;
   void onAmountEntered(String value) {
-    amountErrorText = null;
-    showDetails = false;
-    isAmountValid = false;
-    isUnloading = false;
-    if (value.isNotEmpty) {
-      try {
-        double enteredQty = double.parse(value);
-        double? availableQty =
-            AppConstants.take5dataModel?.locationQtyData?.remainingQty;
+    if (_debounce?.isActive ?? false) _debounce!.cancel();
+    _debounce = Timer(const Duration(milliseconds: 500), () {
+      amountErrorText = null;
+      showDetails = false;
+      isAmountValid = false;
+      isUnloading = false;
+      if (value.isNotEmpty) {
+        try {
+          double enteredQty = double.parse(value);
+          double? availableQty =
+              AppConstants.take5dataModel?.locationQtyData?.remainingQty;
 
-        if (availableQty != null) {
-          if (enteredQty <= 0) {
-            amountErrorText = 'الكمية يجب أن تكون أكبر من 0';
-          } else if (enteredQty > availableQty) {
-            amountErrorText =
-                'الكمية المدخلة أكبر من المتاحة (${availableQty.toString()}) طن ';
-          } else {
-            showDetails = true;
-            isAmountValid = true;
+          if (availableQty != null) {
+            if (enteredQty <= 0) {
+              amountErrorText = 'الكمية يجب أن تكون أكبر من 0';
+            } else if (enteredQty > availableQty) {
+              amountErrorText =
+                  'الكمية المدخلة أكبر من المتاحة (${availableQty.toString()}) طن ';
+            } else {
+              showDetails = true;
+              isAmountValid = true;
+            }
           }
+        } catch (e) {
+          amountErrorText = 'يرجى إدخال رقم صحيح';
         }
-      } catch (e) {
-        amountErrorText = 'يرجى إدخال رقم صحيح';
       }
-    }
-    emit(OnAmountEnteredSuccess());
+      emit(OnAmountEnteredSuccess());
+    });
   }
 
   Timer? timer;
   Duration elapsedTimeLoadingUnLoading = Duration.zero;
 
   DateTime? startLoadingUnLoadingDate;
-  Future<void> startUnloading() async {
+
+  Future<void> startTake5Operation() async {
     LocalDataSource localDataSource = LocalDataSourceImpl();
     if (AppConstants.loadingUnLoadingDateTime == null) {
       localDataSource.cacheLoadingUnLoadingStartTime(DateTime.now());
@@ -264,21 +268,34 @@ class Take5Cubit extends Cubit<Take5States> {
         DateTime.now().difference(startLoadingUnLoadingDate!);
     _timer = Timer.periodic(Duration(seconds: 1), (timer) {
       elapsedTimeLoadingUnLoading += Duration(seconds: 1);
-      emit(UpdateUnloadingTimeState());
+      emit(UpdateTake5OperationTimeState());
     });
-    emit(StartUnLoadingSuccess());
+    emit(StartTake5OperationSuccess());
   }
 
-  void saveTake5UnLoading() async {
-    emit(SaveTake5UnLoadingLoading());
-    _timer?.cancel();
-    isUnloading = false;
+  void restoreTake5Timer() {
+    if (AppConstants.loadingUnLoadingDateTime != null) {
+      isUnloading = true;
+      showDetails = true;
+      _timer?.cancel();
+      startLoadingUnLoadingDate = AppConstants.loadingUnLoadingDateTime;
+      elapsedTimeLoadingUnLoading =
+          DateTime.now().difference(startLoadingUnLoadingDate!);
+      _timer = Timer.periodic(Duration(seconds: 1), (timer) {
+        elapsedTimeLoadingUnLoading += Duration(seconds: 1);
+        emit(UpdateTake5OperationTimeState());
+      });
+    }
+  }
+
+  void saveTake5StartOperation() async {
+    emit(SaveTake5StartOperationLoading());
     var loc = LocationService();
     Position p = await loc.getCurrentLocation();
     int hours = elapsedTimeLoadingUnLoading.inSeconds ~/ 3600;
     int minutes = elapsedTimeLoadingUnLoading.inSeconds % 3600 ~/ 60;
     int seconds = elapsedTimeLoadingUnLoading.inSeconds % 60;
-    Take5UnLoadingModel? unLoading = Take5UnLoadingModel(
+    Take5OperationModel? startOperation = Take5OperationModel(
       receivedQty: AppConstants.currentSubTrip?.tripType == 3
           ? 0
           : double.parse(receivedQtyController.text),
@@ -288,11 +305,45 @@ class Take5Cubit extends Cubit<Take5States> {
       lat: p.latitude,
       lng: p.longitude,
       locationStatus: AppConstants.currentSubTrip!.tripType == 1
-          ? isLocationFinished()
+          ? isLocationFinished(double.parse(receivedQtyController.text))
           : true,
+      dateTime: DateTime.now(),
     );
-    await appRepository.saveTake5UnLoading(take5UnLoadingModel: unLoading);
-    emit(SaveTake5UnLoadingSuccess());
+    await appRepository.saveTake5StartOperation(
+        take5StartOperationModel: startOperation);
+    emit(SaveTake5StartOperationSuccess());
+  }
+
+  void saveTake5EndOperation() async {
+    emit(SaveTake5EndOperationLoading());
+    _timer?.cancel();
+    isUnloading = false;
+    var loc = LocationService();
+    Position p = await loc.getCurrentLocation();
+    int hours = elapsedTimeLoadingUnLoading.inSeconds ~/ 3600;
+    int minutes = elapsedTimeLoadingUnLoading.inSeconds % 3600 ~/ 60;
+    int seconds = elapsedTimeLoadingUnLoading.inSeconds % 60;
+    LocalDataSource localDataSource = LocalDataSourceImpl();
+    Take5OperationModel? startOperationModel =
+        localDataSource.getTake5StartOperation();
+    Take5OperationModel? take5EndOperation = Take5OperationModel(
+      receivedQty: AppConstants.currentSubTrip?.tripType == 3
+          ? 0
+          : startOperationModel?.receivedQty,
+      hours: hours,
+      minutes: minutes,
+      seconds: seconds,
+      lat: p.latitude,
+      lng: p.longitude,
+      locationStatus: AppConstants.currentSubTrip!.tripType == 1
+          ? startOperationModel?.locationStatus
+          : true,
+      dateTime: DateTime.now(),
+    );
+    await appRepository.saveTake5EndOperation(
+        take5EndOperationModel: take5EndOperation);
+    step2Answer = List.filled(step2.length, null);
+    emit(SaveTake5EndOperationSuccess());
   }
 
   void saveStartTimeStep2() async {
@@ -300,6 +351,8 @@ class Take5Cubit extends Cubit<Take5States> {
     int hours = elapsedTimeLoadingUnLoading.inSeconds ~/ 3600;
     int minutes = elapsedTimeLoadingUnLoading.inSeconds % 3600 ~/ 60;
     int seconds = elapsedTimeLoadingUnLoading.inSeconds % 60;
+    LocalDataSource localDataSource = LocalDataSourceImpl();
+    Take5OperationModel? unLoading = localDataSource.getTake5EndOperation();
     await appRepository.saveTake5Step2StartTime(
       start: DateTime.now(),
       hours: hours,
@@ -307,7 +360,7 @@ class Take5Cubit extends Cubit<Take5States> {
       seconds: seconds,
       finalQuantity: AppConstants.currentSubTrip?.tripType == 3
           ? 0
-          : double.parse(receivedQtyController.text),
+          : unLoading?.receivedQty,
     );
     step2Answer = List.filled(step2.length, null);
     emit(SaveStep2StartTimeSuccess());
@@ -361,18 +414,19 @@ class Take5Cubit extends Cubit<Take5States> {
       return double.infinity;
     }
   }
-
+  bool hasSentStage2Data = false;
   String? screen;
-  Future<void> sendTake5Data({ required int stage}) async {
+  Future<void> sendTake5Data({required int stage}) async {
     emit(SendTake5DataLoading());
     LocalDataSource localDataSource = LocalDataSourceImpl();
     AnsweredTake5QuestionsModel? step1 = localDataSource.getTake5Step1FalseId();
     AnsweredTake5QuestionsModel? step2 = localDataSource.getTake5Step2FalseId();
     List<OnSiteRiskModel>? onSiteSelectedRisks =
         localDataSource.getTake5OnSiteRisks();
-    Take5UnLoadingModel? unLoading = localDataSource.getTake5UnLoading();
+    Take5OperationModel? startOperation =
+        localDataSource.getTake5StartOperation();
+    Take5OperationModel? endOperation = localDataSource.getTake5EndOperation();
     LocationModel? locationModel = localDataSource.getSelectedLocation();
-    DateTime? startOperation=   await localDataSource.getLoadingUnLoadingStartTime();
     final result = await appRepository.sendTake5Data(
         languageId: AppConstants.languageId ?? 2,
         userNumber: AppConstants.userNumber ?? 0,
@@ -384,12 +438,13 @@ class Take5Cubit extends Cubit<Take5States> {
         step1: step1,
         step2: step2,
         onSiteRisks: onSiteSelectedRisks,
-        startOperation:startOperation,
-        unLoading: unLoading);
+        startOperation: startOperation,
+        endOperation: endOperation);
     result.fold((failure) {
       emit(SendTake5DataFail(failure.message));
     }, (sendTake5DataResponse) async {
-      final receivedQty = unLoading?.receivedQty ?? 0;
+      _timer?.cancel();
+      final receivedQty = endOperation?.receivedQty ?? 0;
       if (sendTake5DataResponse.data?.parentFlag == true) {
         double? distance = await calculateDistanceToPlant();
         if (distance! < 1000) {
@@ -410,7 +465,7 @@ class Take5Cubit extends Cubit<Take5States> {
               customerPhoneNumber: locationModel.customerPhoneNumber,
               recipientName: locationModel.recipientName,
               recipientPhoneNumber: locationModel.recipientPhoneNumber,
-              locationStatus: !(unLoading?.locationStatus ?? false),
+              locationStatus: !(endOperation?.locationStatus ?? false),
               address: locationModel.address,
               materialType: locationModel.materialType,
               lat: locationModel.lat,
@@ -419,7 +474,9 @@ class Take5Cubit extends Cubit<Take5States> {
               locationType: locationModel.locationType,
               remainqty: returnQty
                   ? 0
-                  : (remain! - receivedQty) //for return quantity in cement
+                  : (stage == 3
+                      ? remain! - receivedQty
+                      : remain!)
               );
           localDataSource.cacheSelectedLocation(updatedLocationModel);
           final updatedLocation = updatedLocationModel;
@@ -460,12 +517,21 @@ class Take5Cubit extends Cubit<Take5States> {
         SecureStorage secureStorage = SecureStorageImpl();
         secureStorage.deleteSecureData('current sub trip');
       }
-      falseQuestionsStep1Ids.clear();
-      falseQuestionsStep2Ids.clear();
-      receivedQtyController.clear();
-      returnQty = false;
-      AppConstants.loadingUnLoadingDateTime = null;
-      emit(SendTake5DataSuccess(screen));
+      if(stage==2)
+        {
+          hasSentStage2Data = true;
+          emit(SendTake5DataStage2Success(sendTake5DataResponse));
+          return;
+        }
+      if (stage == 4) {
+        falseQuestionsStep1Ids.clear();
+        falseQuestionsStep2Ids.clear();
+        receivedQtyController.clear();
+        returnQty = false;
+        hasSentStage2Data=false;
+        AppConstants.loadingUnLoadingDateTime = null;
+      }
+      emit(SendTake5DataSuccess(sendTake5DataResponse,stage,screen));
     });
   }
 
@@ -474,5 +540,11 @@ class Take5Cubit extends Cubit<Take5States> {
     await appRepository.saveSelectedLocation(
         selectedLocation: selectedLocation);
     emit(SaveSelectedLocationSuccess());
+  }
+
+  @override
+  Future<void> close() {
+    _debounce?.cancel();
+    return super.close();
   }
 }

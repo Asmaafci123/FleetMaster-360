@@ -118,7 +118,7 @@ class _PlantMaintenanceScreenState extends State<PlantMaintenanceScreen> {
         }
         return Scaffold(
           backgroundColor: Colors.white,
-          drawer: CustomDrawer(),
+          drawer: const CustomDrawer(isAdmin: false,),
           appBar: CustomAppBar(
               title: "حالة الشاحنة",
               onMenuPressed: () {

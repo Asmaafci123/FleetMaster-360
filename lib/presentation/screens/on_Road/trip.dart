@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:fms/core/thems/app_colors.dart';
+import 'package:fms/core/utils/app_styles.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../data/data_sources/local_data_source.dart';
 import '../../../logic/on_road/on_road_cubit.dart';
@@ -28,6 +29,7 @@ class TripsWidgetState extends State<TripsWidget>with SingleTickerProviderStateM
   late AnimationController _flashController;
   @override
     void initState() {
+      OnRoadCubit.get(context).changeBodyIndex(2);
       final localDataSource = LocalDataSourceImpl();
       final data = localDataSource.getStopStartTime();
       AppConstants.stopModel = data;
@@ -78,7 +80,7 @@ class TripsWidgetState extends State<TripsWidget>with SingleTickerProviderStateM
             children: [
               Scaffold(
                   backgroundColor: Colors.white,
-                  drawer: CustomDrawer(),
+                  drawer:  const CustomDrawer(isAdmin: false,),
                   appBar: CustomAppBar(
                       title:AppConstants.plant!=null?"عودة لأسمنت أسيوط"
                      : "جارى النقل",
@@ -113,10 +115,9 @@ class TripsWidgetState extends State<TripsWidget>with SingleTickerProviderStateM
                                       : Colors.black),
                               Text(
                                 "بنزين",
-                                style: TextStyle(
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w500,
-                                    fontFamily: "Almarai"),
+                                style: TextStyles.font18Regular(
+                                  context,
+                                ),
                                 overflow: TextOverflow.ellipsis,
                               ),
                             ],
@@ -136,10 +137,9 @@ class TripsWidgetState extends State<TripsWidget>with SingleTickerProviderStateM
                                       : Colors.black),
                               Text(
                                 "عطل",
-                                style: TextStyle(
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w500,
-                                    fontFamily: "Almarai"),
+                                style: TextStyles.font18Regular(
+                                  context,
+                                ),
                                 overflow: TextOverflow.ellipsis,
                               ),
                             ],
@@ -159,10 +159,9 @@ class TripsWidgetState extends State<TripsWidget>with SingleTickerProviderStateM
                                       : Colors.black),
                               Text(
                                 "الخريطة",
-                                style: TextStyle(
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w500,
-                                    fontFamily: "Almarai"),
+                                style: TextStyles.font18Regular(
+                                  context,
+                                ),
                                 overflow: TextOverflow.ellipsis,
                               ),
                             ],
@@ -182,10 +181,9 @@ class TripsWidgetState extends State<TripsWidget>with SingleTickerProviderStateM
                                       : Colors.black),
                               Text(
                                 "توقف",
-                                style: TextStyle(
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w500,
-                                    fontFamily: "Almarai"),
+                                style: TextStyles.font18Regular(
+                                  context,
+                                ),
                                 overflow: TextOverflow.ellipsis,
                               ),
                             ],
@@ -196,26 +194,9 @@ class TripsWidgetState extends State<TripsWidget>with SingleTickerProviderStateM
                       onTap: (index) async {
                         if(AppConstants.stopModel==null)
                           {
-                            if (index == 0) {
-                              await OnRoadCubit.get(context).getFuelData();
-                            } else if (index == 1) {
-                              await OnRoadCubit.get(context).getMaintenanceData();
-                            } else if (index == 3) {
-                              await OnRoadCubit.get(context).getStopOptions();
-                            }
-                            OnRoadCubit.get(context).changeBodyIndex(index);
+                          OnRoadCubit.get(context).changeBodyIndex(index);
                           }
                         else {
-                          // _shakeController.forward();
-                          // ScaffoldMessenger.of(context).showSnackBar(
-                          //   SnackBar(content: Text("لا يمكن التنقل أثناء التوقف",style: TextStyle(
-                          //       fontSize: 16.sp,
-                          //       fontWeight:
-                          //       FontWeight.w600,
-                          //       color: Colors.white,
-                          //       fontFamily:
-                          //       "Almarai"),)),
-                          // );
                           return;
                         }
                       },
@@ -253,13 +234,9 @@ class TripsWidgetState extends State<TripsWidget>with SingleTickerProviderStateM
                                 SizedBox(width: 8.w),
                                 Text(
                                   "لا يمكن التنقل أثناء التوقف",
-                                  style: TextStyle(
-                                    fontSize: 16.sp,
-                                    fontWeight: FontWeight.w600,
-                                    color: Colors.white,
-                                    fontFamily: "Almarai",
-                                    decoration: TextDecoration.none, // عشان نتأكد مفيش خطوط تحت
-                                  ),
+                                  style: TextStyles.font18Regular(
+                                    context,
+                                  ).copyWith(color: Colors.white),
                                 )
                               ],
                             ),

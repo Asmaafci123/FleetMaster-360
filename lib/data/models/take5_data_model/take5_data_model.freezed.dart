@@ -29,6 +29,8 @@ mixin _$Take5DataModel {
       throw _privateConstructorUsedError;
   @HiveField(3)
   List<QuestionModel>? get stepTwo => throw _privateConstructorUsedError;
+  @HiveField(4)
+  bool? get isConverted => throw _privateConstructorUsedError;
 
   /// Serializes this Take5DataModel to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
@@ -50,7 +52,8 @@ abstract class $Take5DataModelCopyWith<$Res> {
       {@HiveField(0) List<QuestionModel>? stepOne,
       @HiveField(1) List<OnSiteRiskModel>? onSiteRisks,
       @HiveField(2) LocationQtyDataModel? locationQtyData,
-      @HiveField(3) List<QuestionModel>? stepTwo});
+      @HiveField(3) List<QuestionModel>? stepTwo,
+      @HiveField(4) bool? isConverted});
 
   $LocationQtyDataModelCopyWith<$Res>? get locationQtyData;
 }
@@ -74,6 +77,7 @@ class _$Take5DataModelCopyWithImpl<$Res, $Val extends Take5DataModel>
     Object? onSiteRisks = freezed,
     Object? locationQtyData = freezed,
     Object? stepTwo = freezed,
+    Object? isConverted = freezed,
   }) {
     return _then(_value.copyWith(
       stepOne: freezed == stepOne
@@ -92,6 +96,10 @@ class _$Take5DataModelCopyWithImpl<$Res, $Val extends Take5DataModel>
           ? _value.stepTwo
           : stepTwo // ignore: cast_nullable_to_non_nullable
               as List<QuestionModel>?,
+      isConverted: freezed == isConverted
+          ? _value.isConverted
+          : isConverted // ignore: cast_nullable_to_non_nullable
+              as bool?,
     ) as $Val);
   }
 
@@ -123,7 +131,8 @@ abstract class _$$Take5DataModelImplCopyWith<$Res>
       {@HiveField(0) List<QuestionModel>? stepOne,
       @HiveField(1) List<OnSiteRiskModel>? onSiteRisks,
       @HiveField(2) LocationQtyDataModel? locationQtyData,
-      @HiveField(3) List<QuestionModel>? stepTwo});
+      @HiveField(3) List<QuestionModel>? stepTwo,
+      @HiveField(4) bool? isConverted});
 
   @override
   $LocationQtyDataModelCopyWith<$Res>? get locationQtyData;
@@ -146,6 +155,7 @@ class __$$Take5DataModelImplCopyWithImpl<$Res>
     Object? onSiteRisks = freezed,
     Object? locationQtyData = freezed,
     Object? stepTwo = freezed,
+    Object? isConverted = freezed,
   }) {
     return _then(_$Take5DataModelImpl(
       stepOne: freezed == stepOne
@@ -164,6 +174,10 @@ class __$$Take5DataModelImplCopyWithImpl<$Res>
           ? _value._stepTwo
           : stepTwo // ignore: cast_nullable_to_non_nullable
               as List<QuestionModel>?,
+      isConverted: freezed == isConverted
+          ? _value.isConverted
+          : isConverted // ignore: cast_nullable_to_non_nullable
+              as bool?,
     ));
   }
 }
@@ -175,7 +189,8 @@ class _$Take5DataModelImpl implements _Take5DataModel {
       {@HiveField(0) final List<QuestionModel>? stepOne,
       @HiveField(1) final List<OnSiteRiskModel>? onSiteRisks,
       @HiveField(2) this.locationQtyData,
-      @HiveField(3) final List<QuestionModel>? stepTwo})
+      @HiveField(3) final List<QuestionModel>? stepTwo,
+      @HiveField(4) this.isConverted})
       : _stepOne = stepOne,
         _onSiteRisks = onSiteRisks,
         _stepTwo = stepTwo;
@@ -220,8 +235,12 @@ class _$Take5DataModelImpl implements _Take5DataModel {
   }
 
   @override
+  @HiveField(4)
+  final bool? isConverted;
+
+  @override
   String toString() {
-    return 'Take5DataModel(stepOne: $stepOne, onSiteRisks: $onSiteRisks, locationQtyData: $locationQtyData, stepTwo: $stepTwo)';
+    return 'Take5DataModel(stepOne: $stepOne, onSiteRisks: $onSiteRisks, locationQtyData: $locationQtyData, stepTwo: $stepTwo, isConverted: $isConverted)';
   }
 
   @override
@@ -234,7 +253,9 @@ class _$Take5DataModelImpl implements _Take5DataModel {
                 .equals(other._onSiteRisks, _onSiteRisks) &&
             (identical(other.locationQtyData, locationQtyData) ||
                 other.locationQtyData == locationQtyData) &&
-            const DeepCollectionEquality().equals(other._stepTwo, _stepTwo));
+            const DeepCollectionEquality().equals(other._stepTwo, _stepTwo) &&
+            (identical(other.isConverted, isConverted) ||
+                other.isConverted == isConverted));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -244,7 +265,8 @@ class _$Take5DataModelImpl implements _Take5DataModel {
       const DeepCollectionEquality().hash(_stepOne),
       const DeepCollectionEquality().hash(_onSiteRisks),
       locationQtyData,
-      const DeepCollectionEquality().hash(_stepTwo));
+      const DeepCollectionEquality().hash(_stepTwo),
+      isConverted);
 
   /// Create a copy of Take5DataModel
   /// with the given fields replaced by the non-null parameter values.
@@ -268,7 +290,8 @@ abstract class _Take5DataModel implements Take5DataModel {
       {@HiveField(0) final List<QuestionModel>? stepOne,
       @HiveField(1) final List<OnSiteRiskModel>? onSiteRisks,
       @HiveField(2) final LocationQtyDataModel? locationQtyData,
-      @HiveField(3) final List<QuestionModel>? stepTwo}) = _$Take5DataModelImpl;
+      @HiveField(3) final List<QuestionModel>? stepTwo,
+      @HiveField(4) final bool? isConverted}) = _$Take5DataModelImpl;
 
   factory _Take5DataModel.fromJson(Map<String, dynamic> json) =
       _$Take5DataModelImpl.fromJson;
@@ -285,6 +308,9 @@ abstract class _Take5DataModel implements Take5DataModel {
   @override
   @HiveField(3)
   List<QuestionModel>? get stepTwo;
+  @override
+  @HiveField(4)
+  bool? get isConverted;
 
   /// Create a copy of Take5DataModel
   /// with the given fields replaced by the non-null parameter values.

@@ -31,13 +31,14 @@ class SubTripModelAdapter extends TypeAdapter<SubTripModel> {
       tripType: fields[11] as int?,
       fromLocations: (fields[12] as List?)?.cast<LocationModel>(),
       toLocations: (fields[13] as List?)?.cast<LocationModel>(),
+      isConverted: fields[14] as bool?,
     );
   }
 
   @override
   void write(BinaryWriter writer, SubTripModel obj) {
     writer
-      ..writeByte(14)
+      ..writeByte(15)
       ..writeByte(0)
       ..write(obj.truckNumber)
       ..writeByte(1)
@@ -65,7 +66,9 @@ class SubTripModelAdapter extends TypeAdapter<SubTripModel> {
       ..writeByte(12)
       ..write(obj.fromLocations)
       ..writeByte(13)
-      ..write(obj.toLocations);
+      ..write(obj.toLocations)
+      ..writeByte(14)
+      ..write(obj.isConverted);
   }
 
   @override
@@ -103,6 +106,7 @@ _$SubTripModelImpl _$$SubTripModelImplFromJson(Map<String, dynamic> json) =>
       toLocations: (json['toLocations'] as List<dynamic>?)
           ?.map((e) => LocationModel.fromJson(e as Map<String, dynamic>))
           .toList(),
+      isConverted: json['isConverted'] as bool?,
     );
 
 Map<String, dynamic> _$$SubTripModelImplToJson(_$SubTripModelImpl instance) =>
@@ -121,4 +125,5 @@ Map<String, dynamic> _$$SubTripModelImplToJson(_$SubTripModelImpl instance) =>
       'tripType': instance.tripType,
       'fromLocations': instance.fromLocations,
       'toLocations': instance.toLocations,
+      'isConverted': instance.isConverted,
     };

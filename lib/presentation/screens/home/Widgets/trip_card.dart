@@ -1,9 +1,11 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:fms/core/constants/app_strings.dart';
 import 'package:fms/core/utils/app_styles.dart';
 import 'package:fms/data/models/sub_trip/sub_trip.dart';
+import 'package:fms/logic/home/home_cubit.dart';
 import 'package:fms/presentation/screens/home/Widgets/quantity_info.dart';
 import 'package:fms/presentation/screens/home/Widgets/status_info.dart';
 import 'package:fms/presentation/screens/selected_sub_trip/sub_trip_details_screen.dart';
@@ -67,10 +69,16 @@ class TripCard extends StatelessWidget {
             ElevatedButton(
               onPressed: subTrip.start != 1
                   ? null
-                  : () {
-                      Navigator.pushNamed(context, TripDetailsPage.routeName,
-                          arguments: int.parse(subTrip.tripId ?? "-------"));
-                    },
+                  : () async {
+               await Navigator.pushNamed(
+                  context,
+                  TripDetailsPage.routeName,
+                  arguments: int.parse(subTrip.tripId ?? "0"),
+                );
+              },
+              // onPressed: () {
+              //   FirebaseCrashlytics.instance.crash(); // يعمل crash
+              // },
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primaryColor,
                 padding: EdgeInsets.symmetric(vertical: 10.h),
