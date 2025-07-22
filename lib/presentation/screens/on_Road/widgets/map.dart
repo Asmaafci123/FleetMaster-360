@@ -12,6 +12,10 @@ import 'package:flutter_polyline_points/flutter_polyline_points.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:flutter_tts/flutter_tts.dart';
+import 'package:fms/core/utils/app_styles.dart';
+import 'package:fms/logic/confirm%20_convert/confirm_convert_trip_cubit.dart';
+import 'package:fms/logic/confirm%20_convert/confirm_convert_trip_states.dart';
+import 'package:fms/presentation/listeners/conver_trip_listener.dart';
 import 'package:fms/presentation/screens/on_Road/widgets/trip_info.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
@@ -34,14 +38,15 @@ import '../bloc/risk_bloc.dart';
 import '../bloc/trip-bloc.dart';
 import '../bloc/trip-events.dart';
 import '../bloc/trip-state.dart';
-import 'destinations_group.dart';
-class MapWidget extends StatefulWidget {
+import 'destinations_widgets/destinations_group.dart';
 
+class MapWidget extends StatefulWidget {
   const MapWidget({super.key});
 
   @override
   State<MapWidget> createState() => _MapWidgetState();
 }
+
 enum TtsState { playing, stopped, paused, continued }
 
 class _MapWidgetState extends State<MapWidget> {
@@ -68,7 +73,7 @@ class _MapWidgetState extends State<MapWidget> {
   // CameraPosition _cameraPosition =
   //     CameraPosition(zoom: 15, target: LatLng(0.5937, 0.9629));
   CameraPosition _cameraPosition =
-  CameraPosition(zoom: 15, target: LatLng(30.0444, 31.2357));
+      CameraPosition(zoom: 15, target: LatLng(30.0444, 31.2357));
   bool addEnable = true;
   bool removeEnable = true;
   String currentLang = 'ar';
@@ -125,7 +130,7 @@ class _MapWidgetState extends State<MapWidget> {
   int initPage = 0;
   int lastIndex = 0;
   CarouselSliderController buttonCarouselController =
-  CarouselSliderController();
+      CarouselSliderController();
   GlobalKey<CurvedNavigationBarState> _bottomNavigationKey = GlobalKey();
   RippleMarker? tuckMarker;
   bool isSpeak = false;
@@ -152,6 +157,7 @@ class _MapWidgetState extends State<MapWidget> {
     });
   }
 
+  bool _calledOnce = false;
   @override
   void initState() {
     _determinePosition();
@@ -161,9 +167,8 @@ class _MapWidgetState extends State<MapWidget> {
     _bloc.add(GetTripEvent());
     super.initState();
   }
-
+  bool? isConverted=false;
   double shortestDistanceForDesign = 0;
-  bool hasSentArrival = false;
   void _onMapCreated(GoogleMapController controller) async {
     LocationPermission permission = await Geolocator.checkPermission();
     if (permission == LocationPermission.denied) {
@@ -176,7 +181,7 @@ class _MapWidgetState extends State<MapWidget> {
     _controller.complete(controller);
     positionStream = Geolocator.getPositionStream(
       locationSettings: AndroidSettings(
-        distanceFilter: 50,
+        distanceFilter: 500,
         accuracy: LocationAccuracy.high,
       ),
     ).listen((Position position) async {
@@ -195,10 +200,10 @@ class _MapWidgetState extends State<MapWidget> {
         List<LocationModel> toLocations =
             AppConstants.currentSubTrip?.toLocations ?? [];
         bool hasRemainingFromLocations = fromLocations.any((loc) =>
-        loc.locationStatus ??
+            loc.locationStatus ??
             false); // على الاقل واحد true متاح اقدر انزل منه
         List<LocationModel> activeLocations =
-        hasRemainingFromLocations ? fromLocations : toLocations;
+            hasRemainingFromLocations ? fromLocations : toLocations;
         for (LocationModel destination in activeLocations) {
           double distance = Geolocator.distanceBetween(
             currentLocation!.latitude,
@@ -211,65 +216,85 @@ class _MapWidgetState extends State<MapWidget> {
             remain = destination.remainqty ?? 0;
             shortestDistanceForDesign =
                 double.parse(shortestDistance!.toStringAsFixed(5));
-           AppConstants.lastDistance=shortestDistanceForDesign;
+            AppConstants.lastDistance = shortestDistanceForDesign;
             nearestDestination = destination;
           }
         }
+
         if (nearestDestination != null && shortestDistance != null) {
           double speed = position.speed;
           if (speed > 0) {
-            double estimatedTimeInSeconds = shortestDistance! / speed;
-            Duration duration =
-            Duration(seconds: estimatedTimeInSeconds.round());
-            if (!hasSentArrival && shortestDistance != null &&
+            if (shortestDistance != null &&
                 shortestDistance! < 4000 &&
                 remain > 0) {
-              OnRoadCubit.get(context)
-                  .sendArrivalData(nearestDestination.tripLocationId ?? 0);
-              if (!hasRemainingFromLocations && !isSpeak) {
-                var result = await sortLocationsAndGetMinDistance(toLocations);
-                List<LocationModel> sortedList = result[
-                'sortedLocations']; // أو result['sortedLocations'] لو استخدمت Map
-                double minDist = result['minDistance'];
-                showDialog(
-                  context: context,
-                  builder: (context) {
-                    return Dialog(
-                      backgroundColor: Color(0xFFf9f9f9),
-                      shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(15.r)),
-                      child: DestinationsGroup(
-                        view: false,
-                        locations: sortedList,
-                        title: "نقاط التسليم",
-                        minDistance: minDist,
-                      ),
-                    );
-                  },
-                );
-              } else if (hasRemainingFromLocations && !isSpeak) {
-                var result =
-                await sortLocationsAndGetMinDistance(fromLocations);
-                List<LocationModel> sortedList = result[
-                'sortedLocations']; // أو result['sortedLocations'] لو استخدمت Map
-                double minDist = result['minDistance'];
-                showDialog(
-                  context: context,
-                  builder: (context) {
-                    return Dialog(
-                      backgroundColor: Color(0xFFf9f9f9),
-                      shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(15.r)),
-                      child: DestinationsGroup(
-                        view: false,
-                        locations: sortedList,
-                        title: "نقاط التحميل",
-                        minDistance: minDist,
-                      ),
-                    );
-                  },
-                );
+              if (nearestDestination.arrivalFlag == true) {
+                isConverted = await OnRoadCubit.get(context)
+                    .sendArrivalData(nearestDestination.tripLocationId ?? 0);
               }
+              if(isConverted==true)
+                {
+                  ConfirmConvertTripCubit.get(context).confirmConvertTrip();
+                }
+             else
+               {
+                 if (!hasRemainingFromLocations && !isSpeak) {
+                   var result = await sortLocationsAndGetMinDistance(toLocations);
+                   List<LocationModel> sortedList = result[
+                   'sortedLocations'];
+                   LocationModel updatedLocation = sortedList[0].copyWith(arrivalFlag: false);
+                   sortedList[0] = updatedLocation;
+                   int index = toLocations.indexWhere((loc) => loc.tripLocationId == updatedLocation.tripLocationId);
+                   if (index != -1) {
+                     toLocations[index] = updatedLocation;
+                   }
+                   double minDist = result['minDistance'];
+                   showDialog(
+                     context: context,
+                     builder: (context) {
+                       return Dialog(
+                         backgroundColor: Color(0xFFf9f9f9),
+                         shape: RoundedRectangleBorder(
+                             borderRadius: BorderRadius.circular(15.r)),
+                         child: DestinationsGroup(
+                           view: false,
+                           locations: sortedList,
+                           title: "نقاط التسليم",
+                           minDistance: minDist,
+                         ),
+                       );
+                     },
+                   );
+                 }
+                 else if (hasRemainingFromLocations && !isSpeak) {
+                   var result =
+                   await sortLocationsAndGetMinDistance(fromLocations);
+                   List<LocationModel> sortedList = result[
+                   'sortedLocations'];
+                   LocationModel updatedLocation = sortedList[0].copyWith(arrivalFlag: false);
+                   sortedList[0] = updatedLocation;
+                   int index = fromLocations.indexWhere((loc) => loc.tripLocationId == updatedLocation.tripLocationId);
+                   if (index != -1) {
+                     fromLocations[index] = updatedLocation;
+                   }
+                   double minDist = result['minDistance'];
+                   showDialog(
+                     context: context,
+                     builder: (context) {
+                       return Dialog(
+                         backgroundColor: Color(0xFFf9f9f9),
+                         shape: RoundedRectangleBorder(
+                             borderRadius: BorderRadius.circular(15.r)),
+                         child: DestinationsGroup(
+                           view: false,
+                           locations: sortedList,
+                           title: "نقاط التحميل",
+                           minDistance: minDist,
+                         ),
+                       );
+                     },
+                   );
+                 }
+               }
             }
           } else {
             print("السرعة صفر، لا يمكن حساب الوقت المقدر.");
@@ -283,8 +308,14 @@ class _MapWidgetState extends State<MapWidget> {
           AppConstants.plant!.lng!,
         );
         if (distance < 1000) {
-          OnRoadCubit.get(context)
-              .sendArrivalData(AppConstants.plant!.tripLocationId ?? 0);
+          if (AppConstants.plant!.arrivalFlag == true) {
+            isConverted = await OnRoadCubit.get(context)
+                .sendArrivalData(AppConstants.plant!.tripLocationId ?? 0);
+            LocationModel updatedLocation = AppConstants.plant!.copyWith(arrivalFlag: false);
+            AppConstants.plant = updatedLocation;
+            LocalDataSource localDataSource=LocalDataSourceImpl();
+            localDataSource.cachePlantLocation(AppConstants.plant);
+          }
           showMessageDialog(
             context: context,
             isSucceeded: true,
@@ -304,7 +335,7 @@ class _MapWidgetState extends State<MapWidget> {
   initializeTts() {
     flutterTts = FlutterTts();
     flutterTts?.setStartHandler(
-          () {
+      () {
         ttsState = TtsState.playing;
         isSpeak = true;
       },
@@ -330,14 +361,14 @@ class _MapWidgetState extends State<MapWidget> {
     var lang = currentLang == 'fil'
         ? "fil-PH"
         : currentLang == 'en'
-        ? "en-US"
-        : currentLang == 'hi'
-        ? "hi-IN"
-        : currentLang == 'ur'
-        ? "ur-PK"
-        : currentLang == 'es'
-        ? "es-ES"
-        : "ar";
+            ? "en-US"
+            : currentLang == 'hi'
+                ? "hi-IN"
+                : currentLang == 'ur'
+                    ? "ur-PK"
+                    : currentLang == 'es'
+                        ? "es-ES"
+                        : "ar";
     flutterTts?.setLanguage('ar');
   }
 
@@ -453,20 +484,20 @@ class _MapWidgetState extends State<MapWidget> {
 
   show(
       {required String message,
-        required String title,
-        required bool flag,
-        FutureOr<Null> Function()? computation}) {
+      required String title,
+      required bool flag,
+      FutureOr<Null> Function()? computation}) {
     AlertDialog alert = AlertDialog(
       title: Center(
           child: Text(
-            // translator.translate(title),
-            title,
-            style: TextStyle(
-                fontSize: 20,
-                fontFamily: "Almarai",
-                fontWeight: FontWeight.w600,
-                color: flag ? Colors.green : Colors.red),
-          )),
+        // translator.translate(title),
+        title,
+        style: TextStyle(
+            fontSize: 20,
+            fontFamily: "Almarai",
+            fontWeight: FontWeight.w600,
+            color: flag ? Colors.green : Colors.red),
+      )),
       content: Text(
         //translator.translate(message),
         message,
@@ -497,7 +528,6 @@ class _MapWidgetState extends State<MapWidget> {
   //   final GoogleMapController controller = await _controller.future;
   //   controller.animateCamera(CameraUpdate.newCameraPosition(_cameraPosition));
   // }
-
 
   _callSupport(mobile) async {
     final url = "tel:$mobile";
@@ -530,7 +560,7 @@ class _MapWidgetState extends State<MapWidget> {
       setInitialLocation();
       var id = 'risk${risk.risk_ID}';
       markerRed = new RippleMarker(
-        // visible: false,
+          // visible: false,
           markerId: MarkerId(id),
           position: LatLng(double.parse(risk.lat!), double.parse(risk.long!)),
           ripple: false, //Ripple state
@@ -557,7 +587,7 @@ class _MapWidgetState extends State<MapWidget> {
       // markers.add(marker);
       repeatRisks.add(risk);
       polyline.removeWhere(
-              (element) => element.polylineId.value == risk.risk_ID.toString());
+          (element) => element.polylineId.value == risk.risk_ID.toString());
       if (!_blocRisk.isClosed) {
         _blocRisk.add(DoneRiskEvent(risk: risk));
       }
@@ -600,7 +630,7 @@ class _MapWidgetState extends State<MapWidget> {
           consumeTapEvents: true);
       markersRed[MarkerId(id)] = markerRed!;
       polyline.removeWhere(
-              (element) => element.polylineId.value == risk.risk_ID.toString());
+          (element) => element.polylineId.value == risk.risk_ID.toString());
       _blocRisk.add(DoneRepeatRiskEvent());
     });
   }
@@ -622,7 +652,7 @@ class _MapWidgetState extends State<MapWidget> {
         //     .firstWhere((el) => el.risk_ID == element.risk_ID)
         //     .copyWith(distance: distanceInMeters);
         int index =
-        repeatRisks.indexWhere((el) => el.risk_ID == element.risk_ID);
+            repeatRisks.indexWhere((el) => el.risk_ID == element.risk_ID);
         if (index != -1) {
           setState(() {
             // Ensure UI updates if this is inside a Flutter widget
@@ -654,7 +684,7 @@ class _MapWidgetState extends State<MapWidget> {
     }
     for (var element in validRisks) {
       final exitRisk =
-      runRisks.indexWhere((el) => el.risk_ID == element.risk_ID);
+          runRisks.indexWhere((el) => el.risk_ID == element.risk_ID);
       if (exitRisk != -1 && currentTrip?.risk_ID != element.risk_ID) {
         runRisks[exitRisk] = element;
       }
@@ -663,7 +693,7 @@ class _MapWidgetState extends State<MapWidget> {
         final Marker marker = Marker(
           markerId: MarkerId(element.risk_ID.toString()),
           position:
-          LatLng(double.parse(element.lat!), double.parse(element.long!)),
+              LatLng(double.parse(element.lat!), double.parse(element.long!)),
           icon: bitmapDescriptorRed!,
           consumeTapEvents: true,
           onTap: null,
@@ -736,53 +766,53 @@ class _MapWidgetState extends State<MapWidget> {
                         if (imgList.length > 0) {
                           imageSliders = state.jobSiteRiskList!.data!
                               .map((JobSiteModel item) => Container(
-                            child: Container(
-                              child: ClipRRect(
-                                  borderRadius: BorderRadius.all(
-                                      Radius.circular(5.0)),
-                                  child: Stack(
-                                    children: <Widget>[
-                                      Image.network(item.image,
-                                          fit: BoxFit.cover,
-                                          width: 1000.0),
-                                      Positioned(
-                                        bottom: 0.0,
-                                        left: 0.0,
-                                        right: 0.0,
-                                        child: Container(
-                                          decoration: BoxDecoration(
-                                            gradient: LinearGradient(
-                                              colors: [
-                                                Color.fromARGB(
-                                                    200, 0, 0, 0),
-                                                Color.fromARGB(
-                                                    0, 0, 0, 0)
-                                              ],
-                                              begin: Alignment
-                                                  .bottomCenter,
-                                              end: Alignment.topCenter,
-                                            ),
-                                          ),
-                                          padding: EdgeInsets.symmetric(
-                                              vertical: 10.0,
-                                              horizontal: 20.0),
-                                          child: Text(
-                                            (currentLang == 'en')
-                                                ? item.riskEn
-                                                : item.riskAr,
-                                            style: TextStyle(
-                                              color: Colors.white,
-                                              fontSize: 20.0,
-                                              fontWeight:
-                                              FontWeight.bold,
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  )),
-                            ),
-                          ))
+                                    child: Container(
+                                      child: ClipRRect(
+                                          borderRadius: BorderRadius.all(
+                                              Radius.circular(5.0)),
+                                          child: Stack(
+                                            children: <Widget>[
+                                              Image.network(item.image,
+                                                  fit: BoxFit.cover,
+                                                  width: 1000.0),
+                                              Positioned(
+                                                bottom: 0.0,
+                                                left: 0.0,
+                                                right: 0.0,
+                                                child: Container(
+                                                  decoration: BoxDecoration(
+                                                    gradient: LinearGradient(
+                                                      colors: [
+                                                        Color.fromARGB(
+                                                            200, 0, 0, 0),
+                                                        Color.fromARGB(
+                                                            0, 0, 0, 0)
+                                                      ],
+                                                      begin: Alignment
+                                                          .bottomCenter,
+                                                      end: Alignment.topCenter,
+                                                    ),
+                                                  ),
+                                                  padding: EdgeInsets.symmetric(
+                                                      vertical: 10.0,
+                                                      horizontal: 20.0),
+                                                  child: Text(
+                                                    (currentLang == 'en')
+                                                        ? item.riskEn
+                                                        : item.riskAr,
+                                                    style: TextStyle(
+                                                      color: Colors.white,
+                                                      fontSize: 20.0,
+                                                      fontWeight:
+                                                          FontWeight.bold,
+                                                    ),
+                                                  ),
+                                                ),
+                                              ),
+                                            ],
+                                          )),
+                                    ),
+                                  ))
                               .toList();
                           var text = (currentLang == 'en')
                               ? imgList.first.riskEn
@@ -802,115 +832,115 @@ class _MapWidgetState extends State<MapWidget> {
                                 CircularProgressIndicator(),
                               (imgList.length > 0)
                                   ? Column(
-                                children: [
-                                  CarouselSlider(
-                                    carouselController:
-                                    buttonCarouselController,
-                                    items: imageSliders,
-                                    options: CarouselOptions(
-                                      enlargeCenterPage: true,
-                                      // height: 350,
-                                      aspectRatio: 16 / 9,
-                                      viewportFraction: 0.8,
-                                      initialPage: initPage,
-                                      enableInfiniteScroll: false,
-                                      reverse: false,
-                                      autoPlay: true,
-                                      autoPlayInterval:
-                                      Duration(seconds: 10),
-                                      autoPlayAnimationDuration:
-                                      Duration(milliseconds: 800),
-                                      autoPlayCurve: Curves.fastOutSlowIn,
-                                      onPageChanged: (index, reason) {
-                                        print('$index,$reason');
-                                        var text = '';
-                                        if (reason ==
-                                            CarouselPageChangedReason
-                                                .timed &&
-                                            index < lastIndex) {
-                                          text = (currentLang == 'en')
-                                              ? imgList.first.riskEn
-                                              : imgList.first.riskAr;
-                                          _speakSlider(text);
-                                        } else {
-                                          text = (currentLang == 'en')
-                                              ? imgList[index].riskEn
-                                              : imgList[index].riskAr;
-                                          _speakSlider(text);
-                                        }
-                                        lastIndex = index;
-                                        _blocJobSite.add(
-                                            ChangeJobSiteRiskEvent(
-                                                index: index));
-                                      },
-                                      pageSnapping: true,
-                                      scrollDirection: Axis.horizontal,
-                                    ),
-                                  ),
-                                  Row(
-                                    mainAxisAlignment:
-                                    MainAxisAlignment.spaceAround,
-                                    children: [
-                                      Flexible(
-                                        child: ElevatedButton(
-                                          onPressed: () =>
-                                              buttonCarouselController
-                                                  .previousPage(),
-                                          child: Text('←'),
+                                      children: [
+                                        CarouselSlider(
+                                          carouselController:
+                                              buttonCarouselController,
+                                          items: imageSliders,
+                                          options: CarouselOptions(
+                                            enlargeCenterPage: true,
+                                            // height: 350,
+                                            aspectRatio: 16 / 9,
+                                            viewportFraction: 0.8,
+                                            initialPage: initPage,
+                                            enableInfiniteScroll: false,
+                                            reverse: false,
+                                            autoPlay: true,
+                                            autoPlayInterval:
+                                                Duration(seconds: 10),
+                                            autoPlayAnimationDuration:
+                                                Duration(milliseconds: 800),
+                                            autoPlayCurve: Curves.fastOutSlowIn,
+                                            onPageChanged: (index, reason) {
+                                              print('$index,$reason');
+                                              var text = '';
+                                              if (reason ==
+                                                      CarouselPageChangedReason
+                                                          .timed &&
+                                                  index < lastIndex) {
+                                                text = (currentLang == 'en')
+                                                    ? imgList.first.riskEn
+                                                    : imgList.first.riskAr;
+                                                _speakSlider(text);
+                                              } else {
+                                                text = (currentLang == 'en')
+                                                    ? imgList[index].riskEn
+                                                    : imgList[index].riskAr;
+                                                _speakSlider(text);
+                                              }
+                                              lastIndex = index;
+                                              _blocJobSite.add(
+                                                  ChangeJobSiteRiskEvent(
+                                                      index: index));
+                                            },
+                                            pageSnapping: true,
+                                            scrollDirection: Axis.horizontal,
+                                          ),
                                         ),
-                                      ),
-                                      Center(
-                                          child: Text(
-                                            "${lastIndex + 1} /${imgList.length}",
-                                            style: TextStyle(
-                                                color: Colors.black),
-                                          )),
-                                      Flexible(
-                                        child: ElevatedButton(
-                                          onPressed: () =>
-                                              buttonCarouselController
-                                                  .nextPage(),
-                                          child: Text('→'),
+                                        Row(
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.spaceAround,
+                                          children: [
+                                            Flexible(
+                                              child: ElevatedButton(
+                                                onPressed: () =>
+                                                    buttonCarouselController
+                                                        .previousPage(),
+                                                child: Text('←'),
+                                              ),
+                                            ),
+                                            Center(
+                                                child: Text(
+                                              "${lastIndex + 1} /${imgList.length}",
+                                              style: TextStyle(
+                                                  color: Colors.black),
+                                            )),
+                                            Flexible(
+                                              child: ElevatedButton(
+                                                onPressed: () =>
+                                                    buttonCarouselController
+                                                        .nextPage(),
+                                                child: Text('→'),
+                                              ),
+                                            ),
+                                            //   imgList.asMap().entries.map((entry) {
+                                            //   return GestureDetector(
+                                            //     // onTap: () => buttonCarouselController.animateToPage(entry.key),
+                                            //     child: Container(
+                                            //       width: 15.0,
+                                            //       height: 15.0,
+                                            //       margin: EdgeInsets.symmetric(vertical: 8.0, horizontal: 4.0),
+                                            //       decoration: BoxDecoration(
+                                            //           shape: BoxShape.rectangle,
+                                            //           color: (Theme.of(context).brightness == Brightness.dark
+                                            //               ? Colors.white
+                                            //               : Colors.teal)
+                                            //               .withOpacity(1)),
+                                            //       child: Center(
+                                            //         child: Text("${state.indexList +1}",style: TextStyle(
+                                            //           color: Colors.white
+                                            //         ),),
+                                            //       ),
+                                            //     ),
+                                            //   );
+                                            // }).toList()
+                                          ],
                                         ),
-                                      ),
-                                      //   imgList.asMap().entries.map((entry) {
-                                      //   return GestureDetector(
-                                      //     // onTap: () => buttonCarouselController.animateToPage(entry.key),
-                                      //     child: Container(
-                                      //       width: 15.0,
-                                      //       height: 15.0,
-                                      //       margin: EdgeInsets.symmetric(vertical: 8.0, horizontal: 4.0),
-                                      //       decoration: BoxDecoration(
-                                      //           shape: BoxShape.rectangle,
-                                      //           color: (Theme.of(context).brightness == Brightness.dark
-                                      //               ? Colors.white
-                                      //               : Colors.teal)
-                                      //               .withOpacity(1)),
-                                      //       child: Center(
-                                      //         child: Text("${state.indexList +1}",style: TextStyle(
-                                      //           color: Colors.white
-                                      //         ),),
-                                      //       ),
-                                      //     ),
-                                      //   );
-                                      // }).toList()
-                                    ],
-                                  ),
-                                ],
-                              )
+                                      ],
+                                    )
                                   : Column(
-                                children: <Widget>[
-                                  Text('noData'),
-                                  SizedBox(
-                                    height: 10,
-                                  ),
-                                  Container(
-                                      height: 200,
-                                      child: SvgPicture.asset(
-                                        "assets/images/empty1.svg",
-                                      )),
-                                ],
-                              )
+                                      children: <Widget>[
+                                        Text('noData'),
+                                        SizedBox(
+                                          height: 10,
+                                        ),
+                                        Container(
+                                            height: 200,
+                                            child: SvgPicture.asset(
+                                              "assets/images/empty1.svg",
+                                            )),
+                                      ],
+                                    )
                             ],
                           ),
                         ),
@@ -935,13 +965,18 @@ class _MapWidgetState extends State<MapWidget> {
     // _myRecorder = null;
     super.dispose();
   }
+
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (context) => TripBloc(),
-      child:  SafeArea(
-            child: Container(
-              child: BlocListener<TripBloc, BaseTripState>(
+      child: SafeArea(
+        child: Container(
+          child:
+              BlocConsumer<ConfirmConvertTripCubit, ConfirmConvertTripStates>(
+            listener: confirmConvertTripListener,
+            builder: (context, state) {
+              return BlocListener<TripBloc, BaseTripState>(
                 bloc: _bloc,
                 listener: (context, state) {
                   if (state is TripSuccessState) {
@@ -971,7 +1006,7 @@ class _MapWidgetState extends State<MapWidget> {
                         );
                         _controller.future.then((controller) => controller
                             .animateCamera(CameraUpdate.newCameraPosition(
-                            _cameraPosition)));
+                                _cameraPosition)));
                       });
                     }
                   }
@@ -1016,22 +1051,38 @@ class _MapWidgetState extends State<MapWidget> {
                         message: "errorMessage");
                   }
                   if (state is RemoveRiskSaveState) {
-                    Navigator.of(context).pop();
-                    show(
-                        message: "removeHazarMessage",
-                        flag: true,
-                        title: "successTitle");
+                    // Navigator.of(context).pop();
+                    if (state.isConverted == true) {
+                      if (!_calledOnce) {
+                        _calledOnce = true;
+                        ConfirmConvertTripCubit.get(context)
+                            .confirmConvertTrip();
+                      }
+                    } else {
+                      show(
+                          message: "removeHazarMessage",
+                          flag: true,
+                          title: "successTitle");
+                    }
                   }
                   if (state is AddRiskSaveState) {
                     // Navigator.of(context).pop();
-                    show(
-                        message: "addHazarMessage",
-                        flag: true,
-                        computation: () {
-                          Navigator.of(context).pop();
-                          OnRoadCubit.get(context).changeSelectedIndex(2);
-                        },
-                        title: "successTitle");
+                    if (state.isConverted == true) {
+                      if (!_calledOnce) {
+                        _calledOnce = true;
+                        ConfirmConvertTripCubit.get(context)
+                            .confirmConvertTrip();
+                      }
+                    } else {
+                      show(
+                          message: "addHazarMessage",
+                          flag: true,
+                          computation: () {
+                            Navigator.of(context).pop();
+                            OnRoadCubit.get(context).changeSelectedIndex(2);
+                          },
+                          title: "successTitle");
+                    }
                   }
                   if (state is TripCompletedState) {
                     userData = state.userData;
@@ -1073,7 +1124,7 @@ class _MapWidgetState extends State<MapWidget> {
                         );
                         _controller.future.then((controller) => controller
                             .animateCamera(CameraUpdate.newCameraPosition(
-                            _cameraPosition)));
+                                _cameraPosition)));
                       } else if (state is RunRepeatRiskState) {
                         var id = 'risk${state.risk.risk_ID}';
                         markerRed = new RippleMarker(
@@ -1097,7 +1148,7 @@ class _MapWidgetState extends State<MapWidget> {
                         );
                         _controller.future.then((controller) => controller
                             .animateCamera(CameraUpdate.newCameraPosition(
-                            _cameraPosition)));
+                                _cameraPosition)));
                       } else {
                         print('currentLocation');
                         // if (currentLocation != null) {
@@ -1113,13 +1164,13 @@ class _MapWidgetState extends State<MapWidget> {
                       return Stack(children: <Widget>[
                         Animarker(
                           mapId: _controller.future.then(
-                                  (value) => value.mapId), //Grab Google Map Id
+                              (value) => value.mapId), //Grab Google Map Id
                           rippleRadius:
-                          0, //[0,1.0] range, how big is the circle
+                              0, //[0,1.0] range, how big is the circle
                           rippleColor:
-                          Colors.red, // Color of fade ripple circle
+                              Colors.red, // Color of fade ripple circle
                           rippleDuration:
-                          Duration(seconds: 20), //Pulse ripple duration
+                              Duration(seconds: 20), //Pulse ripple duration
                           useRotation: false,
                           shouldAnimateCamera: false,
                           markers: markersRed.values.toSet(),
@@ -1142,15 +1193,15 @@ class _MapWidgetState extends State<MapWidget> {
                             zoomControlsEnabled: true,
                             gestureRecognizers: Set()
                               ..add(Factory<PanGestureRecognizer>(
-                                      () => PanGestureRecognizer()))
+                                  () => PanGestureRecognizer()))
                               ..add(Factory<ScaleGestureRecognizer>(
-                                      () => ScaleGestureRecognizer()))
+                                  () => ScaleGestureRecognizer()))
                               ..add(Factory<TapGestureRecognizer>(
-                                      () => TapGestureRecognizer()))
+                                  () => TapGestureRecognizer()))
                               ..add(Factory<VerticalDragGestureRecognizer>(
-                                      () => VerticalDragGestureRecognizer()))
+                                  () => VerticalDragGestureRecognizer()))
                               ..add(Factory<HorizontalDragGestureRecognizer>(
-                                      () => HorizontalDragGestureRecognizer())),
+                                  () => HorizontalDragGestureRecognizer())),
                           ),
                           // Other properties
                         ),
@@ -1160,7 +1211,7 @@ class _MapWidgetState extends State<MapWidget> {
                         Positioned(
                             top: 90.h,
                             left: 10.w,
-                            right:10.w,
+                            right: 10.w,
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1175,138 +1226,138 @@ class _MapWidgetState extends State<MapWidget> {
                                     child: InkWell(
                                       onTap: () async {
                                         if (AppConstants.plant == null) {
-                                          List<LocationModel>
-                                          fromLocations = AppConstants
-                                              .currentSubTrip
-                                              ?.fromLocations ??
-                                              [];
+                                          List<LocationModel> fromLocations =
+                                              AppConstants.currentSubTrip
+                                                      ?.fromLocations ??
+                                                  [];
                                           List<LocationModel> toLocations =
                                               AppConstants.currentSubTrip
-                                                  ?.toLocations ??
+                                                      ?.toLocations ??
                                                   [];
                                           bool hasRemainingFromLocations =
-                                          fromLocations.any((loc) =>
-                                          loc.locationStatus ??
-                                              false);
+                                              fromLocations.any((loc) =>
+                                                  loc.locationStatus ?? false);
                                           if (hasRemainingFromLocations &&
                                               !isSpeak) {
                                             var result =
-                                            await sortLocationsAndGetMinDistance(
-                                                fromLocations);
-                                            List<LocationModel> sortedList =
-                                            result[
-                                            'sortedLocations']; // أو result['sortedLocations'] لو استخدمت Map
+                                                await sortLocationsAndGetMinDistance(
+                                                    fromLocations);
+                                            List<LocationModel> sortedList = result[
+                                                'sortedLocations']; // أو result['sortedLocations'] لو استخدمت Map
                                             double minDist =
-                                            result['minDistance'];
+                                                result['minDistance'];
                                             showDialog(
                                                 context: context,
                                                 builder: (context) {
                                                   return Dialog(
                                                       backgroundColor:
-                                                      Color(0xFFf9f9f9),
-                                                      shape: RoundedRectangleBorder(
-                                                          borderRadius:
-                                                          BorderRadius
-                                                              .circular(15
-                                                              .r)),
+                                                          Color(0xFFf9f9f9),
+                                                      shape:
+                                                          RoundedRectangleBorder(
+                                                              borderRadius:
+                                                                  BorderRadius
+                                                                      .circular(15
+                                                                          .r)),
                                                       child: AppConstants
-                                                          .plant !=
-                                                          null
+                                                                  .plant !=
+                                                              null
                                                           ? Padding(
-                                                        padding: EdgeInsets.symmetric(
-                                                            horizontal:
-                                                            24.w,
-                                                            vertical:
-                                                            30.h),
-                                                        child: Text(
-                                                          AppConstants
-                                                              .plant
-                                                              ?.address ??
-                                                              "",
-                                                          style:
-                                                          TextStyle(
-                                                            fontSize:
-                                                            16.sp,
-                                                            fontWeight:
-                                                            FontWeight
-                                                                .bold,
-                                                            fontFamily:
-                                                            "Almarai",
-                                                          ),
-                                                        ),
-                                                      )
+                                                              padding: EdgeInsets
+                                                                  .symmetric(
+                                                                      horizontal:
+                                                                          24.w,
+                                                                      vertical:
+                                                                          30.h),
+                                                              child: Text(
+                                                                AppConstants
+                                                                        .plant
+                                                                        ?.address ??
+                                                                    "",
+                                                                style:
+                                                                    TextStyle(
+                                                                  fontSize:
+                                                                      16.sp,
+                                                                  fontWeight:
+                                                                      FontWeight
+                                                                          .bold,
+                                                                  fontFamily:
+                                                                      "Almarai",
+                                                                ),
+                                                              ),
+                                                            )
                                                           : DestinationsGroup(
-                                                        view: false,
-                                                        locations:
-                                                        sortedList,
-                                                        title:
-                                                        "نقاط التحميل",
-                                                        minDistance:
-                                                        minDist,
-                                                      ));
+                                                              view: false,
+                                                              locations:
+                                                                  sortedList,
+                                                              title:
+                                                                  "نقاط التحميل",
+                                                              minDistance:
+                                                                  minDist,
+                                                            ));
                                                 });
                                           } else if (!hasRemainingFromLocations &&
                                               !isSpeak) {
                                             var result =
-                                            await sortLocationsAndGetMinDistance(
-                                                toLocations);
+                                                await sortLocationsAndGetMinDistance(
+                                                    toLocations);
                                             List<LocationModel> sortedList =
-                                            result[
-                                            'sortedLocations']; // أو result['sortedLocations'] لو استخدمت Map
+                                                result['sortedLocations'];
                                             double minDist =
-                                            result['minDistance'];
+                                                result['minDistance'];
                                             showDialog(
                                                 context: context,
                                                 barrierDismissible: true,
                                                 builder: (context) {
                                                   return Dialog(
                                                       backgroundColor:
-                                                      Color(0xFFf9f9f9),
-                                                      shape: RoundedRectangleBorder(
-                                                          borderRadius:
-                                                          BorderRadius
-                                                              .circular(15
-                                                              .r)),
+                                                          Color(0xFFf9f9f9),
+                                                      shape:
+                                                          RoundedRectangleBorder(
+                                                              borderRadius:
+                                                                  BorderRadius
+                                                                      .circular(15
+                                                                          .r)),
                                                       child: AppConstants
-                                                          .plant !=
-                                                          null
+                                                                  .plant !=
+                                                              null
                                                           ? Padding(
-                                                        padding: EdgeInsets.symmetric(
-                                                            horizontal:
-                                                            24.w,
-                                                            vertical:
-                                                            30.h),
-                                                        child: Text(
-                                                          AppConstants
-                                                              .plant
-                                                              ?.address ??
-                                                              "",
-                                                          style:
-                                                          TextStyle(
-                                                            fontSize:
-                                                            16.sp,
-                                                            fontWeight:
-                                                            FontWeight
-                                                                .bold,
-                                                            fontFamily:
-                                                            "Almarai",
-                                                          ),
-                                                        ),
-                                                      )
+                                                              padding: EdgeInsets
+                                                                  .symmetric(
+                                                                      horizontal:
+                                                                          24.w,
+                                                                      vertical:
+                                                                          30.h),
+                                                              child: Text(
+                                                                AppConstants
+                                                                        .plant
+                                                                        ?.address ??
+                                                                    "",
+                                                                style:
+                                                                    TextStyle(
+                                                                  fontSize:
+                                                                      16.sp,
+                                                                  fontWeight:
+                                                                      FontWeight
+                                                                          .bold,
+                                                                  fontFamily:
+                                                                      "Almarai",
+                                                                ),
+                                                              ),
+                                                            )
                                                           : DestinationsGroup(
-                                                        view: false,
-                                                        locations:
-                                                        sortedList,
-                                                        title:
-                                                        "نقاط التسليم",
-                                                        minDistance:
-                                                        minDist,
-                                                      ));
+                                                              view: false,
+                                                              locations:
+                                                                  sortedList,
+                                                              title:
+                                                                  "نقاط التسليم",
+                                                              minDistance:
+                                                                  minDist,
+                                                            ));
                                                 });
                                           }
                                         } else {
                                           double distance =
-                                          Geolocator.distanceBetween(
+                                              Geolocator.distanceBetween(
                                             currentLocation!.latitude,
                                             currentLocation!.longitude,
                                             AppConstants.plant!.lat!,
@@ -1317,31 +1368,29 @@ class _MapWidgetState extends State<MapWidget> {
                                                 context: context,
                                                 isSucceeded: true,
                                                 message:
-                                                "تم الوصول لمصنع اسمنت اسيوط",
+                                                    "تم الوصول لمصنع اسمنت اسيوط",
                                                 onPressedOk: () {
                                                   LocalDataSource
-                                                  localDataSource =
-                                                  LocalDataSourceImpl();
+                                                      localDataSource =
+                                                      LocalDataSourceImpl();
                                                   localDataSource
                                                       .clearPlantLocation();
                                                   localDataSource
                                                       .cacheFuelScreen(
-                                                      FuelScreen
-                                                          .routeName);
+                                                          FuelScreen.routeName);
                                                   Navigator.of(context)
                                                       .pushNamedAndRemoveUntil(
-                                                      FuelScreen
-                                                          .routeName,
+                                                          FuelScreen.routeName,
                                                           (Route<dynamic>
-                                                      route) =>
-                                                      false);
+                                                                  route) =>
+                                                              false);
                                                 });
                                           } else {
                                             showMessageDialog(
                                               context: context,
                                               isSucceeded: false,
                                               message:
-                                              "انت على بعد $distance من مصنع اسمنت اسيوط ",
+                                                  "انت على بعد $distance من مصنع اسمنت اسيوط ",
                                               // onPressedOk: () => Navigator.of(context).pushNamedAndRemoveUntil(FuelScreen.routeName,(Route<dynamic> route) => false),
                                             );
                                           }
@@ -1349,20 +1398,22 @@ class _MapWidgetState extends State<MapWidget> {
                                       },
                                       borderRadius: BorderRadius.circular(12.r),
                                       child: Padding(
-                                        padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 12.h),
+                                        padding: EdgeInsets.symmetric(
+                                            horizontal: 20.w, vertical: 12.h),
                                         child: Center(
                                           child: Row(
                                             children: [
-                                              Icon(Icons.location_on_outlined,size: 20.sp,color: Colors.white,),
+                                              Icon(
+                                                Icons.location_on_outlined,
+                                                size: 20.sp,
+                                                color: Colors.white,
+                                              ),
                                               SizedBox(width: 4.w),
                                               Text(
                                                 'وصول الموقع', // الكلمة اللي هتظهر بدل الأيقونة
-                                                style: TextStyle(
-                                                  color: Colors.white,
-                                                  fontSize: 16.sp,
-                                                  fontWeight: FontWeight.bold,
-                                                  fontFamily: 'Almarai',
-                                                ),
+                                                style: TextStyles.font18Medium(
+                                                  context,
+                                                ).copyWith(color: Colors.white),
                                               ),
                                             ],
                                           ),
@@ -1372,42 +1423,46 @@ class _MapWidgetState extends State<MapWidget> {
                                   ),
                                 ),
                                 SizedBox(width: 12.w),
-                                Expanded(child: Material(
-                                  elevation: 10,
-                                  shape: const StadiumBorder(),
-                                  color: AppColors.redColor,
-                                  child: InkWell(
-                                    borderRadius: BorderRadius.circular(12.r),
-                                    onTap: () {
-                                      addNewRisk();
-                                    },
-                                    child: Container(
-                                      padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 12.h),
-                                      decoration: BoxDecoration(
-                                        color: AppColors.redColor,
-                                        borderRadius: BorderRadius.circular(12.r),
-                                      ),
-                                      child: Center(
-                                        child: Row(
-                                          children: [
-                                            Icon(Icons.add,size: 20.sp,color: Colors.white,),
-                                            SizedBox(width: 4.w),
-                                            Text(
-                                              "إضافة خطر",
-                                              style: TextStyle(
-                                                fontFamily: "Almarai",
+                                Expanded(
+                                  child: Material(
+                                    elevation: 10,
+                                    shape: const StadiumBorder(),
+                                    color: AppColors.redColor,
+                                    child: InkWell(
+                                      borderRadius: BorderRadius.circular(12.r),
+                                      onTap: () {
+                                        addNewRisk();
+                                      },
+                                      child: Container(
+                                        padding: EdgeInsets.symmetric(
+                                            horizontal: 20.w, vertical: 12.h),
+                                        decoration: BoxDecoration(
+                                          color: AppColors.redColor,
+                                          borderRadius:
+                                              BorderRadius.circular(12.r),
+                                        ),
+                                        child: Center(
+                                          child: Row(
+                                            children: [
+                                              Icon(
+                                                Icons.add,
+                                                size: 20.sp,
                                                 color: Colors.white,
-                                                fontSize: 16.sp,
-                                                fontWeight: FontWeight.bold,
                                               ),
-                                            ),
-                                          ],
+                                              SizedBox(width: 4.w),
+                                              Text(
+                                                "إضافة خطر",
+                                                style: TextStyles.font18Medium(
+                                                  context,
+                                                ).copyWith(color: Colors.white),
+                                              ),
+                                            ],
+                                          ),
                                         ),
                                       ),
                                     ),
                                   ),
-                                ),)
-
+                                )
                               ],
                             )),
                         Positioned(
@@ -1428,8 +1483,7 @@ class _MapWidgetState extends State<MapWidget> {
                                       'tel:+201028599555'; // استبدل برقم الهاتف المطلوب
                                   if (await canLaunchUrl(
                                       Uri.parse(phoneNumber))) {
-                                    await launchUrl(
-                                        Uri.parse(phoneNumber));
+                                    await launchUrl(Uri.parse(phoneNumber));
                                   } else {
                                     print('Could not launch phone call');
                                   }
@@ -1453,11 +1507,11 @@ class _MapWidgetState extends State<MapWidget> {
                                     padding: EdgeInsets.all(5),
                                     height: 150.0,
                                     width:
-                                    MediaQuery.of(context).size.width - 40,
+                                        MediaQuery.of(context).size.width - 40,
                                     decoration: BoxDecoration(
                                         color: Colors.white,
                                         borderRadius:
-                                        BorderRadius.circular(10.0),
+                                            BorderRadius.circular(10.0),
                                         boxShadow: [
                                           BoxShadow(
                                             color: Colors.black54,
@@ -1469,7 +1523,7 @@ class _MapWidgetState extends State<MapWidget> {
                                       children: [
                                         Row(
                                             mainAxisAlignment:
-                                            MainAxisAlignment.start,
+                                                MainAxisAlignment.start,
                                             children: [
                                               // Container(
                                               //   height: 60.0,
@@ -1483,23 +1537,23 @@ class _MapWidgetState extends State<MapWidget> {
                                               Expanded(
                                                 child: Column(
                                                   crossAxisAlignment:
-                                                  CrossAxisAlignment.start,
+                                                      CrossAxisAlignment.start,
                                                   children: [
                                                     Padding(
                                                       padding:
-                                                      const EdgeInsets.all(
-                                                          8.0),
+                                                          const EdgeInsets.all(
+                                                              8.0),
                                                       child: Text(
                                                         (currentLang == 'en')
                                                             ? state
-                                                            .risk.risk_EN!
+                                                                .risk.risk_EN!
                                                             : state
-                                                            .risk.risk_AR!,
+                                                                .risk.risk_AR!,
                                                         style: TextStyle(
                                                             fontSize: 14,
                                                             fontWeight:
-                                                            FontWeight
-                                                                .bold),
+                                                                FontWeight
+                                                                    .bold),
                                                         maxLines: 4,
                                                         overflow: TextOverflow
                                                             .ellipsis,
@@ -1511,10 +1565,10 @@ class _MapWidgetState extends State<MapWidget> {
                                                       style: TextStyle(
                                                           fontSize: 16,
                                                           fontWeight:
-                                                          FontWeight.w400),
+                                                              FontWeight.w400),
                                                       maxLines: 1,
                                                       overflow:
-                                                      TextOverflow.ellipsis,
+                                                          TextOverflow.ellipsis,
                                                     ),
                                                   ],
                                                 ),
@@ -1522,7 +1576,7 @@ class _MapWidgetState extends State<MapWidget> {
                                             ]),
                                         OutlinedButton.icon(
                                           onPressed:
-                                          removeEnable ? removeRisk : null,
+                                              removeEnable ? removeRisk : null,
                                           icon: Icon(
                                             Icons.delete,
                                             color: Colors.red,
@@ -1538,21 +1592,21 @@ class _MapWidgetState extends State<MapWidget> {
                                           style: ButtonStyle(
                                             shape: MaterialStateProperty.all(
                                                 RoundedRectangleBorder(
-                                                  borderRadius:
+                                              borderRadius:
                                                   BorderRadius.circular(30.0),
-                                                  side: BorderSide(
-                                                      color: Colors.red, width: 2),
-                                                )),
+                                              side: BorderSide(
+                                                  color: Colors.red, width: 2),
+                                            )),
                                             backgroundColor:
-                                            MaterialStateProperty
-                                                .resolveWith<Color>(
-                                                    (states) {
-                                                  if (states.contains(
-                                                      MaterialState.disabled)) {
-                                                    return Colors.grey[200]!;
-                                                  }
-                                                  return Colors.white;
-                                                }),
+                                                MaterialStateProperty
+                                                    .resolveWith<Color>(
+                                                        (states) {
+                                              if (states.contains(
+                                                  MaterialState.disabled)) {
+                                                return Colors.grey[200]!;
+                                              }
+                                              return Colors.white;
+                                            }),
                                             overlayColor: MaterialStateProperty
                                                 .resolveWith<Color>((states) {
                                               if (states.contains(
@@ -1597,7 +1651,7 @@ class _MapWidgetState extends State<MapWidget> {
                                   children: [
                                     Row(
                                         mainAxisAlignment:
-                                        MainAxisAlignment.start,
+                                            MainAxisAlignment.start,
                                         children: [
                                           // Container(
                                           //   height: 60.0,
@@ -1611,11 +1665,11 @@ class _MapWidgetState extends State<MapWidget> {
                                           Expanded(
                                             child: Column(
                                               crossAxisAlignment:
-                                              CrossAxisAlignment.start,
+                                                  CrossAxisAlignment.start,
                                               children: [
                                                 Padding(
                                                   padding:
-                                                  const EdgeInsets.all(8.0),
+                                                      const EdgeInsets.all(8.0),
                                                   child: Text(
                                                     (currentLang == 'en')
                                                         ? state.risk.risk_EN!
@@ -1623,10 +1677,10 @@ class _MapWidgetState extends State<MapWidget> {
                                                     style: TextStyle(
                                                         fontSize: 14,
                                                         fontWeight:
-                                                        FontWeight.bold),
+                                                            FontWeight.bold),
                                                     maxLines: 4,
                                                     overflow:
-                                                    TextOverflow.ellipsis,
+                                                        TextOverflow.ellipsis,
                                                   ),
                                                 ),
                                                 SizedBox(height: 6.0),
@@ -1635,10 +1689,10 @@ class _MapWidgetState extends State<MapWidget> {
                                                   style: TextStyle(
                                                       fontSize: 16,
                                                       fontWeight:
-                                                      FontWeight.w400),
+                                                          FontWeight.w400),
                                                   maxLines: 1,
                                                   overflow:
-                                                  TextOverflow.ellipsis,
+                                                      TextOverflow.ellipsis,
                                                 ),
                                               ],
                                             ),
@@ -1646,7 +1700,7 @@ class _MapWidgetState extends State<MapWidget> {
                                         ]),
                                     OutlinedButton.icon(
                                       onPressed:
-                                      removeEnable ? removeRisk : null,
+                                          removeEnable ? removeRisk : null,
                                       icon: Icon(
                                         Icons.delete,
                                         color: Colors.red,
@@ -1662,11 +1716,11 @@ class _MapWidgetState extends State<MapWidget> {
                                       style: ButtonStyle(
                                         shape: MaterialStateProperty.all(
                                             RoundedRectangleBorder(
-                                              borderRadius:
+                                          borderRadius:
                                               BorderRadius.circular(30.0),
-                                              side: BorderSide(
-                                                  color: Colors.red, width: 2),
-                                            )),
+                                          side: BorderSide(
+                                              color: Colors.red, width: 2),
+                                        )),
                                         backgroundColor: MaterialStateProperty
                                             .resolveWith<Color>((states) {
                                           if (states.contains(
@@ -1701,12 +1755,14 @@ class _MapWidgetState extends State<MapWidget> {
                         repeatRisk();
                       }
                     }),
-              ),
-            ),
+              );
+            },
           ),
-
+        ),
+      ),
     );
   }
+
   _addPolyLine(riskID) {
     PolylineId id = PolylineId(riskID);
     Polyline newPolyline = Polyline(
@@ -1721,10 +1777,10 @@ class _MapWidgetState extends State<MapWidget> {
 
   _getPolyline(
       {originLatitude,
-        originLongitude,
-        destLatitude,
-        destLongitude,
-        riskID}) async {
+      originLongitude,
+      destLatitude,
+      destLongitude,
+      riskID}) async {
     polylineCoordinates.clear();
     try {
       PolylineResult result = await polylinePoints.getRouteBetweenCoordinates(

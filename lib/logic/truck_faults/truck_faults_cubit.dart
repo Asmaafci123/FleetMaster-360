@@ -26,6 +26,7 @@ class TruckFaultsCubit extends Cubit<MalFunctionsStates> {
         truckId: AppConstants.installedTruck?.truckId.toString() ?? "",
         languageId: AppConstants.languageId ?? 2,
       tripId: AppConstants.currentSubTrip?.tripId ?? "",
+      token: AppConstants.accessToken,
       lat: p.latitude,
       lng: p.longitude,
     );
@@ -52,13 +53,12 @@ class TruckFaultsCubit extends Cubit<MalFunctionsStates> {
       languageId: AppConstants.languageId ?? 2,
       tripId: AppConstants.currentSubTrip?.tripId ?? "",    lat: p.latitude,
       lng: p.longitude,
+        token: AppConstants.accessToken
     );
     result.fold((failure) {
       emit(GetTruckMaintenanceResultFail(failure.message));
     }, (getTruckMaintenanceResultResponse) {
       truckMaintenanceResult=getTruckMaintenanceResultResponse.message;
-      print(truckMaintenanceResult);
-      //replacedTruck=getTruckMaintenanceResultResponse.data;
       AppConstants.maintenanceStartDateTime=null;
       emit( GetTruckMaintenanceResultSuccess (truckMaintenanceResult));
     });

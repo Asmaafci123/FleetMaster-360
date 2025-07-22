@@ -69,10 +69,10 @@ class AppConstants {
 // URL
   static String baseUrl = "http://20.86.97.165/hazard/api";
   static String loginUrl = baseUrl + '/Shipment/Update';
-  static String addHazard = baseUrl + '/DriverFeedback/Add';
-  static String doneHazard = baseUrl + '/ShipmentRisk/Update';
+  static String addHazard = "https://more4u.cemex.com.eg/fmstesting/api/HazardRisk/Add";
+  static String doneHazard = "https://more4u.cemex.com.eg/fmstesting/api/HazardRisk/Update";
   static String completeShipmentUrl = baseUrl + '/Shipment/Complete';
-  static String allRiskUrl = baseUrl + '/Shipment/AllRisk';
+  static String allRiskUrl = "https://more4u.cemex.com.eg/fmstesting/api/HazardRisk/AllRisk";
   static String allCountriesUrl = baseUrl + '/risk/CountryList';
   static String MobileSupportUrl = baseUrl + '/Risk/SupportByCountry';
   static String JobSiteRiskUrl = baseUrl + '/JobsiteRisk/GetJobsites';

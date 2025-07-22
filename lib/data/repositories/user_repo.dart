@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:dartz/dartz.dart';
+import 'package:fms/core/constants/app_constants.dart';
 import 'package:fms/core/error/exceptions.dart';
 import 'package:fms/core/error/failure.dart';
 import 'package:fms/data/data_sources/remote_data_source.dart';
@@ -55,10 +56,16 @@ class UserRepositoryImpl extends UserRepository {
           'user Number', result.data.userNumber.toString());
       secureStorage.writeSecureData(
           'accessToken', result.data.tokenModel.accessToken);
+      print(result.data.tokenModel.accessToken);
       secureStorage.writeSecureData(
           'refreshToken', result.data.tokenModel.refreshToken);
       secureStorage.writeSecureData('terms and conditions flag',
           result.data.termsAndConditionsAccept.toString());
+      AppConstants.accessToken =
+      await secureStorage.readSecureData('accessToken');
+      print(AppConstants.accessToken);
+      AppConstants.refreshToken =
+      await secureStorage.readSecureData('refreshToken');
       if(isAdmin==true)
         {
           secureStorage.writeSecureData('device id',deviceId);

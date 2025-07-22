@@ -54,166 +54,146 @@ class _UnloadingViewBodyState extends State<UnloadingViewBody> {
       if (Navigator.canPop(context)) Navigator.pop(context);
     }
   }
-  bool _calledOnce = false;
 
   @override
   Widget build(BuildContext context) {
-    return BlocConsumer<ConfirmConvertTripCubit, ConfirmConvertTripStates>(
-      listener: confirmConvertTripListener,
+    return BlocConsumer<Take5Cubit, Take5States>(
+      listener: (context, state) {
+        if (state is SaveTake5StartOperationLoading ||
+            state is SaveTake5EndOperationLoading ||
+            state is SendTake5DataLoading) {
+          showLoadingDialog(context);
+        }
+
+        if (state is OnAmountEnteredSuccess) {}
+
+        if (state is SaveTake5StartOperationSuccess) {
+          hideLoadingDialog(context);
+          Take5Cubit.get(context).sendTake5Data(stage: 2);
+        }
+
+        if (state is SaveTake5EndOperationSuccess) {
+          hideLoadingDialog(context);
+          Take5Cubit.get(context).sendTake5Data(stage: 3);
+        }
+
+        if (state is SendTake5DataFail) {
+          hideLoadingDialog(context);
+          if (state.message == AppStrings.sessionHasBeenExpired.tr()) {
+            showMessageDialog(
+                context: context,
+                isSucceeded: false,
+                message: state.message,
+                onPressedOk: () {
+                  logOut(context, false);
+                });
+          } else {
+            showMessageDialog(
+              context: context,
+              isSucceeded: false,
+              message: state.message,
+              //onPressedOk: () => Navigator.pop(context),
+            );
+          }
+        }
+        if (state is SendTake5DataSuccess) {
+          Navigator.pop(context);
+            Navigator.of(context)
+                .pushReplacementNamed(Take5Step2Screen.routeName);
+        }
+        if (state is SendTake5DataStage2Success) {
+
+          hideLoadingDialog(context);
+
+            Take5Cubit.get(context).startTake5Operation();
+        }
+        if (state is StartTake5OperationSuccess) {
+          hideLoadingDialog(context);
+        }
+        if (state is ChangeReturnQtyFlagSuccess) {}
+      },
       builder: (context, state) {
-        return BlocConsumer<Take5Cubit, Take5States>(
-          listener: (context, state) {
-            if (state is SaveTake5StartOperationLoading ||
-                state is SaveTake5EndOperationLoading ||
-                state is SendTake5DataLoading) {
-              showLoadingDialog(context);
-            }
-
-            if (state is OnAmountEnteredSuccess) {}
-
-            if (state is SaveTake5StartOperationSuccess) {
-              hideLoadingDialog(context);
-              Take5Cubit.get(context).sendTake5Data(stage: 2);
-            }
-
-            if (state is SaveTake5EndOperationSuccess) {
-              hideLoadingDialog(context);
-              Take5Cubit.get(context).sendTake5Data(stage: 3);
-            }
-
-            if (state is SendTake5DataFail) {
-              hideLoadingDialog(context);
-              if (state.message == AppStrings.sessionHasBeenExpired.tr()) {
-                showMessageDialog(
-                    context: context,
-                    isSucceeded: false,
-                    message: state.message,
-                    onPressedOk: () {
-                      logOut(context, false);
-                    });
-              } else {
-                showMessageDialog(
-                  context: context,
-                  isSucceeded: false,
-                  message: state.message,
-                  //onPressedOk: () => Navigator.pop(context),
-                );
-              }
-            }
-            if (state is SendTake5DataSuccess) {
-              Navigator.pop(context);
-              // bool? isConverted = true;
-              bool? isConverted=state.sendTake5ResponseModel?.data?.isConverted;
-              if (isConverted == true && !_calledOnce) {
-                _calledOnce = true;
-                ConfirmConvertTripCubit.get(context).confirmConvertTrip();
-              } else {
-                Navigator.of(context)
-                    .pushReplacementNamed(Take5Step2Screen.routeName);
-              }
-            }
-            if (state is SendTake5DataStage2Success) {
-
-              hideLoadingDialog(context);
-              // bool? isConverted = true;
-              bool? isConverted=state.sendTake5ResponseModel?.data?.isConverted;
-              if (isConverted == true && !_calledOnce) {
-                _calledOnce = true;
-                ConfirmConvertTripCubit.get(context).confirmConvertTrip();
-              } else {
-                Take5Cubit.get(context).startTake5Operation();
-              }
-
-            }
-            if (state is StartTake5OperationSuccess) {
-              hideLoadingDialog(context);
-            }
-            if (state is ChangeReturnQtyFlagSuccess) {}
-          },
-          builder: (context, state) {
-            var cubit = context.read<Take5Cubit>();
-            return SingleChildScrollView(
-              child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 10.h),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    if (AppConstants.loadingUnLoadingDateTime == null) ...[
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Padding(
-                            padding: EdgeInsets.symmetric(vertical: 16.0.h),
-                            child: Text(
-                              'أدخل كمية المادة واضغط "بدء التعتيق" للمتابعة.',
-                              style: TextStyles.font18Medium(
-                                context,
-                              ).copyWith(color: AppColors.textPrimary),
-                              textAlign: TextAlign.center,
-                            ),
-                          ),
-                          SizedBox(height: 10.h),
-                          CustomQuantityTextField(
-                            receivedQtyController: cubit.receivedQtyController,
-                            amountErrorText: cubit.amountErrorText,
-                            onChanged: (String value) {
-                              cubit.onAmountEntered(value);
-                            },
-                          ),
-                          AppConstants.currentSubTrip?.tripType == 1
-                              ? CustomReturnQuantity(
-                            value: cubit.returnQty,
-                            onChanged: (value) {
-                              cubit.changeReturnQty(value!);
-                            },
-                          )
-                              : SizedBox(),
-                          SizedBox(height: 20.h),
-                        ],
-                      )
-                    ],
-                    if (cubit.showDetails) ...[
-                      if (AppConstants.loadingUnLoadingDateTime != null) ...[
-                        SizedBox(height: 10.h),
-                        CustomTimer(
-                            elapsedTimeOperation:
-                            cubit.elapsedTimeLoadingUnLoading),
-                        const CustomImage(),
-                        SizedBox(height: 50.h),
-                        CustomEndLoadingButton(
-                          onPressedYes: () {
-                            Navigator.pop(context);
-                            cubit.saveTake5EndOperation();
-                          },
-                        ),
-                      ],
-                      (!cubit.isUnloading &&
-                          AppConstants.loadingUnLoadingDateTime == null &&
-                          !(state is SaveTake5StartOperationLoading ||
-                              state is SendTake5DataLoading))
-                          ? ElevatedButton(
-                        onPressed: () {
-                          cubit.saveTake5StartOperation();
-                        },
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.primaryColor,
-                          padding: EdgeInsets.symmetric(
-                              horizontal: 20.w, vertical: 12.h),
-                        ),
+        var cubit = context.read<Take5Cubit>();
+        return SingleChildScrollView(
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 10.h),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                if (AppConstants.loadingUnLoadingDateTime == null) ...[
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Padding(
+                        padding: EdgeInsets.symmetric(vertical: 16.0.h),
                         child: Text(
-                          AppStrings.startUnloading.tr(),
-                          style: TextStyles.font20Medium(
+                          'أدخل كمية المادة واضغط "بدء التعتيق" للمتابعة.',
+                          style: TextStyles.font18Medium(
                             context,
-                          ).copyWith(color: Colors.white),
+                          ).copyWith(color: AppColors.textPrimary),
+                          textAlign: TextAlign.center,
                         ),
+                      ),
+                      SizedBox(height: 10.h),
+                      CustomQuantityTextField(
+                        receivedQtyController: cubit.receivedQtyController,
+                        amountErrorText: cubit.amountErrorText,
+                        onChanged: (String value) {
+                          cubit.onAmountEntered(value);
+                        },
+                      ),
+                      AppConstants.currentSubTrip?.tripType == 1
+                          ? CustomReturnQuantity(
+                        value: cubit.returnQty,
+                        onChanged: (value) {
+                          cubit.changeReturnQty(value!);
+                        },
                       )
                           : SizedBox(),
+                      SizedBox(height: 20.h),
                     ],
+                  )
+                ],
+                if (cubit.showDetails) ...[
+                  if (AppConstants.loadingUnLoadingDateTime != null) ...[
+                    SizedBox(height: 10.h),
+                    CustomTimer(
+                        elapsedTimeOperation:
+                        cubit.elapsedTimeLoadingUnLoading),
+                    const CustomImage(),
+                    SizedBox(height: 50.h),
+                    CustomEndLoadingButton(
+                      onPressedYes: () {
+                        Navigator.pop(context);
+                        cubit.saveTake5EndOperation();
+                      },
+                    ),
                   ],
-                ),
-              ),
-            );
-          },
+                  (!cubit.isUnloading &&
+                      AppConstants.loadingUnLoadingDateTime == null &&
+                      !(state is SaveTake5StartOperationLoading ||
+                          state is SendTake5DataLoading))
+                      ? ElevatedButton(
+                    onPressed: () {
+                      cubit.saveTake5StartOperation();
+                    },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.primaryColor,
+                      padding: EdgeInsets.symmetric(
+                          horizontal: 20.w, vertical: 12.h),
+                    ),
+                    child: Text(
+                      AppStrings.startUnloading.tr(),
+                      style: TextStyles.font20Medium(
+                        context,
+                      ).copyWith(color: Colors.white),
+                    ),
+                  )
+                      : SizedBox(),
+                ],
+              ],
+            ),
+          ),
         );
       },
     );

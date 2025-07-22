@@ -72,14 +72,14 @@ class ParentTrip extends StatelessWidget {
                         ),
                         Expanded(
                           child: Container(
-                            width: 2,
+                            width: 2.w,
                             color:  AppColors.primaryColor,
                           ),
                         ),
                       ],
                     ),
                     SizedBox(
-                      width: 310.w,
+                      width: 300.w,
                       child: TripCard(
                         subTrip: subTrip,
                       ),

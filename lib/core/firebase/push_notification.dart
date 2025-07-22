@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
+import 'package:fms/data/data_sources/secure_storage.dart';
 import 'package:fms/logic/home/home_cubit.dart';
 import 'package:fms/presentation/screens/home/home_screen.dart';
 import 'package:http/http.dart' as http;
@@ -102,11 +103,13 @@ class PushNotificationService {
     await FirebaseMessaging.instance.deleteToken();
   }
 
-  static _sendTokenToServer(String tokenFirebase) {
-    // RemoteDataSource remoteDataSource =
-    // RemoteDataSourceImpl(client: http.Client());
-    // remoteDataSource
-    //     .updateToken(userNumber:userNumber!, token: tokenFirebase,userToken:accessToken,languageCode: languageId??1)
-    //     .then((value) => {});
+  static _sendTokenToServer(String tokenFirebase) async{
+    // final secureStorage = SecureStorageImpl();
+    // String? userId = await secureStorage.readSecureData('user Number');
+    RemoteDataSource remoteDataSource =
+    RemoteDataSourceImpl(client: http.Client());
+    remoteDataSource
+        .updateToken(userNumber:int.parse(AppConstants.userNumber.toString()), token: tokenFirebase,userToken:AppConstants.accessToken,languageCode: AppConstants.languageId??1, truckId: AppConstants.installedTruck?.truckId??"0")
+        .then((value) => {});
   }
 }

@@ -58,13 +58,13 @@ class UserCubit extends Cubit<UserStates> {
     emit(GetUserInfoLoading());
     final result = await userRepository.getUserInfo(
         userNumber:AppConstants.userNumber??0, //delete spaces in serial number
-        languageId:AppConstants.languageId??2); //delete spaces in password
+        languageId:AppConstants.languageId??2,
+        token: AppConstants.accessToken); //delete spaces in password
     result.fold((failure) {
       errorMessage = failure.message;
       emit(GetUserInfoFail(failure.message));
     }, (getUserInfoResponse) {
       AppConstants.userModel=getUserInfoResponse.data;
-      print('userModel : ${AppConstants.userModel}');
       emit(GetUserInfoSuccess());
     });
   }

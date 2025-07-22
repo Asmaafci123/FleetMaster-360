@@ -31,9 +31,6 @@ class OnRoadCubit extends Cubit<OnRoadStates> {
   TextEditingController serialNumberController = TextEditingController();
   TextEditingController passwordController = TextEditingController();
   List<RiskModel> allRisks = [
-    // RiskModel(riskId: "1", riskDescriptionEnglish: "Risk 1", riskDescriptionArabic: "خطر 1", lat:"27.201684003440754" , long: "31.010839850388884", done:0),
-    //  RiskModel(riskId: "2", riskDescriptionEnglish: "Risk 2", riskDescriptionArabic: "خطر 2", lat:"27.168067200933788" , long: " 31.17792170235203", done:0),
-    //   RiskModel(riskId: "3", riskDescriptionEnglish: "Risk 3", riskDescriptionArabic: "خطر 3", lat:"27.188691641920922" , long: "31.1015127276236", done:0),
   ];
 
   Future<void> getAllRisks() async {
@@ -309,7 +306,7 @@ class OnRoadCubit extends Cubit<OnRoadStates> {
 
 
 
-  void sendArrivalData(int arrivedLocation) async {
+  Future<bool?> sendArrivalData(int arrivedLocation) async {
     emit(SendArrivalDataLoading());
     var loc = LocationService();
     Position p = await loc.getCurrentLocation();
@@ -326,9 +323,12 @@ class OnRoadCubit extends Cubit<OnRoadStates> {
         dateTime: DateTime.now());
     result.fold((failure) {
       emit(SendArrivalDataFail(failure.message));
-    }, (sendStopStartTimeResponse) {
-      emit(SendArrivalDataSuccess());
+      return false;
+    }, (sendArrivalDataResponse) {
+      emit(SendArrivalDataSuccess(sendArrivalDataResponse));
+      return sendArrivalDataResponse;
     });
+    return null;
   }
 
   void leavePlant() async {

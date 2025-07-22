@@ -29,7 +29,8 @@ class MaintenancePlantCubit extends Cubit<MaintenancePlantStates> {
         userNumber: AppConstants.userNumber??0,
         parentTrip:AppConstants.currentParentTrip?.tripId??"",
         lat: p.latitude, lng: p.longitude, dateTime: DateTime.now(),
-        languageId: AppConstants.languageId??2
+        languageId: AppConstants.languageId??2,
+        token: AppConstants.accessToken
         );
     result.fold((failure) {
       emit(SendMaintenancePlantStartTimeFail(failure.message));
@@ -70,7 +71,8 @@ class MaintenancePlantCubit extends Cubit<MaintenancePlantStates> {
         userNumber: AppConstants.userNumber??0,
         parentTrip:AppConstants.currentParentTrip?.tripId??"",
         lat: p.latitude, lng: p.longitude, dateTime: DateTime.now(),
-        languageId: AppConstants.languageId??2
+        languageId: AppConstants.languageId??2,
+        token: AppConstants.accessToken
     );
     result.fold((failure) {
       emit(SendMaintenancePlantEndTimeFail(failure.message));

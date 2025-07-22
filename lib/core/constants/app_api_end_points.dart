@@ -5,7 +5,7 @@ class AppEndpoints {
   static const String currentTrip = '$baseUrl/TripAPI/GetCurrentTripForDriver';
   static const String getAllRisks = 'http://20.86.97.165/hazard/api/Shipment/AllRisk';
   static const String adminLogin = '$baseUrl/LoginAPI/adminLogin';
-  static const String refreshTokenAPI = 'http://20.86.97.165/hazard/api/Shipment/AllRisk';
+  static const String refreshTokenAPI = '$baseUrl/DriverAPI/refreshToken';
   static const String getTruckCollection = '$baseUrl/TruckAPI/truckCollection';
   static const String getTermsAndConditions= '$baseUrl/LoginAPI/GetTermsOfConditions';
   static const String acceptTermsAndConditions= '$baseUrl/LoginAPI/AcceptConditions';
@@ -19,6 +19,7 @@ class AppEndpoints {
   static const String leavePlant= '$baseUrl/TripAPI/leavePlant';
   static const String showTenNotifications= '$baseUrl/TruckAPI/ShowTenNotifications';
   static const String confirmConvertTrip= '$baseUrl/TripAPI/covertedSeen';
+  static const String mobileToken= '$baseUrl/DriverAPI/mobileToken';
   static const String getWeightInfo= '$baseUrl/TripAPI/getWeightInfo';
   static const String getMalFunctions= '$baseUrl/TripAPI/truckFaults';
   static const String getTruckMaintenanceResult= '$baseUrl/TripAPI/getTruckMaintenanceResult';

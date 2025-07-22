@@ -18,8 +18,8 @@ class LoadingDriverCommentDataModelAdapter
       for (int i = 0; i < numOfFields; i++) reader.readByte(): reader.read(),
     };
     return LoadingDriverCommentDataModel(
-      screen: fields[0] as String,
-      isConverted: fields[1] as String,
+      screen: fields[0] as String?,
+      isConverted: fields[1] as bool?,
     );
   }
 
@@ -51,8 +51,8 @@ class LoadingDriverCommentDataModelAdapter
 _$LoadingDriverCommentDataModelImpl
     _$$LoadingDriverCommentDataModelImplFromJson(Map<String, dynamic> json) =>
         _$LoadingDriverCommentDataModelImpl(
-          screen: json['screen'] as String,
-          isConverted: json['isConverted'] as String,
+          screen: json['screen'] as String?,
+          isConverted: json['isConverted'] as bool?,
         );
 
 Map<String, dynamic> _$$LoadingDriverCommentDataModelImplToJson(

@@ -201,8 +201,8 @@ class _WeightDetailsPageState extends State<WeightDetailsPage> {
             if (state is SendLoadingDriverCommentSuccess) {
 
               Navigator.pop(context);
-              //final isConverted =state.sendLoadingDriverCommentResponse?.data?.isConverted;
-               bool isConverted =true;
+             final isConverted =state.sendLoadingDriverCommentResponse?.data?.isConverted;
+             //  bool isConverted =true;
               if (isConverted == true && !_calledOnce) {
                 _calledOnce = true;
                 ConfirmConvertTripCubit.get(context).confirmConvertTrip();

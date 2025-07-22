@@ -18,16 +18,17 @@ import 'package:geolocator/geolocator.dart';
 import '../results.dart';
 import 'core_repo.dart';
 
-
 abstract class TripRepository {
-  Future<Result<dynamic>> completeShipment(Position loc, UserDataModel? userData);
+  Future<Result<dynamic>> completeShipment(
+      Position loc, UserDataModel? userData);
   Future<Result<dynamic>> addHazarData(Position newRisk);
   Future<Result<dynamic>> doneHazarData(RiskModel risk);
   Future<Result<dynamic>> removeHazarData(RiskModel risk);
   Future<Result<dynamic>> mobileSupport();
-  Future<Result<dynamic>> getJobSiteRisks(Position loc, UserDataModel? userData);
-  Future<Result<dynamic>> getRisksByJobSite(Position loc, UserDataModel? userData,JobSiteModel jobSite);
-
+  Future<Result<dynamic>> getJobSiteRisks(
+      Position loc, UserDataModel? userData);
+  Future<Result<dynamic>> getRisksByJobSite(
+      Position loc, UserDataModel? userData, JobSiteModel jobSite);
 }
 
 class TripRepositoryImplementation implements TripRepository {
@@ -36,10 +37,8 @@ class TripRepositoryImplementation implements TripRepository {
   @override
   @override
   Future<Result<RemoteResultModel<dynamic>>> completeShipment(
-      Position currentPosition,UserDataModel? userData) async {
-
-    var newRisk =
-    {
+      Position currentPosition, UserDataModel? userData) async {
+    var newRisk = {
       "Risk_ID": 0,
       "Risk_AR": "2344",
       "Risk_EN": "complete",
@@ -70,21 +69,21 @@ class TripRepositoryImplementation implements TripRepository {
         AppConstants.shipmentId = "";
 
         TripsModel newData = TripsModel.fromJson({"data": _data.data});
-      //   TripsModel newData = TripsModel.fromJson({"data": [
-      //     {
-      //       "Risk_ID": 0,
-      //       "Risk_AR": 2344,
-      //       "Risk_EN": "nohaaaaaaa",
-      //       "Lat": 27.15895,
-      //       "Long": 31.2439333,
-      //       "Comment": "01-02-3009",
-      //       "Active": false,
-      //       "Shipment_ID": null,
-      //       "MobileNumber": "+201099200491",
-      //       "country": "Egypt",
-      //       "Company": "Safety",
-      //       "Destination": "أسماء"},
-      //   ]});
+        //   TripsModel newData = TripsModel.fromJson({"data": [
+        //     {
+        //       "Risk_ID": 0,
+        //       "Risk_AR": 2344,
+        //       "Risk_EN": "nohaaaaaaa",
+        //       "Lat": 27.15895,
+        //       "Long": 31.2439333,
+        //       "Comment": "01-02-3009",
+        //       "Active": false,
+        //       "Shipment_ID": null,
+        //       "MobileNumber": "+201099200491",
+        //       "country": "Egypt",
+        //       "Company": "Safety",
+        //       "Destination": "أسماء"},
+        //   ]});
         for (var element in newData.data) {
           DBHelper.insert('cemex_risk', element.toJson());
         }
@@ -98,7 +97,9 @@ class TripRepositoryImplementation implements TripRepository {
       if (response.error is BadRequestError) {
         return Result(error: CustomError(message: ""));
       }
-      return Result(error: CustomError(message: ErrorHelper().getErrorMessage(response.error!)));
+      return Result(
+          error: CustomError(
+              message: ErrorHelper().getErrorMessage(response.error!)));
     }
 
     // ✅ Add a default return statement to avoid null return
@@ -108,7 +109,6 @@ class TripRepositoryImplementation implements TripRepository {
   @override
   Future<Result<RemoteResultModel<dynamic>>> addHazarData(
       Position newPosition) async {
-
     UserDataModel? userData;
     final driverDataDB = await DBHelper.getData('driver_data');
 
@@ -120,27 +120,23 @@ class TripRepositoryImplementation implements TripRepository {
       risk_ID: 0,
       lat: newPosition.latitude.toString(),
       long: newPosition.longitude.toString(),
-      mobileNumber: userData?.mobile ?? "N/A",  // ✅ Default value
-      shipmentId: userData?.shipmentId ?? "N/A",
-      country: userData?.country ?? "Unknown",
-      company: userData?.company ?? "Unknown",
+      mobileNumber:
+          AppConstants.userModel?.userNumber ?? "N/A", // ✅ Default value
+      shipment_Id: AppConstants.currentSubTrip?.tripId ?? "N/A",
+      country: userData?.country ?? "Egypt",
+      company: userData?.company ?? "Cement",
     );
-
-
     final response = await CoreRepository.request(
-      url: AppConstants.addHazard,
-      method: HttpMethod.POST,
-      converter: null,
-      data: newRisk.toJson()
-    );
+        url: "https://more4u.cemex.com.eg/fmstesting/api/HazardRisk/Add",
+        method: HttpMethod.POST,
+        converter: null,
+        data: newRisk.toJson());
 
     if (response.hasDataOnly) {
       final res = response.data;
-      final _data = RemoteResultModel<int>.fromJson(res);
+      final _data = RemoteResultModel.fromJson(res);
 
       if (_data.flag) {
-        print("###############################################################");
-        print(_data);
         return Result(data: _data);
       } else {
         return Result(error: CustomError(message: _data.message), data: null);
@@ -149,23 +145,25 @@ class TripRepositoryImplementation implements TripRepository {
 
     if (response.hasErrorOnly) {
       if (response.error is BadRequestError) {
-        return Result(error: CustomError(message: "Invalid request"), data: null);
+        return Result(
+            error: CustomError(message: "Invalid request"), data: null);
       }
 
       return Result(
         error: CustomError(
           message: ErrorHelper().getErrorMessage(response.error!),
-        ), data: null,
+        ),
+        data: null,
       );
     }
 
-    return Result(error: CustomError(message: "Unknown error occurred"), data: null);
+    return Result(
+        error: CustomError(message: "Unknown error occurred"), data: null);
   }
 
   @override
   Future<Result<RemoteResultModel<dynamic>>> doneHazarData(
       RiskModel risk) async {
-
     UserDataModel? userData;
     var dataDB = await DBHelper.getData('trip_risk');
     final driverDataDB = await DBHelper.getData('driver_data');
@@ -175,13 +173,14 @@ class TripRepositoryImplementation implements TripRepository {
     }
 
     RiskAddModel newRisk = RiskAddModel(
-      risk_ID: risk.risk_ID,  // ✅ Safe conversion
+      risk_ID: risk.risk_ID, // ✅ Safe conversion
       lat: risk.lat,
       long: risk.long,
-      mobileNumber: userData?.mobile ?? "",
-      shipmentId: userData?.shipmentId ?? "N/A",
-      country: userData?.country ?? "Unknown",
-      company: userData?.company ?? "Unknown",
+      mobileNumber:
+          AppConstants.userModel?.userNumber ?? "N/A", // ✅ Default value
+      shipment_Id: AppConstants.currentSubTrip?.tripId ?? "N/A",
+      country: userData?.country ?? "Egypt",
+      company: userData?.company ?? "Cement",
     );
 
     List<Map<String, dynamic>> list = [];
@@ -192,50 +191,51 @@ class TripRepositoryImplementation implements TripRepository {
 
     list.add(newRisk.toJson());
 
-
     final response = await CoreRepository.request(
       url: AppConstants.doneHazard,
       method: HttpMethod.POST,
       converter: null,
-      data: json.encode(list.isEmpty ? [newRisk.toJson()] : list),  // ✅ Safe encoding
+      data: json
+          .encode(list.isEmpty ? [newRisk.toJson()] : list), // ✅ Safe encoding
     );
     if (response.hasDataOnly) {
       final res = response.data;
-      final _data = RemoteResultModel<int>.fromJson(res);
+      final _data = RemoteResultModel.fromJson(res);
 
       if (_data.flag) {
         await DBHelper.deleteAll('trip_risk');
         return Result(data: _data, error: CustomError(message: _data.message));
       } else {
-        newRisk=newRisk.copyWith(status: 'Done');
+        newRisk = newRisk.copyWith(status: 'Done');
         await DBHelper.insert('trip_risk', newRisk.toJson());
         return Result(error: CustomError(message: _data.message), data: null);
       }
     }
 
     if (response.hasErrorOnly) {
-      newRisk=newRisk.copyWith(status: 'Done');
+      newRisk = newRisk.copyWith(status: 'Done');
       await DBHelper.insert('trip_risk', newRisk.toJson());
 
       if (response.error is BadRequestError) {
-        return Result(error: CustomError(message: "Invalid request"), data: null);
+        return Result(
+            error: CustomError(message: "Invalid request"), data: null);
       }
 
       return Result(
         error: CustomError(
           message: ErrorHelper().getErrorMessage(response.error!),
-        ), data: null,
+        ),
+        data: null,
       );
     }
 
-    return Result(error: CustomError(message: "Unknown error occurred"), data: null);
+    return Result(
+        error: CustomError(message: "Unknown error occurred"), data: null);
   }
-
 
   @override
   Future<Result<RemoteResultModel<dynamic>>> removeHazarData(
       RiskModel risk) async {
-
     UserDataModel? userData;
     final driverDataDB = await DBHelper.getData('driver_data');
 
@@ -247,27 +247,21 @@ class TripRepositoryImplementation implements TripRepository {
       risk_ID: risk.risk_ID,
       lat: risk.lat,
       long: risk.long,
-      mobileNumber: userData?.mobile ?? "",
-      shipmentId: userData?.shipmentId ?? "N/A",
-      country: userData?.country ?? "Unknown",
-      company: userData?.company ?? "Unknown",
+      mobileNumber:
+          AppConstants.userModel?.userNumber ?? "0", // ✅ Default value
+      shipment_Id: AppConstants.currentSubTrip?.tripId ?? "0",
+      country: userData?.country ?? "Egypt",
+      company: userData?.company ?? "Cement",
     );
-
-    print("***************************************************************");
-    print(newRisk.toJson());
-    print("***************************************************************");
     final response = await CoreRepository.request(
       url: AppConstants.addHazard,
-      method: HttpMethod.DELETE,  // ✅ Use DELETE method
+      method: HttpMethod.POST, // ✅ Use DELETE method
       converter: null,
       data: newRisk.toJson(),
     );
-    print("++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++");
-    print(response);
-    print("++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++");
     if (response.hasDataOnly) {
       final res = response.data;
-      final _data = RemoteResultModel<int>.fromJson(res);
+      final _data = RemoteResultModel.fromJson(res);
 
       if (_data.flag) {
         // await DBHelper.deleteByStatus('trip_risk', 'Remove');
@@ -279,19 +273,21 @@ class TripRepositoryImplementation implements TripRepository {
 
     if (response.hasErrorOnly) {
       if (response.error is BadRequestError) {
-        return Result(error: CustomError(message: "Invalid request"), data: null);
+        return Result(
+            error: CustomError(message: "Invalid request"), data: null);
       }
 
       return Result(
         error: CustomError(
           message: ErrorHelper().getErrorMessage(response.error!),
-        ), data: null,
+        ),
+        data: null,
       );
     }
 
-    return Result(error: CustomError(message: "Unknown error occurred"), data: null);
+    return Result(
+        error: CustomError(message: "Unknown error occurred"), data: null);
   }
-
 
   @override
   Future<Result<dynamic>> mobileSupport() async {
@@ -309,8 +305,8 @@ class TripRepositoryImplementation implements TripRepository {
       "Long": '',
       "Comment": "01-02-3009",
       "Active": "false",
-      "Shipment_ID":userData?.shipmentId ?? "N/A",
-      "MobileNumber":  userData?.mobile ?? "",
+      "Shipment_ID": userData?.shipmentId ?? "N/A",
+      "MobileNumber": userData?.mobile ?? "",
       "country": userData?.country ?? "Unknown",
       "Company": userData?.company ?? "Unknown",
     };
@@ -341,16 +337,13 @@ class TripRepositoryImplementation implements TripRepository {
       );
     }
 
-    return Result(error: CustomError(message: "Unknown error occurred"), data: null);
+    return Result(
+        error: CustomError(message: "Unknown error occurred"), data: null);
   }
-
 
   @override
   Future<Result<dynamic>> getJobSiteRisks(
-      Position position,
-      UserDataModel? driverData
-      ) async {
-
+      Position position, UserDataModel? driverData) async {
     var userData = {
       "Risk_ID": 0,
       "Risk_AR": "2344",
@@ -361,16 +354,15 @@ class TripRepositoryImplementation implements TripRepository {
       "Active": "false",
       "Shipment_ID": "0",
       "MobileNumber": driverData?.mobile.toString(),
-      "Country":  driverData?.country ?? "Unknown",
-      "Company":  driverData?.company ?? "Unknown"
+      "Country": driverData?.country ?? "Unknown",
+      "Company": driverData?.company ?? "Unknown"
     };
 
     final response = await CoreRepository.request(
         url: AppConstants.JobSiteRiskUrl,
         method: HttpMethod.POST,
         converter: null,
-        data: userData
-    );
+        data: userData);
 
     if (response.hasDataOnly) {
       final _data = RemoteResultModel.fromJson(response.data);
@@ -385,23 +377,25 @@ class TripRepositoryImplementation implements TripRepository {
 
     if (response.hasErrorOnly) {
       if (response.error is BadRequestError) {
-        return Result(error: CustomError(message: "Invalid request. Please check your data."), data: null);
+        return Result(
+            error: CustomError(
+                message: "Invalid request. Please check your data."),
+            data: null);
       }
-      return Result(error: CustomError(message: ErrorHelper().getErrorMessage(response.error!)), data: null);
+      return Result(
+          error: CustomError(
+              message: ErrorHelper().getErrorMessage(response.error!)),
+          data: null);
     }
 
-    return Result(error: CustomError(message: "Unknown error occurred"), data: null);
+    return Result(
+        error: CustomError(message: "Unknown error occurred"), data: null);
   }
 
-
   @override
-  Future<Result<dynamic>> getRisksByJobSite(
-      Position position,
-      UserDataModel? driverData,
-      JobSiteModel? jobSite
-      ) async {
+  Future<Result<dynamic>> getRisksByJobSite(Position position,
+      UserDataModel? driverData, JobSiteModel? jobSite) async {
     // Construct request payload
-
 
     var userData = {
       "Risk_ID": 0,
@@ -423,8 +417,7 @@ class TripRepositoryImplementation implements TripRepository {
         url: AppConstants.JobSiteRiskListUrl,
         method: HttpMethod.POST,
         converter: null,
-        data: userData
-    );
+        data: userData);
 
     if (response.hasDataOnly) {
       final _data = RemoteResultModel.fromJson(response.data);
@@ -439,12 +432,18 @@ class TripRepositoryImplementation implements TripRepository {
 
     if (response.hasErrorOnly) {
       if (response.error is BadRequestError) {
-        return Result(error: CustomError(message: "Invalid request. Please check your data."), data: null);
+        return Result(
+            error: CustomError(
+                message: "Invalid request. Please check your data."),
+            data: null);
       }
-      return Result(error: CustomError(message: ErrorHelper().getErrorMessage(response.error!)), data: null);
+      return Result(
+          error: CustomError(
+              message: ErrorHelper().getErrorMessage(response.error!)),
+          data: null);
     }
 
-    return Result(error: CustomError(message: "Unknown error occurred"), data: null);
+    return Result(
+        error: CustomError(message: "Unknown error occurred"), data: null);
   }
-
 }

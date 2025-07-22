@@ -476,7 +476,8 @@ class Take5Cubit extends Cubit<Take5States> {
                   ? 0
                   : (stage == 3
                       ? remain! - receivedQty
-                      : remain!)
+                      : remain!),
+              arrivalFlag: locationModel.arrivalFlag
               );
           localDataSource.cacheSelectedLocation(updatedLocationModel);
           final updatedLocation = updatedLocationModel;

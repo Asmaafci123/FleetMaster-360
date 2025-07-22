@@ -3,7 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:fms/core/thems/app_colors.dart';
 import 'package:fms/core/utils/app_styles.dart';
 import 'package:fms/data/models/sub_trip/sub_trip.dart';
-import 'package:fms/presentation/screens/on_Road/widgets/jodsite_card.dart';
+import 'package:fms/presentation/screens/on_Road/widgets/destinations_widgets/jodsite_card.dart';
 class FromToJobSites extends StatefulWidget {
   final SubTripModel? subTripModel;
   const FromToJobSites({super.key,required this.subTripModel});

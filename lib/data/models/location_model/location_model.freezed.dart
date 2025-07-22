@@ -46,6 +46,8 @@ mixin _$LocationModel {
   double? get remainqty => throw _privateConstructorUsedError;
   @HiveField(12)
   int? get locationType => throw _privateConstructorUsedError;
+  @HiveField(13)
+  bool? get arrivalFlag => throw _privateConstructorUsedError;
 
   /// Serializes this LocationModel to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
@@ -76,7 +78,8 @@ abstract class $LocationModelCopyWith<$Res> {
       @HiveField(9) double? lng,
       @HiveField(10) double? qty,
       @HiveField(11) double? remainqty,
-      @HiveField(12) int? locationType});
+      @HiveField(12) int? locationType,
+      @HiveField(13) bool? arrivalFlag});
 }
 
 /// @nodoc
@@ -107,6 +110,7 @@ class _$LocationModelCopyWithImpl<$Res, $Val extends LocationModel>
     Object? qty = freezed,
     Object? remainqty = freezed,
     Object? locationType = freezed,
+    Object? arrivalFlag = freezed,
   }) {
     return _then(_value.copyWith(
       tripLocationId: freezed == tripLocationId
@@ -161,6 +165,10 @@ class _$LocationModelCopyWithImpl<$Res, $Val extends LocationModel>
           ? _value.locationType
           : locationType // ignore: cast_nullable_to_non_nullable
               as int?,
+      arrivalFlag: freezed == arrivalFlag
+          ? _value.arrivalFlag
+          : arrivalFlag // ignore: cast_nullable_to_non_nullable
+              as bool?,
     ) as $Val);
   }
 }
@@ -186,7 +194,8 @@ abstract class _$$LocationModelImplCopyWith<$Res>
       @HiveField(9) double? lng,
       @HiveField(10) double? qty,
       @HiveField(11) double? remainqty,
-      @HiveField(12) int? locationType});
+      @HiveField(12) int? locationType,
+      @HiveField(13) bool? arrivalFlag});
 }
 
 /// @nodoc
@@ -215,6 +224,7 @@ class __$$LocationModelImplCopyWithImpl<$Res>
     Object? qty = freezed,
     Object? remainqty = freezed,
     Object? locationType = freezed,
+    Object? arrivalFlag = freezed,
   }) {
     return _then(_$LocationModelImpl(
       tripLocationId: freezed == tripLocationId
@@ -269,6 +279,10 @@ class __$$LocationModelImplCopyWithImpl<$Res>
           ? _value.locationType
           : locationType // ignore: cast_nullable_to_non_nullable
               as int?,
+      arrivalFlag: freezed == arrivalFlag
+          ? _value.arrivalFlag
+          : arrivalFlag // ignore: cast_nullable_to_non_nullable
+              as bool?,
     ));
   }
 }
@@ -289,7 +303,8 @@ class _$LocationModelImpl implements _LocationModel {
       @HiveField(9) required this.lng,
       @HiveField(10) required this.qty,
       @HiveField(11) required this.remainqty,
-      @HiveField(12) required this.locationType});
+      @HiveField(12) required this.locationType,
+      @HiveField(13) required this.arrivalFlag});
 
   factory _$LocationModelImpl.fromJson(Map<String, dynamic> json) =>
       _$$LocationModelImplFromJson(json);
@@ -333,10 +348,13 @@ class _$LocationModelImpl implements _LocationModel {
   @override
   @HiveField(12)
   final int? locationType;
+  @override
+  @HiveField(13)
+  final bool? arrivalFlag;
 
   @override
   String toString() {
-    return 'LocationModel(tripLocationId: $tripLocationId, customerName: $customerName, customerPhoneNumber: $customerPhoneNumber, recipientName: $recipientName, recipientPhoneNumber: $recipientPhoneNumber, locationStatus: $locationStatus, address: $address, materialType: $materialType, lat: $lat, lng: $lng, qty: $qty, remainqty: $remainqty, locationType: $locationType)';
+    return 'LocationModel(tripLocationId: $tripLocationId, customerName: $customerName, customerPhoneNumber: $customerPhoneNumber, recipientName: $recipientName, recipientPhoneNumber: $recipientPhoneNumber, locationStatus: $locationStatus, address: $address, materialType: $materialType, lat: $lat, lng: $lng, qty: $qty, remainqty: $remainqty, locationType: $locationType, arrivalFlag: $arrivalFlag)';
   }
 
   @override
@@ -365,7 +383,9 @@ class _$LocationModelImpl implements _LocationModel {
             (identical(other.remainqty, remainqty) ||
                 other.remainqty == remainqty) &&
             (identical(other.locationType, locationType) ||
-                other.locationType == locationType));
+                other.locationType == locationType) &&
+            (identical(other.arrivalFlag, arrivalFlag) ||
+                other.arrivalFlag == arrivalFlag));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -384,7 +404,8 @@ class _$LocationModelImpl implements _LocationModel {
       lng,
       qty,
       remainqty,
-      locationType);
+      locationType,
+      arrivalFlag);
 
   /// Create a copy of LocationModel
   /// with the given fields replaced by the non-null parameter values.
@@ -416,7 +437,8 @@ abstract class _LocationModel implements LocationModel {
       @HiveField(9) required final double? lng,
       @HiveField(10) required final double? qty,
       @HiveField(11) required final double? remainqty,
-      @HiveField(12) required final int? locationType}) = _$LocationModelImpl;
+      @HiveField(12) required final int? locationType,
+      @HiveField(13) required final bool? arrivalFlag}) = _$LocationModelImpl;
 
   factory _LocationModel.fromJson(Map<String, dynamic> json) =
       _$LocationModelImpl.fromJson;
@@ -460,6 +482,9 @@ abstract class _LocationModel implements LocationModel {
   @override
   @HiveField(12)
   int? get locationType;
+  @override
+  @HiveField(13)
+  bool? get arrivalFlag;
 
   /// Create a copy of LocationModel
   /// with the given fields replaced by the non-null parameter values.

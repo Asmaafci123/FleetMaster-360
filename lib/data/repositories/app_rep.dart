@@ -284,7 +284,7 @@ abstract class AppRepository {
   Future<Either<Failure, String>> saveSelectedLocation(
       {LocationModel? selectedLocation});
 
-  Future<Either<Failure, String>> sendArrivalData({
+  Future<Either<Failure,bool>> sendArrivalData({
     required String truckId,
     required int userNumber,
     required String parentTrip,
@@ -1130,7 +1130,7 @@ class AppRepositoryImpl extends AppRepository {
   }
 
   @override
-  Future<Either<Failure, String>> sendArrivalData({
+  Future<Either<Failure, bool>> sendArrivalData({
     required String truckId,
     required String parentTrip,
     required String subTrip,
@@ -1146,7 +1146,7 @@ class AppRepositoryImpl extends AppRepository {
       return const Left(DeviceConnectivityFailure());
     }
     try {
-      String result = await remoteDataSource.sendArrivalData(
+      bool? result = await remoteDataSource.sendArrivalData(
           languageId: languageId,
           token: token,
           truckId: truckId,

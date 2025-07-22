@@ -149,7 +149,8 @@ class TripBloc extends Bloc<BaseTripEvent, BaseTripState> {
       final error = ErrorHelper().getErrorMessage(res.error!);
       emit(TripFailedState(error));
     } else {
-      emit(AddRiskSaveState());
+      final isConverted = res.data?.data["isConverted"] ?? false;
+      emit(AddRiskSaveState(isConverted: isConverted));
     }
   }
 
@@ -158,9 +159,15 @@ class TripBloc extends Bloc<BaseTripEvent, BaseTripState> {
     TripRepositoryImplementation repo = TripRepositoryImplementation();
     showInfo = false;
     final res = await repo.doneHazarData(event.risk);
-    await DBHelper.updateWhere(
-        done: 1, distance: event.risk.distance!, riskId: event.risk.risk_ID!);
-    emit(TripDoneState());
+    if (res.hasErrorOnly) {
+      final error = ErrorHelper().getErrorMessage(res.error!);
+      emit(TripFailedState(error));
+    } else {
+      await DBHelper.updateWhere(
+          done: 1, distance: event.risk.distance!, riskId: event.risk.risk_ID!);
+      final isConverted = res.data?.data["isConverted"] ?? false;
+      emit(TripDoneState(isConverted: true));
+    }
   }
 
   void _onRemoveHazarEvent(RemoveHazarEvent event, Emitter<BaseTripState> emit) async {
@@ -173,7 +180,8 @@ class TripBloc extends Bloc<BaseTripEvent, BaseTripState> {
       final error = ErrorHelper().getErrorMessage(res.error!);
       emit(TripFailedState(error));
     } else {
-      emit(RemoveRiskSaveState());
+      final isConverted = res.data?.data["isConverted"] ?? false;
+      emit(RemoveRiskSaveState(isConverted: isConverted));
     }
   }
 

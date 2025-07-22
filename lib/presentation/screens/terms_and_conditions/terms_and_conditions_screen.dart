@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:fms/core/thems/app_colors.dart';
+import 'package:fms/core/utils/app_styles.dart';
 import 'package:fms/presentation/screens/home/home_screen.dart';
 import 'package:fms/presentation/widgets/custom_drawer.dart';
 import '../../../core/constants/app_constants.dart';
@@ -34,9 +35,6 @@ class TermsAndConditionsScreen extends StatefulWidget {
 class _TermsAndConditionsScreenState extends State<TermsAndConditionsScreen> {
   @override
   void initState() {
-    // WidgetsBinding.instance.addPostFrameCallback((_) {
-    //   BlocProvider.of<TermsAndConditionsCubit>(context).getTermsAndConditions();
-    // });
     super.initState();
   }
 
@@ -44,8 +42,7 @@ class _TermsAndConditionsScreenState extends State<TermsAndConditionsScreen> {
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (context) =>
-      sl<TermsAndConditionsCubit>()
-        ..getTermsAndConditions(),
+          sl<TermsAndConditionsCubit>()..getTermsAndConditions(),
       child: BlocConsumer<TermsAndConditionsCubit, TermsAndConditionsStates>(
         listener: (context, state) {
           if (state is GetTermsAndConditionsFail) {
@@ -96,7 +93,7 @@ class _TermsAndConditionsScreenState extends State<TermsAndConditionsScreen> {
             if (widget.isAdmin) {
               Navigator.of(context).pushNamedAndRemoveUntil(
                   TruckSelectionScreen.routeName,
-                      (Route<dynamic> route) => false);
+                  (Route<dynamic> route) => false);
             } else {
               Navigator.of(context).pushNamedAndRemoveUntil(
                   TripsScreen.routeName, (Route<dynamic> route) => false);
@@ -111,109 +108,106 @@ class _TermsAndConditionsScreenState extends State<TermsAndConditionsScreen> {
               isAdmin: widget.isAdmin,
             ),
             appBar: CustomAppBar(
-                  title: "الاحكام والشروط",
-                  onMenuPressed: () {
-                    Scaffold.of(context).openDrawer();
-                  },
-                  onNotificationPressed: () {
-                    Navigator.of(context).pushReplacementNamed(NotificationScreen.routeName);
-                  },
-                  notificationCount:  AppConstants.userUnSeenNotificationCount,
+              title: "الاحكام والشروط",
+              onMenuPressed: () {
+                Scaffold.of(context).openDrawer();
+              },
+              onNotificationPressed: () {
+                Navigator.of(context)
+                    .pushReplacementNamed(NotificationScreen.routeName);
+              },
+              notificationCount: AppConstants.userUnSeenNotificationCount,
             ),
             body: state is GetTermsAndConditionsLoading
                 ? Scaffold(
-              backgroundColor: Color(0xFFF9F9F9),
-              body: Center(
-                child: CircularProgressIndicator(
-                  color: AppColors.mainColor,
-                ),
-              ),
-            )
-                : SingleChildScrollView(
-              child: Padding(
-                padding: EdgeInsets.symmetric(
-                    horizontal: 16.w, vertical: 10.h),
-                child: Column(
-                  children: [
-                    Text(
-                      AppConstants.termsAndConditions ?? "",
-                      style: TextStyle(
-                          fontSize: 12.sp,
-                          fontWeight: FontWeight.w300,
-                          color: Colors.black,
-                          fontFamily: "Almarai"),
+                    backgroundColor: Color(0xFFF9F9F9),
+                    body: Center(
+                      child: CircularProgressIndicator(
+                        color: AppColors.mainColor,
+                      ),
                     ),
-                    widget.navigationFrom == false
-                        ? Column(
-                      children: [
-                        Row(
-                          children: [
-                            Transform.scale(
-                              scale: 1.3,
-                              child: Checkbox(
-                                value: TermsAndConditionsCubit
-                                    .get(
-                                    context)
-                                    .agreeFlag,
-                                onChanged: (bool? value) {
-                                  TermsAndConditionsCubit.get(
-                                      context)
-                                      .changeAgreeFlag(
-                                      value ?? false);
-                                },
-                                activeColor: AppColors.mainColor,
-                              ),
-                            ),
-                            Text(
-                              AppStrings.iAgree.tr(),
-                              style: TextStyle(
-                                  fontFamily: "Almarai",
-                                  fontSize: 16.sp,
-                                  fontWeight: FontWeight.w500),
-                            )
-                          ],
-                        ),
-                        SizedBox(
-                          height: 20.h,
-                        ),
-                        GestureDetector(
-                          onTap: () {
-                            if (TermsAndConditionsCubit
-                                .get(context)
-                                .agreeFlag ==
-                                true) {
-                              TermsAndConditionsCubit.get(context)
-                                  .acceptTermsAndConditions(
-                                widget.isAdmin,
-                              );
-                            }
-                          },
-                          child: Container(
-                            height: 50.h,
-                            width: double.infinity,
-                            decoration: BoxDecoration(
-                                borderRadius:
-                                BorderRadius.circular(5.r),
-                                color: AppColors.mainColor),
-                            child: Center(
-                              child: Text(
-                                AppStrings.continueT.tr(),
-                                style: TextStyle(
-                                    color: Colors.white,
-                                    fontFamily: "Almarai",
-                                    fontWeight: FontWeight.w700,
-                                    fontSize: 20.sp),
-                              ),
+                  )
+                : SingleChildScrollView(
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(
+                          horizontal: 16.w, vertical: 10.h),
+                      child: Column(
+                        children: [
+                          Text(
+                            AppConstants.termsAndConditions ?? "",
+                            style: TextStyles.font18Regular(context).copyWith(
+                              color: AppColors.textPrimary,
                             ),
                           ),
-                        ),
-                      ],
-                    )
-                        : SizedBox()
-                  ],
-                ),
-              ),
-            ),
+                          widget.navigationFrom == false
+                              ? Column(
+                                  children: [
+                                    Row(
+                                      children: [
+                                        Transform.scale(
+                                          scale: 1.3,
+                                          child: Checkbox(
+                                            value: TermsAndConditionsCubit.get(
+                                                    context)
+                                                .agreeFlag,
+                                            onChanged: (bool? value) {
+                                              TermsAndConditionsCubit.get(
+                                                      context)
+                                                  .changeAgreeFlag(
+                                                      value ?? false);
+                                            },
+                                            activeColor: AppColors.mainColor,
+                                          ),
+                                        ),
+                                        Text(
+                                          AppStrings.iAgree.tr(),
+                                          style: TextStyle(
+                                              fontFamily: "Almarai",
+                                              fontSize: 16.sp,
+                                              fontWeight: FontWeight.w500),
+                                        )
+                                      ],
+                                    ),
+                                    SizedBox(
+                                      height: 20.h,
+                                    ),
+                                    GestureDetector(
+                                      onTap: () {
+                                        if (TermsAndConditionsCubit.get(context)
+                                                .agreeFlag ==
+                                            true) {
+                                          TermsAndConditionsCubit.get(context)
+                                              .acceptTermsAndConditions(
+                                            widget.isAdmin,
+                                          );
+                                        }
+                                      },
+                                      child: Container(
+                                        height: 50.h,
+                                        width: double.infinity,
+                                        decoration: BoxDecoration(
+                                            borderRadius:
+                                                BorderRadius.circular(5.r),
+                                            color: AppColors.mainColor),
+                                        child: Center(
+                                          child: Text(
+                                            AppStrings.continueT.tr(),
+                                            style: TextStyle(
+                                                color: Colors.white,
+                                                fontFamily: "Almarai",
+                                                fontWeight: FontWeight.w700,
+                                                fontSize: 20.sp),
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                )
+                              : SizedBox()
+                        ],
+                      ),
+                    ),
+                  ),
           );
         },
       ),

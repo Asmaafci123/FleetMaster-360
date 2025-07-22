@@ -4,7 +4,7 @@ import 'package:fms/core/thems/app_colors.dart';
 import 'package:fms/data/models/location_model/location_model.dart';
 import 'package:geolocator/geolocator.dart';
 
-import '../../../widgets/main_button.dart';
+import '../../../../widgets/main_button.dart';
 import 'jodsite_card.dart';
 class DestinationsGroup extends StatefulWidget {
   final List<LocationModel> locations;

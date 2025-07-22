@@ -16,7 +16,8 @@ class ConfirmConvertTripCubit extends Cubit<ConfirmConvertTripStates> {
         userNumber: AppConstants.userNumber??0,
         truckId: AppConstants.installedTruck?.truckId.toString() ?? "",
         tripId: AppConstants.currentSubTrip?.tripId.toString()??"",
-        languageId: AppConstants.languageId ?? 2);
+        languageId: AppConstants.languageId ?? 2,
+        token: AppConstants.accessToken);
     result.fold((failure) {
       emit(ConfirmConvertTripFail(failure.message));
     }, (confirmConvertTripResponse) {

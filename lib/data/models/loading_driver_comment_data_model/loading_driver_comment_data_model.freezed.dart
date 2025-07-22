@@ -22,9 +22,9 @@ LoadingDriverCommentDataModel _$LoadingDriverCommentDataModelFromJson(
 /// @nodoc
 mixin _$LoadingDriverCommentDataModel {
   @HiveField(0)
-  String get screen => throw _privateConstructorUsedError;
+  String? get screen => throw _privateConstructorUsedError;
   @HiveField(1)
-  String get isConverted => throw _privateConstructorUsedError;
+  bool? get isConverted => throw _privateConstructorUsedError;
 
   /// Serializes this LoadingDriverCommentDataModel to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
@@ -44,7 +44,7 @@ abstract class $LoadingDriverCommentDataModelCopyWith<$Res> {
       _$LoadingDriverCommentDataModelCopyWithImpl<$Res,
           LoadingDriverCommentDataModel>;
   @useResult
-  $Res call({@HiveField(0) String screen, @HiveField(1) String isConverted});
+  $Res call({@HiveField(0) String? screen, @HiveField(1) bool? isConverted});
 }
 
 /// @nodoc
@@ -63,18 +63,18 @@ class _$LoadingDriverCommentDataModelCopyWithImpl<$Res,
   @pragma('vm:prefer-inline')
   @override
   $Res call({
-    Object? screen = null,
-    Object? isConverted = null,
+    Object? screen = freezed,
+    Object? isConverted = freezed,
   }) {
     return _then(_value.copyWith(
-      screen: null == screen
+      screen: freezed == screen
           ? _value.screen
           : screen // ignore: cast_nullable_to_non_nullable
-              as String,
-      isConverted: null == isConverted
+              as String?,
+      isConverted: freezed == isConverted
           ? _value.isConverted
           : isConverted // ignore: cast_nullable_to_non_nullable
-              as String,
+              as bool?,
     ) as $Val);
   }
 }
@@ -88,7 +88,7 @@ abstract class _$$LoadingDriverCommentDataModelImplCopyWith<$Res>
       __$$LoadingDriverCommentDataModelImplCopyWithImpl<$Res>;
   @override
   @useResult
-  $Res call({@HiveField(0) String screen, @HiveField(1) String isConverted});
+  $Res call({@HiveField(0) String? screen, @HiveField(1) bool? isConverted});
 }
 
 /// @nodoc
@@ -106,18 +106,18 @@ class __$$LoadingDriverCommentDataModelImplCopyWithImpl<$Res>
   @pragma('vm:prefer-inline')
   @override
   $Res call({
-    Object? screen = null,
-    Object? isConverted = null,
+    Object? screen = freezed,
+    Object? isConverted = freezed,
   }) {
     return _then(_$LoadingDriverCommentDataModelImpl(
-      screen: null == screen
+      screen: freezed == screen
           ? _value.screen
           : screen // ignore: cast_nullable_to_non_nullable
-              as String,
-      isConverted: null == isConverted
+              as String?,
+      isConverted: freezed == isConverted
           ? _value.isConverted
           : isConverted // ignore: cast_nullable_to_non_nullable
-              as String,
+              as bool?,
     ));
   }
 }
@@ -136,10 +136,10 @@ class _$LoadingDriverCommentDataModelImpl
 
   @override
   @HiveField(0)
-  final String screen;
+  final String? screen;
   @override
   @HiveField(1)
-  final String isConverted;
+  final bool? isConverted;
 
   @override
   String toString() {
@@ -181,8 +181,8 @@ class _$LoadingDriverCommentDataModelImpl
 abstract class _LoadingDriverCommentDataModel
     implements LoadingDriverCommentDataModel {
   factory _LoadingDriverCommentDataModel(
-          {@HiveField(0) required final String screen,
-          @HiveField(1) required final String isConverted}) =
+          {@HiveField(0) required final String? screen,
+          @HiveField(1) required final bool? isConverted}) =
       _$LoadingDriverCommentDataModelImpl;
 
   factory _LoadingDriverCommentDataModel.fromJson(Map<String, dynamic> json) =
@@ -190,10 +190,10 @@ abstract class _LoadingDriverCommentDataModel
 
   @override
   @HiveField(0)
-  String get screen;
+  String? get screen;
   @override
   @HiveField(1)
-  String get isConverted;
+  bool? get isConverted;
 
   /// Create a copy of LoadingDriverCommentDataModel
   /// with the given fields replaced by the non-null parameter values.

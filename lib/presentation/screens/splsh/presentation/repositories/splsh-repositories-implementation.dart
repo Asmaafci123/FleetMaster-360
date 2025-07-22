@@ -16,50 +16,60 @@ import '../../../on_Road/results.dart';
 
 // TODO: I comment this class , till the API is ready @AzharOmar
 class SplashRepositoryImplementation {
-  final  httpCall = HttpService();
+  final httpCall = HttpService();
 
-  Future<Result<RemoteResultModel<dynamic>>> allRisk () async {
-    print("++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++");
+  Future<Result<RemoteResultModel<dynamic>>> allRisk() async {
+    print(
+        "++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++");
     print("1");
-    print("++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++");
+    print(
+        "++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++");
     LocationPermission permission = await Geolocator.checkPermission();
     if (permission == LocationPermission.always) {
       permission = await Geolocator.requestPermission();
-      Position position = await Geolocator.getCurrentPosition(desiredAccuracy: LocationAccuracy.high);
-      print("++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++");
+      Position position = await Geolocator.getCurrentPosition(
+          desiredAccuracy: LocationAccuracy.high);
+      print(
+          "++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++");
       print("2");
-      print("++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++");
-      final driverDataDB =  await DBHelper.getData('driver_data');
+      print(
+          "++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++");
+      final driverDataDB = await DBHelper.getData('driver_data');
       UserDataModel? userMobileData;
 //    print(driverDataDB);
-      if(driverDataDB.isNotEmpty) {
-        userMobileData= UserDataModel.fromJson(driverDataDB.first);
+      if (driverDataDB.isNotEmpty) {
+        userMobileData = UserDataModel.fromJson(driverDataDB.first);
       }
       var lat = '';
       var long = '';
-      lat = position.latitude.toString()??'';
-      long = position.longitude.toString()??'';
+      lat = position.latitude.toString() ?? '';
+      long = position.longitude.toString() ?? '';
       var userData = {
         "Risk_ID": 0,
-        "Risk_AR": 2344,
+        "Risk_AR": "2344",
         "Risk_EN": "nohaaaaaaa",
-        "Lat": 27.15895,
-        "Long": 31.2439333,
+        "Lat": "27.15895",
+        "Long": "31.2439333",
         "Comment": "01-02-3009",
         "Active": false,
-        "Shipment_ID": null,
-        "MobileNumber": "+201026751344",
+        "Shipment_ID": AppConstants.currentSubTrip?.tripId??"0",
+        "MobileNumber": AppConstants.userModel?.userNumber??"0",
         "country": "Egypt",
-        "Company": "Safety",
-        "Destination": ""};
-      final response = await CoreRepository.request(url:AppConstants. allRiskUrl, method: HttpMethod.POST, converter: null, data:userData);
+        "Company": "Cement",
+        "Destination": ""
+      };
+      final response = await CoreRepository.request(
+          url: AppConstants.allRiskUrl,
+          method: HttpMethod.POST,
+          converter: null,
+          data: userData);
       if (response.hasDataOnly) {
         final res = response.data;
         final _data = RemoteResultModel.fromJson(res);
         if (_data.flag) {
           final res = _data.data;
-          TripsModel newData=  TripsModel.fromJson({"data":res});
-          if ( newData.data.isNotEmpty) {
+          TripsModel newData = TripsModel.fromJson({"data": res});
+          if (newData.data.isNotEmpty) {
             await DBHelper.deleteAll('cemex_risk');
             for (var element in newData.data) {
               var newElement = element.toJson();
@@ -73,21 +83,16 @@ class SplashRepositoryImplementation {
         }
       }
       if (response.hasErrorOnly) {
-        if(response.error is BadRequestError) {
-          BaseError? error=  response.error ;
-          return Result(error: CustomError(message:""));
+        if (response.error is BadRequestError) {
+          BaseError? error = response.error;
+          return Result(error: CustomError(message: ""));
         }
-        return Result(error: CustomError(message:response.error.toString()));
+        return Result(error: CustomError(message: response.error.toString()));
+      } else {
+        return Result(error: CustomError(message: response.error.toString()));
       }
-      else
-      {
-        return Result(error: CustomError(message:response.error.toString()));
-      }
+    } else {
+      return Result(error: CustomError(message: ""));
     }
-    else
-      {
-        return Result(error: CustomError(message:""));
-      }
-
   }
 }

@@ -16,17 +16,23 @@ class SplashBloc extends Bloc<BaseSplashEvent, BaseSplashState> {
     SplashRepositoryImplementation res = SplashRepositoryImplementation();
     // TODO: implement mapEventToState
 //    final dataDB =  await DBHelper.getData('cemex_risk');
-   // final driverDataDB = await DBHelper.getData('driver_data');
+    // final driverDataDB = await DBHelper.getData('driver_data');
     UserDataModel? userData;
 //    print(driverDataDB);
 //     if (driverDataDB.isNotEmpty) {
 //       userData = UserModel.fromJson(driverDataDB.first);
 //     }
-   userData=UserDataModel(mobile: "724823345", shipmentId: "1", country:"Egypt", supportNo: "1343", company:"Cement", destination: "");
+    userData = UserDataModel(
+        mobile: "724823345",
+        shipmentId: "1",
+        country: "Egypt",
+        supportNo: "1343",
+        company: "Cement",
+        destination: "");
     try {
       emit(SplashLoadingState());
       if (userData.mobile.isNotEmpty) {
-        if (userData.company == "Cement")
+        //if (userData.company == "Cement")
         //   {
         //     yield SplashSuccessState(goToLoginPage: false,goToSafetDestinationsPage: true, goToHomePage: false, goToMobilePage: false, userData: userData);
         //   }
@@ -35,26 +41,25 @@ class SplashBloc extends Bloc<BaseSplashEvent, BaseSplashState> {
         //     res.allRisk();
         //     yield SplashSuccessState(goToLoginPage: false, goToSafetDestinationsPage: false,goToHomePage: true, goToMobilePage: false, userData: userData);
         //   }
-        {
-         await res.allRisk();
-          emit(SplashSuccessState(
-              goToLoginPage: false,
-              goToSafetDestinationsPage: false,
-              goToHomePage: true,
-              goToMobilePage: false,
-              userData: userData));
-        }
+        // {
+        final result = await res.allRisk();
+        emit(SplashSuccessState(
+            goToLoginPage: false,
+            goToSafetDestinationsPage: false,
+            isConverted: result.data?.data["isConverted"],
+            goToHomePage: true,
+            goToMobilePage: false,
+            userData: userData));
+        // }
       } else {
         emit(SplashSuccessState(
             goToLoginPage: false,
+            isConverted: false,
             goToSafetDestinationsPage: false,
             goToHomePage: false,
             goToMobilePage: true));
       }
     } catch (e, s) {
-//      print(e);
-//      print(s);
-      print("@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@");
     }
   }
 }

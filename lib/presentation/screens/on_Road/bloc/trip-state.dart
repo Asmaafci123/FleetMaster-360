@@ -20,7 +20,10 @@ class TripFailedState extends BaseTripState {
 }
 class TripSaveState extends BaseTripState {}
 
-class TripDoneState extends BaseTripState {}
+class TripDoneState extends BaseTripState {
+  final bool? isConverted;
+  TripDoneState({required this.isConverted});
+}
 
 class TripCompletedState extends BaseTripState {
   final UserDataModel userData;
@@ -29,9 +32,15 @@ class TripCompletedState extends BaseTripState {
 
 class TripStartState extends BaseTripState {}
 
-class RemoveRiskSaveState extends BaseTripState {}
+class RemoveRiskSaveState extends BaseTripState {
+  final bool? isConverted;
+  RemoveRiskSaveState({required this.isConverted});
+}
 
-class AddRiskSaveState extends BaseTripState {}
+class AddRiskSaveState extends BaseTripState {
+  final bool? isConverted;
+  AddRiskSaveState({required this.isConverted});
+}
 
 class GetSupportNumberSuccessState extends BaseTripState {
   final String supportNumber;

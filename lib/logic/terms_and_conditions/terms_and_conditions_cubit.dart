@@ -17,7 +17,8 @@ class TermsAndConditionsCubit extends Cubit<TermsAndConditionsStates> {
   Future<void> getTermsAndConditions() async {
     emit(GetTermsAndConditionsLoading());
     final result = await appRepository.getTermsAndConditions(
-        languageId: 2); //delete spaces in password
+        languageId: 2,
+    token: AppConstants.accessToken); //delete spaces in password
     result.fold((failure) {
       emit(GetTermsAndConditionsFail(failure.message));
     }, (getTermsAndConditionsResponse) {

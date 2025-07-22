@@ -25,7 +25,8 @@ class TruckCubit extends Cubit<TruckStates> {
     emit(GetTruckCollectionLoading());
     final result = await appRepository.getTruckCollection(
         adminNumber:AppConstants.userNumber??0,
-        languageId:AppConstants.languageId??2); //delete spaces in password
+        languageId:AppConstants.languageId??2,
+        token: AppConstants.accessToken); //delete spaces in password
     result.fold((failure) {
       emit(GetTruckCollectionFail(failure.message));
     }, (getTruckCollectionResponse) {
@@ -63,7 +64,7 @@ class TruckCubit extends Cubit<TruckStates> {
         userNumber:AppConstants.userNumber??0,
         token: AppConstants.accessToken,
         installedTruck: AppConstants.installedTruck,
-        languageId:AppConstants.languageId??2);
+        languageId:AppConstants.languageId??2,);
     result.fold((failure) {
       emit(LogoutTruckFail(failure.message));
     }, (logoutTruckResponse) {

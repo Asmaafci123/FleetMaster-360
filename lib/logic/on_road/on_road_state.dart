@@ -153,7 +153,10 @@ class SendStopEndTimeFail extends OnRoadStates {
 
 class SendArrivalDataLoading extends OnRoadStates {}
 
-class SendArrivalDataSuccess extends OnRoadStates {}
+class SendArrivalDataSuccess extends OnRoadStates {
+  final bool? isConverted;
+  SendArrivalDataSuccess(this.isConverted);
+}
 
 class SendArrivalDataFail extends OnRoadStates {
   final String? message;

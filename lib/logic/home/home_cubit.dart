@@ -26,7 +26,8 @@ class HomeCubit extends Cubit<HomeStates> {
     final result = await appRepository.getNotification(
         userNumber: AppConstants.userNumber??0,
         truckId: AppConstants.installedTruck?.truckId.toString() ?? "",
-        languageId: AppConstants.languageId ?? 2);
+        languageId: AppConstants.languageId ?? 2,
+        token: AppConstants.accessToken);
     result.fold((failure) {
       emit(GetNotificationsFail(failure.message));
     }, (getNotificationsResponse) {
@@ -41,7 +42,8 @@ class HomeCubit extends Cubit<HomeStates> {
     final result = await appRepository.getTrips(
         driverNumber: AppConstants.userNumber.toString(),
         truckId: AppConstants.installedTruck?.truckId.toString() ?? "",
-        languageId: AppConstants.languageId ?? 2);
+        languageId: AppConstants.languageId ?? 2,
+    token: AppConstants.accessToken);
     result.fold((failure) {
       emit(GetTripsFail(failure.message));
     }, (getTripsResponse) {
@@ -69,7 +71,8 @@ class HomeCubit extends Cubit<HomeStates> {
         userNumber: AppConstants.userNumber.toString(),
         truckId: AppConstants.installedTruck?.truckId.toString() ?? "",
         tripId: tripId,
-        languageId: AppConstants.languageId ?? 2);
+        languageId: AppConstants.languageId ?? 2,
+        token: AppConstants.accessToken);
     result.fold((failure) {
       emit(GetSubTripDetailsFail(failure.message));
     }, (getSubTripDetailsResponse) {
@@ -90,7 +93,8 @@ class HomeCubit extends Cubit<HomeStates> {
         userNumber: AppConstants.userNumber ?? 0,
         truckId: AppConstants.installedTruck?.truckNumber.toString() ?? "",
         tripId: AppConstants.currentSubTrip?.tripId ?? "",
-        languageId: AppConstants.languageId ?? 2);
+        languageId: AppConstants.languageId ?? 2,
+        token: AppConstants.accessToken);
     result.fold((failure) {
       emit(StartSubTripFail(failure.message));
     }, (startSubTripResponse) {
@@ -122,7 +126,8 @@ class HomeCubit extends Cubit<HomeStates> {
         userNumber: AppConstants.userNumber ?? 0,
         truckId: AppConstants.installedTruck?.truckId.toString() ?? "",
         tripId: tripId,
-        languageId: AppConstants.languageId ?? 2);
+        languageId: AppConstants.languageId ?? 2,
+        token: AppConstants.accessToken);
     result.fold((failure) {
       emit(GetToolsFail(failure.message));
     }, (getToolsResponse) {
@@ -153,13 +158,11 @@ class HomeCubit extends Cubit<HomeStates> {
         lat: p.latitude,
         lng: p.longitude,
         questionIds: [],
-        languageId: AppConstants.languageId ?? 2);
+        languageId: AppConstants.languageId ?? 2,
+        token: AppConstants.accessToken);
     result.fold((failure) {
       emit(PostToolsResultFail(failure.message));
     }, (postToolsResultResponse) {
-      print("postToolsResultResponse"*10);
-      print(postToolsResultResponse);
-      print("postToolsResultResponse"*10);
       emit(PostToolsResultSuccess(postToolsResultResponse));
     });
   }
@@ -186,7 +189,8 @@ class HomeCubit extends Cubit<HomeStates> {
         userNumber: AppConstants.userNumber ?? 0,
         truckId: AppConstants.installedTruck?.truckId.toString() ?? "",
         tripId: AppConstants.currentSubTrip?.tripId ?? "",
-        languageId: AppConstants.languageId ?? 2);
+        languageId: AppConstants.languageId ?? 2,
+        token: AppConstants.accessToken);
     result.fold((failure) {
       emit(GetPreCheckQuestionsFail(failure.message));
     }, (getPreCheckQuestionsResponse) {
@@ -291,7 +295,8 @@ class HomeCubit extends Cubit<HomeStates> {
         lat: p.latitude,
         lng: p.longitude,
         questionIds: falseQuestionsID,
-        languageId: AppConstants.languageId ?? 2);
+        languageId: AppConstants.languageId ?? 2,
+        token: AppConstants.accessToken);
     result.fold((failure) {
       emit(PostPreCheckResultFail(failure.message));
     }, (postPreCheckResultResponse) {
@@ -313,7 +318,8 @@ class HomeCubit extends Cubit<HomeStates> {
         lat: p.latitude,
         lng: p.longitude,
         questionIds: healthFalseQuestionsID,
-        languageId: AppConstants.languageId ?? 2);
+        languageId: AppConstants.languageId ?? 2,
+        token: AppConstants.accessToken);
     result.fold((failure) {
       emit(PostHealthResultFail(failure.message));
     }, (postHealthResultResponse) {

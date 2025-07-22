@@ -4,7 +4,7 @@ import 'package:fms/core/constants/app_constants.dart';
 import 'package:fms/presentation/screens/on_Road/widgets/trip_number.dart';
 import '../../../../data/models/location_model/location_model.dart';
 import '../../../helper.dart';
-import 'destinations_group.dart';
+import 'destinations_widgets/destinations_group.dart';
 import 'distance_time_trip.dart';
 import 'destination.dart';
 import 'divider.dart';
@@ -42,7 +42,7 @@ class TripInfo extends StatelessWidget {
                             fontFamily: "Almarai",
                           ),),
                       ):
-                      DestinationsGroup(view: false,locations:sortedList ,title: "نقاط التحميل",minDistance: minDist));
+                      DestinationsGroup(view: true,locations:sortedList ,title: "نقاط التحميل",minDistance: minDist));
                 });
           }
           else
@@ -65,7 +65,7 @@ class TripInfo extends StatelessWidget {
                             fontFamily: "Almarai",
                           ),),
                       ):
-                      DestinationsGroup(view: false,locations:sortedList  ,title: "نقاط التسليم",minDistance:  minDist));
+                      DestinationsGroup(view: true,locations:sortedList  ,title: "نقاط التسليم",minDistance:  minDist));
                 });
           }
         },

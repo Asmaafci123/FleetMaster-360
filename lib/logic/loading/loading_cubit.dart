@@ -63,7 +63,8 @@ class LoadingCubit extends Cubit<LoadingStates> {
         loadingDriverComment: loadingDriverComment.text.toString(),
         lat: p.latitude,
         lng: p.longitude,
-        languageId: AppConstants.languageId ?? 2);
+        languageId: AppConstants.languageId ?? 2,
+        token: AppConstants.accessToken);
     result.fold((failure) {
       emit(SendLoadingDriverCommentFail(failure.message));
     }, (sendLoadingDriverCommentResponse) {
@@ -80,7 +81,8 @@ class LoadingCubit extends Cubit<LoadingStates> {
         userNumber: AppConstants.userNumber ?? 0,
         truckId: AppConstants.installedTruck?.truckId.toString() ?? "",
         tripId: AppConstants.currentSubTrip?.tripId ?? "",
-        languageId: AppConstants.languageId ?? 2);
+        languageId: AppConstants.languageId ?? 2,
+        token: AppConstants.accessToken);
     result.fold((failure) {
       emit(GetWeightInfoFail(failure.message));
     }, (getWeightInfoResponse) {
