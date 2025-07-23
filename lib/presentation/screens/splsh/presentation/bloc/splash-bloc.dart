@@ -1,4 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:fms/core/error/exceptions.dart';
 import 'package:fms/presentation/screens/splsh/presentation/bloc/splash-event.dart';
 import 'package:fms/presentation/screens/splsh/presentation/bloc/splash-state.dart';
 
@@ -6,7 +7,7 @@ import '../../../../../data/models/user_data_model/user_data_model.dart';
 import '../repositories/splsh-repositories-implementation.dart';
 
 class SplashBloc extends Bloc<BaseSplashEvent, BaseSplashState> {
-  SplashBloc(BaseSplashState initialState) : super(initialState) {
+  SplashBloc(super.initialState) {
     on<GetSplashEvent>(_onGetSplashEvent);
   }
 
@@ -59,7 +60,13 @@ class SplashBloc extends Bloc<BaseSplashEvent, BaseSplashState> {
             goToHomePage: false,
             goToMobilePage: true));
       }
+    }  on RefreshTokenExpiredException catch (e) {
+      emit(SplashFailedState(e.message));
     } catch (e, s) {
+      print("+++++++++++++++++++++++++!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!");
+      print("e $e");
+      print("s $s");
+      print("+++++++++++++++++++++++++!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!");
     }
   }
 }

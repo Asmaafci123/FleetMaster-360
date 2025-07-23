@@ -25,6 +25,13 @@ class DoneRiskState extends RiskState {
   @override
   List<Object> get props => [];
 }
+class DoneRiskFailState extends RiskState {
+  final String message;
+  DoneRiskFailState({required this.message});
+
+  @override
+  List<Object> get props => [message];
+}
 
 class RiskFailedState extends RiskState {
   final dynamic error;
@@ -36,7 +43,7 @@ class RiskFailedState extends RiskState {
 
 class RunRepeatRiskState extends RiskState {
   final RiskModel risk;
-  RunRepeatRiskState({required this.risk});
+  const RunRepeatRiskState({required this.risk});
   @override
   List<Object> get props => [risk];
 }

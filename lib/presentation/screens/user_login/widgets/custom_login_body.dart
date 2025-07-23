@@ -3,8 +3,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fms/core/constants/app_constants.dart';
 import 'package:fms/core/constants/app_strings.dart';
+import 'package:fms/data/data_sources/local_data_source.dart';
+import 'package:fms/data/data_sources/secure_storage.dart';
 import 'package:fms/logic/user/user_cubit.dart';
 import 'package:fms/logic/user/user_state.dart';
+import 'package:fms/presentation/screens/fuel/fuel_screen.dart';
 import 'package:fms/presentation/screens/home/home_screen.dart';
 import 'package:fms/presentation/screens/plant_maintenance_screen/plant_maintenance_screen.dart';
 import 'package:fms/presentation/screens/terms_and_conditions/terms_and_conditions_screen.dart';
@@ -23,7 +26,7 @@ class CustomLoginBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocConsumer<UserCubit, UserStates>(
-      listener: (BuildContext context, UserStates state) {
+      listener: (BuildContext context, UserStates state) async {
         if (state is LoginUserLoading) {
           loadingAlertDialog(context);
         }
@@ -41,22 +44,42 @@ class CustomLoginBody extends StatelessWidget {
           if (isAdmin) {
             context.read<UserCubit>().getUserInfo();
           } else {
-            if (AppConstants.termsAndConditionsAccept == true) {
-              if (AppConstants.plantMaintenanceStartTime != null) {
-                Navigator.of(context).pushNamedAndRemoveUntil(
-                    PlantMaintenanceScreen.routeName,
-                    (Route<dynamic> route) => false);
-              } else {
-                Navigator.of(context).pushNamedAndRemoveUntil(
-                    TripsScreen.routeName, (Route<dynamic> route) => false);
-              }
-            } else {
-              Navigator.of(context)
-                  .pushNamed(TermsAndConditionsScreen.routeName, arguments: {
-                'navigationFrom': false,
-                'isAdmin': false,
-              });
+            LocalDataSource localDataSource=LocalDataSourceImpl();
+            String? fuelScreen=localDataSource.getFuelScreen();
+            final secureStorage = SecureStorageImpl();
+            final startTimeString = await secureStorage.readSecureData('plant maintenance start time');
+            AppConstants.plantMaintenanceStartTime = startTimeString != null
+                ? DateTime.tryParse(startTimeString)
+                : null;
+            if(fuelScreen!=null)
+            {
+              Navigator.of(context).pushNamedAndRemoveUntil(
+                  FuelScreen.routeName, (Route<dynamic> route) => false);
             }
+            else if(AppConstants.plantMaintenanceStartTime!=null)
+            {
+              Navigator.of(context).pushNamedAndRemoveUntil(
+                  PlantMaintenanceScreen.routeName, (Route<dynamic> route) => false);
+            }
+            else
+              {
+                if (AppConstants.termsAndConditionsAccept == true) {
+                  if (AppConstants.plantMaintenanceStartTime != null) {
+                    Navigator.of(context).pushNamedAndRemoveUntil(
+                        PlantMaintenanceScreen.routeName,
+                            (Route<dynamic> route) => false);
+                  } else {
+                    Navigator.of(context).pushNamedAndRemoveUntil(
+                        TripsScreen.routeName, (Route<dynamic> route) => false);
+                  }
+                } else {
+                  Navigator.of(context)
+                      .pushNamed(TermsAndConditionsScreen.routeName, arguments: {
+                    'navigationFrom': false,
+                    'isAdmin': false,
+                  });
+                }
+              }
           }
         }
         if (state is GetUserInfoLoading) {

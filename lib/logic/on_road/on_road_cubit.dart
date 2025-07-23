@@ -325,6 +325,7 @@ class OnRoadCubit extends Cubit<OnRoadStates> {
       emit(SendArrivalDataFail(failure.message));
       return false;
     }, (sendArrivalDataResponse) {
+      print("@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@ArrivedArrived");
       emit(SendArrivalDataSuccess(sendArrivalDataResponse));
       return sendArrivalDataResponse;
     });

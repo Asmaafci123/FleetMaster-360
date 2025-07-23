@@ -15,7 +15,11 @@ class  SendMaintenancePlantStartTimeFail extends MaintenancePlantStates{
 
 class SendMaintenancePlantEndTimeLoading extends MaintenancePlantStates{}
 
-class  SendMaintenancePlantEndTimeSuccess extends MaintenancePlantStates{}
+class  SendMaintenancePlantEndTimeSuccess extends MaintenancePlantStates{
+  final String? maintenanceFeedback;
+
+  SendMaintenancePlantEndTimeSuccess(this.maintenanceFeedback);
+}
 
 class  SendMaintenancePlantEndTimeFail extends MaintenancePlantStates{
   final String? message;

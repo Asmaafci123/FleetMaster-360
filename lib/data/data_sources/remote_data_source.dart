@@ -425,9 +425,6 @@ class RemoteDataSourceImpl extends RemoteDataSource {
             },
           ));
     }
-    print("+++++++++++++++++++++++++++++++++++++++++++");
-    print(response.body);
-    print("+++++++++++++++++++++++++++++++++++++++++++");
     if (response.statusCode == 200) {
       Map<String, dynamic> result = jsonDecode(response.body);
       UserLoginResponseModel userLoginResponseModel =

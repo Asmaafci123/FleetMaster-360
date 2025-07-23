@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:fms/core/utils/app_styles.dart';
 import 'package:fms/logic/confirm%20_convert/confirm_convert_trip_cubit.dart';
 import 'package:fms/logic/confirm%20_convert/confirm_convert_trip_states.dart';
 import 'package:fms/presentation/helper.dart';
@@ -56,7 +57,7 @@ class _RiskSelectionScreenState extends State<RiskSelectionScreen> {
                     isSucceeded: false,
                     message: state.message,
                     onPressedOk: () {
-                      // logOut(context);
+                       logOut(context,false);
                     });
               } else {
                 showMessageDialog(
@@ -146,11 +147,9 @@ class _RiskSelectionScreenState extends State<RiskSelectionScreen> {
                               alignment: Alignment.center,
                               child: Text(
                                 'حدد المخاطر التي قد تواجهها أثناء العمل',
-                                style: TextStyle(
-                                    fontSize: 24.sp,
-                                    fontWeight: FontWeight.w600,
-                                    color: AppColors.mainColor,
-                                    fontFamily: "Almarai"), // الأساس: حجم 20
+                                  style: TextStyles.font20Medium(
+                                    context,
+                                  ).copyWith(color: AppColors.primaryDark) // الأساس: حجم 20
                               ),
                             ),
                           ),
@@ -159,11 +158,9 @@ class _RiskSelectionScreenState extends State<RiskSelectionScreen> {
                       SizedBox(height: 20.h),
                       Text(
                         'نوع الخطر',
-                        style: TextStyle(
-                            fontSize: 18.sp,
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.mainColor,
-                            fontFamily: "Almarai"),
+                          style: TextStyles.font20Medium(
+                            context,
+                          ).copyWith(color: AppColors.primaryDark)
                       ),
                       SizedBox(height: 10.h),
                       CategoryDropDown(
@@ -181,23 +178,18 @@ class _RiskSelectionScreenState extends State<RiskSelectionScreen> {
                         SizedBox(height: 16.h),
                         Text(
                           'يرجى اختيار نوع الخطر أولاً',
-                          style: TextStyle(
-                            fontSize: 16.sp,
-                            fontWeight: FontWeight.w400,
-                            color: AppColors.redColor,
-                            fontFamily: "Almarai",
-                          ),
+                            style: TextStyles.font14Medium(
+                              context,
+                            ).copyWith(color: AppColors.redColor)
                         ),
                       ],
                       if (Take5Cubit.get(context).selectedCategory != null) ...[
                         SizedBox(height: 16.h),
                         Text(
                           'اسم الخطر',
-                          style: TextStyle(
-                              fontSize: 18.sp,
-                              fontWeight: FontWeight.w600,
-                              color: AppColors.mainColor,
-                              fontFamily: "Almarai"),
+                            style: TextStyles.font18Medium(
+                              context,
+                            ).copyWith(color: AppColors.primaryDark)
                         ),
                         SizedBox(height: 10.h),
                         RisksDropDown(
@@ -214,11 +206,9 @@ class _RiskSelectionScreenState extends State<RiskSelectionScreen> {
                         SizedBox(height: 16.h),
                         Text(
                           'طرق التعامل مع الخطر',
-                          style: TextStyle(
-                              fontSize: 20.sp,
-                              fontWeight: FontWeight.w800,
-                              color: AppColors.mainColor,
-                              fontFamily: "Almarai"),
+                            style: TextStyles.font20Medium(
+                              context,
+                            ).copyWith(color: AppColors.primaryDark)
                         ),
                         ...Take5Cubit.get(context)
                             .selectedRisk!
@@ -228,15 +218,14 @@ class _RiskSelectionScreenState extends State<RiskSelectionScreen> {
                             fillColor: MaterialStateProperty.resolveWith<Color>(
                                 (states) {
                               if (states.contains(MaterialState.selected)) {
-                                return AppColors.mainColor; // اللون عند التحديد
+                                return AppColors.primaryDark; // اللون عند التحديد
                               }
                               return Colors.white; // اللون عند عدم التحديد
                             }),
                             title: Text(solution,
-                                style: TextStyle(
-                                    fontSize: 16.sp,
-                                    fontWeight: FontWeight.w500,
-                                    fontFamily: "Almarai")),
+                                style: TextStyles.font14Medium(
+                                  context,
+                                ).copyWith(color: AppColors.darkGrey) ),
                             value: Take5Cubit.get(context)
                                 .selectedSolutions
                                 .contains(solution),

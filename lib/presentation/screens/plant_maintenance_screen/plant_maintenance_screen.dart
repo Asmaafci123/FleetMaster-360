@@ -44,52 +44,15 @@ class _PlantMaintenanceScreenState extends State<PlantMaintenanceScreen> {
   Widget build(BuildContext context) {
     return BlocConsumer<MaintenancePlantCubit, MaintenancePlantStates>(
       listener: (context, state) {
-        if(state is SendMaintenancePlantStartTimeLoading)
-          {
-            loadingAlertDialog(context);
-          }
-        if(state is MaintenancePlantTimerStarted)
-          {
-
-          }
-        if(state is MaintenancePlantTimerUpdated)
-        {
-
-        }
-        if(state is SendMaintenancePlantStartTimeSuccess)
-          {
-           // loadStartTime();
-          }
-        if(state is SendMaintenancePlantStartTimeFail)
-          {
-            Navigator.pop(context);
-            if (state.message == AppStrings.sessionHasBeenExpired.tr()) {
-              showMessageDialog(
-                  context: context,
-                  isSucceeded: false,
-                  message: state.message,
-                  onPressedOk: () {
-                    logOut(context,false);
-                  });
-            } else {
-              showMessageDialog(
-                context: context,
-                isSucceeded: false,
-                message: state.message,
-                //onPressedOk: () => Navigator.pop(context),
-              );
-            }
-          }
-        if(state is SendMaintenancePlantEndTimeLoading)
-        {
+        if (state is SendMaintenancePlantStartTimeLoading) {
           loadingAlertDialog(context);
         }
-        if(state is SendMaintenancePlantEndTimeSuccess)
-        {
-          Navigator.of(context).pushNamedAndRemoveUntil(TripsScreen.routeName, (Route<dynamic> route) => false);
+        if (state is MaintenancePlantTimerStarted) {}
+        if (state is MaintenancePlantTimerUpdated) {}
+        if (state is SendMaintenancePlantStartTimeSuccess) {
+          // loadStartTime();
         }
-        if(state is SendMaintenancePlantEndTimeFail)
-        {
+        if (state is SendMaintenancePlantStartTimeFail) {
           Navigator.pop(context);
           if (state.message == AppStrings.sessionHasBeenExpired.tr()) {
             showMessageDialog(
@@ -97,7 +60,48 @@ class _PlantMaintenanceScreenState extends State<PlantMaintenanceScreen> {
                 isSucceeded: false,
                 message: state.message,
                 onPressedOk: () {
-                logOut(context,false);
+                  logOut(context, false);
+                });
+          } else {
+            showMessageDialog(
+              context: context,
+              isSucceeded: false,
+              message: state.message,
+              //onPressedOk: () => Navigator.pop(context),
+            );
+          }
+        }
+        if (state is SendMaintenancePlantEndTimeLoading) {
+          loadingAlertDialog(context);
+        }
+        if (state is SendMaintenancePlantEndTimeSuccess) {
+          Navigator.pop(context);
+          if (state.maintenanceFeedback == AppStrings.inMaintenance.tr()) {
+            showMessageDialog(
+              context: context,
+              isSucceeded: true,
+              message: state.maintenanceFeedback,
+            );
+          } else if (state.maintenanceFeedback ==
+              AppStrings.maintenanceCompleted.tr()) {
+            showMessageDialog(
+                context: context,
+                isSucceeded: true,
+                message: state.maintenanceFeedback,
+                onPressedOk: () => Navigator.of(context)
+                    .pushNamedAndRemoveUntil(TripsScreen.routeName,
+                        (Route<dynamic> route) => false));
+          }
+        }
+        if (state is SendMaintenancePlantEndTimeFail) {
+          Navigator.pop(context);
+          if (state.message == AppStrings.sessionHasBeenExpired.tr()) {
+            showMessageDialog(
+                context: context,
+                isSucceeded: false,
+                message: state.message,
+                onPressedOk: () {
+                  logOutFuelMaintenance(context,false,shouldShowDialog: true);
                 });
           } else {
             showMessageDialog(
@@ -112,13 +116,15 @@ class _PlantMaintenanceScreenState extends State<PlantMaintenanceScreen> {
       builder: (context, state) {
         int seconds = 0;
         if (state is MaintenancePlantTimerStarted) {
-          seconds = state.seconds??0;
+          seconds = state.seconds ?? 0;
         } else if (state is MaintenancePlantTimerUpdated) {
-          seconds = state.seconds??0;
+          seconds = state.seconds ?? 0;
         }
         return Scaffold(
           backgroundColor: Colors.white,
-          drawer: const CustomDrawer(isAdmin: false,),
+          drawer: const CustomDrawer(
+            isAdmin: false,
+          ),
           appBar: CustomAppBar(
               title: "حالة الشاحنة",
               onMenuPressed: () {

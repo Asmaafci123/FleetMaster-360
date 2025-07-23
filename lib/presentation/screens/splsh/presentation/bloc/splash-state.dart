@@ -27,7 +27,7 @@ class SplashLoadingState extends BaseSplashState {}
 class SplashInitLoading extends BaseSplashState {}
 
 class SplashFailedState extends BaseSplashState {
-  final BaseError error;
-  SplashFailedState(this.error);
+  final String? message;
+  SplashFailedState(this.message);
 }
 

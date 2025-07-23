@@ -1,5 +1,12 @@
 import 'dart:convert';
+import 'package:easy_localization/easy_localization.dart';
+import 'package:fms/core/constants/app_api_end_points.dart';
+import 'package:fms/core/constants/app_strings.dart';
+import 'package:fms/core/error/exceptions.dart';
+import 'package:fms/core/error/unauthorized_error.dart';
+import 'package:fms/data/data_sources/secure_storage.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:http/http.dart' as http;
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/error/bad_request_error.dart';
 import '../../../../core/error/custom_error.dart';
@@ -57,6 +64,7 @@ class TripRepositoryImplementation implements TripRepository {
       method: HttpMethod.POST,
       converter: null,
       data: newRisk,
+      headers: { 'Authorization': 'Bearer ${AppConstants.accessToken}',},
     );
 
     if (response.hasDataOnly) {
@@ -130,6 +138,7 @@ class TripRepositoryImplementation implements TripRepository {
         url: "https://more4u.cemex.com.eg/fmstesting/api/HazardRisk/Add",
         method: HttpMethod.POST,
         converter: null,
+        headers: { 'Authorization': 'Bearer ${AppConstants.accessToken}',},
         data: newRisk.toJson());
 
     if (response.hasDataOnly) {
@@ -195,6 +204,7 @@ class TripRepositoryImplementation implements TripRepository {
       url: AppConstants.doneHazard,
       method: HttpMethod.POST,
       converter: null,
+      headers: { 'Authorization': 'Bearer ${AppConstants.accessToken}',},
       data: json
           .encode(list.isEmpty ? [newRisk.toJson()] : list), // ✅ Safe encoding
     );
@@ -215,7 +225,48 @@ class TripRepositoryImplementation implements TripRepository {
     if (response.hasErrorOnly) {
       newRisk = newRisk.copyWith(status: 'Done');
       await DBHelper.insert('trip_risk', newRisk.toJson());
-
+      if(response.error is UnauthorizedError) {
+        http.Client client = http.Client();
+        final response = await client.post(
+          Uri.parse(AppEndpoints.refreshTokenAPI)
+              .replace(queryParameters: {"languageId": "2"}),
+          body: jsonEncode({
+            "accessToken": AppConstants.accessToken,
+            "refreshToken": AppConstants.refreshToken
+          }),
+          headers: {
+            'Content-Type': 'application/json',
+          },
+        );
+        print({
+          "accessToken": AppConstants.accessToken,
+          "refreshToken": AppConstants.refreshToken
+        });
+        print(response.statusCode);
+        if (response.statusCode == 200) {
+          Map<String, dynamic> result = jsonDecode(response.body);
+          final secureStorage = SecureStorageImpl();
+          secureStorage.deleteSecureData('user accessToken');
+          secureStorage.writeSecureData(
+              'user accessToken', result['data']['accessToken']);
+          AppConstants.accessToken =
+          await secureStorage.readSecureData('user accessToken');
+          AppConstants.refreshToken =
+          await secureStorage.readSecureData('user refreshToken');
+        } else if (response.statusCode == 401) {
+          Map<String, dynamic> result = jsonDecode(response.body);
+          if (result.isNotEmpty && result['message'] != null) {
+            print("*******************************************************");
+            print(result['message']);
+            print("*******************************************************");
+            throw RefreshTokenExpiredException(result['message']);
+          } else {
+            throw ServerException(AppStrings.someThingWentWrong.tr());
+          }
+        } else {
+          throw ServerException(AppStrings.someThingWentWrong.tr());
+        }
+    }
       if (response.error is BadRequestError) {
         return Result(
             error: CustomError(message: "Invalid request"), data: null);
@@ -258,6 +309,7 @@ class TripRepositoryImplementation implements TripRepository {
       method: HttpMethod.POST, // ✅ Use DELETE method
       converter: null,
       data: newRisk.toJson(),
+      headers: { 'Authorization': 'Bearer ${AppConstants.accessToken}',},
     );
     if (response.hasDataOnly) {
       final res = response.data;
@@ -272,6 +324,48 @@ class TripRepositoryImplementation implements TripRepository {
     }
 
     if (response.hasErrorOnly) {
+      if(response.error is UnauthorizedError) {
+        http.Client client = http.Client();
+        final response = await client.post(
+          Uri.parse(AppEndpoints.refreshTokenAPI)
+              .replace(queryParameters: {"languageId": "2"}),
+          body: jsonEncode({
+            "accessToken": AppConstants.accessToken,
+            "refreshToken": AppConstants.refreshToken
+          }),
+          headers: {
+            'Content-Type': 'application/json',
+          },
+        );
+        print({
+          "accessToken": AppConstants.accessToken,
+          "refreshToken": AppConstants.refreshToken
+        });
+        print(response.statusCode);
+        if (response.statusCode == 200) {
+          Map<String, dynamic> result = jsonDecode(response.body);
+          final secureStorage = SecureStorageImpl();
+          secureStorage.deleteSecureData('user accessToken');
+          secureStorage.writeSecureData(
+              'user accessToken', result['data']['accessToken']);
+          AppConstants.accessToken =
+          await secureStorage.readSecureData('user accessToken');
+          AppConstants.refreshToken =
+          await secureStorage.readSecureData('user refreshToken');
+        } else if (response.statusCode == 401) {
+          Map<String, dynamic> result = jsonDecode(response.body);
+          if (result.isNotEmpty && result['message'] != null) {
+            print("*******************************************************");
+            print(result['message']);
+            print("*******************************************************");
+            throw RefreshTokenExpiredException(result['message']);
+          } else {
+            throw ServerException(AppStrings.someThingWentWrong.tr());
+          }
+        } else {
+          throw ServerException(AppStrings.someThingWentWrong.tr());
+        }
+      }
       if (response.error is BadRequestError) {
         return Result(
             error: CustomError(message: "Invalid request"), data: null);
@@ -316,6 +410,7 @@ class TripRepositoryImplementation implements TripRepository {
       method: HttpMethod.POST,
       converter: null,
       data: data,
+      headers: { 'Authorization': 'Bearer ${AppConstants.accessToken}',},
     );
 
     if (response.hasDataOnly) {
@@ -329,6 +424,48 @@ class TripRepositoryImplementation implements TripRepository {
     }
 
     if (response.hasErrorOnly) {
+      if(response.error is UnauthorizedError) {
+        http.Client client = http.Client();
+        final response = await client.post(
+          Uri.parse(AppEndpoints.refreshTokenAPI)
+              .replace(queryParameters: {"languageId": "2"}),
+          body: jsonEncode({
+            "accessToken": AppConstants.accessToken,
+            "refreshToken": AppConstants.refreshToken
+          }),
+          headers: {
+            'Content-Type': 'application/json',
+          },
+        );
+        print({
+          "accessToken": AppConstants.accessToken,
+          "refreshToken": AppConstants.refreshToken
+        });
+        print(response.statusCode);
+        if (response.statusCode == 200) {
+          Map<String, dynamic> result = jsonDecode(response.body);
+          final secureStorage = SecureStorageImpl();
+          secureStorage.deleteSecureData('user accessToken');
+          secureStorage.writeSecureData(
+              'user accessToken', result['data']['accessToken']);
+          AppConstants.accessToken =
+          await secureStorage.readSecureData('user accessToken');
+          AppConstants.refreshToken =
+          await secureStorage.readSecureData('user refreshToken');
+        } else if (response.statusCode == 401) {
+          Map<String, dynamic> result = jsonDecode(response.body);
+          if (result.isNotEmpty && result['message'] != null) {
+            print("*******************************************************");
+            print(result['message']);
+            print("*******************************************************");
+            throw RefreshTokenExpiredException(result['message']);
+          } else {
+            throw ServerException(AppStrings.someThingWentWrong.tr());
+          }
+        } else {
+          throw ServerException(AppStrings.someThingWentWrong.tr());
+        }
+      }
       return Result(
         error: CustomError(
           message: ErrorHelper().getErrorMessage(response.error!),
@@ -362,6 +499,7 @@ class TripRepositoryImplementation implements TripRepository {
         url: AppConstants.JobSiteRiskUrl,
         method: HttpMethod.POST,
         converter: null,
+        headers: { 'Authorization': 'Bearer ${AppConstants.accessToken}',},
         data: userData);
 
     if (response.hasDataOnly) {
@@ -376,6 +514,48 @@ class TripRepositoryImplementation implements TripRepository {
     }
 
     if (response.hasErrorOnly) {
+      if(response.error is UnauthorizedError) {
+        http.Client client = http.Client();
+        final response = await client.post(
+          Uri.parse(AppEndpoints.refreshTokenAPI)
+              .replace(queryParameters: {"languageId": "2"}),
+          body: jsonEncode({
+            "accessToken": AppConstants.accessToken,
+            "refreshToken": AppConstants.refreshToken
+          }),
+          headers: {
+            'Content-Type': 'application/json',
+          },
+        );
+        print({
+          "accessToken": AppConstants.accessToken,
+          "refreshToken": AppConstants.refreshToken
+        });
+        print(response.statusCode);
+        if (response.statusCode == 200) {
+          Map<String, dynamic> result = jsonDecode(response.body);
+          final secureStorage = SecureStorageImpl();
+          secureStorage.deleteSecureData('user accessToken');
+          secureStorage.writeSecureData(
+              'user accessToken', result['data']['accessToken']);
+          AppConstants.accessToken =
+          await secureStorage.readSecureData('user accessToken');
+          AppConstants.refreshToken =
+          await secureStorage.readSecureData('user refreshToken');
+        } else if (response.statusCode == 401) {
+          Map<String, dynamic> result = jsonDecode(response.body);
+          if (result.isNotEmpty && result['message'] != null) {
+            print("*******************************************************");
+            print(result['message']);
+            print("*******************************************************");
+            throw RefreshTokenExpiredException(result['message']);
+          } else {
+            throw ServerException(AppStrings.someThingWentWrong.tr());
+          }
+        } else {
+          throw ServerException(AppStrings.someThingWentWrong.tr());
+        }
+      }
       if (response.error is BadRequestError) {
         return Result(
             error: CustomError(
@@ -417,6 +597,7 @@ class TripRepositoryImplementation implements TripRepository {
         url: AppConstants.JobSiteRiskListUrl,
         method: HttpMethod.POST,
         converter: null,
+        headers: { 'Authorization': 'Bearer ${AppConstants.accessToken}',},
         data: userData);
 
     if (response.hasDataOnly) {

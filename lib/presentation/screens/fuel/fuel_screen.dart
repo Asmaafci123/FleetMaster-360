@@ -62,7 +62,6 @@ class _FuelScreenState extends State<FuelScreen> {
             if (state is GetFuelDataSuccess) {
               Navigator.of(context).pop();
               final isConverted = state.getFuelDataResponse?.data.isConverted;
-              //  bool isConverted =true;
               if (isConverted == true && !_calledOnce) {
                 _calledOnce = true;
                 ConfirmConvertTripCubit.get(context).confirmConvertTrip();
@@ -76,7 +75,7 @@ class _FuelScreenState extends State<FuelScreen> {
                     isSucceeded: false,
                     message: state.message,
                     onPressedOk: () {
-                      logOut(context, false);
+                      logOutFuelMaintenance(context,false,shouldShowDialog: true);
                     });
               } else {
                 showMessageDialog(
@@ -112,7 +111,7 @@ class _FuelScreenState extends State<FuelScreen> {
                     isSucceeded: false,
                     message: state.message,
                     onPressedOk: () {
-                      logOut(context, false);
+                      logOutFuelMaintenance(context,false,shouldShowDialog: true);
                     });
               } else {
                 showMessageDialog(

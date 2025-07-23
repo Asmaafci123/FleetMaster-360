@@ -508,6 +508,7 @@ class Take5Cubit extends Cubit<Take5States> {
               toLocations: modifiableList,
             );
           }
+          //علشان انا عدلت على to/from locations in current sub trip
           final secureStorage = SecureStorageImpl();
           secureStorage.writeSecureData('current sub trip',
               jsonEncode(AppConstants.currentSubTrip!.toJson()));

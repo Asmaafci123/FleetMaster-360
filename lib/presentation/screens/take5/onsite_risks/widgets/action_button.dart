@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:fms/core/thems/app_colors.dart';
+import 'package:fms/core/utils/app_styles.dart';
 
 class ActionButton extends StatelessWidget {
   final String? text;
@@ -33,12 +35,9 @@ class ActionButton extends StatelessWidget {
         ),
         child: Text(
           text ?? "",
-          style: TextStyle(
-            fontSize: 18.sp,
-            fontWeight: FontWeight.bold,
-            color: Colors.white,
-            fontFamily: "Almarai",
-          ),
+            style: TextStyles.font20Medium(
+              context,
+            ).copyWith(color: AppColors.white)
         ),
       ),
     );

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:fms/core/utils/app_styles.dart';
 import 'package:fms/data/models/onsite_risk_model/onsite_risk_model.dart';
 
 import '../../../../../core/thems/app_colors.dart';
@@ -12,24 +13,20 @@ class DangerCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Card(
       elevation: 2,
-      color: Color(0xFFf9f9f9),
+      color: AppColors.primaryLight,
       margin: EdgeInsets.symmetric(vertical: 10.h),
       child: ListTile(
         title: Text(onSiteRisk.name,
-            style: TextStyle(
-                fontSize: 18.sp,
-                fontWeight: FontWeight.w800,
-                color: AppColors.mainColor,
-                fontFamily: "Almarai")),
+            style: TextStyles.font20Medium(
+              context,
+            ).copyWith(color: AppColors.primaryDark) ),
         subtitle: Text(
             'طرق التعامل: ${onSiteRisk.waysToDealWithOnSiteRisk.join(',')}',
-            style: TextStyle(
-                fontSize: 16.sp,
-                fontWeight: FontWeight.w400,
-                color: AppColors.greyColor,
-                fontFamily: "Almarai")),
+            style: TextStyles.font18Medium(
+              context,
+            ).copyWith(color: AppColors.primaryDark) ),
         trailing: IconButton(
-          icon: Icon(Icons.delete, color: AppColors.redColor),
+          icon: const Icon(Icons.delete, color: AppColors.redColor),
           onPressed: onPressed,
         ),
       ),

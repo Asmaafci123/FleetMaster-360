@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:fms/core/utils/app_styles.dart';
 import 'package:fms/data/models/onsite_risk_model/onsite_risk_model.dart';
 
 import '../../../../../core/thems/app_colors.dart';
@@ -25,12 +26,9 @@ class RisksDropDown extends StatelessWidget {
           isExpanded: true,
           hint: Text(
             hint??"",
-            style: TextStyle(
-              fontSize: 18.sp,
-              fontWeight: FontWeight.w500,
-              color: AppColors.greyColor,
-              fontFamily: "Almarai",
-            ),
+              style: TextStyles.font14Medium(
+                context,
+              ).copyWith(color: AppColors.darkGrey)
           ),
           value: value,
           dropdownColor: Colors.white,
@@ -39,7 +37,9 @@ class RisksDropDown extends StatelessWidget {
               value: item,
               child: Text(
                 item.name??"",
-                style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.w400, fontFamily: "Almarai"),
+                  style: TextStyles.font18Medium(
+                    context,
+                  ).copyWith(color: AppColors.primaryDark)
               ),
             );
           }).toList(),

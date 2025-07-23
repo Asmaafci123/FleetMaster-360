@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:carousel_slider/carousel_controller.dart';
 import 'package:carousel_slider/carousel_slider.dart';
 import 'package:curved_navigation_bar/curved_navigation_bar.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
@@ -12,6 +13,7 @@ import 'package:flutter_polyline_points/flutter_polyline_points.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:flutter_tts/flutter_tts.dart';
+import 'package:fms/core/constants/app_strings.dart';
 import 'package:fms/core/utils/app_styles.dart';
 import 'package:fms/logic/confirm%20_convert/confirm_convert_trip_cubit.dart';
 import 'package:fms/logic/confirm%20_convert/confirm_convert_trip_states.dart';
@@ -244,9 +246,13 @@ class _MapWidgetState extends State<MapWidget> {
                    LocationModel updatedLocation = sortedList[0].copyWith(arrivalFlag: false);
                    sortedList[0] = updatedLocation;
                    int index = toLocations.indexWhere((loc) => loc.tripLocationId == updatedLocation.tripLocationId);
+                   List<LocationModel> newList = List.from(toLocations); // نسخة قابلة للتعديل
                    if (index != -1) {
-                     toLocations[index] = updatedLocation;
+                     newList[index] = updatedLocation;
                    }
+                   setState(() {
+                     toLocations = newList;
+                   });
                    double minDist = result['minDistance'];
                    showDialog(
                      context: context,
@@ -273,9 +279,13 @@ class _MapWidgetState extends State<MapWidget> {
                    LocationModel updatedLocation = sortedList[0].copyWith(arrivalFlag: false);
                    sortedList[0] = updatedLocation;
                    int index = fromLocations.indexWhere((loc) => loc.tripLocationId == updatedLocation.tripLocationId);
+                   List<LocationModel> newList = List.from(toLocations); // نسخة قابلة للتعديل
                    if (index != -1) {
-                     fromLocations[index] = updatedLocation;
+                     newList[index] = updatedLocation;
                    }
+                   setState(() {
+                     fromLocations = newList;
+                   });
                    double minDist = result['minDistance'];
                    showDialog(
                      context: context,
@@ -1045,10 +1055,23 @@ class _MapWidgetState extends State<MapWidget> {
                   }
                   if (state is TripFailedState) {
                     Navigator.of(context).pop();
-                    show(
-                        title: "errorTitle",
-                        flag: false,
-                        message: "errorMessage");
+                    if (state.error==
+                        AppStrings.sessionHasBeenExpired.tr()) {
+                      showMessageDialog(
+                          context: context,
+                          isSucceeded: false,
+                          message: state.error,
+                          onPressedOk: () {
+                            logOut(context, false);
+                          });
+                    }
+                   else{
+
+                      show(
+                          title: "errorTitle",
+                          flag: false,
+                          message: "errorMessage");
+                    }
                   }
                   if (state is RemoveRiskSaveState) {
                     // Navigator.of(context).pop();
@@ -1149,7 +1172,8 @@ class _MapWidgetState extends State<MapWidget> {
                         _controller.future.then((controller) => controller
                             .animateCamera(CameraUpdate.newCameraPosition(
                                 _cameraPosition)));
-                      } else {
+                      }
+                      else {
                         print('currentLocation');
                         // if (currentLocation != null) {
                         //   _center = LatLng(currentLocation.latitude, currentLocation.longitude);
@@ -1749,6 +1773,25 @@ class _MapWidgetState extends State<MapWidget> {
                       if (state is DoneRiskState) {
                         currentTrip = new RiskModel();
                         currentRisk();
+                      }
+                      if (state is DoneRiskFailState) {
+                        if (state.message==
+                            AppStrings.sessionHasBeenExpired.tr()) {
+                          showMessageDialog(
+                              context: context,
+                              isSucceeded: false,
+                              message: state.message,
+                              onPressedOk: () {
+                                logOut(context, false);
+                              });
+                        } else {
+                          showMessageDialog(
+                            context: context,
+                            isSucceeded: false,
+                            message: state.message,
+                            //onPressedOk: () => Navigator.pop(context),
+                          );
+                        }
                       }
                       if (state is DoneRepeatRiskState) {
                         newRisk = new RiskModel();

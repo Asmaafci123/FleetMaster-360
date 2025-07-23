@@ -272,7 +272,28 @@ void onStart(ServiceInstance service) async {
                       "locationId": 0,
                     }));
             if (response.statusCode == 200) {
+              final responseJson = jsonDecode(response.body);
+             // bool convertFlag = responseJson['data']?['isConverted'] == true;
+               bool convertFlag=true;
+              print(responseJson);
               responseMessage = "✅ Location sent successfully";
+              if (convertFlag) {
+                responseMessage += "\n🚛 تم التحويل بنجاح";
+                flutterLocalNotificationsPlugin.show(
+                  889,
+                  'تحويل الرحلة',
+                  '🚛 تم تحويل الرحلة بنجاح!',
+                  const NotificationDetails(
+                    android: AndroidNotificationDetails(
+                      'convert_channel',
+                      'رحلات تم تحويلها',
+                      importance: Importance.max,
+                      priority: Priority.high,
+                      icon: 'ic_bg_service_small',
+                    ),
+                  ),
+                );
+              }
             } else {
               responseMessage =
                   "❌ Failed to send location: ${response.statusCode}";

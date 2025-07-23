@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:fms/core/utils/app_styles.dart';
 
 import '../../../../../core/thems/app_colors.dart';
 class CategoryDropDown extends StatelessWidget {
@@ -24,12 +25,9 @@ class CategoryDropDown extends StatelessWidget {
           isExpanded: true,
           hint: Text(
             hint??"",
-            style: TextStyle(
-              fontSize: 16.sp,
-              fontWeight: FontWeight.w500,
-              color: AppColors.greyColor,
-              fontFamily: "Almarai",
-            ),
+              style: TextStyles.font14Medium(
+                context,
+              ).copyWith(color: AppColors.textSecondary)
           ),
           value: value,
           dropdownColor: Colors.white,
@@ -38,7 +36,9 @@ class CategoryDropDown extends StatelessWidget {
               value: item,
               child: Text(
                 item,
-                style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.w400, fontFamily: "Almarai"),
+                  style: TextStyles.font14Medium(
+                    context,
+                  ).copyWith(color: AppColors.primaryDark)
               ),
             );
           }).toList(),

@@ -36,8 +36,6 @@ Color getTimerColor(int elapsedTime) {
   return Colors.red; // أكثر من 15 دقيقة
 }
 
-
-
 final validRoutes = {
   PreCheckScreen.routeName,
   TripsWidget.routeName,
@@ -62,41 +60,68 @@ final validRoutes = {
 };
 
 
-
-void logOut(BuildContext context,bool isAdmin) async{
-  //clear global cubits state
-  // HomeCubit.get(context).clearData();
-  final result = await sl<AppRepository>().clearUserData();
-        result.fold((l) => print(l.message),
-                (r) {
-              final service = FlutterBackgroundService();
-              service.invoke('stopService');
-              showMessageDialog(context: context,
-                  isSucceeded: false,
-                  warning: true,
-                  message: "هل أنت متأكد أنك تريد تسجيل الخروج؟",
-                  onPressedOk: () {
-                    Navigator.of(context).pushNamedAndRemoveUntil(
-                      UserLoginScreen.routeName,
-                          (Route<dynamic> route) => false,
-                      arguments: isAdmin
-                    );
-                  });
-            });
-  //clear FCM token
-  //PushNotificationService.deleteDeviceToken();
-
-  //clear cached data
-
+void logOut(BuildContext context, bool isAdmin,
+    {bool shouldShowDialog = false}) async {
+  if (shouldShowDialog) {
+    showMessageDialog(
+        context: context,
+        isSucceeded: false,
+        warning: true,
+        message: "هل أنت متأكد أنك تريد تسجيل الخروج؟",
+        onPressedOk: () async {
+          final service = FlutterBackgroundService();
+          service.invoke('stopService');
+          final result = await sl<AppRepository>().clearUserData();
+          result.fold((l) => print(l.message), (r) {
+            Navigator.of(context).pushNamedAndRemoveUntil(
+                UserLoginScreen.routeName, (Route<dynamic> route) => false,
+                arguments: isAdmin);
+          });
+        });
+  } else {
+    // لو المتغير false، قم بالتنقل مباشرة بدون عرض الديالوج
+    Navigator.of(context).pushNamedAndRemoveUntil(
+      UserLoginScreen.routeName,
+      (Route<dynamic> route) => false,
+      arguments: isAdmin,
+    );
+  }
   SharedPreferences.getInstance().then((value) async {
     await value.reload();
     return value.clear();
   });
-
-
 }
 
-Future<Map<String, dynamic>> sortLocationsAndGetMinDistance(List<LocationModel> locations) async {
+
+void logOutFuelMaintenance(BuildContext context, bool isAdmin,
+    {bool shouldShowDialog = false}) async {
+  if (shouldShowDialog) {
+    showMessageDialog(
+        context: context,
+        isSucceeded: false,
+        warning: true,
+        message: "هل أنت متأكد أنك تريد تسجيل الخروج؟",
+        onPressedOk: () async {
+          final service = FlutterBackgroundService();
+          service.invoke('stopService');
+          Navigator.of(context).pushNamedAndRemoveUntil(
+              UserLoginScreen.routeName, (Route<dynamic> route) => false,
+              arguments: isAdmin);
+        });
+  } else {
+    // لو المتغير false، قم بالتنقل مباشرة بدون عرض الديالوج
+    Navigator.of(context).pushNamedAndRemoveUntil(
+      UserLoginScreen.routeName,
+          (Route<dynamic> route) => false,
+      arguments: isAdmin,
+    );
+  }
+}
+
+
+
+Future<Map<String, dynamic>> sortLocationsAndGetMinDistance(
+    List<LocationModel> locations) async {
   Position currentPosition = await Geolocator.getCurrentPosition();
 
   List<LocationModel> sortedLocations = List.from(locations);
@@ -127,4 +152,3 @@ Future<Map<String, dynamic>> sortLocationsAndGetMinDistance(List<LocationModel> 
     'minDistance': minDistance,
   };
 }
-

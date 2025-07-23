@@ -38,6 +38,7 @@ class AppColors {
   static Color primaryBlue = Colors.lightBlue;
 
   static Color lightGrey = Color(0xFFF9FAFB);
+  static  Color white = Color(0xffFFFFFF);
   static Color darkGrey = Color(0xFFA6AAB4);
   static Color greyHint = Colors.grey;
 

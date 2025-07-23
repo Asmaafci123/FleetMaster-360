@@ -1,10 +1,14 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter/material.dart';
+import 'package:fms/core/constants/app_strings.dart';
 import 'package:fms/core/thems/app_colors.dart';
 import 'package:fms/logic/confirm%20_convert/confirm_convert_trip_cubit.dart';
 import 'package:fms/logic/confirm%20_convert/confirm_convert_trip_states.dart';
+import 'package:fms/presentation/helper.dart';
 import 'package:fms/presentation/listeners/conver_trip_listener.dart';
+import 'package:fms/utilis/dialogs/message_dialog.dart';
 import '../../../core/constants/app_constants.dart';
 import '../on_Road/screen_helper.dart';
 import '../on_Road/trip.dart';
@@ -82,21 +86,22 @@ class SplashWidgetState extends State<SplashWidget> {
             child: Container(
               child: Center(
                   child: AnimatedContainer(
-                    width: ScreensHelper.fromWidth(_logoWidth),
-                    height: ScreensHelper.fromHeight(60),
-                    curve: Curves.bounceOut,
-                    duration: Duration(milliseconds: 1000),
-                    child: LogoWidget(),
-                  )
-                //  child: LogoWidget(width: 90.00,),
-              ),
+                width: ScreensHelper.fromWidth(_logoWidth),
+                height: ScreensHelper.fromHeight(60),
+                curve: Curves.bounceOut,
+                duration: Duration(milliseconds: 1000),
+                child: LogoWidget(),
+              )
+                  //  child: LogoWidget(width: 90.00,),
+                  ),
             ),
           ),
           Positioned(
             width: ScreensHelper.width,
             height: ScreensHelper.fromHeight(0.5),
             bottom: ScreensHelper.fromHeight(4),
-            child: BlocConsumer<ConfirmConvertTripCubit, ConfirmConvertTripStates>(
+            child:
+                BlocConsumer<ConfirmConvertTripCubit, ConfirmConvertTripStates>(
               listener: confirmConvertTripListener,
               builder: (context, state) {
                 return BlocConsumer<SplashBloc, BaseSplashState>(
@@ -104,20 +109,37 @@ class SplashWidgetState extends State<SplashWidget> {
                   listener: (context, state) {
                     if (state is SplashSuccessState) {
                       if (state.goToHomePage) {
-
                         hideLoadingDialog(context);
-                       // bool? isConverted = true;
-                        bool? isConverted=state.isConverted;
+                        // bool? isConverted = true;
+                        bool? isConverted = state.isConverted;
                         if (isConverted == true && !_calledOnce) {
                           _calledOnce = true;
-                          ConfirmConvertTripCubit.get(context).confirmConvertTrip();
+                          ConfirmConvertTripCubit.get(context)
+                              .confirmConvertTrip();
+                        } else {
+                          Navigator.pushReplacementNamed(
+                              context, TripsWidget.routeName,
+                              arguments: state.userData);
                         }
-                        else
-                          {
-                            Navigator.pushReplacementNamed(
-                                context, TripsWidget.routeName,
-                                arguments: state.userData);
-                          }
+                      }
+                    }
+                    if (state is SplashFailedState) {
+                      if (state.message==
+                          AppStrings.sessionHasBeenExpired.tr()) {
+                        showMessageDialog(
+                            context: context,
+                            isSucceeded: false,
+                            message: state.message,
+                            onPressedOk: () {
+                              logOut(context, false);
+                            });
+                      } else {
+                        showMessageDialog(
+                          context: context,
+                          isSucceeded: false,
+                          message: state.message,
+                          //onPressedOk: () => Navigator.pop(context),
+                        );
                       }
                     }
                   },
@@ -127,8 +149,8 @@ class SplashWidgetState extends State<SplashWidget> {
                         padding: EdgeInsets.symmetric(
                             horizontal: ScreensHelper.fromWidth(33)),
                         child: ClipRRect(
-                            borderRadius:
-                            BorderRadius.circular(ScreensHelper.fromWidth(10)),
+                            borderRadius: BorderRadius.circular(
+                                ScreensHelper.fromWidth(10)),
                             child: LinearProgressIndicator(
                               valueColor: AlwaysStoppedAnimation<Color>(
                                   AppColors.darkGreen),

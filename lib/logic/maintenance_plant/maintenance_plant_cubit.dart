@@ -79,7 +79,7 @@ class MaintenancePlantCubit extends Cubit<MaintenancePlantStates> {
     }, (getSendMaintenancePlantEndTime) {
       _timer?.cancel();
       AppConstants.plantMaintenanceStartTime=null;
-      emit(SendMaintenancePlantEndTimeSuccess());
+      emit(SendMaintenancePlantEndTimeSuccess(getSendMaintenancePlantEndTime));
     });
   }
 }
