@@ -8,6 +8,7 @@ import 'package:fms/logic/confirm%20_convert/confirm_convert_trip_cubit.dart';
 import 'package:fms/logic/confirm%20_convert/confirm_convert_trip_states.dart';
 import 'package:fms/presentation/helper.dart';
 import 'package:fms/presentation/listeners/conver_trip_listener.dart';
+import 'package:fms/presentation/widgets/expiration_token_dialog.dart';
 import 'package:fms/utilis/dialogs/message_dialog.dart';
 import '../../../core/constants/app_constants.dart';
 import '../on_Road/screen_helper.dart';
@@ -124,12 +125,12 @@ class SplashWidgetState extends State<SplashWidget> {
                       }
                     }
                     if (state is SplashFailedState) {
+                      print(AppStrings.sessionHasBeenExpired.tr());
+                      print(state.message);
                       if (state.message==
                           AppStrings.sessionHasBeenExpired.tr()) {
-                        showMessageDialog(
+                        showSessionExpiredDialog(
                             context: context,
-                            isSucceeded: false,
-                            message: state.message,
                             onPressedOk: () {
                               logOut(context, false);
                             });

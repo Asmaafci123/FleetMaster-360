@@ -36,63 +36,68 @@ class _Step1QuestionsState extends State<Step1Questions> {
           SizedBox(
             height: 10.h,
           ),
-          SizedBox(
-            height: 320.h,
-            child: Scrollbar(
-              thickness: 6,
-              radius: Radius.circular(10.r),
-              thumbVisibility: true,
-              child: ListView.separated(
-                itemCount: AppConstants.take5dataModel?.stepOne?.length ?? 0,
-                separatorBuilder: (context, index) => SizedBox(height: 0.h),
-                itemBuilder: (context, index) => Question(
-                  index: index,
-                  category: 0,
-                  question: AppConstants.take5dataModel?.stepOne?[index],
-                  answers: Take5Cubit.get(context).step1Answer[index],
+         if(AppConstants.take5dataModel?.stepOne!=null && Take5Cubit.get(context).step1Answer.isNotEmpty)
+          Column(
+            children: [
+              SizedBox(
+                height: 320.h,
+                child: Scrollbar(
+                  thickness: 6,
+                  radius: Radius.circular(10.r),
+                  thumbVisibility: true,
+                  child: ListView.separated(
+                    itemCount: AppConstants.take5dataModel?.stepOne?.length ?? 0,
+                    separatorBuilder: (context, index) => SizedBox(height: 0.h),
+                    itemBuilder: (context, index) => Question(
+                      index: index,
+                      category: 0,
+                      question: AppConstants.take5dataModel?.stepOne?[index],
+                      answers: Take5Cubit.get(context).step1Answer[index],
+                    ),
+                  ),
                 ),
               ),
-            ),
-          ),
-          SizedBox(
-            height: 10.h,
-          ),
-          MainButton(
-              onPressed: () {
-                final cubit = Take5Cubit.get(context);
-                final allAnswered = cubit.step1Answer.length ==
-                        (AppConstants.take5dataModel?.stepOne?.length ?? 0) &&
-                    !cubit.step1Answer.contains(null);
+              SizedBox(
+                height: 10.h,
+              ),
+              MainButton(
+                  onPressed: () {
+                    final cubit = Take5Cubit.get(context);
+                    final allAnswered = cubit.step1Answer.length ==
+                            (AppConstants.take5dataModel?.stepOne?.length ?? 0) &&
+                        !cubit.step1Answer.contains(null);
 
-                if (!allAnswered) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(
-                        "يجب الإجابة على جميع الأسئلة أولًا",
-                        style: TextStyles.font20Medium(context).copyWith(
-                          color: Colors.white,
+                    if (!allAnswered) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text(
+                            "يجب الإجابة على جميع الأسئلة أولًا",
+                            style: TextStyles.font20Medium(context).copyWith(
+                              color: Colors.white,
+                            ),
+                          ),
+                          backgroundColor: AppColors.redColor,
                         ),
-                      ),
-                      backgroundColor: AppColors.redColor,
-                    ),
-                  );
-                  return;
-                }
-                showDialog(
-                  context: context,
-                  barrierDismissible: true,
-                  builder: (BuildContext context) {
-                    return ConfirmDialog(falseQuestions: cubit.falseQuestionsStep1,onPressed: () {
-                      Navigator.of(context).pop();
-                      Navigator.of(context)
-                          .pushNamed(RiskSelectionScreen.routeName);
-                    },);
+                      );
+                      return;
+                    }
+                    showDialog(
+                      context: context,
+                      barrierDismissible: true,
+                      builder: (BuildContext context) {
+                        return ConfirmDialog(falseQuestions: cubit.falseQuestionsStep1,onPressed: () {
+                          Navigator.of(context).pop();
+                          Navigator.of(context)
+                              .pushNamed(RiskSelectionScreen.routeName);
+                        },);
+                      },
+                    );
                   },
-                );
-              },
-              title: "next".tr()),
-          SizedBox(
-            height: 30.h,
+                  title: "next".tr()),
+              SizedBox(
+                height: 30.h,
+              ),
+            ],
           ),
         ],
       ),

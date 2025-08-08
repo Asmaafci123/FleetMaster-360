@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:fms/core/thems/app_colors.dart';
+import 'package:fms/core/utils/app_styles.dart';
 import 'package:fms/data/models/location_model/location_model.dart';
 import 'package:geolocator/geolocator.dart';
 
@@ -34,12 +35,9 @@ class _DestinationsGroupState extends State<DestinationsGroup> {
           children: [
             Text(
               widget.title,
-              style: TextStyle(
-                fontSize: 18.sp,
-                fontWeight: FontWeight.bold,
-                fontFamily: "Almarai",
-                color: AppColors.mainColor,
-              ),
+              style: TextStyles.font20Medium(
+                context,
+              ).copyWith(color: AppColors.primaryDark),
             ),
         SizedBox( height: 10.h),
             Expanded(
@@ -53,7 +51,7 @@ class _DestinationsGroupState extends State<DestinationsGroup> {
                       return JobSiteInfo(
                         locationModel:widget.locations[index] ,
                         view: widget.view,
-                        closest:(widget.locations.length==1)?true: (index == 0 && widget.minDistance<=4000));
+                        closest:(widget.locations.length==1 && widget.minDistance<=4000)?true: (index == 0 && widget.minDistance<=4000));
                     }),
               ),
             ),

@@ -2,11 +2,14 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:fms/core/utils/app_styles.dart';
 import 'package:fms/logic/confirm%20_convert/confirm_convert_trip_cubit.dart';
 import 'package:fms/logic/confirm%20_convert/confirm_convert_trip_states.dart';
 import 'package:fms/presentation/listeners/conver_trip_listener.dart';
 import 'package:fms/presentation/screens/on_Road/widgets/stop_dialog_info.dart';
 import 'package:fms/presentation/screens/on_Road/widgets/trip_info.dart';
+import 'package:fms/presentation/widgets/expiration_token_dialog.dart';
+import 'package:fms/presentation/widgets/main_button.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/thems/app_colors.dart';
@@ -35,12 +38,12 @@ class _FailureWidgetState extends State<FailureWidget> {
   bind() async {
     context.read<OnRoadCubit>().getMaintenanceData();
   }
+
   @override
   void initState() {
     bind();
     super.initState();
   }
-
 
   @override
   Widget build(BuildContext context) {
@@ -54,23 +57,21 @@ class _FailureWidgetState extends State<FailureWidget> {
             loadingAlertDialog(context);
           }
           if (state is GetMaintenanceDataSuccess) {
-           final isConverted =
-               state.getMaintenanceDataResponse?.data.isConverted;
+            final isConverted =
+                state.getMaintenanceDataResponse?.data.isConverted;
             // bool isConverted =true;
             if (isConverted == true && !_calledOnce) {
               _calledOnce = true;
               ConfirmConvertTripCubit.get(context).confirmConvertTrip();
-            } else{
+            } else {
               OnRoadCubit.get(context).changeBodyIndex(1);
             }
           }
           if (state is GetMaintenanceDataFail) {
             Navigator.pop(context);
             if (state.message == AppStrings.sessionHasBeenExpired.tr()) {
-              showMessageDialog(
+              showSessionExpiredDialog(
                   context: context,
-                  isSucceeded: false,
-                  message: state.message,
                   onPressedOk: () {
                     logOut(context, false);
                   });
@@ -89,10 +90,8 @@ class _FailureWidgetState extends State<FailureWidget> {
           if (state is SendStopStartTimeFail) {
             Navigator.pop(context);
             if (state.message == AppStrings.sessionHasBeenExpired.tr()) {
-              showMessageDialog(
+              showSessionExpiredDialog(
                   context: context,
-                  isSucceeded: false,
-                  message: state.message,
                   onPressedOk: () {
                     logOut(context, false);
                   });
@@ -107,8 +106,8 @@ class _FailureWidgetState extends State<FailureWidget> {
           }
           if (state is SendStopStartTimeSuccess) {
             Navigator.pop(context);
-            //final isConverted = state.sendStartTimeResponse?.data?.isConverted;
-             bool isConverted =true;
+            final isConverted = state.sendStartTimeResponse?.data?.isConverted;
+            // bool isConverted =true;
             if (isConverted == true && !_calledOnce) {
               _calledOnce = true;
               ConfirmConvertTripCubit.get(context).confirmConvertTrip();
@@ -125,12 +124,10 @@ class _FailureWidgetState extends State<FailureWidget> {
           if (state is SendStopEndTimeFail) {
             Navigator.pop(context);
             if (state.message == AppStrings.sessionHasBeenExpired.tr()) {
-              showMessageDialog(
+              showSessionExpiredDialog(
                   context: context,
-                  isSucceeded: false,
-                  message: state.message,
                   onPressedOk: () {
-                    logOut(context, false);
+                    logOutFuelMaintenance(context, false);
                   });
             } else {
               showMessageDialog(
@@ -167,7 +164,8 @@ class _FailureWidgetState extends State<FailureWidget> {
                   onPressedOk: () =>
                       OnRoadCubit.get(context).changeBodyIndex(2),
                 );
-              } else {
+              } else if(maintenanceFeedback ==
+                  AppStrings.theTruckHasBeenReplaced.tr()){
                 showMessageDialog(
                   context: context,
                   isSucceeded: true,
@@ -176,6 +174,14 @@ class _FailureWidgetState extends State<FailureWidget> {
                       context, PlantMaintenanceScreen.routeName),
                 );
               }
+              else
+                {
+                  showMessageDialog(
+                    context: context,
+                    isSucceeded: true,
+                    message: maintenanceFeedback,
+                  );
+                }
             }
           }
         }, builder: (context, state) {
@@ -204,15 +210,12 @@ class _FailureWidgetState extends State<FailureWidget> {
                             AppConstants.stopModel?.type == "Ban"
                                 ? AppConstants.stopModel?.causeOfFailure ?? ""
                                 : "العطل قيد التنفيذ",
-                            style: TextStyle(
-                              fontSize: 18.sp,
-                              fontWeight: FontWeight.bold,
-                              color: AppColors.mainColor,
-                              fontFamily: "Almarai",
-                            ),
+                            style: TextStyles.font24Medium(
+                              context,
+                            ).copyWith(color: AppColors.primaryDark),
                           ),
                         ),
-                        SizedBox(height: 10.h),
+                        SizedBox(height: 20.h),
                         Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
@@ -259,32 +262,12 @@ class _FailureWidgetState extends State<FailureWidget> {
                               "لا توجد ملاحظات",
                         ),
                         SizedBox(height: 10.h),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Padding(
-                              padding: EdgeInsets.symmetric(
-                                  horizontal: 8.w, vertical: 10.h),
-                              child: ElevatedButton(
-                                onPressed: () {
-                                  cubit.sendStopEndTime("Maintenance");
-                                },
-                                child: Text(
-                                    AppConstants.stopModel?.type == "Ban"
-                                        ? "✅ إنهاء التوقف"
-                                        : "✅ إنهاء الصيانة",
-                                    style: TextStyle(
-                                        fontSize: 16.sp,
-                                        fontWeight: FontWeight.w600,
-                                        color: Colors.white,
-                                        fontFamily: "Almarai")),
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: Colors.green,
-                                  foregroundColor: Colors.white,
-                                ),
-                              ),
-                            ),
-                          ],
+                        MainButton(title:  AppConstants.stopModel?.type == "Ban"
+                            ? " إنهاء التوقف"
+                            : " إنهاء الصيانة",
+                          onPressed: () {
+                            cubit.sendStopEndTime("Maintenance");
+                          },
                         ),
                       ],
                     ),
@@ -295,15 +278,15 @@ class _FailureWidgetState extends State<FailureWidget> {
                     padding:
                         EdgeInsets.symmetric(vertical: 10.h, horizontal: 16.w),
                     child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
                           "إبلاغ عن عطل الشاحنة",
-                          style: TextStyle(
-                            fontSize: 20.sp,
-                            fontWeight: FontWeight.w800,
-                            color: AppColors.mainColor,
-                            fontFamily: "Almarai",
-                          ),
+                          style: TextStyles.font20Medium(
+                            context,
+                          ).copyWith(color: AppColors.primaryDark),
                         ),
                         SizedBox(height: 16.h),
                         Form(
@@ -314,8 +297,9 @@ class _FailureWidgetState extends State<FailureWidget> {
                               DropdownButtonFormField<String>(
                                 decoration: InputDecoration(
                                   labelText: 'المسؤول عن الصيانة',
-                                  labelStyle: TextStyle(
-                                      fontFamily: "Almarai", fontSize: 12.sp),
+                                  labelStyle: TextStyles.font14Medium(
+                                    context,
+                                  ).copyWith(color: AppColors.textSecondary),
                                   border: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(10.r),
                                   ),
@@ -325,9 +309,9 @@ class _FailureWidgetState extends State<FailureWidget> {
                                     value: item,
                                     child: Text(
                                       item ?? "",
-                                      style: TextStyle(
-                                          fontFamily: "Almarai",
-                                          fontSize: 12.sp),
+                                      style: TextStyles.font14Medium(
+                                        context,
+                                      ).copyWith(color: AppColors.primaryDark),
                                     ),
                                   );
                                 }).toList(),
@@ -348,8 +332,9 @@ class _FailureWidgetState extends State<FailureWidget> {
                                       cubit.selectedResponsible == 'قسم الصيانة'
                                           ? 'قسم الصيانة'
                                           : "سبب العطل",
-                                  labelStyle: TextStyle(
-                                      fontFamily: "Almarai", fontSize: 12.sp),
+                                  labelStyle: TextStyles.font14Regular(
+                                    context,
+                                  ).copyWith(color: AppColors.textSecondary),
                                   border: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(10.r),
                                   ),
@@ -357,7 +342,12 @@ class _FailureWidgetState extends State<FailureWidget> {
                                 items: cubit.causesOfTruckFailure.map((reason) {
                                   return DropdownMenuItem(
                                     value: reason,
-                                    child: Text(reason.name ?? ""),
+                                    child: Text(
+                                      reason.name ?? "",
+                                      style: TextStyles.font14Medium(
+                                        context,
+                                      ).copyWith(color: AppColors.primaryDark),
+                                    ),
                                   );
                                 }).toList(),
                                 onChanged: cubit.selectedResponsible ==
@@ -385,8 +375,9 @@ class _FailureWidgetState extends State<FailureWidget> {
                                       cubit.selectedResponsible == 'قسم الصيانة'
                                           ? 'قسم الصيانة'
                                           : "طريقة التعامل",
-                                  labelStyle: TextStyle(
-                                      fontFamily: "Almarai", fontSize: 12.sp),
+                                  labelStyle: TextStyles.font14Regular(
+                                    context,
+                                  ).copyWith(color: AppColors.textSecondary),
                                   border: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(10.r),
                                   ),
@@ -395,7 +386,12 @@ class _FailureWidgetState extends State<FailureWidget> {
                                     .map((solution) {
                                   return DropdownMenuItem(
                                     value: solution,
-                                    child: Text(solution.name ?? ""),
+                                    child: Text(
+                                      solution.name ?? "",
+                                      style: TextStyles.font14Medium(
+                                        context,
+                                      ).copyWith(color: AppColors.primaryDark),
+                                    ),
                                   );
                                 }).toList(),
                                 onChanged:
@@ -423,42 +419,14 @@ class _FailureWidgetState extends State<FailureWidget> {
                                 maxLines: 3,
                               ),
                               SizedBox(height: 10.h),
-                              IntrinsicWidth(
-                                child: ElevatedButton(
-                                  onPressed: () {
-                                    if (_formKey.currentState!.validate()) {
-                                      cubit.sendStopStartTime("Maintenance");
-                                    }
-                                  },
-                                  child: Padding(
-                                    padding: EdgeInsets.symmetric(
-                                        horizontal: 8.w, vertical: 10.h),
-                                    child: Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.center,
-                                      children: [
-                                        Icon(
-                                          Icons.build,
-                                          color: Colors.white,
-                                        ),
-                                        SizedBox(width: 5.w),
-                                        Text(
-                                          " بدء الصيانة",
-                                          style: TextStyle(
-                                              fontSize: 16.sp,
-                                              fontWeight: FontWeight.w600,
-                                              color: Colors.white,
-                                              fontFamily: "Almarai"),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor: Colors.orange,
-                                    foregroundColor: Colors.white,
-                                  ),
-                                ),
-                              ),
+                              MainButton(
+                                title: " بدء الصيانة",
+                                onPressed: () {
+                                  if (_formKey.currentState!.validate()) {
+                                    cubit.sendStopStartTime("Maintenance");
+                                  }
+                                },
+                              )
                             ],
                           ),
                         ),

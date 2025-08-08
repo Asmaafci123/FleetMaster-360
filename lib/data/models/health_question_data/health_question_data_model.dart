@@ -7,10 +7,10 @@ part 'health_question_data_model.g.dart';
 
 @HiveType(typeId: 40)
 @freezed
-class QuestionDataModel with _$QuestionDataModel{
-  factory QuestionDataModel({
-    @HiveField(0)
-    required final List<QuestionModel>preCheckQuestions,
-  }) = _QuestionDataModel;
-  factory  QuestionDataModel.fromJson(Map<String, dynamic> json) => _$QuestionDataModelFromJson(json);
+class QuestionDataModel with _$QuestionDataModel {
+  factory QuestionDataModel(
+      {@HiveField(0) required final List<QuestionModel> preCheckQuestions,
+      @HiveField(1) required final bool isConverted}) = _QuestionDataModel;
+  factory QuestionDataModel.fromJson(Map<String, dynamic> json) =>
+      _$QuestionDataModelFromJson(json);
 }

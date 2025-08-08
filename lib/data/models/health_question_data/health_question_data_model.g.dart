@@ -18,15 +18,18 @@ class QuestionDataModelAdapter extends TypeAdapter<QuestionDataModel> {
     };
     return QuestionDataModel(
       preCheckQuestions: (fields[0] as List).cast<QuestionModel>(),
+      isConverted: fields[1] as bool,
     );
   }
 
   @override
   void write(BinaryWriter writer, QuestionDataModel obj) {
     writer
-      ..writeByte(1)
+      ..writeByte(2)
       ..writeByte(0)
-      ..write(obj.preCheckQuestions);
+      ..write(obj.preCheckQuestions)
+      ..writeByte(1)
+      ..write(obj.isConverted);
   }
 
   @override
@@ -50,10 +53,12 @@ _$QuestionDataModelImpl _$$QuestionDataModelImplFromJson(
       preCheckQuestions: (json['preCheckQuestions'] as List<dynamic>)
           .map((e) => QuestionModel.fromJson(e as Map<String, dynamic>))
           .toList(),
+      isConverted: json['isConverted'] as bool,
     );
 
 Map<String, dynamic> _$$QuestionDataModelImplToJson(
         _$QuestionDataModelImpl instance) =>
     <String, dynamic>{
       'preCheckQuestions': instance.preCheckQuestions,
+      'isConverted': instance.isConverted,
     };

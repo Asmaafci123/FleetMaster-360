@@ -104,6 +104,12 @@ dependencies:
   # permission handler:
   permission_handler: ^12.0.0+1
 
+  # helpers:
+  pretty_dio_logger: ^1.4.0
+
+  # encrypt:
+  encrypt: ^5.0.3
+  flutter_dotenv: ^5.2.1
 
 
 
@@ -120,6 +126,24 @@ dev_dependencies:
   hive_generator: ^2.0.0
   json_serializable: ^6.9.0
   flutter_launcher_icons: ^0.14.3
+  flutter_flavorizr: ^2.4.1
+
+flavorizr:
+  flavors:
+    dev:
+      app:
+        name: "FleetMaster 360 Dev"
+      android:
+        applicationId: "com.example.fms.dev"
+      ios:
+        bundleId: "com.example.fms.dev"
+    prod:
+      app:
+        name: "FleetMaster 360"
+      android:
+        applicationId: "com.example.fms"
+      ios:
+        bundleId: "com.example.fms"
 
 flutter_icons:
   android: true
@@ -139,6 +163,7 @@ flutter:
     - assets/app_icon/
     - assets/animations/loading.json
     - assets/animations/un_loading.json
+    - assets/env/
   #   - images/a_dot_ham.jpeg
 
     #example:

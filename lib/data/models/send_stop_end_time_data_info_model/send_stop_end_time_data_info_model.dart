@@ -3,7 +3,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 part 'send_stop_end_time_data_info_model.freezed.dart';
 part 'send_stop_end_time_data_info_model.g.dart';
 
-@HiveType(typeId:330)// unique id
+@HiveType(typeId:330)
 @freezed
 class SendStopEndTimeDataInfoModel with _$SendStopEndTimeDataInfoModel {
   factory SendStopEndTimeDataInfoModel({

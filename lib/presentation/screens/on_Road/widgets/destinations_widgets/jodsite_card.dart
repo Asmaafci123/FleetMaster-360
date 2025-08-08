@@ -79,7 +79,9 @@ class _JobSiteInfoState extends State<JobSiteInfo> {
           loadingAlertDialog(context);
         }
         if (state is SendArrivalDataFail) {
-          Navigator.pop(context);
+          if (Navigator.canPop(context)) {
+            Navigator.pop(context);
+          }
           if (state.message == AppStrings.sessionHasBeenExpired.tr()) {
             showMessageDialog(
                 context: context,
@@ -97,14 +99,18 @@ class _JobSiteInfoState extends State<JobSiteInfo> {
           }
         }
         if (state is SendArrivalDataSuccess) {
-          Navigator.pop(context);
+          if (Navigator.canPop(context)) {
+            Navigator.pop(context);
+          }
           // bool? isConverted = true;
           bool? isConverted = state.isConverted;
           if (isConverted == true && !_calledOnce) {
             _calledOnce = true;
             ConfirmConvertTripCubit.get(context).confirmConvertTrip();
           } else {
-            Take5Cubit.get(context).saveStartTimeStep1();
+            if(state.isAutomatic==false) {
+              Take5Cubit.get(context).saveStartTimeStep1();
+            }
           }
         }
       },
@@ -120,7 +126,7 @@ class _JobSiteInfoState extends State<JobSiteInfo> {
             }
             if (state is SaveSelectedLocationSuccess) {
               OnRoadCubit.get(context)
-                  .sendArrivalData(widget.locationModel.tripLocationId ?? 0);
+                  .sendArrivalData(widget.locationModel.tripLocationId ?? 0,false);
             }
           },
           builder: (context, state) {

@@ -9,6 +9,7 @@ import 'package:fms/presentation/screens/splsh/splash-screen.dart';
 import 'package:fms/presentation/screens/take5/step2/widgets/step2_view_body.dart';
 import 'package:fms/presentation/screens/take5/widgets/headline.dart';
 import 'package:fms/presentation/screens/take5/widgets/question.dart';
+import 'package:fms/presentation/widgets/custom_drawer.dart';
 import 'package:fms/utilis/dialogs/loading_dialog.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/constants/app_strings.dart';
@@ -32,6 +33,7 @@ class Take5Step2Screen extends StatelessWidget {
     onWillPop: () async => false,
     child: Scaffold(
         backgroundColor: Colors.white,
+        drawer:  const CustomDrawer(isAdmin: false,),
         appBar: CustomAppBar(
             title: "استعدادات ما بعد العمل",
             onMenuPressed: () {},

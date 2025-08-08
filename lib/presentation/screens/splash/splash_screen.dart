@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:flutter_background_service/flutter_background_service.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:fms/core/constants/app_constants.dart';
 import 'package:fms/core/thems/app_colors.dart';
@@ -7,17 +8,13 @@ import 'package:fms/data/data_sources/local_data_source.dart';
 import 'package:fms/data/models/location_model/location_model.dart';
 import 'package:fms/data/models/sub_trip/sub_trip.dart';
 import 'package:fms/data/models/truck_model/truck_model.dart';
+import 'package:fms/presentation/location_helper.dart';
 import 'package:fms/presentation/screens/fuel/fuel_screen.dart';
 import 'package:fms/presentation/screens/home/home_screen.dart';
 import 'package:fms/presentation/screens/splsh/splash-screen.dart';
-import 'package:fms/presentation/screens/take5/mission/mission_screen.dart';
-import 'package:fms/presentation/widgets/powered_by.dart';
-import 'package:fms/utilis/dialogs/loading_dialog.dart';
 import '../../../data/data_sources/secure_storage.dart';
-import '../../../data/models/responses/truck_installation_response/truck_installation_response.dart';
 import '../../../data/models/user_model/user_model.dart';
 import '../plant_maintenance_screen/plant_maintenance_screen.dart';
-import '../take5/Step1/take5_step1.dart';
 import '../truck_login/truck_login_screen.dart';
 import '../user_login/user_login_screen.dart';
 
@@ -39,6 +36,31 @@ class _SplashScreenState extends State<SplashScreen>  with SingleTickerProviderS
   late Animation<double> _fadeAnimation;
 
   String? deviceId;
+
+  bind() async {
+    await requestBackgroundLocationPermission(context);
+    final secureStorage = SecureStorageImpl();
+    final truckJson = await secureStorage.readSecureData('installed truck');
+    TruckModel? currentTruck;
+    if (truckJson != null) {
+      final Map<String, dynamic> jsonMap = jsonDecode(truckJson);
+      currentTruck = TruckModel.fromJson(jsonMap);
+      final service = FlutterBackgroundService();
+      final isRunning = await service.isRunning();
+      if (!isRunning) {
+        await service.startService();
+        await Future.delayed(Duration(seconds: 20));
+      }
+      service.invoke("startTrip", {
+        "currentTruck": currentTruck.toJson(),
+      });
+    }
+  }
+
+  void _startAppLogic() async {
+    // انتظر ما يخلص من طلب صلاحية الموقع
+    await _goNext();      // بعد كده روح للشاشة المناسبة
+  }
   @override
   void initState() {
     super.initState();
@@ -54,10 +76,11 @@ class _SplashScreenState extends State<SplashScreen>  with SingleTickerProviderS
     _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
       CurvedAnimation(parent: _animationController, curve: Curves.easeIn),
     );
-
     _animationController.forward();
-    _goNext();
+    _startAppLogic();
   }
+
+
 
   _goNext() async {
     await _getTruckData();
@@ -68,7 +91,7 @@ class _SplashScreenState extends State<SplashScreen>  with SingleTickerProviderS
         Navigator.pushReplacement(
             context,
             MaterialPageRoute(
-              builder: (context) => UserLoginScreen(
+              builder: (context) => const UserLoginScreen(
                 isAdmin: true,
               ),
             ));
@@ -77,6 +100,7 @@ class _SplashScreenState extends State<SplashScreen>  with SingleTickerProviderS
             TruckSelectionScreen.routeName, (Route<dynamic> route) => false);
       }
     } else {
+      await bind();
       if (user == null) {
         if (!mounted) return;
         Navigator.pushReplacement(
@@ -120,12 +144,9 @@ class _SplashScreenState extends State<SplashScreen>  with SingleTickerProviderS
                   else
                   {
                     Navigator.of(context).pushNamedAndRemoveUntil(
-                        Take5Step1Screen.routeName, (Route<dynamic> route) => false);
+                        screen, (Route<dynamic> route) => false);
                   }
                 }
-              // Navigator.of(context).pushNamedAndRemoveUntil(
-              //     PlantMaintenanceScreen.routeName, (Route<dynamic> route) => false);
-
             }
         }
       }
@@ -155,8 +176,8 @@ class _SplashScreenState extends State<SplashScreen>  with SingleTickerProviderS
     final secureStorage = SecureStorageImpl();
     final localDataSource = LocalDataSourceImpl();
     userId = await secureStorage.readSecureData('user Number');
-    String? accToken = await secureStorage.readSecureData('accessToken');
-    String? refToken = await secureStorage.readSecureData('refreshToken');
+    String? accToken = await secureStorage.readSecureData('user accessToken');
+    String? refToken = await secureStorage.readSecureData('user refreshToken');
     String? termsAndConditionsAcceptFlag =
         await secureStorage.readSecureData('terms and conditions flag');
     deviceId = await secureStorage.readSecureData('device id');

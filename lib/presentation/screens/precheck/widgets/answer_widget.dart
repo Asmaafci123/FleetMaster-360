@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:fms/core/thems/app_colors.dart';
+import 'package:fms/core/utils/app_styles.dart';
 class AnswerWidget extends StatelessWidget {
   final String? firstAnswerName;
   final String? secondAnswerName;
@@ -12,22 +14,16 @@ class AnswerWidget extends StatelessWidget {
         Spacer(),
         Text(
             firstAnswerName??"",
-            style: TextStyle(
-                fontSize: 16.sp,
-                fontWeight:
-                FontWeight.w600,
-                color: Colors.black,
-                fontFamily: "Almarai")),
+          style: TextStyles.font20Bold(
+            context,
+          ).copyWith(color: AppColors.primaryDark),),
         SizedBox(
           width: 38.w,
         ),
         Text(secondAnswerName??"",
-            style: TextStyle(
-                fontSize: 16.sp,
-                fontWeight:
-                FontWeight.w600,
-                color: Colors.black,
-                fontFamily: "Almarai")),
+          style: TextStyles.font20Bold(
+            context,
+          ).copyWith(color: AppColors.primaryDark),),
         SizedBox(
           width: 20.w,
         ),

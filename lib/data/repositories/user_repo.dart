@@ -55,17 +55,17 @@ class UserRepositoryImpl extends UserRepository {
       secureStorage.writeSecureData(
           'user Number', result.data.userNumber.toString());
       secureStorage.writeSecureData(
-          'accessToken', result.data.tokenModel.accessToken);
+          'user accessToken', result.data.tokenModel.accessToken);
       print(result.data.tokenModel.accessToken);
       secureStorage.writeSecureData(
-          'refreshToken', result.data.tokenModel.refreshToken);
+          'user refreshToken', result.data.tokenModel.refreshToken);
       secureStorage.writeSecureData('terms and conditions flag',
           result.data.termsAndConditionsAccept.toString());
       AppConstants.accessToken =
-      await secureStorage.readSecureData('accessToken');
+      await secureStorage.readSecureData('user accessToken');
       print(AppConstants.accessToken);
       AppConstants.refreshToken =
-      await secureStorage.readSecureData('refreshToken');
+      await secureStorage.readSecureData('user refreshToken');
       if(isAdmin==true)
         {
           secureStorage.writeSecureData('device id',deviceId);

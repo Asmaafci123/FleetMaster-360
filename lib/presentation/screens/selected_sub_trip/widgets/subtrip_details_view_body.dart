@@ -3,9 +3,12 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:fms/core/%20navigation/route_observer.dart';
+import 'package:fms/core/constants/app_constants.dart';
 import 'package:fms/core/constants/app_strings.dart';
 import 'package:fms/core/thems/app_colors.dart';
 import 'package:fms/core/utils/app_styles.dart';
+import 'package:fms/data/data_sources/local_data_source.dart';
 import 'package:fms/logic/confirm%20_convert/confirm_convert_trip_cubit.dart';
 import 'package:fms/logic/confirm%20_convert/confirm_convert_trip_states.dart';
 import 'package:fms/logic/home/home_cubit.dart';
@@ -13,6 +16,7 @@ import 'package:fms/logic/home/home_states.dart';
 import 'package:fms/presentation/helper.dart';
 import 'package:fms/presentation/listeners/conver_trip_listener.dart';
 import 'package:fms/presentation/screens/selected_sub_trip/widgets/trip_info.dart';
+import 'package:fms/presentation/widgets/expiration_token_dialog.dart';
 import 'package:fms/presentation/widgets/main_button.dart';
 import 'package:fms/utilis/dialogs/loading_dialog.dart';
 import 'package:fms/utilis/dialogs/message_dialog.dart';
@@ -28,22 +32,46 @@ class SubTripDetailsViewBody extends StatefulWidget {
   State<SubTripDetailsViewBody> createState() => _SubTripDetailsViewBodyState();
 }
 
-class _SubTripDetailsViewBodyState extends State<SubTripDetailsViewBody> {
+class _SubTripDetailsViewBodyState extends State<SubTripDetailsViewBody> with RouteAware{
   bool _calledOnce = false;
   bind() async {
     await context.read<HomeCubit>().getSubTripDetails(widget.tripId);
   }
+  bool _isFirstTime = true;
 
   @override
   void initState() {
     super.initState();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    routeObserver.subscribe(this, ModalRoute.of(context)! as PageRoute);
+
+    if (_isFirstTime) {
+      _isFirstTime = false;
+      bind(); // ناد bind أول مرة بس
+    }
+  }
+
+  @override
+  void dispose() {
+    routeObserver.unsubscribe(this);
+    super.dispose();
+  }
+
+  @override
+  void didPopNext() {
+    print("📥 رجعنا من الشاشة التانية، بنعمل Reload");
     bind();
   }
+
 
   @override
   Widget build(BuildContext context) {
     return BlocConsumer<HomeCubit, HomeStates>(
-      listener: (context, state) {
+      listener: (context, state) async {
         if (state is StartSubTripLoading) {
           loadingAlertDialog(context);
         }
@@ -70,12 +98,8 @@ class _SubTripDetailsViewBodyState extends State<SubTripDetailsViewBody> {
                             title: Center(
                               child: Text(
                                 "استبيان الحالة الصحية",
-                                style: TextStyle(
-                                  fontSize: 18.sp,
-                                  fontWeight: FontWeight.w700,
-                                  color: AppColors.mainColor,
-                                  fontFamily: "Almarai",
-                                ),
+                                style: TextStyles.font20Bold(context)
+                                    .copyWith(color: AppColors.primaryDark),
                               ),
                             ),
                             content: SizedBox(
@@ -90,19 +114,18 @@ class _SubTripDetailsViewBodyState extends State<SubTripDetailsViewBody> {
                                   Row(
                                     children: [
                                       Spacer(),
-                                      Text("نعم",
-                                          style: TextStyle(
-                                              fontSize: 16.sp,
-                                              fontWeight: FontWeight.w600,
-                                              color: Colors.black,
-                                              fontFamily: "Almarai")),
+                                      Text(
+                                        "نعم",
+                                        style: TextStyles.font20Bold(context)
+                                            .copyWith(
+                                                color: AppColors.redColor),
+                                      ),
                                       SizedBox(width: 28.w),
-                                      Text("لا",
-                                          style: TextStyle(
-                                              fontSize: 16.sp,
-                                              fontWeight: FontWeight.w600,
-                                              color: Colors.black,
-                                              fontFamily: "Almarai")),
+                                      Text(
+                                        "لا",
+                                        style: TextStyles.font20Bold(context)
+                                            .copyWith(color: Colors.green),
+                                      ),
                                       SizedBox(width: 18.w),
                                     ],
                                   ),
@@ -110,12 +133,11 @@ class _SubTripDetailsViewBodyState extends State<SubTripDetailsViewBody> {
                                   (cubit.healthQuestions?.isEmpty ?? true)
                                       ? Text(
                                           "لا توجد أسئلة حالياً",
-                                          style: TextStyle(
-                                            fontSize: 16.sp,
-                                            fontWeight: FontWeight.w600,
-                                            color: Colors.grey,
-                                            fontFamily: "Almarai",
-                                          ),
+                                          style:
+                                              TextStyles.font18Medium(context)
+                                                  .copyWith(
+                                                      color:
+                                                          AppColors.redColor),
                                         )
                                       : ListView.separated(
                                           shrinkWrap: true,
@@ -133,13 +155,12 @@ class _SubTripDetailsViewBodyState extends State<SubTripDetailsViewBody> {
                                                   flex: 15,
                                                   child: Text(
                                                     "${index + 1} . ${cubit.healthQuestions![index].questionName} ",
-                                                    style: TextStyle(
-                                                      fontSize: 16.sp,
-                                                      fontWeight:
-                                                          FontWeight.w700,
-                                                      color: Colors.black,
-                                                      fontFamily: "Almarai",
-                                                    ),
+                                                    style: TextStyles
+                                                            .font18Medium(
+                                                                context)
+                                                        .copyWith(
+                                                            color: AppColors
+                                                                .primaryColor),
                                                     maxLines: 8,
                                                   ),
                                                 ),
@@ -325,13 +346,11 @@ class _SubTripDetailsViewBodyState extends State<SubTripDetailsViewBody> {
                             actions: [
                               TextButton(
                                 onPressed: () => Navigator.pop(context),
-                                child: Text("إلغاء",
-                                    style: TextStyle(
-                                      fontSize: 16.sp,
-                                      fontWeight: FontWeight.w600,
-                                      color: Colors.black,
-                                      fontFamily: "Almarai",
-                                    )),
+                                child: Text(
+                                  "إلغاء",
+                                  style: TextStyles.font18Medium(context)
+                                      .copyWith(color: Colors.black),
+                                ),
                               ),
                               ElevatedButton(
                                 onPressed: () {
@@ -350,12 +369,8 @@ class _SubTripDetailsViewBodyState extends State<SubTripDetailsViewBody> {
                                 ),
                                 child: Text(
                                   "تأكيد",
-                                  style: TextStyle(
-                                    fontSize: 16.sp,
-                                    fontWeight: FontWeight.w600,
-                                    color: Colors.white,
-                                    fontFamily: "Almarai",
-                                  ),
+                                  style: TextStyles.font18Medium(context)
+                                      .copyWith(color: Colors.white),
                                 ),
                               ),
                             ],
@@ -366,20 +381,71 @@ class _SubTripDetailsViewBodyState extends State<SubTripDetailsViewBody> {
               );
             } else {
               final routeName = state.getSubTripStartResponse?.data.screen;
-              if (routeName != null && validRoutes.contains(routeName)) {
-                Navigator.pushNamedAndRemoveUntil(
-                  context,
-                  routeName,
-                  (Route<dynamic> route) => false,
-                );
+              final localDataSource = LocalDataSourceImpl();
+              AppConstants.take5dataModel =
+                  localDataSource.getTake5MasterData();
+              AppConstants.loadingUnLoadingDateTime =
+                  await localDataSource.getLoadingUnLoadingStartTime();
+              String? screen = localDataSource.getTake5Step();
+              if (screen != null) {
+                Navigator.of(context).pushNamedAndRemoveUntil(
+                    screen, (Route<dynamic> route) => false);
               } else {
-                showMessageDialog(
-                  context: context,
-                  isSucceeded: false,
-                  message: 'وجهة غير صالحة: $routeName',
-                );
+                if (routeName != null && validRoutes.contains(routeName)) {
+                  Navigator.pushNamed(
+                    context,
+                    routeName,
+                  );
+                } else {
+                  showMessageDialog(
+                    context: context,
+                    isSucceeded: false,
+                    message: 'وجهة غير صالحة: $routeName',
+                  );
+                }
               }
             }
+          }
+        }
+        if (state is StartSubTripFail) {
+          Navigator.pop(context);
+          if (state.message == AppStrings.sessionHasBeenExpired.tr()) {
+            showSessionExpiredDialog(
+                context: context,
+                onPressedOk: () {
+                  logOut(context, false);
+                });
+          } else {
+            showMessageDialog(
+              context: context,
+              isSucceeded: false,
+              message: state.message,
+              //onPressedOk: () => Navigator.pop(context),
+            );
+          }
+        }
+        if (state is GetSubTripDetailsSuccess) {
+          final isConverted = HomeCubit.get(context).subTripModel?.isConverted;
+          if (isConverted == true && !_calledOnce) {
+            _calledOnce = true;
+            ConfirmConvertTripCubit.get(context).confirmConvertTrip();
+          }
+        }
+        if (state is GetSubTripDetailsFail) {
+          Navigator.pop(context);
+          if (state.message == AppStrings.sessionHasBeenExpired.tr()) {
+            showSessionExpiredDialog(
+                context: context,
+                onPressedOk: () {
+                  logOut(context, false);
+                });
+          } else {
+            showMessageDialog(
+              context: context,
+              isSucceeded: false,
+              message: state.message,
+              //onPressedOk: () => Navigator.pop(context),
+            );
           }
         }
         if (state is PostHealthResultLoading) {
@@ -388,28 +454,31 @@ class _SubTripDetailsViewBodyState extends State<SubTripDetailsViewBody> {
         if (state is PostHealthResultSuccess) {
           Navigator.pop(context); // يغلق Dialog الانتظار
           Navigator.pop(context); // يغلق Dialog الأسئلة الصحية
-
           final _cubit = HomeCubit.get(context);
-
           if (_cubit.healthFalseQuestionsID.isNotEmpty) {
             showMessageDialog(
               context: context,
               isSucceeded: false,
               message: AppStrings.healthFail.tr(),
-              onPressedOk: () => Navigator.pop(context),
             );
           } else {
             // ✅ check isConverted & _calledOnce
-             final isConverted =state.postToolsResultResponseModel?.data.isConverted;
-           // bool isConverted = true;
+            final isConverted =
+                state.postToolsResultResponseModel?.data.isConverted;
+            // bool isConverted = true;
             if (isConverted == true && !_calledOnce) {
               _calledOnce = true;
               ConfirmConvertTripCubit.get(context).confirmConvertTrip();
             } else {
-              // ✅ continue to next screen if available
-              final screen = state.postToolsResultResponseModel?.data.route;
-              if (screen != null && screen.isNotEmpty) {
+              LocalDataSource localDataSource = LocalDataSourceImpl();
+              String? screen = localDataSource.getTake5Step();
+              if (screen != null) {
                 Navigator.pushReplacementNamed(context, screen);
+              }
+              // ✅ continue to next screen if available
+              final nextScreen = state.postToolsResultResponseModel?.data.route;
+              if (nextScreen != null && nextScreen.isNotEmpty) {
+                Navigator.pushReplacementNamed(context, nextScreen);
               }
             }
           }
@@ -440,26 +509,13 @@ class _SubTripDetailsViewBodyState extends State<SubTripDetailsViewBody> {
                     ),
                   );
                 }
-                if (state is GetSubTripDetailsFail) {
-                  log(state.message ?? "errror");
-                  return SizedBox(
-                    height: 200.h,
-                    child: Center(
-                      child: Text('حدث خطأ أثناء تحميل البيانات',
-                          style: TextStyles.font20Regular(
-                            context,
-                          )),
-                    ),
-                  );
-                }
-                if (state is GetSubTripDetailsSuccess|| state is StartSubTripLoading || state is StartSubTripSuccess ||state is StartSubTripFail || state is ChangeHealthAnswerValueSuccess) {
+                if (state is GetSubTripDetailsSuccess ||
+                    state is StartSubTripLoading ||
+                    state is StartSubTripSuccess ||
+                    state is StartSubTripFail ||
+                    state is ChangeHealthAnswerValueSuccess ||
+                    state is PostHealthResultSuccess) {
                   var _cubit = HomeCubit.get(context);
-                  bool? isConverted = _cubit.subTripModel?.isConverted;
-                 // bool? isConverted=true;
-                  if (isConverted == true && !_calledOnce) {
-                    _calledOnce = true;
-                    ConfirmConvertTripCubit.get(context).confirmConvertTrip();
-                  }
                   return SafeArea(
                     child: Padding(
                       padding: EdgeInsets.symmetric(

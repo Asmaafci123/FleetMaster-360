@@ -164,21 +164,38 @@ class CustomDrawer extends StatelessWidget {
               text: "تسجيل الخروج",
               color: AppColors.redColor,
               onTap: () async {
+          //      Navigator.pop(context);
                 LocalDataSource localDataSource = LocalDataSourceImpl();
-                String? fuelScreen = localDataSource.getFuelScreen();
-                final secureStorage = SecureStorageImpl();
-                final startTimeString = await secureStorage
-                    .readSecureData('plant maintenance start time');
-                AppConstants.plantMaintenanceStartTime = startTimeString != null
-                    ? DateTime.tryParse(startTimeString)
-                    : null;
-                if (fuelScreen != null ||
-                    AppConstants.plantMaintenanceStartTime != null) {
-                  logOutFuelMaintenance(context, isAdmin ?? true,
-                      shouldShowDialog: true);
-                } else {
-                  logOut(context, isAdmin ?? true, shouldShowDialog: true);
-                }
+                String? screen=localDataSource.getTake5Step();
+                print(AppConstants.stopModel);
+                if(AppConstants.stopModel!=null)
+                  {
+                    Navigator.pop(context);
+                    showCannotLogoutDialog(context,"لا يمكنك تسجيل الخروج قبل إكمال المهمة التي بدأت بها.\nمن فضلك أتمم المهمة أولاً لضمان سير العمل بشكل صحيح.",
+                    );
+                  }
+                else if(screen!=null)
+                  {
+                    Navigator.pop(context);
+                    showCannotLogoutDialog(context,   "لا يمكنك تسجيل الخروج قبل إكمال نموذج Take 5.\nسلامتك أولاً، من فضلك أتمم الخطوات المطلوبة.",);
+                  }
+                else
+                  {
+                    String? fuelScreen = localDataSource.getFuelScreen();
+                    final secureStorage = SecureStorageImpl();
+                    final startTimeString = await secureStorage
+                        .readSecureData('plant maintenance start time');
+                    AppConstants.plantMaintenanceStartTime = startTimeString != null
+                        ? DateTime.tryParse(startTimeString)
+                        : null;
+                    if (fuelScreen != null ||
+                        AppConstants.plantMaintenanceStartTime != null) {
+                      logOutFuelMaintenance(context, isAdmin ?? true,
+                          shouldShowDialog: true);
+                    } else {
+                      logOut(context, isAdmin ?? true, shouldShowDialog: true);
+                    }
+                  }
               },
             ),
             SizedBox(height: 20.h),

@@ -155,7 +155,8 @@ class SendArrivalDataLoading extends OnRoadStates {}
 
 class SendArrivalDataSuccess extends OnRoadStates {
   final bool? isConverted;
-  SendArrivalDataSuccess(this.isConverted);
+  final bool? isAutomatic;
+  SendArrivalDataSuccess(this.isConverted,this.isAutomatic);
 }
 
 class SendArrivalDataFail extends OnRoadStates {

@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'dart:convert';
+import 'dart:developer';
 import 'package:carousel_slider/carousel_controller.dart';
 import 'package:carousel_slider/carousel_slider.dart';
 import 'package:curved_navigation_bar/curved_navigation_bar.dart';
@@ -15,6 +17,7 @@ import 'package:flutter_svg/svg.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:fms/core/constants/app_strings.dart';
 import 'package:fms/core/utils/app_styles.dart';
+import 'package:fms/data/data_sources/secure_storage.dart';
 import 'package:fms/logic/confirm%20_convert/confirm_convert_trip_cubit.dart';
 import 'package:fms/logic/confirm%20_convert/confirm_convert_trip_states.dart';
 import 'package:fms/presentation/listeners/conver_trip_listener.dart';
@@ -169,8 +172,10 @@ class _MapWidgetState extends State<MapWidget> {
     _bloc.add(GetTripEvent());
     super.initState();
   }
-  bool? isConverted=false;
+
+  bool? isConverted = false;
   double shortestDistanceForDesign = 0;
+  bool _isDialogVisible = false;
   void _onMapCreated(GoogleMapController controller) async {
     LocationPermission permission = await Geolocator.checkPermission();
     if (permission == LocationPermission.denied) {
@@ -226,112 +231,254 @@ class _MapWidgetState extends State<MapWidget> {
         if (nearestDestination != null && shortestDistance != null) {
           double speed = position.speed;
           if (speed > 0) {
+            print("@@@@@@@@@@@@@@@@@@@@@@@@");
+            print(shortestDistance);
+            print("@@@@@@@@@@@@@@@@@@@@@@@@");
             if (shortestDistance != null &&
                 shortestDistance! < 4000 &&
                 remain > 0) {
-              if (nearestDestination.arrivalFlag == true) {
-                isConverted = await OnRoadCubit.get(context)
-                    .sendArrivalData(nearestDestination.tripLocationId ?? 0);
+              print("@@@@@@@@@@@@@@@@@@@@@@@@");
+              print(nearestDestination.arrivalFlag);
+              print("@@@@@@@@@@@@@@@@@@@@@@@@");
+              if (nearestDestination.arrivalFlag == false) {
+                isConverted = await OnRoadCubit.get(context).sendArrivalData(
+                    nearestDestination.tripLocationId ?? 0, true);
               }
-              if(isConverted==true)
-                {
-                  ConfirmConvertTripCubit.get(context).confirmConvertTrip();
+              if (isConverted == true) {
+                ConfirmConvertTripCubit.get(context).confirmConvertTrip();
+              } else {
+                if (!hasRemainingFromLocations && !isSpeak) {
+                  var result =
+                      await sortLocationsAndGetMinDistance(toLocations);
+                  List<LocationModel> sortedList =
+                      List.from(result['sortedLocations']);
+                  LocationModel updatedLocation =
+                      sortedList[0].copyWith(arrivalFlag: true);
+                  sortedList[0] = updatedLocation;
+                  int index = toLocations.indexWhere((loc) =>
+                      loc.tripLocationId == updatedLocation.tripLocationId);
+                  List<LocationModel> newList =
+                      List.from(toLocations); // نسخة قابلة للتعديل
+                  if (index != -1) {
+                    newList[index] = updatedLocation;
+                  }
+                  setState(() {
+                    toLocations = newList;
+                  });
+                  AppConstants.currentSubTrip =
+                      AppConstants.currentSubTrip!.copyWith(
+                    toLocations: toLocations,
+                  );
+                  final secureStorage = SecureStorageImpl();
+                  secureStorage.writeSecureData('current sub trip',
+                      jsonEncode(AppConstants.currentSubTrip!.toJson()));
+                  double minDist = result['minDistance'];
+                  if (!_isDialogVisible) {
+                    _isDialogVisible = true;
+                    showDialog(
+                      context: context,
+                      builder: (context) {
+                        return Dialog(
+                          backgroundColor: Color(0xFFf9f9f9),
+                          shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(15.r)),
+                          child: DestinationsGroup(
+                            view: false,
+                            locations: sortedList,
+                            title: "نقاط التسليم",
+                            minDistance: minDist,
+                          ),
+                        );
+                      },
+                    ).then((_) {
+                      // يتم استدعاؤه عند إغلاق الـ dialog
+                      _isDialogVisible = false;
+                    });
+                  }
+                } else if (hasRemainingFromLocations && !isSpeak) {
+                  var result =
+                      await sortLocationsAndGetMinDistance(fromLocations);
+                  List<LocationModel> sortedList =
+                      List.from(result['sortedLocations']);
+                  LocationModel updatedLocation =
+                      sortedList[0].copyWith(arrivalFlag: true);
+                  sortedList[0] = updatedLocation;
+                  int index = fromLocations.indexWhere((loc) =>
+                      loc.tripLocationId == updatedLocation.tripLocationId);
+                  List<LocationModel> newList =
+                      List.from(toLocations); // نسخة قابلة للتعديل
+                  if (index != -1) {
+                    newList[index] = updatedLocation;
+                  }
+                  setState(() {
+                    fromLocations = newList;
+                  });
+                  AppConstants.currentSubTrip =
+                      AppConstants.currentSubTrip!.copyWith(
+                    fromLocations: fromLocations,
+                  );
+                  final secureStorage = SecureStorageImpl();
+                  secureStorage.writeSecureData('current sub trip',
+                      jsonEncode(AppConstants.currentSubTrip!.toJson()));
+                  double minDist = result['minDistance'];
+                  if (!_isDialogVisible) {
+                    _isDialogVisible = true;
+                    showDialog(
+                      context: context,
+                      builder: (context) {
+                        return Dialog(
+                          backgroundColor: Color(0xFFf9f9f9),
+                          shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(15.r)),
+                          child: DestinationsGroup(
+                            view: false,
+                            locations: sortedList,
+                            title: "نقاط التحميل",
+                            minDistance: minDist,
+                          ),
+                        );
+                      },
+                    ).then((_) {
+                      // يتم استدعاؤه عند إغلاق الـ dialog
+                      _isDialogVisible = false;
+                    });
+                  }
                 }
-             else
-               {
-                 if (!hasRemainingFromLocations && !isSpeak) {
-                   var result = await sortLocationsAndGetMinDistance(toLocations);
-                   List<LocationModel> sortedList = result[
-                   'sortedLocations'];
-                   LocationModel updatedLocation = sortedList[0].copyWith(arrivalFlag: false);
-                   sortedList[0] = updatedLocation;
-                   int index = toLocations.indexWhere((loc) => loc.tripLocationId == updatedLocation.tripLocationId);
-                   List<LocationModel> newList = List.from(toLocations); // نسخة قابلة للتعديل
-                   if (index != -1) {
-                     newList[index] = updatedLocation;
-                   }
-                   setState(() {
-                     toLocations = newList;
-                   });
-                   double minDist = result['minDistance'];
-                   showDialog(
-                     context: context,
-                     builder: (context) {
-                       return Dialog(
-                         backgroundColor: Color(0xFFf9f9f9),
-                         shape: RoundedRectangleBorder(
-                             borderRadius: BorderRadius.circular(15.r)),
-                         child: DestinationsGroup(
-                           view: false,
-                           locations: sortedList,
-                           title: "نقاط التسليم",
-                           minDistance: minDist,
-                         ),
-                       );
-                     },
-                   );
-                 }
-                 else if (hasRemainingFromLocations && !isSpeak) {
-                   var result =
-                   await sortLocationsAndGetMinDistance(fromLocations);
-                   List<LocationModel> sortedList = result[
-                   'sortedLocations'];
-                   LocationModel updatedLocation = sortedList[0].copyWith(arrivalFlag: false);
-                   sortedList[0] = updatedLocation;
-                   int index = fromLocations.indexWhere((loc) => loc.tripLocationId == updatedLocation.tripLocationId);
-                   List<LocationModel> newList = List.from(toLocations); // نسخة قابلة للتعديل
-                   if (index != -1) {
-                     newList[index] = updatedLocation;
-                   }
-                   setState(() {
-                     fromLocations = newList;
-                   });
-                   double minDist = result['minDistance'];
-                   showDialog(
-                     context: context,
-                     builder: (context) {
-                       return Dialog(
-                         backgroundColor: Color(0xFFf9f9f9),
-                         shape: RoundedRectangleBorder(
-                             borderRadius: BorderRadius.circular(15.r)),
-                         child: DestinationsGroup(
-                           view: false,
-                           locations: sortedList,
-                           title: "نقاط التحميل",
-                           minDistance: minDist,
-                         ),
-                       );
-                     },
-                   );
-                 }
-               }
+              }
             }
           } else {
             print("السرعة صفر، لا يمكن حساب الوقت المقدر.");
           }
         }
-      } else {
+      }
+      else {
         double distance = Geolocator.distanceBetween(
           currentLocation!.latitude,
           currentLocation!.longitude,
           AppConstants.plant!.lat!,
           AppConstants.plant!.lng!,
         );
-        if (distance < 1000) {
-          if (AppConstants.plant!.arrivalFlag == true) {
+        if (distance < 4000) {
+          print("#############################################");
+          print(AppConstants.plant!.arrivalFlag);
+          print("#############################################");
+          if (AppConstants.plant!.arrivalFlag == false) {
             isConverted = await OnRoadCubit.get(context)
-                .sendArrivalData(AppConstants.plant!.tripLocationId ?? 0);
-            LocationModel updatedLocation = AppConstants.plant!.copyWith(arrivalFlag: false);
+                .sendArrivalData(AppConstants.plant!.tripLocationId ?? 0, true);
+            LocationModel updatedLocation =
+                AppConstants.plant!.copyWith(arrivalFlag: true);
             AppConstants.plant = updatedLocation;
-            LocalDataSource localDataSource=LocalDataSourceImpl();
+            LocalDataSource localDataSource = LocalDataSourceImpl();
             localDataSource.cachePlantLocation(AppConstants.plant);
           }
-          showMessageDialog(
-            context: context,
-            isSucceeded: true,
-            message: "تم الوصول لمصنع اسمنت اسيوط",
-            //onPressedOk: () => Navigator.pop(context),
-          );
+          if (!_isDialogVisible) {
+            _isDialogVisible = true;
+            showDialog(
+              context: context,
+              builder: (context) {
+                return AlertDialog(
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+                  backgroundColor: Colors.white,
+                  title: Text(
+                    "تم الوصول لمصنع أسمنت أسيوط",
+                    style: TextStyles.font18Bold(
+                      context,
+                    ).copyWith(color:AppColors.primaryDark),
+                  ),
+                  content: Text(
+                    "هل تريد تسجيل الوصول الآن؟",
+                    style: TextStyles.font18Medium(
+                      context,
+                    ).copyWith(color:Colors.black45),
+                  ),
+                  actions: [
+                    TextButton(
+                      onPressed: () {
+                        Navigator.pop(context);
+                      },
+                      child: Text(
+                        "مش دلوقتي",
+                        style: TextStyles.font18Medium(
+                          context,
+                        ).copyWith(color:AppColors.primaryDark),
+                      ),
+                    ),
+                    ElevatedButton(
+                      onPressed: () async {
+                        Navigator.pop(context);
+                        try {
+                          await OnRoadCubit.get(
+                              context)
+                              .sendArrivalData(
+                            AppConstants.plant!
+                                .tripLocationId ??
+                                0,
+                            false,
+                          );
+                          LocalDataSource
+                          localDataSource =
+                          LocalDataSourceImpl();
+                          localDataSource
+                              .clearPlantLocation();
+                          AppConstants.plant=null;
+                          localDataSource
+                              .cacheFuelScreen(
+                              FuelScreen
+                                  .routeName);
+                          if (!mounted) return;
+                          Navigator.of(context)
+                              .pushNamedAndRemoveUntil(
+                            FuelScreen.routeName,
+                                (Route<dynamic>
+                            route) =>
+                            false,
+                          );
+                        } catch (e, stackTrace) {
+                          // يفضل تطبع الخطأ وتعرض رسالة للمستخدم
+                          log('❌ Error in onPressedOk: $e');
+                          log('📌 StackTrace: $stackTrace');
+                          showDialog(
+                            context: context,
+                            builder: (_) =>
+                                AlertDialog(
+                                  title:
+                                  Text('حدث خطأ'),
+                                  content: Text(
+                                      'حدث خطأ أثناء المتابعة، من فضلك حاول مرة أخرى.'),
+                                  actions: [
+                                    TextButton(
+                                      child:
+                                      Text('حسنًا'),
+                                      onPressed: () =>
+                                          Navigator.pop(
+                                              context),
+                                    ),
+                                  ],
+                                ),
+                          );
+                        }
+                      },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Color(0xFF1A9B91), // primaryColor
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                      ),
+                      child: Text(
+                        "تأكيد الوصول",
+                        style: TextStyles.font18Medium(
+                          context,
+                        ).copyWith(color:Colors.white),
+                      ),
+                    ),
+                  ],
+                );
+              },
+            ).then((_) {
+              // يتم استدعاؤه عند إغلاق الـ dialog
+              _isDialogVisible = false;
+            });
+          }
         }
       }
       _bloc.add(GetTripEvent());
@@ -1055,8 +1202,7 @@ class _MapWidgetState extends State<MapWidget> {
                   }
                   if (state is TripFailedState) {
                     Navigator.of(context).pop();
-                    if (state.error==
-                        AppStrings.sessionHasBeenExpired.tr()) {
+                    if (state.error == AppStrings.sessionHasBeenExpired.tr()) {
                       showMessageDialog(
                           context: context,
                           isSucceeded: false,
@@ -1064,9 +1210,7 @@ class _MapWidgetState extends State<MapWidget> {
                           onPressedOk: () {
                             logOut(context, false);
                           });
-                    }
-                   else{
-
+                    } else {
                       show(
                           title: "errorTitle",
                           flag: false,
@@ -1172,8 +1316,7 @@ class _MapWidgetState extends State<MapWidget> {
                         _controller.future.then((controller) => controller
                             .animateCamera(CameraUpdate.newCameraPosition(
                                 _cameraPosition)));
-                      }
-                      else {
+                      } else {
                         print('currentLocation');
                         // if (currentLocation != null) {
                         //   _center = LatLng(currentLocation.latitude, currentLocation.longitude);
@@ -1233,7 +1376,7 @@ class _MapWidgetState extends State<MapWidget> {
                           distance: shortestDistanceForDesign,
                         ),
                         Positioned(
-                            top: 90.h,
+                            top: 110.h,
                             left: 10.w,
                             right: 10.w,
                             child: Row(
@@ -1249,6 +1392,9 @@ class _MapWidgetState extends State<MapWidget> {
                                     color: Colors.green,
                                     child: InkWell(
                                       onTap: () async {
+                                        LocalDataSource localDataSource = LocalDataSourceImpl();
+                                        AppConstants.plant=localDataSource.getPlantLocation();
+                                        print(AppConstants.plant);
                                         if (AppConstants.plant == null) {
                                           List<LocationModel> fromLocations =
                                               AppConstants.currentSubTrip
@@ -1388,27 +1534,113 @@ class _MapWidgetState extends State<MapWidget> {
                                             AppConstants.plant!.lng!,
                                           );
                                           if (distance < 4000) {
-                                            showMessageDialog(
+                                            if (!_isDialogVisible) {
+                                              _isDialogVisible = true;
+                                              showDialog(
                                                 context: context,
-                                                isSucceeded: true,
-                                                message:
-                                                    "تم الوصول لمصنع اسمنت اسيوط",
-                                                onPressedOk: () {
-                                                  LocalDataSource
-                                                      localDataSource =
-                                                      LocalDataSourceImpl();
-                                                  localDataSource
-                                                      .clearPlantLocation();
-                                                  localDataSource
-                                                      .cacheFuelScreen(
-                                                          FuelScreen.routeName);
-                                                  Navigator.of(context)
-                                                      .pushNamedAndRemoveUntil(
-                                                          FuelScreen.routeName,
-                                                          (Route<dynamic>
-                                                                  route) =>
-                                                              false);
-                                                });
+                                                builder: (context) {
+                                                  return AlertDialog(
+                                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+                                                    backgroundColor: Colors.white,
+                                                    title: Text(
+                                                      "تم الوصول لمصنع أسمنت أسيوط",
+                                                      style: TextStyles.font18Bold(
+                                                        context,
+                                                      ).copyWith(color:AppColors.primaryDark),
+                                                    ),
+                                                    content: Text(
+                                                      "هل تريد تسجيل الوصول الآن؟",
+                                                      style: TextStyles.font18Medium(
+                                                        context,
+                                                      ).copyWith(color:Colors.black45),
+                                                    ),
+                                                    actions: [
+                                                      TextButton(
+                                                        onPressed: () {
+                                                          Navigator.pop(context);
+                                                        },
+                                                        child: Text(
+                                                          "مش دلوقتي",
+                                                          style: TextStyles.font18Medium(
+                                                            context,
+                                                          ).copyWith(color:AppColors.primaryDark),
+                                                        ),
+                                                      ),
+                                                      ElevatedButton(
+                                                        onPressed: () async {
+                                                          Navigator.pop(context);
+                                                          try {
+                                                            await OnRoadCubit.get(
+                                                                context)
+                                                                .sendArrivalData(
+                                                              AppConstants.plant!
+                                                                  .tripLocationId ??
+                                                                  0,
+                                                              false,
+                                                            );
+                                                            LocalDataSource
+                                                            localDataSource =
+                                                            LocalDataSourceImpl();
+                                                            localDataSource
+                                                                .clearPlantLocation();
+                                                            AppConstants.plant=null;
+                                                            localDataSource
+                                                                .cacheFuelScreen(
+                                                                FuelScreen
+                                                                    .routeName);
+                                                            Navigator.of(context)
+                                                                .pushNamedAndRemoveUntil(
+                                                              FuelScreen.routeName,
+                                                                  (Route<dynamic>
+                                                              route) =>
+                                                              false,
+                                                            );
+                                                          } catch (e, stackTrace) {
+                                                            // يفضل تطبع الخطأ وتعرض رسالة للمستخدم
+                                                            log('❌ Error in onPressedOk: $e');
+                                                            log('📌 StackTrace: $stackTrace');
+                                                            showDialog(
+                                                              context: context,
+                                                              builder: (_) =>
+                                                                  AlertDialog(
+                                                                    title:
+                                                                    Text('حدث خطأ'),
+                                                                    content: Text(
+                                                                        'حدث خطأ أثناء المتابعة، من فضلك حاول مرة أخرى.'),
+                                                                    actions: [
+                                                                      TextButton(
+                                                                        child:
+                                                                        Text('حسنًا'),
+                                                                        onPressed: () =>
+                                                                            Navigator.pop(
+                                                                                context),
+                                                                      ),
+                                                                    ],
+                                                                  ),
+                                                            );
+                                                          }
+                                                        },
+                                                        style: ElevatedButton.styleFrom(
+                                                          backgroundColor: Color(0xFF1A9B91), // primaryColor
+                                                          shape: RoundedRectangleBorder(
+                                                            borderRadius: BorderRadius.circular(10),
+                                                          ),
+                                                        ),
+                                                        child: Text(
+                                                          "تأكيد الوصول",
+                                                          style: TextStyles.font18Medium(
+                                                            context,
+                                                          ).copyWith(color:Colors.white),
+                                                        ),
+                                                      ),
+                                                    ],
+                                                  );
+                                                },
+                                              ).then((_) {
+                                                // يتم استدعاؤه عند إغلاق الـ dialog
+                                                _isDialogVisible = false;
+                                              });
+                                            }
                                           } else {
                                             showMessageDialog(
                                               context: context,
@@ -1771,11 +2003,19 @@ class _MapWidgetState extends State<MapWidget> {
                     listener: (context, state) {
                       // if (state is RiskLoadingState ) loadingAlertDialog(context);
                       if (state is DoneRiskState) {
-                        currentTrip = new RiskModel();
-                        currentRisk();
+                        bool? isConverted = state.isConverted;
+                        if (isConverted == true && !_calledOnce) {
+                          _calledOnce = true;
+                          ConfirmConvertTripCubit.get(context)
+                              .confirmConvertTrip();
+                        }else
+                          {
+                            currentTrip = new RiskModel();
+                            currentRisk();
+                          }
                       }
                       if (state is DoneRiskFailState) {
-                        if (state.message==
+                        if (state.message ==
                             AppStrings.sessionHasBeenExpired.tr()) {
                           showMessageDialog(
                               context: context,

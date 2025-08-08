@@ -1,4 +1,6 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:fms/core/constants/app_strings.dart';
 import 'package:fms/data/models/truck_model/truck_model.dart';
 import 'package:geolocator/geolocator.dart';
 import '../../core/constants/app_constants.dart';
@@ -59,8 +61,7 @@ class TruckFaultsCubit extends Cubit<MalFunctionsStates> {
       emit(GetTruckMaintenanceResultFail(failure.message));
     }, (getTruckMaintenanceResultResponse) {
       truckMaintenanceResult=getTruckMaintenanceResultResponse.message;
-      AppConstants.maintenanceStartDateTime=null;
-      emit( GetTruckMaintenanceResultSuccess (truckMaintenanceResult));
+      emit(GetTruckMaintenanceResultSuccess(truckMaintenanceResult));
     });
   }
 }

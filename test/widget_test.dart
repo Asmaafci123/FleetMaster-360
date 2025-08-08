@@ -7,8 +7,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import 'package:fms/main.dart';
+import 'package:fms/app_core.dart';
 
 void main() {
   testWidgets('Counter increments smoke test', (WidgetTester tester) async {

@@ -13,6 +13,7 @@ import 'package:fms/logic/take5/take5_state.dart';
 import 'package:fms/presentation/helper.dart';
 import 'package:fms/presentation/listeners/conver_trip_listener.dart';
 import 'package:fms/presentation/screens/take5/step2/take5_step2.dart';
+import 'package:fms/presentation/widgets/expiration_token_dialog.dart';
 import 'package:fms/utilis/dialogs/loading_dialog.dart';
 import 'package:fms/utilis/dialogs/message_dialog.dart';
 import 'custom_end_loading_button.dart';
@@ -80,12 +81,10 @@ class _UnloadingViewBodyState extends State<UnloadingViewBody> {
         if (state is SendTake5DataFail) {
           hideLoadingDialog(context);
           if (state.message == AppStrings.sessionHasBeenExpired.tr()) {
-            showMessageDialog(
+            showSessionExpiredDialog(
                 context: context,
-                isSucceeded: false,
-                message: state.message,
                 onPressedOk: () {
-                  logOut(context, false);
+                  logOutTake5(context, false);
                 });
           } else {
             showMessageDialog(

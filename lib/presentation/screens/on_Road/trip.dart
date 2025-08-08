@@ -210,7 +210,9 @@ class TripsWidgetState extends State<TripsWidget>with SingleTickerProviderStateM
                   child: GestureDetector(
                     onTap: () {
                    //   _shakeController.forward();
-                      _flashController.forward(from: 0);
+                      if (mounted) {
+                        _flashController.forward(from: 0);
+                      }
                     },
                     child: Material(
                       color: Colors.transparent,

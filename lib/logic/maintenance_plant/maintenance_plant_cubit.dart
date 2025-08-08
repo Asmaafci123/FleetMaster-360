@@ -1,8 +1,10 @@
 
 import 'dart:async';
 
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fms/core/constants/app_constants.dart';
+import 'package:fms/core/constants/app_strings.dart';
 import 'package:geolocator/geolocator.dart';
 
 import '../../data/repositories/app_rep.dart';
@@ -77,8 +79,11 @@ class MaintenancePlantCubit extends Cubit<MaintenancePlantStates> {
     result.fold((failure) {
       emit(SendMaintenancePlantEndTimeFail(failure.message));
     }, (getSendMaintenancePlantEndTime) {
-      _timer?.cancel();
-      AppConstants.plantMaintenanceStartTime=null;
+      if(getSendMaintenancePlantEndTime==AppStrings.maintenanceCompleted.tr())
+        {
+          _timer?.cancel();
+        }
+      // AppConstants.plantMaintenanceStartTime=null;
       emit(SendMaintenancePlantEndTimeSuccess(getSendMaintenancePlantEndTime));
     });
   }

@@ -91,6 +91,6 @@
   "The truck has been replaced with another one.": "تم استبدال الشاحنة بشاحنة أخرى",
   "The truck is still under maintenance.": "الشاحنة لا تزال تحت الصيانة.",
   "health fail": "عذرًا، لا يمكنك متابعة الرحلة بسبب حالتك الصحية الحالية. يرجى التواصل مع الإدارة لاتخاذ الإجراءات اللازمة.",
-  "maintenance_completed":"تم الانتهاء من صيانة الشاحنة",
-  "in_maintenance": "الشاحنة تحت الصيانة"
+  "maintenance_completed":"تم الانتهاء من الصيانة",
+  "in_maintenance": "الشاحنة لا تزال تحت الصيانة"
 }

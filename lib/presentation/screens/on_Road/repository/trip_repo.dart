@@ -31,11 +31,11 @@ abstract class TripRepository {
   Future<Result<dynamic>> addHazarData(Position newRisk);
   Future<Result<dynamic>> doneHazarData(RiskModel risk);
   Future<Result<dynamic>> removeHazarData(RiskModel risk);
-  Future<Result<dynamic>> mobileSupport();
-  Future<Result<dynamic>> getJobSiteRisks(
-      Position loc, UserDataModel? userData);
-  Future<Result<dynamic>> getRisksByJobSite(
-      Position loc, UserDataModel? userData, JobSiteModel jobSite);
+  //Future<Result<dynamic>> mobileSupport();
+  // Future<Result<dynamic>> getJobSiteRisks(
+  //     Position loc, UserDataModel? userData);
+  // Future<Result<dynamic>> getRisksByJobSite(
+  //     Position loc, UserDataModel? userData, JobSiteModel jobSite);
 }
 
 class TripRepositoryImplementation implements TripRepository {
@@ -64,7 +64,9 @@ class TripRepositoryImplementation implements TripRepository {
       method: HttpMethod.POST,
       converter: null,
       data: newRisk,
-      headers: { 'Authorization': 'Bearer ${AppConstants.accessToken}',},
+      headers: {
+        'Authorization': 'Bearer ${AppConstants.accessToken}',
+      },
     );
 
     if (response.hasDataOnly) {
@@ -138,7 +140,9 @@ class TripRepositoryImplementation implements TripRepository {
         url: "https://more4u.cemex.com.eg/fmstesting/api/HazardRisk/Add",
         method: HttpMethod.POST,
         converter: null,
-        headers: { 'Authorization': 'Bearer ${AppConstants.accessToken}',},
+        headers: {
+          'Authorization': 'Bearer ${AppConstants.accessToken}',
+        },
         data: newRisk.toJson());
 
     if (response.hasDataOnly) {
@@ -199,12 +203,13 @@ class TripRepositoryImplementation implements TripRepository {
     }
 
     list.add(newRisk.toJson());
-
     final response = await CoreRepository.request(
       url: AppConstants.doneHazard,
       method: HttpMethod.POST,
       converter: null,
-      headers: { 'Authorization': 'Bearer ${AppConstants.accessToken}',},
+      headers: {
+        'Authorization': 'Bearer ${AppConstants.accessToken}',
+      },
       data: json
           .encode(list.isEmpty ? [newRisk.toJson()] : list), // ✅ Safe encoding
     );
@@ -225,7 +230,7 @@ class TripRepositoryImplementation implements TripRepository {
     if (response.hasErrorOnly) {
       newRisk = newRisk.copyWith(status: 'Done');
       await DBHelper.insert('trip_risk', newRisk.toJson());
-      if(response.error is UnauthorizedError) {
+      if (response.error is UnauthorizedError) {
         http.Client client = http.Client();
         final response = await client.post(
           Uri.parse(AppEndpoints.refreshTokenAPI)
@@ -250,9 +255,9 @@ class TripRepositoryImplementation implements TripRepository {
           secureStorage.writeSecureData(
               'user accessToken', result['data']['accessToken']);
           AppConstants.accessToken =
-          await secureStorage.readSecureData('user accessToken');
+              await secureStorage.readSecureData('user accessToken');
           AppConstants.refreshToken =
-          await secureStorage.readSecureData('user refreshToken');
+              await secureStorage.readSecureData('user refreshToken');
         } else if (response.statusCode == 401) {
           Map<String, dynamic> result = jsonDecode(response.body);
           if (result.isNotEmpty && result['message'] != null) {
@@ -266,7 +271,7 @@ class TripRepositoryImplementation implements TripRepository {
         } else {
           throw ServerException(AppStrings.someThingWentWrong.tr());
         }
-    }
+      }
       if (response.error is BadRequestError) {
         return Result(
             error: CustomError(message: "Invalid request"), data: null);
@@ -309,7 +314,9 @@ class TripRepositoryImplementation implements TripRepository {
       method: HttpMethod.POST, // ✅ Use DELETE method
       converter: null,
       data: newRisk.toJson(),
-      headers: { 'Authorization': 'Bearer ${AppConstants.accessToken}',},
+      headers: {
+        'Authorization': 'Bearer ${AppConstants.accessToken}',
+      },
     );
     if (response.hasDataOnly) {
       final res = response.data;
@@ -324,7 +331,7 @@ class TripRepositoryImplementation implements TripRepository {
     }
 
     if (response.hasErrorOnly) {
-      if(response.error is UnauthorizedError) {
+      if (response.error is UnauthorizedError) {
         http.Client client = http.Client();
         final response = await client.post(
           Uri.parse(AppEndpoints.refreshTokenAPI)
@@ -349,9 +356,9 @@ class TripRepositoryImplementation implements TripRepository {
           secureStorage.writeSecureData(
               'user accessToken', result['data']['accessToken']);
           AppConstants.accessToken =
-          await secureStorage.readSecureData('user accessToken');
+              await secureStorage.readSecureData('user accessToken');
           AppConstants.refreshToken =
-          await secureStorage.readSecureData('user refreshToken');
+              await secureStorage.readSecureData('user refreshToken');
         } else if (response.statusCode == 401) {
           Map<String, dynamic> result = jsonDecode(response.body);
           if (result.isNotEmpty && result['message'] != null) {
@@ -383,248 +390,254 @@ class TripRepositoryImplementation implements TripRepository {
         error: CustomError(message: "Unknown error occurred"), data: null);
   }
 
-  @override
-  Future<Result<dynamic>> mobileSupport() async {
-    UserDataModel? userData;
-    final driverDataDB = await DBHelper.getData('driver_data');
+  // @override
+  // Future<Result<dynamic>> mobileSupport() async {
+  //   UserDataModel? userData;
+  //   final driverDataDB = await DBHelper.getData('driver_data');
+  //
+  //   if (driverDataDB.isNotEmpty) {
+  //     userData = UserDataModel.fromJson(driverDataDB.first);
+  //   }
+  //   var data = {
+  //     "Risk_ID": 0,
+  //     "Risk_AR": "2344",
+  //     "Risk_EN": "complete",
+  //     "Lat": '',
+  //     "Long": '',
+  //     "Comment": "01-02-3009",
+  //     "Active": "false",
+  //     "Shipment_ID": userData?.shipmentId ?? "N/A",
+  //     "MobileNumber": userData?.mobile ?? "",
+  //     "country": userData?.country ?? "Unknown",
+  //     "Company": userData?.company ?? "Unknown",
+  //   };
+  //
+  //   final response = await CoreRepository.request(
+  //     url: AppConstants.MobileSupportUrl,
+  //     method: HttpMethod.POST,
+  //     converter: null,
+  //     data: data,
+  //     headers: {
+  //       'Authorization': 'Bearer ${AppConstants.accessToken}',
+  //     },
+  //   );
+  //
+  //   if (response.hasDataOnly) {
+  //     final _data = RemoteResultModel<String>.fromJson(response.data);
+  //
+  //     if (_data.flag && _data.data.isNotEmpty) {
+  //       await DBHelper.update('driver_data', _data.data, 'supportNo');
+  //     }
+  //
+  //     return Result(data: _data.data, error: CustomError(message: ""));
+  //   }
+  //
+  //   if (response.hasErrorOnly) {
+  //     if (response.error is UnauthorizedError) {
+  //       http.Client client = http.Client();
+  //       final response = await client.post(
+  //         Uri.parse(AppEndpoints.refreshTokenAPI)
+  //             .replace(queryParameters: {"languageId": "2"}),
+  //         body: jsonEncode({
+  //           "accessToken": AppConstants.accessToken,
+  //           "refreshToken": AppConstants.refreshToken
+  //         }),
+  //         headers: {
+  //           'Content-Type': 'application/json',
+  //         },
+  //       );
+  //       print({
+  //         "accessToken": AppConstants.accessToken,
+  //         "refreshToken": AppConstants.refreshToken
+  //       });
+  //       print(response.statusCode);
+  //       if (response.statusCode == 200) {
+  //         Map<String, dynamic> result = jsonDecode(response.body);
+  //         final secureStorage = SecureStorageImpl();
+  //         secureStorage.deleteSecureData('user accessToken');
+  //         secureStorage.writeSecureData(
+  //             'user accessToken', result['data']['accessToken']);
+  //         AppConstants.accessToken =
+  //             await secureStorage.readSecureData('user accessToken');
+  //         AppConstants.refreshToken =
+  //             await secureStorage.readSecureData('user refreshToken');
+  //       } else if (response.statusCode == 401) {
+  //         Map<String, dynamic> result = jsonDecode(response.body);
+  //         if (result.isNotEmpty && result['message'] != null) {
+  //           print("*******************************************************");
+  //           print(result['message']);
+  //           print("*******************************************************");
+  //           throw RefreshTokenExpiredException(result['message']);
+  //         } else {
+  //           throw ServerException(AppStrings.someThingWentWrong.tr());
+  //         }
+  //       } else {
+  //         throw ServerException(AppStrings.someThingWentWrong.tr());
+  //       }
+  //     }
+  //     return Result(
+  //       error: CustomError(
+  //         message: ErrorHelper().getErrorMessage(response.error!),
+  //       ),
+  //       data: null,
+  //     );
+  //   }
+  //
+  //   return Result(
+  //       error: CustomError(message: "Unknown error occurred"), data: null);
+  // }
 
-    if (driverDataDB.isNotEmpty) {
-      userData = UserDataModel.fromJson(driverDataDB.first);
-    }
-    var data = {
-      "Risk_ID": 0,
-      "Risk_AR": "2344",
-      "Risk_EN": "complete",
-      "Lat": '',
-      "Long": '',
-      "Comment": "01-02-3009",
-      "Active": "false",
-      "Shipment_ID": userData?.shipmentId ?? "N/A",
-      "MobileNumber": userData?.mobile ?? "",
-      "country": userData?.country ?? "Unknown",
-      "Company": userData?.company ?? "Unknown",
-    };
+  // @override
+  // Future<Result<dynamic>> getJobSiteRisks(
+  //     Position position, UserDataModel? driverData) async {
+  //   var userData = {
+  //     "Risk_ID": 0,
+  //     "Risk_AR": "2344",
+  //     "Risk_EN": "complete",
+  //     "Lat": position.latitude.toString(),
+  //     "Long": position.longitude.toString(),
+  //     "Comment": "01-02-3009",
+  //     "Active": "false",
+  //     "Shipment_ID": "0",
+  //     "MobileNumber": driverData?.mobile.toString(),
+  //     "Country": driverData?.country ?? "Unknown",
+  //     "Company": driverData?.company ?? "Unknown"
+  //   };
+  //
+  //   final response = await CoreRepository.request(
+  //       url: AppConstants.JobSiteRiskUrl,
+  //       method: HttpMethod.POST,
+  //       converter: null,
+  //       headers: {
+  //         'Authorization': 'Bearer ${AppConstants.accessToken}',
+  //       },
+  //       data: userData);
+  //
+  //   if (response.hasDataOnly) {
+  //     final _data = RemoteResultModel.fromJson(response.data);
+  //
+  //     if (_data.flag && _data.data != null) {
+  //       JobSiteList newData = JobSiteList.fromJson({"data": _data.data});
+  //       return Result(data: newData, error: CustomError(message: ''));
+  //     } else {
+  //       return Result(error: CustomError(message: _data.message), data: null);
+  //     }
+  //   }
+  //
+  //   if (response.hasErrorOnly) {
+  //     if (response.error is UnauthorizedError) {
+  //       http.Client client = http.Client();
+  //       final response = await client.post(
+  //         Uri.parse(AppEndpoints.refreshTokenAPI)
+  //             .replace(queryParameters: {"languageId": "2"}),
+  //         body: jsonEncode({
+  //           "accessToken": AppConstants.accessToken,
+  //           "refreshToken": AppConstants.refreshToken
+  //         }),
+  //         headers: {
+  //           'Content-Type': 'application/json',
+  //         },
+  //       );
+  //       print({
+  //         "accessToken": AppConstants.accessToken,
+  //         "refreshToken": AppConstants.refreshToken
+  //       });
+  //       print(response.statusCode);
+  //       if (response.statusCode == 200) {
+  //         Map<String, dynamic> result = jsonDecode(response.body);
+  //         final secureStorage = SecureStorageImpl();
+  //         secureStorage.deleteSecureData('user accessToken');
+  //         secureStorage.writeSecureData(
+  //             'user accessToken', result['data']['accessToken']);
+  //         AppConstants.accessToken =
+  //             await secureStorage.readSecureData('user accessToken');
+  //         AppConstants.refreshToken =
+  //             await secureStorage.readSecureData('user refreshToken');
+  //       } else if (response.statusCode == 401) {
+  //         Map<String, dynamic> result = jsonDecode(response.body);
+  //         if (result.isNotEmpty && result['message'] != null) {
+  //           print("*******************************************************");
+  //           print(result['message']);
+  //           print("*******************************************************");
+  //           throw RefreshTokenExpiredException(result['message']);
+  //         } else {
+  //           throw ServerException(AppStrings.someThingWentWrong.tr());
+  //         }
+  //       } else {
+  //         throw ServerException(AppStrings.someThingWentWrong.tr());
+  //       }
+  //     }
+  //     if (response.error is BadRequestError) {
+  //       return Result(
+  //           error: CustomError(
+  //               message: "Invalid request. Please check your data."),
+  //           data: null);
+  //     }
+  //     return Result(
+  //         error: CustomError(
+  //             message: ErrorHelper().getErrorMessage(response.error!)),
+  //         data: null);
+  //   }
+  //
+  //   return Result(
+  //       error: CustomError(message: "Unknown error occurred"), data: null);
+  // }
 
-    final response = await CoreRepository.request(
-      url: AppConstants.MobileSupportUrl,
-      method: HttpMethod.POST,
-      converter: null,
-      data: data,
-      headers: { 'Authorization': 'Bearer ${AppConstants.accessToken}',},
-    );
-
-    if (response.hasDataOnly) {
-      final _data = RemoteResultModel<String>.fromJson(response.data);
-
-      if (_data.flag && _data.data.isNotEmpty) {
-        await DBHelper.update('driver_data', _data.data, 'supportNo');
-      }
-
-      return Result(data: _data.data, error: CustomError(message: ""));
-    }
-
-    if (response.hasErrorOnly) {
-      if(response.error is UnauthorizedError) {
-        http.Client client = http.Client();
-        final response = await client.post(
-          Uri.parse(AppEndpoints.refreshTokenAPI)
-              .replace(queryParameters: {"languageId": "2"}),
-          body: jsonEncode({
-            "accessToken": AppConstants.accessToken,
-            "refreshToken": AppConstants.refreshToken
-          }),
-          headers: {
-            'Content-Type': 'application/json',
-          },
-        );
-        print({
-          "accessToken": AppConstants.accessToken,
-          "refreshToken": AppConstants.refreshToken
-        });
-        print(response.statusCode);
-        if (response.statusCode == 200) {
-          Map<String, dynamic> result = jsonDecode(response.body);
-          final secureStorage = SecureStorageImpl();
-          secureStorage.deleteSecureData('user accessToken');
-          secureStorage.writeSecureData(
-              'user accessToken', result['data']['accessToken']);
-          AppConstants.accessToken =
-          await secureStorage.readSecureData('user accessToken');
-          AppConstants.refreshToken =
-          await secureStorage.readSecureData('user refreshToken');
-        } else if (response.statusCode == 401) {
-          Map<String, dynamic> result = jsonDecode(response.body);
-          if (result.isNotEmpty && result['message'] != null) {
-            print("*******************************************************");
-            print(result['message']);
-            print("*******************************************************");
-            throw RefreshTokenExpiredException(result['message']);
-          } else {
-            throw ServerException(AppStrings.someThingWentWrong.tr());
-          }
-        } else {
-          throw ServerException(AppStrings.someThingWentWrong.tr());
-        }
-      }
-      return Result(
-        error: CustomError(
-          message: ErrorHelper().getErrorMessage(response.error!),
-        ),
-        data: null,
-      );
-    }
-
-    return Result(
-        error: CustomError(message: "Unknown error occurred"), data: null);
-  }
-
-  @override
-  Future<Result<dynamic>> getJobSiteRisks(
-      Position position, UserDataModel? driverData) async {
-    var userData = {
-      "Risk_ID": 0,
-      "Risk_AR": "2344",
-      "Risk_EN": "complete",
-      "Lat": position.latitude.toString(),
-      "Long": position.longitude.toString(),
-      "Comment": "01-02-3009",
-      "Active": "false",
-      "Shipment_ID": "0",
-      "MobileNumber": driverData?.mobile.toString(),
-      "Country": driverData?.country ?? "Unknown",
-      "Company": driverData?.company ?? "Unknown"
-    };
-
-    final response = await CoreRepository.request(
-        url: AppConstants.JobSiteRiskUrl,
-        method: HttpMethod.POST,
-        converter: null,
-        headers: { 'Authorization': 'Bearer ${AppConstants.accessToken}',},
-        data: userData);
-
-    if (response.hasDataOnly) {
-      final _data = RemoteResultModel.fromJson(response.data);
-
-      if (_data.flag && _data.data != null) {
-        JobSiteList newData = JobSiteList.fromJson({"data": _data.data});
-        return Result(data: newData, error: CustomError(message: ''));
-      } else {
-        return Result(error: CustomError(message: _data.message), data: null);
-      }
-    }
-
-    if (response.hasErrorOnly) {
-      if(response.error is UnauthorizedError) {
-        http.Client client = http.Client();
-        final response = await client.post(
-          Uri.parse(AppEndpoints.refreshTokenAPI)
-              .replace(queryParameters: {"languageId": "2"}),
-          body: jsonEncode({
-            "accessToken": AppConstants.accessToken,
-            "refreshToken": AppConstants.refreshToken
-          }),
-          headers: {
-            'Content-Type': 'application/json',
-          },
-        );
-        print({
-          "accessToken": AppConstants.accessToken,
-          "refreshToken": AppConstants.refreshToken
-        });
-        print(response.statusCode);
-        if (response.statusCode == 200) {
-          Map<String, dynamic> result = jsonDecode(response.body);
-          final secureStorage = SecureStorageImpl();
-          secureStorage.deleteSecureData('user accessToken');
-          secureStorage.writeSecureData(
-              'user accessToken', result['data']['accessToken']);
-          AppConstants.accessToken =
-          await secureStorage.readSecureData('user accessToken');
-          AppConstants.refreshToken =
-          await secureStorage.readSecureData('user refreshToken');
-        } else if (response.statusCode == 401) {
-          Map<String, dynamic> result = jsonDecode(response.body);
-          if (result.isNotEmpty && result['message'] != null) {
-            print("*******************************************************");
-            print(result['message']);
-            print("*******************************************************");
-            throw RefreshTokenExpiredException(result['message']);
-          } else {
-            throw ServerException(AppStrings.someThingWentWrong.tr());
-          }
-        } else {
-          throw ServerException(AppStrings.someThingWentWrong.tr());
-        }
-      }
-      if (response.error is BadRequestError) {
-        return Result(
-            error: CustomError(
-                message: "Invalid request. Please check your data."),
-            data: null);
-      }
-      return Result(
-          error: CustomError(
-              message: ErrorHelper().getErrorMessage(response.error!)),
-          data: null);
-    }
-
-    return Result(
-        error: CustomError(message: "Unknown error occurred"), data: null);
-  }
-
-  @override
-  Future<Result<dynamic>> getRisksByJobSite(Position position,
-      UserDataModel? driverData, JobSiteModel? jobSite) async {
-    // Construct request payload
-
-    var userData = {
-      "Risk_ID": 0,
-      "Risk_AR": "2344",
-      "Risk_EN": "complete",
-      "Lat": position.latitude.toString(),
-      "Long": position.longitude.toString(),
-      "Comment": "01-02-3009",
-      "Active": "false",
-      "Shipment_ID": "0",
-      "MobileNumber": driverData?.mobile.toString(),
-      "Country": driverData?.country ?? "Unknown",
-      "Company": driverData?.company ?? "Unknown",
-      "JobSite": jobSite?.jobSiteId
-    };
-
-    // API Call
-    final response = await CoreRepository.request(
-        url: AppConstants.JobSiteRiskListUrl,
-        method: HttpMethod.POST,
-        converter: null,
-        headers: { 'Authorization': 'Bearer ${AppConstants.accessToken}',},
-        data: userData);
-
-    if (response.hasDataOnly) {
-      final _data = RemoteResultModel.fromJson(response.data);
-
-      if (_data.flag && _data.data != null) {
-        JobSiteList newData = JobSiteList.fromJson({"data": _data.data});
-        return Result(data: newData, error: CustomError(message: ''));
-      } else {
-        return Result(error: CustomError(message: _data.message), data: null);
-      }
-    }
-
-    if (response.hasErrorOnly) {
-      if (response.error is BadRequestError) {
-        return Result(
-            error: CustomError(
-                message: "Invalid request. Please check your data."),
-            data: null);
-      }
-      return Result(
-          error: CustomError(
-              message: ErrorHelper().getErrorMessage(response.error!)),
-          data: null);
-    }
-
-    return Result(
-        error: CustomError(message: "Unknown error occurred"), data: null);
-  }
+  // @override
+  // Future<Result<dynamic>> getRisksByJobSite(Position position,
+  //     UserDataModel? driverData, JobSiteModel? jobSite) async {
+  //   // Construct request payload
+  //
+  //   var userData = {
+  //     "Risk_ID": 0,
+  //     "Risk_AR": "2344",
+  //     "Risk_EN": "complete",
+  //     "Lat": position.latitude.toString(),
+  //     "Long": position.longitude.toString(),
+  //     "Comment": "01-02-3009",
+  //     "Active": "false",
+  //     "Shipment_ID": "0",
+  //     "MobileNumber": driverData?.mobile.toString(),
+  //     "Country": driverData?.country ?? "Unknown",
+  //     "Company": driverData?.company ?? "Unknown",
+  //     "JobSite": jobSite?.jobSiteId
+  //   };
+  //
+  //   // API Call
+  //   final response = await CoreRepository.request(
+  //       url: AppConstants.JobSiteRiskListUrl,
+  //       method: HttpMethod.POST,
+  //       converter: null,
+  //       headers: {
+  //         'Authorization': 'Bearer ${AppConstants.accessToken}',
+  //       },
+  //       data: userData);
+  //
+  //   if (response.hasDataOnly) {
+  //     final _data = RemoteResultModel.fromJson(response.data);
+  //
+  //     if (_data.flag && _data.data != null) {
+  //       JobSiteList newData = JobSiteList.fromJson({"data": _data.data});
+  //       return Result(data: newData, error: CustomError(message: ''));
+  //     } else {
+  //       return Result(error: CustomError(message: _data.message), data: null);
+  //     }
+  //   }
+  //
+  //   if (response.hasErrorOnly) {
+  //     if (response.error is BadRequestError) {
+  //       return Result(
+  //           error: CustomError(
+  //               message: "Invalid request. Please check your data."),
+  //           data: null);
+  //     }
+  //     return Result(
+  //         error: CustomError(
+  //             message: ErrorHelper().getErrorMessage(response.error!)),
+  //         data: null);
+  //   }
+  //
+  //   return Result(
+  //       error: CustomError(message: "Unknown error occurred"), data: null);
+  // }
 }

@@ -14,6 +14,7 @@ import 'package:fms/logic/home/home_states.dart';
 import 'package:fms/presentation/helper.dart';
 import 'package:fms/presentation/listeners/conver_trip_listener.dart';
 import 'package:fms/presentation/screens/precheck/widgets/precheck_item.dart';
+import 'package:fms/presentation/widgets/expiration_token_dialog.dart';
 import 'package:fms/presentation/widgets/main_button.dart';
 import 'package:fms/utilis/dialogs/loading_dialog.dart';
 import 'package:fms/utilis/dialogs/message_dialog.dart';
@@ -93,10 +94,8 @@ class _CustomPreCheckQuestionsState extends State<CustomPreCheckQuestions> {
             if (state is PostPreCheckResultFail) {
               Navigator.pop(context);
               if (state.message == AppStrings.sessionHasBeenExpired.tr()) {
-                showMessageDialog(
+                showSessionExpiredDialog(
                     context: context,
-                    isSucceeded: false,
-                    message: state.message,
                     onPressedOk: () {
                       logOut(context, false);
                     });
@@ -178,11 +177,9 @@ class _CustomPreCheckQuestionsState extends State<CustomPreCheckQuestions> {
                               ),
                               customTitle: Text('فحص  داخلي للشاحنة',
                                   textAlign: TextAlign.center,
-                                  style: TextStyle(
-                                      fontSize: 16.sp,
-                                      fontWeight: FontWeight.w700,
-                                      color: AppColors.mainColor,
-                                      fontFamily: "Almarai")),
+                                style: TextStyles.font18Medium(
+                                  context,
+                                ).copyWith(color: AppColors.primaryDark),),
                             ),
                             EasyStep(
                               customStep: ClipRRect(
@@ -199,11 +196,9 @@ class _CustomPreCheckQuestionsState extends State<CustomPreCheckQuestions> {
                               ),
                               customTitle: Text('فحص  خارجي للشاحنة',
                                   textAlign: TextAlign.center,
-                                  style: TextStyle(
-                                      fontSize: 16.sp,
-                                      fontWeight: FontWeight.w700,
-                                      color: AppColors.mainColor,
-                                      fontFamily: "Almarai")),
+                                style: TextStyles.font18Medium(
+                                  context,
+                                ).copyWith(color: AppColors.primaryDark),),
                             ),
                             EasyStep(
                               customStep: ClipRRect(
@@ -220,11 +215,9 @@ class _CustomPreCheckQuestionsState extends State<CustomPreCheckQuestions> {
                               ),
                               customTitle: Text('ميكانيكا',
                                   textAlign: TextAlign.center,
-                                  style: TextStyle(
-                                      fontSize: 16.sp,
-                                      fontWeight: FontWeight.w700,
-                                      color: AppColors.mainColor,
-                                      fontFamily: "Almarai")),
+                                style: TextStyles.font18Medium(
+                                  context,
+                                ).copyWith(color: AppColors.primaryDark),),
                             ),
                           ]),
                       activeStep == 0
@@ -325,11 +318,9 @@ class _CustomPreCheckQuestionsState extends State<CustomPreCheckQuestions> {
                                       SnackBar(
                                         content: Text(
                                             "من فضلك جاوب على كل الأسئلة",
-                                            style: TextStyle(
-                                                fontSize: 16.sp,
-                                                fontWeight: FontWeight.w600,
-                                                color: Colors.white,
-                                                fontFamily: "Almarai")),
+                                          style: TextStyles.font18Medium(
+                                            context,
+                                          ).copyWith(color:Colors.white,),),
                                         backgroundColor: AppColors.redColor,
                                       ),
                                     );
@@ -357,11 +348,9 @@ class _CustomPreCheckQuestionsState extends State<CustomPreCheckQuestions> {
                                       SnackBar(
                                         content: Text(
                                             "من فضلك جاوب على كل الأسئلة",
-                                            style: TextStyle(
-                                                fontSize: 16.sp,
-                                                fontWeight: FontWeight.w600,
-                                                color: Colors.white,
-                                                fontFamily: "Almarai")),
+                                          style: TextStyles.font18Medium(
+                                            context,
+                                          ).copyWith(color:Colors.white,),),
                                         backgroundColor: AppColors.redColor,
                                       ),
                                     );

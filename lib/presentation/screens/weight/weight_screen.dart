@@ -193,37 +193,53 @@ class _WeightDetailsPageState extends State<WeightDetailsPage> {
                 );
               });
             }
+            if (state is SendLoadingDriverCommentLoading) {
+              loadingAlertDialog(context);
+            }
             if (state is SendLoadingDriverCommentFail) {
-              Navigator.pop(context);
-              showMessageDialog(
-                  context: context, message: state.message, isSucceeded: false);
+              if (Navigator.canPop(context)) Navigator.pop(context);
+              if (state.message == AppStrings.sessionHasBeenExpired.tr()) {
+                showMessageDialog(
+                    context: context,
+                    isSucceeded: false,
+                    message: state.message,
+                    onPressedOk: () {
+                      logOut(context, false);
+                    });
+              } else {
+                showMessageDialog(
+                  context: context,
+                  isSucceeded: false,
+                  message: state.message,
+                  //onPressedOk: () => Navigator.pop(context),
+                );
+              }
             }
             if (state is SendLoadingDriverCommentSuccess) {
-
               Navigator.pop(context);
-             final isConverted =state.sendLoadingDriverCommentResponse?.data?.isConverted;
-             //  bool isConverted =true;
+              final isConverted =
+                  state.sendLoadingDriverCommentResponse?.data?.isConverted;
+              //  bool isConverted =true;
               if (isConverted == true && !_calledOnce) {
                 _calledOnce = true;
                 ConfirmConvertTripCubit.get(context).confirmConvertTrip();
-              }
-              else
-                {
-                  final routeName = state.sendLoadingDriverCommentResponse?.data?.screen;
-                  if (routeName != null && validRoutes.contains(routeName)) {
-                    Navigator.pushNamedAndRemoveUntil(
-                      context,
-                      routeName,
-                          (Route<dynamic> route) => false,
-                    );
-                  } else {
-                    showMessageDialog(
-                      context: context,
-                      isSucceeded: false,
-                      message: 'وجهة غير صالحة: $routeName',
-                    );
-                  }
+              } else {
+                final routeName =
+                    state.sendLoadingDriverCommentResponse?.data?.screen;
+                if (routeName != null && validRoutes.contains(routeName)) {
+                  Navigator.pushNamedAndRemoveUntil(
+                    context,
+                    routeName,
+                    (Route<dynamic> route) => false,
+                  );
+                } else {
+                  showMessageDialog(
+                    context: context,
+                    isSucceeded: false,
+                    message: 'وجهة غير صالحة: $routeName',
+                  );
                 }
+              }
             }
             if (state is GetWeightInfoLoading) {
               loadingAlertDialog(context);
@@ -251,134 +267,114 @@ class _WeightDetailsPageState extends State<WeightDetailsPage> {
                     Navigator.of(context)
                         .pushNamed(NotificationScreen.routeName);
                   }),
-              body: state is SendLoadingDriverCommentLoading
-                  ? Scaffold(
-                      backgroundColor: AppColors.whiteColor,
-                      body: Center(
-                        child: CircularProgressIndicator(
-                          color: AppColors.mainColor,
-                        ),
+              body: SingleChildScrollView(
+                child: Padding(
+                  padding:
+                      EdgeInsets.symmetric(vertical: 20.h, horizontal: 16.w),
+                  child: Column(
+                    children: [
+                      const HeadlineForWeight(),
+                      SizedBox(height: 16.h),
+                      state is SetEmptyEndTimeSuccess
+                          ? EndEmptyWeightHint()
+                          : SizedBox(),
+                      SizedBox(height: 16.h),
+                      WeightCard(
+                        mainIcon: Icons.scale_outlined,
+                        title: "الوزن الفارغ",
+                        weightValue: LoadingCubit.get(context).emptyStartTime ==
+                                null
+                            ? "لم يبدأ بعد"
+                            : LoadingCubit.get(context).emptyTruckWeight == null
+                                ? "جارى الوزن"
+                                : LoadingCubit.get(context)
+                                        .emptyTruckWeight
+                                        .toString() ??
+                                    "0",
+                        startIcon: Icons.access_time_outlined,
+                        startTime:
+                            LoadingCubit.get(context).emptyStartTime == null
+                                ? "--:--"
+                                : formatTime(LoadingCubit.get(context)
+                                    .emptyStartTime
+                                    .toString()),
+                        endIcon: Icons.access_time_filled,
+                        endTime: LoadingCubit.get(context).emptyEndTime == null
+                            ? "--:--"
+                            : formatTime(LoadingCubit.get(context)
+                                .emptyEndTime
+                                .toString()),
+                        isDisabled:
+                            LoadingCubit.get(context).emptyStartTime == null
+                                ? true
+                                : false,
+                        isCompleted:
+                            LoadingCubit.get(context).emptyEndTime != null
+                                ? true
+                                : false, // غير نشط بعد
                       ),
-                    )
-                  : SingleChildScrollView(
-                      child: Padding(
-                        padding: EdgeInsets.symmetric(
-                            vertical: 20.h, horizontal: 16.w),
-                        child: Column(
-                          children: [
-                            const HeadlineForWeight(),
-                            SizedBox(height: 16.h),
-                            state is SetEmptyEndTimeSuccess
-                                ? EndEmptyWeightHint()
-                                : SizedBox(),
-                            SizedBox(height: 16.h),
-                            WeightCard(
-                              mainIcon: Icons.scale_outlined,
-                              title: "الوزن الفارغ",
-                              weightValue:
-                                  LoadingCubit.get(context).emptyStartTime ==
-                                          null
-                                      ? "لم يبدأ بعد"
-                                      : LoadingCubit.get(context)
-                                                  .emptyTruckWeight ==
-                                              null
-                                          ? "جارى الوزن"
-                                          : LoadingCubit.get(context)
-                                                  .emptyTruckWeight
-                                                  .toString() ??
-                                              "0",
-                              startIcon: Icons.access_time_outlined,
-                              startTime:
-                                  LoadingCubit.get(context).emptyStartTime ==
-                                          null
-                                      ? "--:--"
-                                      : formatTime(LoadingCubit.get(context)
-                                          .emptyStartTime
-                                          .toString()),
-                              endIcon: Icons.access_time_filled,
-                              endTime:
-                                  LoadingCubit.get(context).emptyEndTime == null
-                                      ? "--:--"
-                                      : formatTime(LoadingCubit.get(context)
-                                          .emptyEndTime
-                                          .toString()),
-                              isDisabled:
-                                  LoadingCubit.get(context).emptyStartTime ==
-                                          null
-                                      ? true
-                                      : false,
-                              isCompleted:
-                                  LoadingCubit.get(context).emptyEndTime != null
-                                      ? true
-                                      : false, // غير نشط بعد
-                            ),
-                            SizedBox(height: 12.h),
-                            WeightCard(
-                              mainIcon: Icons.scale,
-                              title: "الوزن القائم",
-                              weightValue: LoadingCubit.get(context)
-                                          .grossStartTime ==
-                                      null
-                                  ? "لم يبدأ بعد"
-                                  : LoadingCubit.get(context).grossEndTime ==
-                                          null
-                                      ? "جارى الوزن"
-                                      : LoadingCubit.get(context)
-                                              .grossTruckWeight
-                                              .toString() ??
-                                          "0",
-                              startIcon: Icons.access_time_outlined,
-                              startTime:
-                                  LoadingCubit.get(context).grossStartTime ==
-                                          null
-                                      ? "--:--"
-                                      : formatTime(LoadingCubit.get(context)
-                                          .grossStartTime
-                                          .toString()),
-                              endIcon: Icons.access_time_filled,
-                              endTime:
-                                  LoadingCubit.get(context).grossEndTime == null
-                                      ? "--:--"
-                                      : formatTime(LoadingCubit.get(context)
-                                          .grossEndTime
-                                          .toString()),
-                              isDisabled:
-                                  LoadingCubit.get(context).grossStartTime ==
-                                          null
-                                      ? true
-                                      : false,
-                              isCompleted:
-                                  LoadingCubit.get(context).grossEndTime != null
-                                      ? true
-                                      : false,
-                            ),
-                            SizedBox(height: 80.h),
-                            MainButton(
-                              title: "التالي",
-                              onPressed: () {
-                                WidgetsBinding.instance.addPostFrameCallback(
-                                  (_) {
-                                    showDialog(
-                                        context: context,
-                                        builder: (BuildContext context) {
-                                          return CommentDialog(
-                                              commentController:
-                                                  LoadingCubit.get(context)
-                                                      .loadingDriverComment,
-                                              senLoadingDriverCommentToRoad:
-                                                  () async {
-                                                LoadingCubit.get(context)
-                                                    .senLoadingDriverCommentToRoad();
-                                              });
+                      SizedBox(height: 12.h),
+                      WeightCard(
+                        mainIcon: Icons.scale,
+                        title: "الوزن القائم",
+                        weightValue:
+                            LoadingCubit.get(context).grossStartTime == null
+                                ? "لم يبدأ بعد"
+                                : LoadingCubit.get(context).grossEndTime == null
+                                    ? "جارى الوزن"
+                                    : LoadingCubit.get(context)
+                                            .grossTruckWeight
+                                            .toString() ??
+                                        "0",
+                        startIcon: Icons.access_time_outlined,
+                        startTime:
+                            LoadingCubit.get(context).grossStartTime == null
+                                ? "--:--"
+                                : formatTime(LoadingCubit.get(context)
+                                    .grossStartTime
+                                    .toString()),
+                        endIcon: Icons.access_time_filled,
+                        endTime: LoadingCubit.get(context).grossEndTime == null
+                            ? "--:--"
+                            : formatTime(LoadingCubit.get(context)
+                                .grossEndTime
+                                .toString()),
+                        isDisabled:
+                            LoadingCubit.get(context).grossStartTime == null
+                                ? true
+                                : false,
+                        isCompleted:
+                            LoadingCubit.get(context).grossEndTime != null
+                                ? true
+                                : false,
+                      ),
+                      SizedBox(height: 80.h),
+                      MainButton(
+                        title: "التالي",
+                        onPressed: () {
+                          WidgetsBinding.instance.addPostFrameCallback(
+                            (_) {
+                              showDialog(
+                                  context: context,
+                                  builder: (BuildContext context) {
+                                    return CommentDialog(
+                                        commentController:
+                                            LoadingCubit.get(context)
+                                                .loadingDriverComment,
+                                        senLoadingDriverCommentToRoad:
+                                            () async {
+                                          LoadingCubit.get(context)
+                                              .senLoadingDriverCommentToRoad();
                                         });
-                                  },
-                                );
-                              },
-                            ),
-                          ],
-                        ),
+                                  });
+                            },
+                          );
+                        },
                       ),
-                    ),
+                    ],
+                  ),
+                ),
+              ),
             );
           },
         );

@@ -13,6 +13,7 @@ import 'package:fms/presentation/screens/take5/onsite_risks/widgets/action_butto
 import 'package:fms/presentation/screens/take5/onsite_risks/widgets/category_drop_down.dart';
 import 'package:fms/presentation/screens/take5/onsite_risks/widgets/danger_card.dart';
 import 'package:fms/presentation/screens/take5/onsite_risks/widgets/risk_drop_down.dart';
+import 'package:fms/presentation/widgets/expiration_token_dialog.dart';
 import 'package:fms/utilis/dialogs/loading_dialog.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/thems/app_colors.dart';
@@ -50,43 +51,37 @@ class _RiskSelectionScreenState extends State<RiskSelectionScreen> {
               loadingAlertDialog(context);
             }
             if (state is SaveStep1FalseIdsFail) {
-              Navigator.of(context).pop();
-              if (state.message == AppStrings.sessionHasBeenExpired.tr()) {
-                showMessageDialog(
-                    context: context,
-                    isSucceeded: false,
-                    message: state.message,
-                    onPressedOk: () {
-                       logOut(context,false);
-                    });
-              } else {
-                showMessageDialog(
-                  context: context,
-                  isSucceeded: false,
-                  message: state.message,
-                  //onPressedOk: () => Navigator.pop(context),
-                );
+              if (Navigator.canPop(context)) {
+                Navigator.pop(context);
               }
+              showMessageDialog(
+                context: context,
+                isSucceeded: false,
+                message: state.message,
+                //onPressedOk: () => Navigator.pop(context),
+              );
             }
             if (state is SaveStep1FalseIdsSuccess) {
               screen = state.screen ?? "";
-              Navigator.pop(context);
+              if (Navigator.canPop(context)) {
+                Navigator.pop(context);
+              }
               Take5Cubit.get(context).sendTake5Data(stage: 1);
             }
             if (state is SendTake5DataLoading) {
               loadingAlertDialog(context);
             }
             if (state is SendTake5DataFail) {
-              Navigator.pop(context);
+              if (Navigator.canPop(context)) {
+                Navigator.pop(context);
+              }
               if (state.message == AppStrings.sessionHasBeenExpired.tr()) {
-                showMessageDialog(
+                showSessionExpiredDialog(
                     context: context,
-                    isSucceeded: false,
-                    message: state.message,
                     onPressedOk: () {
-                      logOut(context, false);
+                      logOutTake5(context, false);
                     });
-              }else{
+              } else {
                 showMessageDialog(
                     context: context,
                     isSucceeded: false,
@@ -98,9 +93,12 @@ class _RiskSelectionScreenState extends State<RiskSelectionScreen> {
               }
             }
             if (state is SendTake5DataSuccess) {
-              Navigator.pop(context);
-             // bool? isConverted = true;
-               bool? isConverted=state.sendTake5ResponseModel?.data?.isConverted;
+              if (Navigator.canPop(context)) {
+                Navigator.pop(context);
+              }
+              // bool? isConverted = true;
+              bool? isConverted =
+                  state.sendTake5ResponseModel?.data?.isConverted;
               if (isConverted == true && !_calledOnce) {
                 _calledOnce = true;
                 ConfirmConvertTripCubit.get(context).confirmConvertTrip();
@@ -146,22 +144,22 @@ class _RiskSelectionScreenState extends State<RiskSelectionScreen> {
                                   .scaleDown, // scaleDown يمنع التكبير فوق الحجم الطبيعي
                               alignment: Alignment.center,
                               child: Text(
-                                'حدد المخاطر التي قد تواجهها أثناء العمل',
+                                  'حدد المخاطر التي قد تواجهها أثناء العمل',
                                   style: TextStyles.font20Medium(
                                     context,
-                                  ).copyWith(color: AppColors.primaryDark) // الأساس: حجم 20
-                              ),
+                                  ).copyWith(
+                                      color: AppColors
+                                          .primaryDark) // الأساس: حجم 20
+                                  ),
                             ),
                           ),
                         ],
                       ),
                       SizedBox(height: 20.h),
-                      Text(
-                        'نوع الخطر',
+                      Text('نوع الخطر',
                           style: TextStyles.font20Medium(
                             context,
-                          ).copyWith(color: AppColors.primaryDark)
-                      ),
+                          ).copyWith(color: AppColors.primaryDark)),
                       SizedBox(height: 10.h),
                       CategoryDropDown(
                         hint: 'اختر نوع الخطر',
@@ -176,21 +174,17 @@ class _RiskSelectionScreenState extends State<RiskSelectionScreen> {
                       ),
                       if (Take5Cubit.get(context).selectedCategory == null) ...[
                         SizedBox(height: 16.h),
-                        Text(
-                          'يرجى اختيار نوع الخطر أولاً',
+                        Text('يرجى اختيار نوع الخطر أولاً',
                             style: TextStyles.font14Medium(
                               context,
-                            ).copyWith(color: AppColors.redColor)
-                        ),
+                            ).copyWith(color: AppColors.redColor)),
                       ],
                       if (Take5Cubit.get(context).selectedCategory != null) ...[
                         SizedBox(height: 16.h),
-                        Text(
-                          'اسم الخطر',
+                        Text('اسم الخطر',
                             style: TextStyles.font18Medium(
                               context,
-                            ).copyWith(color: AppColors.primaryDark)
-                        ),
+                            ).copyWith(color: AppColors.primaryDark)),
                         SizedBox(height: 10.h),
                         RisksDropDown(
                           hint: 'اختر الخطر',
@@ -204,12 +198,10 @@ class _RiskSelectionScreenState extends State<RiskSelectionScreen> {
                       ],
                       if (Take5Cubit.get(context).selectedRisk != null) ...[
                         SizedBox(height: 16.h),
-                        Text(
-                          'طرق التعامل مع الخطر',
+                        Text('طرق التعامل مع الخطر',
                             style: TextStyles.font20Medium(
                               context,
-                            ).copyWith(color: AppColors.primaryDark)
-                        ),
+                            ).copyWith(color: AppColors.primaryDark)),
                         ...Take5Cubit.get(context)
                             .selectedRisk!
                             .waysToDealWithOnSiteRisk
@@ -218,14 +210,15 @@ class _RiskSelectionScreenState extends State<RiskSelectionScreen> {
                             fillColor: MaterialStateProperty.resolveWith<Color>(
                                 (states) {
                               if (states.contains(MaterialState.selected)) {
-                                return AppColors.primaryDark; // اللون عند التحديد
+                                return AppColors
+                                    .primaryDark; // اللون عند التحديد
                               }
                               return Colors.white; // اللون عند عدم التحديد
                             }),
                             title: Text(solution,
                                 style: TextStyles.font14Medium(
                                   context,
-                                ).copyWith(color: AppColors.darkGrey) ),
+                                ).copyWith(color: AppColors.darkGrey)),
                             value: Take5Cubit.get(context)
                                 .selectedSolutions
                                 .contains(solution),

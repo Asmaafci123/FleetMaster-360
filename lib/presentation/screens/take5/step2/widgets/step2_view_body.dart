@@ -20,6 +20,7 @@ import 'package:fms/presentation/screens/take5/widgets/confirm_dialog.dart';
 import 'package:fms/presentation/screens/take5/widgets/custom_yes_no_widget.dart';
 import 'package:fms/presentation/screens/take5/widgets/headline.dart';
 import 'package:fms/presentation/screens/take5/widgets/question.dart';
+import 'package:fms/presentation/widgets/expiration_token_dialog.dart';
 import 'package:fms/presentation/widgets/main_button.dart';
 import 'package:fms/utilis/dialogs/loading_dialog.dart';
 import 'package:fms/utilis/dialogs/message_dialog.dart';
@@ -69,25 +70,12 @@ class _Step2ViewBodyState extends State<Step2ViewBody> {
                         loadingAlertDialog(context);
                       }
                       if (state is SaveStep2FalseIdsFail) {
-                        if (Navigator.canPop(context)) {
-                          Navigator.pop(context);
-                        }
-                        if (state.message ==
-                            AppStrings.sessionHasBeenExpired.tr()) {
-                          showMessageDialog(
-                              context: context,
-                              isSucceeded: false,
-                              message: state.message,
-                              onPressedOk: () {
-                                logOut(context, false);
-                              });
-                        } else {
+                        Navigator.pop(context);
                           showMessageDialog(
                             context: context,
                             isSucceeded: false,
                             message: state.message,
                           );
-                        }
                       }
                       if (state is SaveStep2FalseIdsSuccess) {
                         Take5Cubit.get(context).sendTake5Data(stage: 4);
@@ -96,17 +84,13 @@ class _Step2ViewBodyState extends State<Step2ViewBody> {
                         loadingAlertDialog(context);
                       }
                       if (state is SendTake5DataFail) {
-                        if (Navigator.canPop(context)) {
-                          Navigator.pop(context);
-                        }
+                      Navigator.pop(context);
                         if (state.message ==
                             AppStrings.sessionHasBeenExpired.tr()) {
-                          showMessageDialog(
+                          showSessionExpiredDialog(
                               context: context,
-                              isSucceeded: false,
-                              message: state.message,
                               onPressedOk: () {
-                                logOut(context, false);
+                                logOutTake5(context, false);
                               });
                         } else {
                           showMessageDialog(

@@ -107,7 +107,7 @@ class PushNotificationService {
     // final secureStorage = SecureStorageImpl();
     // String? userId = await secureStorage.readSecureData('user Number');
     RemoteDataSource remoteDataSource =
-    RemoteDataSourceImpl(client: http.Client());
+    RemoteDataSourceImpl();
     remoteDataSource
         .updateToken(userNumber:int.parse(AppConstants.userNumber.toString()), token: tokenFirebase,userToken:AppConstants.accessToken,languageCode: AppConstants.languageId??1, truckId: AppConstants.installedTruck?.truckId??"0")
         .then((value) => {});

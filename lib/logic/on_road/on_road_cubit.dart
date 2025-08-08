@@ -1,9 +1,11 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fms/core/constants/app_constants.dart';
+import 'package:fms/core/constants/app_strings.dart';
 import 'package:fms/data/data_sources/local_data_source.dart';
 import 'package:fms/data/models/cause_of_truck_failure/cause_of_truck_failure.dart';
 import 'package:fms/data/models/location_model/location_model.dart';
@@ -30,8 +32,7 @@ class OnRoadCubit extends Cubit<OnRoadStates> {
   OnRoadCubit({required this.appRepository}) : super(InitialOnRoadState());
   TextEditingController serialNumberController = TextEditingController();
   TextEditingController passwordController = TextEditingController();
-  List<RiskModel> allRisks = [
-  ];
+  List<RiskModel> allRisks = [];
 
   Future<void> getAllRisks() async {
     emit(GetAllRisksSuccess());
@@ -135,6 +136,7 @@ class OnRoadCubit extends Cubit<OnRoadStates> {
       emit(SelectImagesNumberOfKilometersSuccess());
     }
   }
+
   double parseOrZero(String? value) {
     if (value == null || value.trim().isEmpty) {
       return 0.0;
@@ -156,7 +158,8 @@ class OnRoadCubit extends Cubit<OnRoadStates> {
         tripId: AppConstants.currentSubTrip?.tripId ?? "",
         truckId: AppConstants.installedTruck?.truckId ?? "",
         numberOfKilometers: parseOrZero(numberOfKilometersController.text),
-        doubleFuelQuantityInnLiters: parseOrZero(doubleFuelQuantityInnLitersController.text),
+        doubleFuelQuantityInnLiters:
+            parseOrZero(doubleFuelQuantityInnLitersController.text),
         fuelCost: parseOrZero(fuelCostController.text),
         cashPaymentMethodId: selectedCashPaymentMethodModel?.id ?? "",
         driverComment: driverCommentController.text,
@@ -297,16 +300,19 @@ class OnRoadCubit extends Cubit<OnRoadStates> {
       emit(SendStopEndTimeFail(failure.message));
     }, (sendStopEndTimeTimeResponse) {
       selectedStopOption = null;
-      AppConstants.stopModel = null;
       showStopBar = false;
-      _timer?.cancel();
+      if (sendStopEndTimeTimeResponse.data?.maintenanceFeedback !=
+              AppStrings.inMaintenance.tr() ||
+          sendStopEndTimeTimeResponse.data?.maintenanceFeedback != null ||
+          type == "Ban") {
+        _timer?.cancel();
+        _timer = null;
+      }
       emit(SendStopEndTimeSuccess(sendStopEndTimeTimeResponse));
     });
   }
 
-
-
-  Future<bool?> sendArrivalData(int arrivedLocation) async {
+  Future<bool?> sendArrivalData(int arrivedLocation, bool isAutomatic) async {
     emit(SendArrivalDataLoading());
     var loc = LocationService();
     Position p = await loc.getCurrentLocation();
@@ -320,13 +326,13 @@ class OnRoadCubit extends Cubit<OnRoadStates> {
         parentTrip: AppConstants.currentParentTrip?.tripId ?? "",
         subTrip: AppConstants.currentSubTrip?.tripId ?? "",
         locationId: arrivedLocation,
-        dateTime: DateTime.now());
+        dateTime: DateTime.now(),
+        isAutomatic: isAutomatic);
     result.fold((failure) {
       emit(SendArrivalDataFail(failure.message));
       return false;
     }, (sendArrivalDataResponse) {
-      print("@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@ArrivedArrived");
-      emit(SendArrivalDataSuccess(sendArrivalDataResponse));
+      emit(SendArrivalDataSuccess(sendArrivalDataResponse, isAutomatic));
       return sendArrivalDataResponse;
     });
     return null;

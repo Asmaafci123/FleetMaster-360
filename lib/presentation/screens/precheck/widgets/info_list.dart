@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:fms/core/utils/app_styles.dart';
 import '../../../../core/thems/app_colors.dart';
 class InfoList extends StatelessWidget {
   final int? answeredInternalCount;
@@ -22,12 +23,9 @@ class InfoList extends StatelessWidget {
         Text(
             'تمت الاجابة على $answeredInternalCount  من  $totalCount',
             textAlign: TextAlign.center,
-            style: TextStyle(
-                fontSize: 16.sp,
-                fontWeight:
-                FontWeight.w800,
-                color: AppColors.redColor,
-                fontFamily: "Almarai")),
+          style: TextStyles.font18Medium(
+            context,
+          ).copyWith(color: AppColors.redColor),),
       ],
     );
   }

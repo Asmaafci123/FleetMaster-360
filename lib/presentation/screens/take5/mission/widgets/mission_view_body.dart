@@ -6,14 +6,12 @@ import 'package:fms/core/constants/app_constants.dart';
 import 'package:fms/core/constants/app_strings.dart';
 import 'package:fms/core/thems/app_colors.dart';
 import 'package:fms/core/utils/app_styles.dart';
-import 'package:fms/logic/confirm%20_convert/confirm_convert_trip_cubit.dart';
-import 'package:fms/logic/confirm%20_convert/confirm_convert_trip_states.dart';
 import 'package:fms/logic/take5/take5_cubit.dart';
 import 'package:fms/logic/take5/take5_state.dart';
 import 'package:fms/presentation/helper.dart';
-import 'package:fms/presentation/listeners/conver_trip_listener.dart';
 import 'package:fms/presentation/screens/take5/step2/take5_step2.dart';
 import 'package:fms/presentation/screens/take5/widgets/custom_timer.dart';
+import 'package:fms/presentation/widgets/expiration_token_dialog.dart';
 import 'package:fms/utilis/dialogs/loading_dialog.dart';
 import 'package:fms/utilis/dialogs/message_dialog.dart';
 import 'custom_end_mission.dart';
@@ -64,12 +62,10 @@ class _MissionViewBodyState extends State<MissionViewBody> {
         if (state is SendTake5DataFail) {
           hideLoadingDialog(context);
           if (state.message == AppStrings.sessionHasBeenExpired.tr()) {
-            showMessageDialog(
+            showSessionExpiredDialog(
                 context: context,
-                isSucceeded: false,
-                message: state.message,
                 onPressedOk: () {
-                  logOut(context, false);
+                  logOutTake5(context, false);
                 });
           } else {
             showMessageDialog(
@@ -81,7 +77,6 @@ class _MissionViewBodyState extends State<MissionViewBody> {
           }
         }
         if (state is SendTake5DataSuccess) {
-
           hideLoadingDialog(context);
             Navigator.of(context)
                 .pushReplacementNamed(Take5Step2Screen.routeName);

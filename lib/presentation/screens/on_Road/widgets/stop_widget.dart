@@ -7,6 +7,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:fms/core/constants/app_constants.dart';
+import 'package:fms/core/utils/app_styles.dart';
 import 'package:fms/logic/confirm%20_convert/confirm_convert_trip_cubit.dart';
 import 'package:fms/logic/confirm%20_convert/confirm_convert_trip_states.dart';
 import 'package:fms/logic/on_road/on_road_cubit.dart';
@@ -14,6 +15,7 @@ import 'package:fms/logic/on_road/on_road_state.dart';
 import 'package:fms/presentation/listeners/conver_trip_listener.dart';
 import 'package:fms/presentation/screens/on_Road/widgets/stop_dialog_info.dart';
 import 'package:fms/presentation/screens/on_Road/widgets/trip_info.dart';
+import 'package:fms/presentation/widgets/main_button.dart';
 import 'package:fms/utilis/dialogs/loading_dialog.dart';
 
 import '../../../../core/constants/app_strings.dart';
@@ -54,10 +56,11 @@ class _StopWidgetState extends State<StopWidget> {
   bind() async {
     context.read<OnRoadCubit>().getStopOptions();
   }
+
   @override
   void initState() {
     flutterTts = FlutterTts();
-   if(AppConstants.stopModel==null) bind();
+    if (AppConstants.stopModel == null) bind();
     super.initState();
   }
 
@@ -68,9 +71,7 @@ class _StopWidgetState extends State<StopWidget> {
       "الرجاء عزل السيارة أثناء التوقف ووضع اثنين صدادة تحت الكوتش. الرجاء إطفاء المحرك لتجنب استهلاك الوقود.",
     );
   }
-
-
-
+  final _formKey = GlobalKey<FormState>();
   @override
   Widget build(BuildContext context) {
     return BlocConsumer<ConfirmConvertTripCubit, ConfirmConvertTripStates>(
@@ -82,10 +83,11 @@ class _StopWidgetState extends State<StopWidget> {
               loadingAlertDialog(context);
             }
             if (state is GetStopOptionsSuccess) {
-             final isConverted = state.getStopOptionsResponseModel?.data?.isConverted;
-          //    bool isConverted = true;
+              final isConverted =
+                  state.getStopOptionsResponseModel?.data?.isConverted;
+              //    bool isConverted = true;
               if (isConverted == true && !_calledOnce) {
-               // Navigator.of(context).pop();
+                // Navigator.of(context).pop();
                 _calledOnce = true;
                 ConfirmConvertTripCubit.get(context).confirmConvertTrip();
               } else {
@@ -93,7 +95,7 @@ class _StopWidgetState extends State<StopWidget> {
               }
             }
             if (state is GetStopOptionsFail) {
-              Navigator.pop(context);
+              if (Navigator.canPop(context)) Navigator.pop(context);
               if (state.message == AppStrings.sessionHasBeenExpired.tr()) {
                 showMessageDialog(
                     context: context,
@@ -116,7 +118,7 @@ class _StopWidgetState extends State<StopWidget> {
               loadingAlertDialog(context);
             }
             if (state is SendStopStartTimeFail) {
-              Navigator.pop(context);
+              if (Navigator.canPop(context)) Navigator.pop(context);
               if (state.message == AppStrings.sessionHasBeenExpired.tr()) {
                 showMessageDialog(
                     context: context,
@@ -136,8 +138,9 @@ class _StopWidgetState extends State<StopWidget> {
             }
             if (state is SendStopStartTimeSuccess) {
               Navigator.pop(context);
-              final isConverted = state.sendStartTimeResponse?.data?.isConverted;
-            //  bool isConverted =true;
+              final isConverted =
+                  state.sendStartTimeResponse?.data?.isConverted;
+              //  bool isConverted =true;
               if (isConverted == true && !_calledOnce) {
                 _calledOnce = true;
                 ConfirmConvertTripCubit.get(context).confirmConvertTrip();
@@ -160,7 +163,7 @@ class _StopWidgetState extends State<StopWidget> {
                     isSucceeded: false,
                     message: state.message,
                     onPressedOk: () {
-                      logOut(context, false);
+                      logOutFuelMaintenance(context, false);
                     });
               } else {
                 showMessageDialog(
@@ -173,8 +176,9 @@ class _StopWidgetState extends State<StopWidget> {
             }
             if (state is SendStopEndTimeSuccess) {
               Navigator.pop(context);
-          //    final isConverted =state.sendStopEndTimeResponse?.data?.isConverted;
-              bool isConverted =true;
+              final isConverted =
+                  state.sendStopEndTimeResponse?.data?.isConverted;
+              //  bool isConverted =true;
               if (isConverted == true && !_calledOnce) {
                 _calledOnce = true;
                 await ConfirmConvertTripCubit.get(context).confirmConvertTrip();
@@ -312,118 +316,87 @@ class _StopWidgetState extends State<StopWidget> {
                   Padding(
                     padding:
                         EdgeInsets.symmetric(vertical: 10.h, horizontal: 16.w),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        Text("اختر سبب التوقف",
-                            style: TextStyle(
-                                fontSize: 20.sp,
-                                fontWeight: FontWeight.w800,
-                                color: AppColors.mainColor,
-                                fontFamily: "Almarai")),
-                        SizedBox(height: 16.h),
-                        DropdownButtonFormField<StopOptionModel>(
-                          value: OnRoadCubit.get(context).selectedStopOption,
-                          items: OnRoadCubit.get(context)
-                              .stopOptionsDynamic
-                              .map((option) {
-                            return DropdownMenuItem<StopOptionModel>(
-                              value: option,
-                              child: Row(
-                                children: [
-                                  Icon(
-                                    getIconFromName(option.iconBath ?? "") ??
-                                        Icons.help_outline,
-                                    color: hexToColor(option.color ?? ""),
-                                  ),
-                                  SizedBox(width: 10.w),
-                                  Text(
-                                    option.label ?? "",
-                                    style: TextStyle(
-                                      fontSize: 16.sp,
-                                      fontWeight: FontWeight.w400,
-                                      color: Colors.black,
-                                      fontFamily: "Almarai",
+                    child: Form(
+                      key: _formKey,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            "ما سبب التوقف الحالي؟",
+                            style: TextStyles.font20Medium(
+                              context,
+                            ).copyWith(color: AppColors.primaryDark),
+                          ),
+                          SizedBox(height: 16.h),
+                          DropdownButtonFormField<StopOptionModel>(
+                            value: OnRoadCubit.get(context).selectedStopOption,
+                            items: OnRoadCubit.get(context)
+                                .stopOptionsDynamic
+                                .map((option) {
+                              return DropdownMenuItem<StopOptionModel>(
+                                value: option,
+                                child: Row(
+                                  children: [
+                                    Icon(
+                                      getIconFromName(option.iconBath ?? "") ??
+                                          Icons.help_outline,
+                                      color: hexToColor(option.color ?? ""),
                                     ),
-                                  ),
-                                ],
+                                    SizedBox(width: 10.w),
+                                    Text(option.label ?? "",
+                                        style: TextStyles.font14Medium(
+                                          context,
+                                        ).copyWith(
+                                            color: AppColors.textSecondary)),
+                                  ],
+                                ),
+                              );
+                            }).toList(),
+                            onChanged: (value) {
+                              if (value != null) {
+                                OnRoadCubit.get(context)
+                                    .changeSelectedStopOption(value);
+                              }
+                            },
+                            validator: (value) {
+                              if (value == null) {
+                                return 'الرجاء اختيار سبب التوقف';
+                              }
+                              return null;
+                            },
+                            isExpanded: true,
+                            icon: Icon(Icons.arrow_drop_down),
+                            decoration: InputDecoration(
+                              labelText: "اختر سبب التوقف",
+                              labelStyle: TextStyles.font14Regular(
+                                context,
+                              ).copyWith(color: AppColors.textSecondary),
+                              contentPadding: EdgeInsets.symmetric(
+                                  horizontal: 12.w, vertical: 14.h),
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(12.r),
+                                borderSide: BorderSide(color: Colors.grey),
                               ),
-                            );
-                          }).toList(),
-                          onChanged: (value) {
-                            if (value != null) {
-                              OnRoadCubit.get(context)
-                                  .changeSelectedStopOption(value);
-                            }
-                          },
-                          isExpanded: true,
-                          icon: Icon(Icons.arrow_drop_down),
-                          decoration: InputDecoration(
-                            labelText: "اختر سبب التوقف",
-                            labelStyle: TextStyle(
-                              fontSize: 16.sp,
-                              fontWeight: FontWeight.w400,
-                              color: Colors.grey,
-                              fontFamily: "Almarai",
-                            ),
-                            contentPadding: EdgeInsets.symmetric(
-                                horizontal: 12.w, vertical: 14.h),
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(12.r),
-                              borderSide: BorderSide(color: Colors.grey),
-                            ),
-                            focusedBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(12.r),
-                              borderSide:
-                                  BorderSide(color: AppColors.mainColor),
+                              focusedBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(12.r),
+                                borderSide:
+                                    BorderSide(color: AppColors.mainColor),
+                              ),
                             ),
                           ),
-                        ),
-                        SizedBox(height: 16.h),
-                        IntrinsicWidth(
-                          child: ElevatedButton(
+                          SizedBox(height: 20.h),
+                          MainButton(
+                            title: " بدء التوقف",
                             onPressed: () {
                               if (cubit.selectedStopOption != null) {
-                                // showMessageDialog(
-                                //   context: context,
-                                //   isSucceeded: true,
-                                //   message: "الرجاء عزل السيارة اثناء التوقف ووضع 2 صداده تحت الكوتش \n الرجاء اطفاء المحرك لتجنب استهلاك الوقود",
-                                //   onPressedOk: () => cubit.sendStopStartTime("Ban")
-                                // );
                                 cubit.sendStopStartTime("Ban");
                               }
                             },
-                            child: Padding(
-                              padding: EdgeInsets.symmetric(
-                                  horizontal: 8.w, vertical: 10.h),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Icon(
-                                    Icons.build,
-                                    color: Colors.white,
-                                  ),
-                                  SizedBox(width: 5.w),
-                                  Text(
-                                    " بدء التوقف",
-                                    style: TextStyle(
-                                        fontSize: 16.sp,
-                                        fontWeight: FontWeight.w600,
-                                        color: Colors.white,
-                                        fontFamily: "Almarai"),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: Colors.orange,
-                              foregroundColor: Colors.white,
-                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 ]

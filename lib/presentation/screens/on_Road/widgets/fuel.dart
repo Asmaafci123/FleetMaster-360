@@ -3,12 +3,15 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:fms/core/utils/app_styles.dart';
 import 'package:fms/logic/confirm%20_convert/confirm_convert_trip_cubit.dart';
 import 'package:fms/logic/confirm%20_convert/confirm_convert_trip_states.dart';
 import 'package:fms/logic/on_road/on_road_cubit.dart';
 import 'package:fms/logic/on_road/on_road_state.dart';
 import 'package:fms/presentation/listeners/conver_trip_listener.dart';
+import 'package:fms/presentation/screens/fuel/widgets/custom_fuel_form.dart';
 import 'package:fms/presentation/screens/on_Road/widgets/trip_info.dart';
+import 'package:fms/presentation/widgets/expiration_token_dialog.dart';
 import 'package:fms/utilis/dialogs/loading_dialog.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/constants/app_strings.dart';
@@ -32,17 +35,18 @@ class Fuel extends StatefulWidget {
 
 class _FuelState extends State<Fuel> {
   final ScrollController _scrollController = ScrollController();
+  final _formKey = GlobalKey<FormState>();
   bool _calledOnce = false;
 
   bind() async {
     context.read<OnRoadCubit>().getFuelData();
   }
+
   @override
   void initState() {
     bind();
     super.initState();
   }
-
 
   @override
   void dispose() {
@@ -62,23 +66,20 @@ class _FuelState extends State<Fuel> {
               loadingAlertDialog(context);
             }
             if (state is GetFuelDataSuccess) {
-             final isConverted = state.getFuelDataResponse?.data.isConverted;
-             //   bool isConverted =true;
+              final isConverted = state.getFuelDataResponse?.data.isConverted;
+              //   bool isConverted =true;
               if (isConverted == true && !_calledOnce) {
                 _calledOnce = true;
                 ConfirmConvertTripCubit.get(context).confirmConvertTrip();
-              }
-              else{
+              } else {
                 OnRoadCubit.get(context).changeBodyIndex(0);
               }
             }
             if (state is GetFuelDataFail) {
               Navigator.pop(context);
               if (state.message == AppStrings.sessionHasBeenExpired.tr()) {
-                showMessageDialog(
+                showSessionExpiredDialog(
                     context: context,
-                    isSucceeded: false,
-                    message: state.message,
                     onPressedOk: () {
                       logOut(context, false);
                     });
@@ -102,24 +103,21 @@ class _FuelState extends State<Fuel> {
               if (isConverted == true && !_calledOnce) {
                 _calledOnce = true;
                 ConfirmConvertTripCubit.get(context).confirmConvertTrip();
+              } else {
+                showMessageDialog(
+                  context: context,
+                  isSucceeded: true,
+                  message: "تم التسجيل بنجاح",
+                  onPressedOk: () =>
+                      OnRoadCubit.get(context).changeBodyIndex(2),
+                );
               }
-              else
-                {
-                  showMessageDialog(
-                    context: context,
-                    isSucceeded: true,
-                    message: "تم التسجيل بنجاح",
-                    onPressedOk: () => OnRoadCubit.get(context).changeBodyIndex(2),
-                  );
-                }
             }
             if (state is SendFuelDataFail) {
               Navigator.pop(context);
               if (state.message == AppStrings.sessionHasBeenExpired.tr()) {
-                showMessageDialog(
+                showSessionExpiredDialog(
                     context: context,
-                    isSucceeded: false,
-                    message: state.message,
                     onPressedOk: () {
                       logOut(context, false);
                     });
@@ -148,154 +146,30 @@ class _FuelState extends State<Fuel> {
                       children: [
                         SizedBox(height: 10.h),
                         SizedBox(
-                          height: 380.h,
+                          height: MediaQuery.of(context).size.height * 0.5,
                           child: Scrollbar(
                             thickness: 6,
                             radius: Radius.circular(10.r),
                             thumbVisibility: true,
                             controller: _scrollController,
                             child: SingleChildScrollView(
+                              controller: _scrollController,
                               child: Padding(
                                 padding: EdgeInsets.fromLTRB(8, 0, 0, 0),
-                                child: Column(
-                                  children: [
-                                    GasStations(),
-                                    SizedBox(height: 8.h),
-                                    StyleCard(
-                                      child: Row(
-                                        children: [
-                                          Expanded(
-                                            child: TextField(
-                                              controller: OnRoadCubit.get(
-                                                      context)
-                                                  .numberOfKilometersController,
-                                              keyboardType:
-                                                  TextInputType.number,
-                                              decoration: _buildInputDecoration(
-                                                  "عدد الكيلو مترات",
-                                                  Icons.straighten),
-                                              maxLines: 1,
-                                            ),
-                                          ),
-                                          SizedBox(width: 12.h),
-                                          ElevatedButton.icon(
-                                            onPressed: () async =>
-                                                await OnRoadCubit.get(context)
-                                                    .pickImages(0),
-                                            icon: Icon(Icons.upload_file,
-                                                color: AppColors.mainColor),
-                                            label: Text("رفع صورة العداد",
-                                                style: TextStyle(
-                                                  color: AppColors.mainColor,
-                                                  fontFamily: "Almarai",
-                                                )),
-                                            style: _uploadButtonStyle(),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                    StyleCard(
-                                      child: Column(
-                                        children: [
-                                          TextField(
-                                            controller: OnRoadCubit.get(context)
-                                                .doubleFuelQuantityInnLitersController,
-                                            keyboardType: TextInputType.number,
-                                            decoration: _buildInputDecoration(
-                                                "كمية الوقود باللتر",
-                                                Icons.local_gas_station),
-                                            maxLines: 1,
-                                          ),
-                                          SizedBox(height: 12.h),
-                                          TextField(
-                                            controller: OnRoadCubit.get(context)
-                                                .fuelCostController,
-                                            keyboardType: TextInputType.number,
-                                            decoration: _buildInputDecoration(
-                                                "تكلفة الوقود", Icons.money),
-                                            maxLines: 1,
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                    // SizedBox(height: 8.h),
-                                    StyleCard(
-                                      child: CashPaymentMethod(),
-                                    ),
-                                    SizedBox(height: 8.h),
-                                    StyleCard(
-                                      child: Column(
-                                        children: [
-                                          TextField(
-                                            controller: OnRoadCubit.get(context)
-                                                .driverCommentController,
-                                            keyboardType:
-                                                TextInputType.multiline,
-                                            maxLines: 3,
-                                            decoration: _buildInputDecoration(
-                                                "ملاحظات السائق",
-                                                Icons.note_alt),
-                                          ),
-                                          SizedBox(height: 12.h),
-                                          ElevatedButton.icon(
-                                            onPressed: () async {
-                                              await OnRoadCubit.get(context)
-                                                  .pickImages(1);
-                                            },
-                                            icon: Icon(Icons.upload_file,
-                                                color: AppColors.mainColor),
-                                            label: Text("رفع صورة الفاتورة",
-                                                style: TextStyle(
-                                                  color: AppColors.mainColor,
-                                                  fontFamily: "Almarai",
-                                                )),
-                                            style: _uploadButtonStyle(),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                    SizedBox(height: 8.h),
-                                    if (OnRoadCubit.get(context)
-                                        .images
-                                        .isNotEmpty)
-                                      Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          Text(
-                                            "الصور المرفوعة:",
-                                            style: TextStyle(
-                                              fontSize: 14.sp,
-                                              fontWeight: FontWeight.bold,
-                                              fontFamily: "Almarai",
-                                              color: AppColors.mainColor,
-                                            ),
-                                          ),
-                                          SizedBox(height: 10.h),
-                                          GridView.count(
-                                            crossAxisCount: 3,
-                                            shrinkWrap: true,
-                                            physics:
-                                                NeverScrollableScrollPhysics(),
-                                            crossAxisSpacing: 8,
-                                            mainAxisSpacing: 8,
-                                            children: OnRoadCubit.get(context)
-                                                .images
-                                                .map((image) => ClipRRect(
-                                                      borderRadius:
-                                                          BorderRadius.circular(
-                                                              8),
-                                                      child: Image.file(
-                                                          File(image.path),
-                                                          fit: BoxFit.cover),
-                                                    ))
-                                                .toList(),
-                                          ),
-                                        ],
-                                      ),
-                                    SizedBox(height: 20.h),
-                                  ],
-                                ),
+                                child:
+                                    Form(key: _formKey, child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          "يرجى تعبئة البيانات التالية المتعلقة بتعبئة الوقود بدقة.",
+                                          style:TextStyles.font18Medium(
+                                            context,
+                                          ).copyWith(color: AppColors.primaryDark)
+                                        ),
+                                        SizedBox(height: 20.h,),
+                                        const CustomFuelForm(),
+                                      ],
+                                    )),
                               ),
                             ),
                           ),
@@ -305,7 +179,18 @@ class _FuelState extends State<Fuel> {
                           children: [
                             SendButton(
                               onPressed: () {
-                                cubit.sendFuelData();
+                                if (_formKey.currentState!.validate()) {
+                                  if (OnRoadCubit.get(context).images.isEmpty) {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                        SnackBar(
+                                          backgroundColor: AppColors.redColor,
+                                            content: Text("الرجاء رفع صورة العداد و صورة الفاتورة",style: TextStyles.font18Medium(
+                                          context,
+                                        ).copyWith(color: Colors.white),)));
+                                    return;
+                                  }
+                                  cubit.sendFuelData();
+                                }
                               },
                             ),
                             Spacer(),
@@ -346,39 +231,6 @@ class _FuelState extends State<Fuel> {
           },
         );
       },
-    );
-  }
-
-  InputDecoration _buildInputDecoration(String label, IconData icon) {
-    return InputDecoration(
-      labelText: label,
-      labelStyle: TextStyle(
-          fontSize: 16.sp,
-          fontWeight: FontWeight.w400,
-          color: AppColors.mainColor,
-          fontFamily: "Almarai"),
-      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12.0)),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12.0),
-        borderSide: BorderSide(color: Colors.grey),
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12.0),
-        borderSide: BorderSide(color: AppColors.mainColor, width: 1.5.w),
-      ),
-      prefixIcon: Icon(icon),
-    );
-  }
-
-  ButtonStyle _uploadButtonStyle() {
-    return ElevatedButton.styleFrom(
-      backgroundColor: Colors.grey.shade100,
-      padding: EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-      elevation: 0,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-        side: BorderSide(color: AppColors.mainColor),
-      ),
     );
   }
 }

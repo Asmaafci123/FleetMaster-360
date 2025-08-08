@@ -2,8 +2,11 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_svg/svg.dart';
+import 'package:fms/core/utils/app_styles.dart';
 import 'package:fms/logic/home/home_cubit.dart';
 import 'package:fms/logic/home/home_states.dart';
+import 'package:fms/presentation/widgets/expiration_token_dialog.dart';
 import 'package:fms/utilis/dialogs/loading_dialog.dart';
 import 'package:timeago/timeago.dart' as timeago;
 import '../../../core/constants/app_strings.dart';
@@ -53,30 +56,6 @@ class _NotificationScreenState extends State<NotificationScreen> {
 
   @override
   Widget build(BuildContext context) {
-    // final List<NotificationItem> notifications = [
-    //   NotificationItem(
-    //       icon: Icons
-    //           .call_received,
-    //       title: "الانتهاء من صيانة الاعطال",
-    //       description: "تم تسليم الشاحنة للجراج",
-    //       time: "قبل 5 دقائق",
-    //       color: Colors.white),
-    //   NotificationItem(
-    //       icon: Icons
-    //           .call_received,
-    //       title: "الانتهاء من صيانة الاعطال",
-    //       description: "تم تسليم الشاحنة للجراج",
-    //       time: "قبل 5 دقائق",
-    //       color: Colors.white),
-    //   NotificationItem(
-    //       icon: Icons
-    //           .call_received,
-    //       title: "الانتهاء من صيانة الاعطال",
-    //       description: "تم تسليم الشاحنة للجراج",
-    //       time: "قبل 5 دقائق",
-    //       color: Colors.white),
-    //
-    // ];
 
     var cubit = HomeCubit.get(context);
     return BlocConsumer<HomeCubit,HomeStates>(
@@ -90,10 +69,8 @@ class _NotificationScreenState extends State<NotificationScreen> {
         if (state is GetNotificationsFail) {
           Navigator.of(context).pop();
           if (state.message == AppStrings.sessionHasBeenExpired.tr()) {
-            showMessageDialog(
+            showSessionExpiredDialog(
                 context: context,
-                isSucceeded: false,
-                message: state.message,
                 onPressedOk: () {
                   logOut(context, false);
                 });
@@ -124,7 +101,8 @@ class _NotificationScreenState extends State<NotificationScreen> {
                     ),
               ),
             ),
-            body: ListView.separated(
+            body:cubit.notifications.isNotEmpty?
+            ListView.separated(
                 padding: EdgeInsets.all(10),
                 itemCount: cubit.notifications.length,
                 separatorBuilder: (context, index) =>
@@ -179,7 +157,32 @@ class _NotificationScreenState extends State<NotificationScreen> {
                       onTap: () {
                         // تنفيذ إجراء عند الضغط على الإشعار
                       });
-                }));
+                }):
+            Container(
+              padding:  EdgeInsets.symmetric(horizontal: 16.w),
+              child: Center(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    SvgPicture.asset("assets/images/no_notifications.svg"),
+                    SizedBox(height: 20.h),
+                    Text(
+                      'مفيش إشعارات دلوقتى.',
+                      style: TextStyles.font22SemiBold(context),
+                    ),
+                    const SizedBox(height: 5),
+                    Text(
+                      'معندكش إشعارات دلوقتى. ارجع تاني كمان شوية وشوف لو في جديد.',
+                      style: TextStyles.font18Medium(
+                        context,
+                      ).copyWith(color: const Color(0xff8F8F8F)),
+                      textAlign: TextAlign.center,
+                    ),
+                  ],
+                ),
+              ),
+            )
+        );
       },
     );
   }

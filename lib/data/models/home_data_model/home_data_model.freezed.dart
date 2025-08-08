@@ -28,6 +28,10 @@ mixin _$HomeDataModel {
   List<TripModel> get trips => throw _privateConstructorUsedError;
   @HiveField(3)
   int get userUnSeenNotificationCount => throw _privateConstructorUsedError;
+  @HiveField(4)
+  LocationModel? get plant => throw _privateConstructorUsedError;
+  @HiveField(5)
+  String? get screen => throw _privateConstructorUsedError;
 
   /// Serializes this HomeDataModel to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
@@ -49,9 +53,12 @@ abstract class $HomeDataModelCopyWith<$Res> {
       {@HiveField(0) bool? isConverted,
       @HiveField(1) UserModel driver,
       @HiveField(2) List<TripModel> trips,
-      @HiveField(3) int userUnSeenNotificationCount});
+      @HiveField(3) int userUnSeenNotificationCount,
+      @HiveField(4) LocationModel? plant,
+      @HiveField(5) String? screen});
 
   $UserModelCopyWith<$Res> get driver;
+  $LocationModelCopyWith<$Res>? get plant;
 }
 
 /// @nodoc
@@ -73,6 +80,8 @@ class _$HomeDataModelCopyWithImpl<$Res, $Val extends HomeDataModel>
     Object? driver = null,
     Object? trips = null,
     Object? userUnSeenNotificationCount = null,
+    Object? plant = freezed,
+    Object? screen = freezed,
   }) {
     return _then(_value.copyWith(
       isConverted: freezed == isConverted
@@ -91,6 +100,14 @@ class _$HomeDataModelCopyWithImpl<$Res, $Val extends HomeDataModel>
           ? _value.userUnSeenNotificationCount
           : userUnSeenNotificationCount // ignore: cast_nullable_to_non_nullable
               as int,
+      plant: freezed == plant
+          ? _value.plant
+          : plant // ignore: cast_nullable_to_non_nullable
+              as LocationModel?,
+      screen: freezed == screen
+          ? _value.screen
+          : screen // ignore: cast_nullable_to_non_nullable
+              as String?,
     ) as $Val);
   }
 
@@ -101,6 +118,20 @@ class _$HomeDataModelCopyWithImpl<$Res, $Val extends HomeDataModel>
   $UserModelCopyWith<$Res> get driver {
     return $UserModelCopyWith<$Res>(_value.driver, (value) {
       return _then(_value.copyWith(driver: value) as $Val);
+    });
+  }
+
+  /// Create a copy of HomeDataModel
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $LocationModelCopyWith<$Res>? get plant {
+    if (_value.plant == null) {
+      return null;
+    }
+
+    return $LocationModelCopyWith<$Res>(_value.plant!, (value) {
+      return _then(_value.copyWith(plant: value) as $Val);
     });
   }
 }
@@ -117,10 +148,14 @@ abstract class _$$HomeDataModelImplCopyWith<$Res>
       {@HiveField(0) bool? isConverted,
       @HiveField(1) UserModel driver,
       @HiveField(2) List<TripModel> trips,
-      @HiveField(3) int userUnSeenNotificationCount});
+      @HiveField(3) int userUnSeenNotificationCount,
+      @HiveField(4) LocationModel? plant,
+      @HiveField(5) String? screen});
 
   @override
   $UserModelCopyWith<$Res> get driver;
+  @override
+  $LocationModelCopyWith<$Res>? get plant;
 }
 
 /// @nodoc
@@ -140,6 +175,8 @@ class __$$HomeDataModelImplCopyWithImpl<$Res>
     Object? driver = null,
     Object? trips = null,
     Object? userUnSeenNotificationCount = null,
+    Object? plant = freezed,
+    Object? screen = freezed,
   }) {
     return _then(_$HomeDataModelImpl(
       isConverted: freezed == isConverted
@@ -158,6 +195,14 @@ class __$$HomeDataModelImplCopyWithImpl<$Res>
           ? _value.userUnSeenNotificationCount
           : userUnSeenNotificationCount // ignore: cast_nullable_to_non_nullable
               as int,
+      plant: freezed == plant
+          ? _value.plant
+          : plant // ignore: cast_nullable_to_non_nullable
+              as LocationModel?,
+      screen: freezed == screen
+          ? _value.screen
+          : screen // ignore: cast_nullable_to_non_nullable
+              as String?,
     ));
   }
 }
@@ -169,7 +214,9 @@ class _$HomeDataModelImpl implements _HomeDataModel {
       {@HiveField(0) this.isConverted,
       @HiveField(1) required this.driver,
       @HiveField(2) required final List<TripModel> trips,
-      @HiveField(3) required this.userUnSeenNotificationCount})
+      @HiveField(3) required this.userUnSeenNotificationCount,
+      @HiveField(4) required this.plant,
+      @HiveField(5) required this.screen})
       : _trips = trips;
 
   factory _$HomeDataModelImpl.fromJson(Map<String, dynamic> json) =>
@@ -193,10 +240,16 @@ class _$HomeDataModelImpl implements _HomeDataModel {
   @override
   @HiveField(3)
   final int userUnSeenNotificationCount;
+  @override
+  @HiveField(4)
+  final LocationModel? plant;
+  @override
+  @HiveField(5)
+  final String? screen;
 
   @override
   String toString() {
-    return 'HomeDataModel(isConverted: $isConverted, driver: $driver, trips: $trips, userUnSeenNotificationCount: $userUnSeenNotificationCount)';
+    return 'HomeDataModel(isConverted: $isConverted, driver: $driver, trips: $trips, userUnSeenNotificationCount: $userUnSeenNotificationCount, plant: $plant, screen: $screen)';
   }
 
   @override
@@ -211,13 +264,21 @@ class _$HomeDataModelImpl implements _HomeDataModel {
             (identical(other.userUnSeenNotificationCount,
                     userUnSeenNotificationCount) ||
                 other.userUnSeenNotificationCount ==
-                    userUnSeenNotificationCount));
+                    userUnSeenNotificationCount) &&
+            (identical(other.plant, plant) || other.plant == plant) &&
+            (identical(other.screen, screen) || other.screen == screen));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode => Object.hash(runtimeType, isConverted, driver,
-      const DeepCollectionEquality().hash(_trips), userUnSeenNotificationCount);
+  int get hashCode => Object.hash(
+      runtimeType,
+      isConverted,
+      driver,
+      const DeepCollectionEquality().hash(_trips),
+      userUnSeenNotificationCount,
+      plant,
+      screen);
 
   /// Create a copy of HomeDataModel
   /// with the given fields replaced by the non-null parameter values.
@@ -237,11 +298,12 @@ class _$HomeDataModelImpl implements _HomeDataModel {
 
 abstract class _HomeDataModel implements HomeDataModel {
   factory _HomeDataModel(
-          {@HiveField(0) final bool? isConverted,
-          @HiveField(1) required final UserModel driver,
-          @HiveField(2) required final List<TripModel> trips,
-          @HiveField(3) required final int userUnSeenNotificationCount}) =
-      _$HomeDataModelImpl;
+      {@HiveField(0) final bool? isConverted,
+      @HiveField(1) required final UserModel driver,
+      @HiveField(2) required final List<TripModel> trips,
+      @HiveField(3) required final int userUnSeenNotificationCount,
+      @HiveField(4) required final LocationModel? plant,
+      @HiveField(5) required final String? screen}) = _$HomeDataModelImpl;
 
   factory _HomeDataModel.fromJson(Map<String, dynamic> json) =
       _$HomeDataModelImpl.fromJson;
@@ -258,6 +320,12 @@ abstract class _HomeDataModel implements HomeDataModel {
   @override
   @HiveField(3)
   int get userUnSeenNotificationCount;
+  @override
+  @HiveField(4)
+  LocationModel? get plant;
+  @override
+  @HiveField(5)
+  String? get screen;
 
   /// Create a copy of HomeDataModel
   /// with the given fields replaced by the non-null parameter values.

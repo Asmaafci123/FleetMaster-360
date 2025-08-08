@@ -1,8 +1,10 @@
+import 'package:dio/dio.dart';
 import 'package:fms/data/data_sources/local_data_source.dart';
 import 'package:fms/logic/maintenance_plant/maintenance_plant_cubit.dart';
 import 'package:get_it/get_it.dart';
 import 'package:http/http.dart' as http;
 import 'package:internet_connection_checker/internet_connection_checker.dart';
+import 'core/helper/dio_helper.dart';
 import 'data/data_sources/remote_data_source.dart';
 import 'data/data_sources/secure_storage.dart';
 import 'data/repositories/app_rep.dart';
@@ -36,7 +38,7 @@ Future<void> init() async {
   sl.registerLazySingleton<AppRepository>(() => AppRepositoryImpl(
       remoteDataSource: sl(),networkInfo:sl(),localDataSource: sl(),secureStorage: sl()));
   sl.registerLazySingleton<RemoteDataSource>(
-          () => RemoteDataSourceImpl(client: sl()));
+          () => RemoteDataSourceImpl());
   sl.registerLazySingleton<LocalDataSource>(
           () => LocalDataSourceImpl());
   sl.registerLazySingleton<NetworkInfo>(() => NetworkInfoImpl(sl()));
@@ -45,6 +47,7 @@ Future<void> init() async {
  // sl.registerLazySingleton(() => sharedPreferences);
   sl.registerLazySingleton<SecureStorage>(() => SecureStorageImpl());
   sl.registerLazySingleton(() => http.Client());
+  sl.registerLazySingletonAsync<Dio>(() async => await DioFactory.getDio());
   sl.registerLazySingleton(() => InternetConnectionChecker.createInstance()
   );
 }

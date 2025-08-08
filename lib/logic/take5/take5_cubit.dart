@@ -516,8 +516,8 @@ class Take5Cubit extends Cubit<Take5States> {
       } else if (sendTake5DataResponse.data?.parentFlag == false &&
           sendTake5DataResponse.data?.subTripFlag == true) {
         screen = "TripsScreen";
-        SecureStorage secureStorage = SecureStorageImpl();
-        secureStorage.deleteSecureData('current sub trip');
+        // SecureStorage secureStorage = SecureStorageImpl();
+        // secureStorage.deleteSecureData('current sub trip');
       }
       if(stage==2)
         {

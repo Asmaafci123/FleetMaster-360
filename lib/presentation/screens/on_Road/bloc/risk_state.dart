@@ -22,6 +22,8 @@ class RunRiskState extends RiskState {
   List<Object> get props => [risk];
 }
 class DoneRiskState extends RiskState {
+  final bool? isConverted;
+  const DoneRiskState({required this.isConverted});
   @override
   List<Object> get props => [];
 }

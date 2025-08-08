@@ -39,7 +39,6 @@ import '../models/truck_model/truck_model.dart';
 import '../services/network/network.dart';
 
 abstract class AppRepository {
-  Future<Either<Failure, GetAllRisksResponseModel>> getAllRisks();
   Future<Either<Failure, GetTucksCollectionResponseModel>> getTruckCollection({
     required int adminNumber,
     required int languageId,
@@ -153,7 +152,8 @@ abstract class AppRepository {
     String? token,
   });
 
-  Future<Either<Failure,SendLoadingDriverCommentResponse >> sendLoadingDriverComment({
+  Future<Either<Failure, SendLoadingDriverCommentResponse>>
+      sendLoadingDriverComment({
     required int userNumber,
     required int languageId,
     required String truckId,
@@ -211,7 +211,7 @@ abstract class AppRepository {
       required String responsibleOption,
       required DateTime? startTime});
 
-  Future<Either<Failure,SendStopEndTimeResponse>> sendStopEndTime({
+  Future<Either<Failure, SendStopEndTimeResponse>> sendStopEndTime({
     required int userNumber,
     required int languageId,
     required String causeOfFailure,
@@ -284,7 +284,7 @@ abstract class AppRepository {
   Future<Either<Failure, String>> saveSelectedLocation(
       {LocationModel? selectedLocation});
 
-  Future<Either<Failure,bool>> sendArrivalData({
+  Future<Either<Failure, bool>> sendArrivalData({
     required String truckId,
     required int userNumber,
     required String parentTrip,
@@ -295,6 +295,7 @@ abstract class AppRepository {
     required int languageId,
     required int locationId,
     String? token,
+    required bool isAutomatic
   });
   Future<Either<Failure, String>> clearUserData();
 
@@ -388,20 +389,6 @@ class AppRepositoryImpl extends AppRepository {
   });
 
   @override
-  Future<Either<Failure, GetAllRisksResponseModel>> getAllRisks() async {
-    if (await networkInfo.isConnected == false) {
-      return const Left(DeviceConnectivityFailure());
-    }
-    try {
-      GetAllRisksResponseModel result = await remoteDataSource.getAllRisks();
-      localDataSource.cacheAllRisks(result.data);
-      return Right(result);
-    } on ServerException catch (e) {
-      return Left(ServerFailure(e.message));
-    }
-  }
-
-  @override
   Future<Either<Failure, GetTucksCollectionResponseModel>> getTruckCollection({
     required int adminNumber,
     required int languageId,
@@ -412,7 +399,7 @@ class AppRepositoryImpl extends AppRepository {
     }
     try {
       GetTucksCollectionResponseModel result = await remoteDataSource
-          .getTruckCollection(adminNumber: adminNumber, languageId: languageId);
+          .getTruckCollection(adminNumber: adminNumber, languageId: languageId,token: token);
       return Right(result);
     } on ServerException catch (e) {
       return Left(ServerFailure(e.message));
@@ -482,8 +469,8 @@ class AppRepositoryImpl extends AppRepository {
       secureStorage.writeSecureData(
           'installed truck', jsonEncode(result.data.toJson()));
       secureStorage.deleteSecureData('user Number');
-      secureStorage.deleteSecureData('accessToken');
-      secureStorage.deleteSecureData('refreshToken');
+      secureStorage.deleteSecureData('user accessToken');
+      secureStorage.deleteSecureData('user refreshToken');
       secureStorage.deleteSecureData('terms and conditions flag');
       return Right(result);
     } on ServerException catch (e) {
@@ -683,10 +670,8 @@ class AppRepositoryImpl extends AppRepository {
               lat: lat,
               lng: lng,
               tripId: tripId);
-      if (AppConstants.maintenanceStartDateTime == null) {
         secureStorage.writeSecureData(
             'maintenance start time', result.data.startTime?.toIso8601String());
-      }
       return Right(result);
     } on ServerException catch (e) {
       return Left(ServerFailure(e.message));
@@ -717,8 +702,10 @@ class AppRepositoryImpl extends AppRepository {
               lat: lat,
               lng: lng,
               tripId: tripId);
-      if (result.message == AppStrings.maintenanceCompleted.tr()) {
+      if (result.message == AppStrings.theMaintenanceHasBeenCompleted.tr() ||
+          result.message == AppStrings.theTruckHasBeenReplaced.tr()) {
         secureStorage.deleteSecureData('maintenance start time');
+        AppConstants.maintenanceStartDateTime = null;
       }
       return Right(result);
     } on ServerException catch (e) {
@@ -727,7 +714,8 @@ class AppRepositoryImpl extends AppRepository {
   }
 
   @override
-  Future<Either<Failure, SendLoadingDriverCommentResponse >> sendLoadingDriverComment({
+  Future<Either<Failure, SendLoadingDriverCommentResponse>>
+      sendLoadingDriverComment({
     required int userNumber,
     required int languageId,
     required String truckId,
@@ -741,15 +729,16 @@ class AppRepositoryImpl extends AppRepository {
       return const Left(DeviceConnectivityFailure());
     }
     try {
-      SendLoadingDriverCommentResponse  result = await remoteDataSource.sendLoadingDriverComment(
-          languageId: languageId,
-          token: token,
-          truckId: truckId,
-          userNumber: userNumber,
-          lat: lat,
-          lng: lng,
-          tripId: tripId,
-          loadingDriverComment: loadingDriverComment);
+      SendLoadingDriverCommentResponse result =
+          await remoteDataSource.sendLoadingDriverComment(
+              languageId: languageId,
+              token: token,
+              truckId: truckId,
+              userNumber: userNumber,
+              lat: lat,
+              lng: lng,
+              tripId: tripId,
+              loadingDriverComment: loadingDriverComment);
       return Right(result);
     } on ServerException catch (e) {
       return Left(ServerFailure(e.message));
@@ -772,9 +761,9 @@ class AppRepositoryImpl extends AppRepository {
           await remoteDataSource.getStopOptions(
         languageId: languageId,
         token: token,
-            userNumber:userNumber,
-            truckId: truckId,
-            tripId:tripId,
+        userNumber: userNumber,
+        truckId: truckId,
+        tripId: tripId,
       );
       return Right(result);
     } on ServerException catch (e) {
@@ -921,8 +910,10 @@ class AppRepositoryImpl extends AppRepository {
           wayOfDeal: wayOfDeal,
           responsibleOption: responsibleOption,
           type: type);
-      if (result.data?.maintenanceFeedback == AppStrings.maintenanceCompleted.tr() || type == "Ban") {
+      if (result.data?.maintenanceFeedback != AppStrings.inMaintenance.tr()||
+          type == "Ban") {
         localDataSource.clearCollection();
+        AppConstants.stopModel = null;
       }
       return Right(result);
     } on ServerException catch (e) {
@@ -1037,7 +1028,6 @@ class AppRepositoryImpl extends AppRepository {
       localDataSource.cacheTake5EndOperation(take5EndOperationModel);
       localDataSource
           .cacheTake5Step2StartDateTime(take5EndOperationModel?.dateTime);
-      localDataSource.cacheTake5Step("Take5Step2Screen");
       return Right("done");
     } on ServerException catch (e) {
       return Left(ServerFailure(e.message));
@@ -1109,6 +1099,18 @@ class AppRepositoryImpl extends AppRepository {
           stage: stage,
           startOperation: startOperation,
           endOperation: endOperation);
+      if(stage==1)
+        {
+
+        }
+      else  if(stage==2)
+        {
+
+        }
+      else if(stage==3)
+        {
+          localDataSource.cacheTake5Step("Take5Step2Screen");
+        }
       if (stage == 4) {
         localDataSource.clearTake5();
       }
@@ -1141,6 +1143,7 @@ class AppRepositoryImpl extends AppRepository {
     required int locationId,
     required int userNumber,
     String? token,
+    required bool isAutomatic
   }) async {
     if (await networkInfo.isConnected == false) {
       return const Left(DeviceConnectivityFailure());
@@ -1156,7 +1159,9 @@ class AppRepositoryImpl extends AppRepository {
           lat: lat,
           lng: lng,
           dateTime: dateTime,
-          userNumber: userNumber);
+          userNumber: userNumber,
+          isAutomatic:isAutomatic
+      );
       localDataSource.clearPlantLocation();
       return Right(result);
     } on ServerException catch (e) {
@@ -1193,6 +1198,7 @@ class AppRepositoryImpl extends AppRepository {
     required int languageId,
     String? token,
   }) async {
+    secureStorage.writeSecureData('plant maintenance screen','PlantMaintenanceScreen');
     if (await networkInfo.isConnected == false) {
       return const Left(DeviceConnectivityFailure());
     }
@@ -1241,8 +1247,13 @@ class AppRepositoryImpl extends AppRepository {
           lng: lng,
           dateTime: dateTime,
           userNumber: userNumber);
-      secureStorage.deleteSecureData('plant maintenance start time');
-      AppConstants.plantMaintenanceStartTime = null;
+      print(result);
+      print(AppStrings.inMaintenance.tr());
+      if (result != AppStrings.inMaintenance.tr()) {
+        secureStorage.deleteSecureData('plant maintenance start time');
+        secureStorage.deleteSecureData('plant maintenance screen');
+        AppConstants.plantMaintenanceStartTime=null;
+      }
       return Right(result);
     } on ServerException catch (e) {
       return Left(ServerFailure(e.message));

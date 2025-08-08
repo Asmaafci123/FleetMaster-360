@@ -58,10 +58,6 @@ abstract class LocalDataSource {
    void clearCollection();
 
 
-  Future<void> cacheAllRisks(List<RiskModel> allRisks);
-  List<RiskModel>? getCachedAllRisks();
-
-
   Future<void> cacheFuelScreen(String? screenName);
   String? getFuelScreen();
   void clearFuelScreen();
@@ -248,25 +244,6 @@ class LocalDataSourceImpl implements LocalDataSource {
     box.delete(selectedPlantKey);
   }
 
-  @override
-  Future<void> cacheAllRisks(List<RiskModel>allRisks ) async {
-    final box = Boxes.getAllRisks();
-    List<Map<String,dynamic>>mappedAllRisks=[];
-    box.put(allRisksKey,allRisks);
-  }
-
-  @override
-  List<RiskModel>? getCachedAllRisks() {
-    final box = Boxes.getAllRisks();
-    if (box.get(allRisksKey) == null) {
-      return null;
-    } else {
-      List<RiskModel>?drivers=[];
-      drivers=box.get(allRisksKey);
-      return drivers;
-    }
-  }
-
 
   @override
   void clearTake5(){
@@ -281,6 +258,7 @@ class LocalDataSourceImpl implements LocalDataSource {
     final box8=Boxes.getSelectedLocation();
     final box9=Boxes.getLoadingUnLoadingStartDateTime();
     final box10=Boxes.getLoadingUnLoadingStartDateTime();
+    final box11=Boxes.getTake5OnSiteRisks();
     box.delete(take5Step1StartTimeKey);
     box1.delete(take5Step1FalseIdsKey);
     box2.delete(take5StartOperationKey);
@@ -292,6 +270,7 @@ class LocalDataSourceImpl implements LocalDataSource {
     box8.delete(selectedLocationKey);
     box9.delete(takeLoadingUnLoadingStartTimeKey);
     box10.delete(takeLoadingUnLoadingStartTimeKey);
+    box11.delete(take5OnSiteRisksKey);
   }
 
   @override

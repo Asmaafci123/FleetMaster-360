@@ -21,13 +21,15 @@ class HomeDataModelAdapter extends TypeAdapter<HomeDataModel> {
       driver: fields[1] as UserModel,
       trips: (fields[2] as List).cast<TripModel>(),
       userUnSeenNotificationCount: fields[3] as int,
+      plant: fields[4] as LocationModel?,
+      screen: fields[5] as String?,
     );
   }
 
   @override
   void write(BinaryWriter writer, HomeDataModel obj) {
     writer
-      ..writeByte(4)
+      ..writeByte(6)
       ..writeByte(0)
       ..write(obj.isConverted)
       ..writeByte(1)
@@ -35,7 +37,11 @@ class HomeDataModelAdapter extends TypeAdapter<HomeDataModel> {
       ..writeByte(2)
       ..write(obj.trips)
       ..writeByte(3)
-      ..write(obj.userUnSeenNotificationCount);
+      ..write(obj.userUnSeenNotificationCount)
+      ..writeByte(4)
+      ..write(obj.plant)
+      ..writeByte(5)
+      ..write(obj.screen);
   }
 
   @override
@@ -62,6 +68,10 @@ _$HomeDataModelImpl _$$HomeDataModelImplFromJson(Map<String, dynamic> json) =>
           .toList(),
       userUnSeenNotificationCount:
           (json['userUnSeenNotificationCount'] as num).toInt(),
+      plant: json['plant'] == null
+          ? null
+          : LocationModel.fromJson(json['plant'] as Map<String, dynamic>),
+      screen: json['screen'] as String?,
     );
 
 Map<String, dynamic> _$$HomeDataModelImplToJson(_$HomeDataModelImpl instance) =>
@@ -70,4 +80,6 @@ Map<String, dynamic> _$$HomeDataModelImplToJson(_$HomeDataModelImpl instance) =>
       'driver': instance.driver,
       'trips': instance.trips,
       'userUnSeenNotificationCount': instance.userUnSeenNotificationCount,
+      'plant': instance.plant,
+      'screen': instance.screen,
     };

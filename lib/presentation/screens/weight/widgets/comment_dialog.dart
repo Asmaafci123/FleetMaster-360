@@ -1,6 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:fms/core/utils/app_styles.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/thems/app_colors.dart';
 import '../../../widgets/custom_text_field.dart';
@@ -15,12 +16,9 @@ class CommentDialog extends StatelessWidget {
     return AlertDialog(
       title: Text(
         "ملاحظاتك لسائق السفر",
-        style: TextStyle(
-          fontSize: 16.sp,
-          fontWeight: FontWeight.bold,
-          fontFamily: "Almarai",
-          color: AppColors.mainColor,
-        ),
+          style: TextStyles.font18Medium(
+            context,
+          ).copyWith(color: AppColors.primaryDark)
       ),
       content: SingleChildScrollView(
         child: ConstrainedBox(
@@ -61,12 +59,9 @@ class CommentDialog extends StatelessWidget {
           },
           child: Text(
             "موافق",
-            style: TextStyle(
-              fontSize: 16.sp,
-              fontWeight: FontWeight.bold,
-              fontFamily: "Almarai",
-              color: AppColors.mainColor,
-            ),
+              style: TextStyles.font18Medium(
+                context,
+              ).copyWith(color: AppColors.primaryDark)
           ),
         ),
       ],

@@ -139,8 +139,7 @@ class HomeCubit extends Cubit<HomeStates> {
           firstAidKit.add(getToolsResponse.data.preCheckQuestions[i]);
         }
       }
-
-      emit(GetToolsSuccess());
+      emit(GetToolsSuccess(getToolsResponse));
     });
   }
 
@@ -163,6 +162,8 @@ class HomeCubit extends Cubit<HomeStates> {
     result.fold((failure) {
       emit(PostToolsResultFail(failure.message));
     }, (postToolsResultResponse) {
+      print("####################################");
+      print(postToolsResultResponse);
       emit(PostToolsResultSuccess(postToolsResultResponse));
     });
   }
@@ -252,8 +253,13 @@ class HomeCubit extends Cubit<HomeStates> {
     }
     emit(ChangeColorSuccess());
   }
-
-  void changeAnswerValue(int cat, bool value, int index, int questionId) {
+  bool isProcessing = false;
+  void changeAnswerValue(int cat, bool value, int index, int questionId)  async{
+    if (isProcessing) return;
+    if (cat == 0 && answersInternal[index] == value) return;
+    if (cat == 1 && answersExternal[index] == value) return;
+    if (cat == 2 && answersMechanics[index] == value) return;
+    isProcessing = true;
     if (cat == 0) {
       if (answersInternal[index] == null) {
         answeredInternalCount++;
@@ -274,11 +280,15 @@ class HomeCubit extends Cubit<HomeStates> {
       questionMechanicsColors[index] = Colors.black;
     }
     if (value == false) {
-      falseQuestionsID.add(questionId);
+      if (!falseQuestionsID.contains(questionId)) {
+        falseQuestionsID.add(questionId);
+      }
     } else {
       falseQuestionsID.remove(questionId);
     }
     emit(ChangeAnswerValueSuccess());
+    await Future.delayed(Duration(milliseconds: 500));
+    isProcessing = false;
   }
 
   Future<void> postPreCheckResult() async {

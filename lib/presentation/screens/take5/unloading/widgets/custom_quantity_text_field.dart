@@ -16,7 +16,7 @@ class CustomQuantityTextField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return TextField(
+    return TextFormField(
         controller: receivedQtyController,
         decoration: InputDecoration(
           labelText: 'أدخل كمية المادة',
@@ -60,6 +60,29 @@ class CustomQuantityTextField extends StatelessWidget {
           context,
         ).copyWith(color: AppColors.primaryDark),
         keyboardType: TextInputType.number,
-        onChanged: onChanged);
+        onChanged: onChanged,
+      validator: (String? value)
+      {
+        if (value == null || value.isEmpty) {
+          return 'يرجى إدخال الكمية';
+        }
+        final double? enteredValue = double.tryParse(value);
+        if (enteredValue == null) {
+          return 'الكمية يجب أن تكون رقم';
+        }
+        if (enteredValue <= 0) {
+          return 'الكمية يجب أن تكون أكبر من صفر';
+        }
+        final remainingQty = AppConstants.take5dataModel?.locationQtyData?.remainingQty;
+        if (remainingQty != null) {
+          // حول remainingQty إلى double قبل المقارنة
+          final double maxQty = remainingQty.toDouble();
+          if (enteredValue > maxQty) {
+            return 'الكمية لا يمكن أن تتجاوز $maxQty طن';
+          }
+        }
+        return null;
+      },
+    );
   }
 }

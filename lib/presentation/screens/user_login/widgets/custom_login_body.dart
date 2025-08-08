@@ -47,16 +47,19 @@ class CustomLoginBody extends StatelessWidget {
             LocalDataSource localDataSource=LocalDataSourceImpl();
             String? fuelScreen=localDataSource.getFuelScreen();
             final secureStorage = SecureStorageImpl();
+            String?plantMaintenanceScreen=await secureStorage.readSecureData('plant maintenance screen');
+            print(plantMaintenanceScreen);
             final startTimeString = await secureStorage.readSecureData('plant maintenance start time');
             AppConstants.plantMaintenanceStartTime = startTimeString != null
                 ? DateTime.tryParse(startTimeString)
                 : null;
+            print(AppConstants.plantMaintenanceStartTime );
             if(fuelScreen!=null)
             {
               Navigator.of(context).pushNamedAndRemoveUntil(
                   FuelScreen.routeName, (Route<dynamic> route) => false);
             }
-            else if(AppConstants.plantMaintenanceStartTime!=null)
+            else if(AppConstants.plantMaintenanceStartTime!=null || plantMaintenanceScreen!=null)
             {
               Navigator.of(context).pushNamedAndRemoveUntil(
                   PlantMaintenanceScreen.routeName, (Route<dynamic> route) => false);

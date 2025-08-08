@@ -1,6 +1,9 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_background_service/flutter_background_service.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:fms/core/thems/app_colors.dart';
+import 'package:fms/core/utils/app_styles.dart';
 import 'package:fms/data/repositories/app_rep.dart';
 import 'package:fms/presentation/screens/fuel/fuel_screen.dart';
 import 'package:fms/presentation/screens/home/home_screen.dart';
@@ -118,10 +121,98 @@ void logOutFuelMaintenance(BuildContext context, bool isAdmin,
   }
 }
 
+void logOutTake5(BuildContext context, bool isAdmin,
+    {bool shouldShowDialog = false}) async {
+  if (shouldShowDialog) {
+    showMessageDialog(
+        context: context,
+        isSucceeded: false,
+        warning: true,
+        message: "هل أنت متأكد أنك تريد تسجيل الخروج؟",
+        onPressedOk: () async {
+          final service = FlutterBackgroundService();
+          service.invoke('stopService');
+          Navigator.of(context).pushNamedAndRemoveUntil(
+              UserLoginScreen.routeName, (Route<dynamic> route) => false,
+              arguments: isAdmin);
+        });
+  } else {
+    Navigator.of(context).pushNamedAndRemoveUntil(
+      UserLoginScreen.routeName,
+          (Route<dynamic> route) => false,
+      arguments: isAdmin,
+    );
+  }
+}
+
+void showCannotLogoutDialog(BuildContext context,String message) {
+  showDialog(
+    context: context,
+    barrierDismissible: false,
+    builder: (BuildContext context) {
+      return AlertDialog(
+        backgroundColor: Color(0xFFFFFFFF), // background
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+        ),
+        title: Row(
+          children: [
+            Icon(
+              Icons.warning_amber_rounded,
+              color: Color(0xFFFFA000), // warning
+              size: 28.sp,
+            ),
+            SizedBox(width: 8.w),
+            Text(
+              "تنبيه هام",
+              style: TextStyles.font20Bold(context).copyWith(
+              color: AppColors.primaryDark
+            ),
+            ),
+          ],
+        ),
+        content: Text(
+       message,
+          style: TextStyles.font18Medium(context).copyWith(
+              color: AppColors.textSecondary
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () {
+              Navigator.of(context).pop();
+            },
+            child: Text(
+              "حسنًا",
+              style: TextStyles.font18Bold(context).copyWith(
+                  color: AppColors.primaryColor
+              ),
+            ),
+          ),
+        ],
+      );
+    },
+  );
+}
 
 
 Future<Map<String, dynamic>> sortLocationsAndGetMinDistance(
     List<LocationModel> locations) async {
+  if (locations.isEmpty) {
+    return {
+      'sortedLocations': [],
+      'minDistance': 0.0,
+    };
+  }
+
+  if (locations.length == 1) {
+    double distance = await _calculateDistanceFromCurrent(locations.first);
+    return {
+      'sortedLocations': locations,
+      'minDistance': distance,
+    };
+  }
+
   Position currentPosition = await Geolocator.getCurrentPosition();
 
   List<LocationModel> sortedLocations = List.from(locations);
@@ -152,3 +243,14 @@ Future<Map<String, dynamic>> sortLocationsAndGetMinDistance(
     'minDistance': minDistance,
   };
 }
+
+Future<double> _calculateDistanceFromCurrent(LocationModel location) async {
+  Position currentPosition = await Geolocator.getCurrentPosition();
+  return Geolocator.distanceBetween(
+    currentPosition.latitude,
+    currentPosition.longitude,
+    location.lat!,
+    location.lng!,
+  );
+}
+

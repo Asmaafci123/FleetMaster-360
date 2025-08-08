@@ -1,4 +1,5 @@
 import 'package:fms/data/models/responses/get_start_sub_trip_response/get_sub_trip_start_response.dart';
+import 'package:fms/data/models/responses/get_tools_response/get_tools_response.dart';
 import 'package:fms/data/models/responses/get_trips_response/get_trips_response.dart';
 import 'package:fms/data/models/responses/post_tools_result_response/post_tools_result_response.dart';
 
@@ -61,7 +62,10 @@ class  ChangeHealthAnswerValueSuccess extends HomeStates{}
 
 class GetToolsLoading extends HomeStates{}
 
-class  GetToolsSuccess extends HomeStates{}
+class  GetToolsSuccess extends HomeStates{
+  final GetToolsResponseModel? getToolsResponseModel;
+  GetToolsSuccess(this.getToolsResponseModel);
+}
 
 class  GetToolsFail extends HomeStates{
   final String? message;

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:fms/core/constants/app_constants.dart';
+import 'package:fms/core/thems/app_colors.dart';
+import 'package:fms/core/utils/app_styles.dart';
 import 'package:fms/presentation/screens/on_Road/widgets/trip_number.dart';
 import '../../../../data/models/location_model/location_model.dart';
 import '../../../helper.dart';
@@ -20,8 +22,13 @@ class TripInfo extends StatelessWidget {
       child: GestureDetector(
         onTap: () async{
           List<LocationModel> fromLocations = AppConstants.currentSubTrip?.fromLocations ?? [];
+          print("!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!");
+          print(fromLocations);
+          print("!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!");
           List<LocationModel> toLocations = AppConstants.currentSubTrip?.toLocations ?? [];
-          bool hasRemainingFromLocations = fromLocations.any((loc) => (loc.remainqty ?? 0) > 0);
+          bool hasRemainingFromLocations = fromLocations.any((loc) =>
+          loc.locationStatus ??
+              false);
           if(hasRemainingFromLocations)
           {
             var result = await sortLocationsAndGetMinDistance(fromLocations );
@@ -59,11 +66,9 @@ class TripInfo extends StatelessWidget {
                       child: AppConstants.plant!=null?Padding(
                         padding: EdgeInsets.symmetric(horizontal: 24.w,vertical: 30.h),
                         child: Text(AppConstants.plant?.address??"",
-                          style: TextStyle(
-                            fontSize: 16.sp,
-                            fontWeight: FontWeight.bold,
-                            fontFamily: "Almarai",
-                          ),),
+                          style: TextStyles.font18Medium(
+                            context,
+                          ).copyWith(color: AppColors.primaryDark),),
                       ):
                       DestinationsGroup(view: true,locations:sortedList  ,title: "نقاط التسليم",minDistance:  minDist));
                 });
@@ -73,7 +78,7 @@ class TripInfo extends StatelessWidget {
           shape:
               RoundedRectangleBorder(borderRadius: BorderRadius.circular(10.r)),
           child: Container(
-            height: 100,
+            height: 100.h,
             decoration: BoxDecoration(
                 color: Color(0xFF2A2D40),
                 borderRadius: BorderRadius.circular(10.r)),

@@ -1,13 +1,18 @@
 import 'dart:developer';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:fms/core/constants/app_constants.dart';
-import 'package:fms/core/thems/app_colors.dart';
-import 'package:fms/core/utils/app_styles.dart';
+import 'package:fms/core/constants/app_strings.dart';
+import 'package:fms/logic/confirm%20_convert/confirm_convert_trip_cubit.dart';
+import 'package:fms/logic/confirm%20_convert/confirm_convert_trip_states.dart';
 import 'package:fms/logic/home/home_cubit.dart';
 import 'package:fms/logic/home/home_states.dart';
-import 'package:shimmer/shimmer.dart';
+import 'package:fms/presentation/helper.dart';
+import 'package:fms/presentation/listeners/conver_trip_listener.dart';
+import 'package:fms/presentation/widgets/expiration_token_dialog.dart';
+import 'package:fms/utilis/dialogs/loading_dialog.dart';
+import 'package:fms/utilis/dialogs/message_dialog.dart';
 import 'custom_precheck_tools.dart';
 
 class PreCheckToolsViewBody extends StatefulWidget {
@@ -32,46 +37,80 @@ class _PreCheckToolsViewBodyState extends State<PreCheckToolsViewBody> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<HomeCubit, HomeStates>(builder: (context, state) {
-      if (state is GetToolsLoading) {
-        return Center(
-          child: SizedBox(
-            child: Shimmer.fromColors(
-              baseColor: Colors.grey[300]!,
-              highlightColor: AppColors.primaryBlue.withOpacity(0.5),
-              child: Container(
-                height: 300.h,
-                margin: EdgeInsets.symmetric(horizontal: 16.w),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(10.r),
-                  color: Colors.white,
-                ),
-              ),
-            ),
-          ),
-        );
-      }
-      if (state is GetToolsSuccess || state is ChaneNextWidgetSuccess) {
-        return const CustomPreCheckTools();
-      }
-      if (state is GetToolsFail) {
-        log(state.message ?? "errror");
-        return SizedBox(
-          height: 200.h,
-          child: Center(
-            child: Text('حدث خطأ أثناء تحميل البيانات',
-                style: TextStyles.font20Regular(
-                  context,
-                )),
-          ),
-        );
-      }
-      return Center(
-        child: Text('لا توجد بيانات لعرضها',
-            style: TextStyles.font20Regular(
-              context,
-            )),
-      );
-    });
+    return BlocConsumer<ConfirmConvertTripCubit, ConfirmConvertTripStates>(
+      listener: confirmConvertTripListener,
+      builder: (context, state) {
+        return BlocConsumer<HomeCubit, HomeStates>(listener: (context, state) {
+          if (state is GetToolsLoading) {
+            loadingAlertDialog(context);
+          }
+          if (state is GetToolsSuccess) {
+            //Navigator.pop(context);
+            print(state.getToolsResponseModel);
+            final isConverted = state.getToolsResponseModel?.data.isConverted;
+            //   bool isConverted =true;
+            if (isConverted == true) {
+              ConfirmConvertTripCubit.get(context).confirmConvertTrip();
+            }
+          }
+          if (state is GetToolsFail) {
+            if (Navigator.canPop(context)) Navigator.pop(context);
+            if (state.message == AppStrings.sessionHasBeenExpired.tr()) {
+              showSessionExpiredDialog(
+                  context: context,
+                  onPressedOk: () {
+                    logOut(context, false);
+                  });
+            } else {
+              showMessageDialog(
+                context: context,
+                isSucceeded: false,
+                message: state.message,
+              );
+            }
+          }
+
+          if (state is ChaneNextWidgetSuccess) {}
+          if (state is PostToolsResultLoading) {
+            loadingAlertDialog(context);
+          }
+          if (state is PostToolsResultSuccess) {
+            Navigator.pop(context);
+            // ✅ check isConverted & _calledOnce
+            final isConverted =
+                state.postToolsResultResponseModel?.data.isConverted;
+            //   bool isConverted =true;
+            if (isConverted == true) {
+              ConfirmConvertTripCubit.get(context).confirmConvertTrip();
+            } else {
+              String? screen = state.postToolsResultResponseModel?.data.route;
+              if (screen != null && screen.trim().isNotEmpty) {
+                Navigator.pushNamed(context, screen);
+              } else {
+                Navigator.pop(context);
+              }
+            }
+          }
+          if (state is PostToolsResultFail) {
+            Navigator.pop(context);
+            if (state.message == AppStrings.sessionHasBeenExpired.tr()) {
+              showSessionExpiredDialog(
+                  context: context,
+                  onPressedOk: () {
+                    logOut(context, false);
+                  });
+            } else {
+              showMessageDialog(
+                context: context,
+                isSucceeded: false,
+                message: state.message,
+              );
+            }
+          }
+        }, builder: (context, state) {
+          return CustomPreCheckTools();
+        });
+      },
+    );
   }
 }

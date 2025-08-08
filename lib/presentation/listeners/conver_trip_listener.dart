@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:fms/core/constants/app_strings.dart';
 import 'package:fms/logic/confirm%20_convert/confirm_convert_trip_states.dart';
 import 'package:fms/presentation/helper.dart';
+import 'package:fms/presentation/widgets/expiration_token_dialog.dart';
 import 'package:fms/utilis/dialogs/convert_dialog.dart';
 import 'package:fms/utilis/dialogs/loading_dialog.dart';
 import 'package:fms/utilis/dialogs/message_dialog.dart';
@@ -42,14 +43,7 @@ void confirmConvertTripListener(
   } else if (state is ConfirmConvertTripFail) {
     hideLoadingDialog(context);
     if (state.message == AppStrings.sessionHasBeenExpired.tr()) {
-      showMessageDialog(
-        context: context,
-        isSucceeded: false,
-        message: state.message,
-        onPressedOk: () {
-          logOut(context, false);
-        },
-      );
+      showSessionExpiredDialog(context:context, onPressedOk: () {  logOut(context,false); });
     } else {
       showMessageDialog(
         context: context,

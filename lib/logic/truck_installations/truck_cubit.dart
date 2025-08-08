@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:fms/app_core.dart';
 import 'package:fms/core/constants/app_constants.dart';
 import 'package:fms/data/models/truck_model/truck_model.dart';
 import 'package:fms/logic/truck_installations/truck_states.dart';
 import '../../data/repositories/app_rep.dart';
-import '../../main.dart';
 
 class TruckCubit extends Cubit<TruckStates> {
   static TruckCubit get(context) => BlocProvider.of(context);

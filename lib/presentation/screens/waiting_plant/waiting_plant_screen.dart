@@ -5,11 +5,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_spinkit/flutter_spinkit.dart';
+import 'package:fms/core/utils/app_styles.dart';
 import 'package:fms/logic/confirm%20_convert/confirm_convert_trip_cubit.dart';
 import 'package:fms/logic/confirm%20_convert/confirm_convert_trip_states.dart';
 import 'package:fms/logic/on_road/on_road_cubit.dart';
 import 'package:fms/logic/on_road/on_road_state.dart';
 import 'package:fms/presentation/listeners/conver_trip_listener.dart';
+import 'package:fms/presentation/widgets/main_button.dart';
 import 'package:fms/utilis/dialogs/loading_dialog.dart';
 import 'package:geolocator/geolocator.dart';
 import '../../../core/constants/app_strings.dart';
@@ -156,69 +158,39 @@ class _WaitingPlantScreenState extends State<WaitingPlantScreen> {
                       }),
                 ),
               ),
-              body: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  // Traffic Light Icon
-                  Icon(Icons.traffic, size: 100.sp, color: AppColors.redColor),
-                  SizedBox(height: 20.h),
-                  // Loading Animation
-                  SpinKitRing(
-                    color: AppColors.mainColor,
-                    size: 50.0.sp,
-                  ),
-                  SizedBox(height: 20.h),
-                  // Waiting Text
-                  Text(
-                    'اضغط ابدأ الرحلة حينما تكون جاهز للتحرك...',
-                    style: TextStyle(
-                      fontSize: 16.sp,
-                      fontWeight: FontWeight.bold,
-                      fontFamily: "Almarai",
-                      color: AppColors.mainColor,
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-                  SizedBox(height: 20.h),
-                  // Progress Bar
-                  // Padding(
-                  //   padding: EdgeInsets.symmetric(horizontal: 40.w),
-                  //   child: LinearProgressIndicator(
-                  //     color: AppColors.mainColor,
-                  //   ),
-                  // ),
-                  SizedBox(height: 30.h),
-                  // Car Icon
-                  Icon(Icons.directions_car,
-                      size: 80.sp, color: AppColors.mainColor),
-                  SizedBox(height: 30.h),
-                  // Action Button
-                  ElevatedButton(
-                    onPressed: () {
-                      // Navigator.pushNamedAndRemoveUntil(
-                      //   context,
-                      //   SplashWidget.routeName,
-                      //   (Route<dynamic> route) => false, // أو شرط معين
-                      // );
-                      OnRoadCubit.get(context).leavePlant();
-                    },
-                    child: Text('إبدأ',
-                        style: TextStyle(
-                          fontSize: 20.sp,
-                          fontWeight: FontWeight.bold,
-                          fontFamily: "Almarai",
-                          color: AppColors.mainColor,
-                        )),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.white,
-                      padding: EdgeInsets.symmetric(
-                          horizontal: 40.w, vertical: 10.h),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10),
+              body: SafeArea(
+                child: Padding(
+                  padding: EdgeInsets.symmetric(vertical: 20.h, horizontal: 16.w),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Spacer(),
+                      // Traffic Light Icon
+                      Icon(Icons.traffic, size: 100.sp, color: AppColors.redColor),
+                      SizedBox(height: 20.h),
+                      // Loading Animation
+                      SpinKitRing(
+                        color: AppColors.primaryDark,
+                        size: 50.0.sp,
                       ),
-                    ),
+                      SizedBox(height: 20.h),
+                      // Waiting Text
+                      Text(
+                        'اضغط ابدأ الرحلة حينما تكون جاهز للتحرك...',
+                        style: TextStyles.font18Medium(
+                          context,
+                        ).copyWith(color: AppColors.primaryDark),
+                        textAlign: TextAlign.center,
+                      ),
+                      Spacer(),
+                      MainButton(title: 'إبدأ الرحلة',
+                      onPressed: ()
+                        {
+                          OnRoadCubit.get(context).leavePlant();
+                        },),
+                    ],
                   ),
-                ],
+                ),
               ),
             );
           },

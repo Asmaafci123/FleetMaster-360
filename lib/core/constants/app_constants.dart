@@ -67,21 +67,15 @@ class AppConstants {
   static String APP_NAME = 'journeyhazard';
 
 // URL
-  static String baseUrl = "http://20.86.97.165/hazard/api";
-  static String loginUrl = baseUrl + '/Shipment/Update';
+  //static String baseUrl = "http://20.86.97.165/hazard/api";
+  //static String loginUrl = baseUrl + '/Shipment/Update';
   static String addHazard = "https://more4u.cemex.com.eg/fmstesting/api/HazardRisk/Add";
   static String doneHazard = "https://more4u.cemex.com.eg/fmstesting/api/HazardRisk/Update";
-  static String completeShipmentUrl = baseUrl + '/Shipment/Complete';
   static String allRiskUrl = "https://more4u.cemex.com.eg/fmstesting/api/HazardRisk/AllRisk";
-  static String allCountriesUrl = baseUrl + '/risk/CountryList';
-  static String MobileSupportUrl = baseUrl + '/Risk/SupportByCountry';
-  static String JobSiteRiskUrl = baseUrl + '/JobsiteRisk/GetJobsites';
-  static String JobSiteRiskListUrl = baseUrl + '/JobsiteRisk/GetRiskByJobsite';
-  static String destinationsUrl = baseUrl + '/risk/Destination';
 
 
   static String FONT_FAMILY = 'Almarai';
-  static String MAP_API_KEY = 'AIzaSyBVZcghBdxyoRcpEIJ69V5uOfn_nK2kKSY';
+
   static String KEY_FIRST_START = '${APP_NAME}KEY_FIRST_START';
   static String KEY_FIRE_BASE_TOKEN = '${APP_NAME}KEY_FIRE_BASE_TOKEN';
   static String KEY_CALENDAR_ID = '${APP_NAME}CALENDAR_ID';
@@ -116,4 +110,5 @@ class AppConstants {
   static DateTime? loadingUnLoadingDateTime;
   static int  userUnSeenNotificationCount=0;
   static double? lastDistance=0;
+  static Map<String,String>?env;
 }

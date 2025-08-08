@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:fms/core/utils/app_styles.dart';
 
 import '../../../../core/thems/app_colors.dart';
 class EndEmptyWeightHint extends StatelessWidget {
@@ -15,13 +16,9 @@ class EndEmptyWeightHint extends StatelessWidget {
         Expanded(
           child: Text(
             "تم الانتهاء من الوزن الفارغ ✅، يمكنك الآن بدء الوزن القائم.",
-            style: TextStyle(
-              fontSize: 16.sp,
-              fontWeight: FontWeight.w500,
-              color: AppColors.mainColor,
-              fontFamily: "Almarai",
-              height: 2,
-            ),
+              style: TextStyles.font18Regular(
+                context,
+              ).copyWith(color: AppColors.primaryDark)
           ),
         ),
       ],

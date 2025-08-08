@@ -31,7 +31,8 @@ class RiskBloc extends Bloc<RiskEvent, RiskState> {
     try {
       TripRepositoryImplementation repo = TripRepositoryImplementation();
       final res = await repo.doneHazarData(event.risk);
-      emit(DoneRiskState());
+      final isConverted = res.data?.data["isConverted"] ?? false;
+      emit(DoneRiskState(isConverted: isConverted));
     } on RefreshTokenExpiredException catch (e) {
       emit(DoneRiskFailState(message: e.message));
     }

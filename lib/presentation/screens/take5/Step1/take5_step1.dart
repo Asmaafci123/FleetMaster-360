@@ -24,7 +24,7 @@ class Take5Step1Screen extends StatelessWidget {
           }),
       body: Padding(
         padding: EdgeInsets.symmetric(vertical: 10.h, horizontal: 15.w),
-        child: Step1ViewBody()
+        child: const Step1ViewBody()
       ),
     );
   }

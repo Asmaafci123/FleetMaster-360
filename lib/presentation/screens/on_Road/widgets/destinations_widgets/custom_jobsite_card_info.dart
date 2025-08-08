@@ -15,6 +15,7 @@ class CustomJobSiteCardInfo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (icon != null) ...[
           SizedBox(
@@ -24,10 +25,14 @@ class CustomJobSiteCardInfo extends StatelessWidget {
           ),
           SizedBox(width: 5.w),
         ],
-        Text(
-          (value?.isNotEmpty ?? false) ? value! : "_______",
-          style: TextStyles.font18Medium(context).copyWith(
-            color: AppColors.textPrimary,
+        Expanded(
+          child: Text(
+            (value?.isNotEmpty ?? false) ? value! : "_______",
+            style: TextStyles.font18Medium(context).copyWith(
+              color: AppColors.textPrimary,
+            ),
+            overflow: TextOverflow.ellipsis,
+            maxLines:5,
           ),
         ),
       ],
