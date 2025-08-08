@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:fms/core/utils/app_styles.dart';
 import 'package:fms/data/models/question_model/question_model.dart';
 import 'package:fms/logic/take5/take5_cubit.dart';
 import '../../../../core/thems/app_colors.dart';
@@ -25,29 +26,23 @@ class Question extends StatelessWidget {
             children: [
               Text(
                   "${index + 1} .",
-                  style: TextStyle(
-                      fontSize: 18.sp,
-                      fontWeight:
-                      FontWeight.w800,
-                      color: Colors.black,
-                      fontFamily: "Almarai")),
+                style: TextStyles.font18Medium(
+                  context,
+                ).copyWith(color: AppColors.textPrimary),),
               Expanded(
                 flex: 7,
                 child: Text(
                   question?.questionName??"",
-                  style: TextStyle(
-                      fontSize: 16.sp,
-                      fontWeight:
-                      FontWeight.w600,
-                      color: Colors.black,
-                      fontFamily: "Almarai"),
+                  style: TextStyles.font18Medium(
+                    context,
+                  ).copyWith(color: AppColors.textPrimary),
                   maxLines: 3,
                 ),
               ),
             ],
           ),
         ),
-        Spacer(),
+        const Spacer(),
         Checkbox(
           checkColor:
           Colors.green, // لون علامة الصح
@@ -62,12 +57,12 @@ class Question extends StatelessWidget {
               .resolveWith(
                 (states) {
               if (answers  == true) {
-                return BorderSide(
+                return const BorderSide(
                     color: Colors.green,
                     width:
                     2.0);
               }
-              return BorderSide(
+              return const BorderSide(
                   color: Colors.grey,
                   width:
                   1.0);
@@ -81,7 +76,7 @@ class Question extends StatelessWidget {
         SizedBox(width: 10.w),
         Checkbox(
           checkColor: AppColors
-              .redColor, // لون علامة الصح
+              .redColor,
           fillColor: MaterialStateProperty
               .resolveWith<Color>(
                 (states) {

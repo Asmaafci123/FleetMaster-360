@@ -58,43 +58,16 @@ class UserCubit extends Cubit<UserStates> {
     emit(GetUserInfoLoading());
     final result = await userRepository.getUserInfo(
         userNumber:AppConstants.userNumber??0, //delete spaces in serial number
-        languageId:AppConstants.languageId??2); //delete spaces in password
+        languageId:AppConstants.languageId??2,
+        token: AppConstants.accessToken); //delete spaces in password
     result.fold((failure) {
       errorMessage = failure.message;
       emit(GetUserInfoFail(failure.message));
     }, (getUserInfoResponse) {
       AppConstants.userModel=getUserInfoResponse.data;
-      print('userModel : ${AppConstants.userModel}');
       emit(GetUserInfoSuccess());
     });
   }
 
-
-  Future<void> getAssignedTrips() async {
-    emit(GetAssignedTripsLoading());
-    final result = await userRepository.getAssignedTrips(
-        driverNumber: int.parse(serialNumberController.text.split(" ").join("")));//delete spaces in password
-    result.fold((failure) {
-      errorMessage = failure.message;
-      emit(GetAssignedTripsFail(failure.message));
-    },(getAssignedTripsResponse){
-      //  AppConstants.user = userResponse.data.userAPIModel;
-     // AppConstants.userModel=getAssignedTripsResponse.data.
-      emit(GetAssignedTripsSuccess());
-    });
-  }
-
-  Future<void> getCurrentTrip() async {
-    emit(GetCurrentTripLoading());
-    final result = await userRepository.getCurrentTrip(
-        driverNumber: int.parse(serialNumberController.text.split(" ").join("")));
-    result.fold((failure) {
-      errorMessage = failure.message;
-      emit(GetCurrentTripFail(failure.message));
-    },(userResponse){
-      //  AppConstants.user = userResponse.data.userAPIModel;
-      emit(GetCurrentTripSuccess());
-    });
-  }
 
 }

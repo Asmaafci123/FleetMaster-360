@@ -21,17 +21,23 @@ class MaintenanceDataModelAdapter extends TypeAdapter<MaintenanceDataModel> {
           (fields[0] as List).cast<CauseOfTruckFailureModel>(),
       waysToDealWithTruckBreakdowns:
           (fields[1] as List).cast<WayToDealWithTruckBreakdownsModel>(),
+      responsibleOptions: (fields[2] as List).cast<String>(),
+      isConverted: fields[3] as bool?,
     );
   }
 
   @override
   void write(BinaryWriter writer, MaintenanceDataModel obj) {
     writer
-      ..writeByte(2)
+      ..writeByte(4)
       ..writeByte(0)
       ..write(obj.causesOfTruckFailure)
       ..writeByte(1)
-      ..write(obj.waysToDealWithTruckBreakdowns);
+      ..write(obj.waysToDealWithTruckBreakdowns)
+      ..writeByte(2)
+      ..write(obj.responsibleOptions)
+      ..writeByte(3)
+      ..write(obj.isConverted);
   }
 
   @override
@@ -61,6 +67,10 @@ _$MaintenanceDataModelImpl _$$MaintenanceDataModelImplFromJson(
               .map((e) => WayToDealWithTruckBreakdownsModel.fromJson(
                   e as Map<String, dynamic>))
               .toList(),
+      responsibleOptions: (json['responsibleOptions'] as List<dynamic>)
+          .map((e) => e as String)
+          .toList(),
+      isConverted: json['isConverted'] as bool?,
     );
 
 Map<String, dynamic> _$$MaintenanceDataModelImplToJson(
@@ -68,4 +78,6 @@ Map<String, dynamic> _$$MaintenanceDataModelImplToJson(
     <String, dynamic>{
       'causesOfTruckFailure': instance.causesOfTruckFailure,
       'waysToDealWithTruckBreakdowns': instance.waysToDealWithTruckBreakdowns,
+      'responsibleOptions': instance.responsibleOptions,
+      'isConverted': instance.isConverted,
     };

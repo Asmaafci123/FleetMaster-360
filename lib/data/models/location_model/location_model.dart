@@ -12,13 +12,15 @@ class LocationModel with _$LocationModel{
     @HiveField(2) required final String? customerPhoneNumber,
     @HiveField(3) required final String? recipientName,
     @HiveField(4) required final String? recipientPhoneNumber,
-    @HiveField(5) required final String? status,
+    @HiveField(5) required final bool? locationStatus,
     @HiveField(6) required final String? address,
     @HiveField(7) required final String? materialType,
     @HiveField(8) required final double? lat,
     @HiveField(9) required final double? lng,
     @HiveField(10) required final double? qty,
     @HiveField(11) required final double? remainqty,
+    @HiveField(12) required final int? locationType,
+    @HiveField(13) required final bool? arrivalFlag,
   }) = _LocationModel;
   factory LocationModel.fromJson(Map<String, dynamic> json) =>
       _$LocationModelFromJson(json);

@@ -4,7 +4,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 part 'get_maintenance_data_response.freezed.dart';
 part 'get_maintenance_data_response.g.dart';
 
-@HiveType(typeId: 85)// unique id
+@HiveType(typeId: 85)
 @freezed
 class GetMaintenanceDataResponse with _$GetMaintenanceDataResponse{
   factory GetMaintenanceDataResponse({

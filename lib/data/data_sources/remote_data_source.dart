@@ -1,18 +1,17 @@
-import 'dart:convert';
 import 'dart:io';
+import 'package:dio/dio.dart';
 import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:fms/core/constants/app_constants.dart';
+import 'package:fms/core/helper/dio_helper.dart';
 import 'package:fms/data/data_sources/secure_storage.dart';
 import 'package:fms/data/models/answered_take5_questions/answered_take5_questions.dart';
 import 'package:fms/data/models/onsite_risk_model/onsite_risk_model.dart';
+import 'package:fms/data/models/responses/get_notification_response/get_notification_response.dart';
+import 'package:fms/data/models/responses/get_weight_response/get_weight_response.dart';
 import 'package:fms/data/models/un_loading_model/un_loading_model.dart';
 import '../../core/constants/app_api_end_points.dart';
 import '../../core/constants/app_strings.dart';
 import '../../core/error/exceptions.dart';
-import '../models/responses/get_all_risks/get_all_risks_response.dart';
-import '../models/responses/get_assigned_trips/get_assigned_trips_response.dart';
-import '../models/responses/get_current_trip/get_current_trip_response.dart';
 import '../models/responses/get_fuel_data_response/get_fuel_data_response.dart';
 import '../models/responses/get_maintenance_data_reponse/get_maintenance_data_response.dart';
 import '../models/responses/get_precheck_questions_response/get_precheck_questions_response.dart';
@@ -28,12 +27,13 @@ import '../models/responses/get_truck_maintenance_result_response/get_truck_main
 import '../models/responses/get_user_info_response/get_user_info_response.dart';
 import '../models/responses/post_tools_result_response/post_tools_result_response.dart';
 import '../models/responses/send_fuel_data_response/send_fuel_data_response.dart';
+import '../models/responses/send_loading_driver_comment_response/send_loading_driver_comment_response.dart';
 import '../models/responses/send_start_time_response/send_start_time_response.dart';
-import '../models/responses/send_stop_data_response/send_stop_data_response.dart';
+import '../models/responses/send_stop_end_time_response/send_stop_end_time_response.dart';
 import '../models/responses/send_take5_response/send_take5_response.dart';
 import '../models/responses/truck_installation_response/truck_installation_response.dart';
-import 'package:http/http.dart' as http;
 import '../models/responses/user_login_response/user_login_response.dart';
+import '../models/truck_model/truck_model.dart';
 
 abstract class RemoteDataSource {
   Future<UserLoginResponseModel> loginUser(
@@ -48,13 +48,7 @@ abstract class RemoteDataSource {
     required int languageId,
     String? token,
   });
-  Future<GetAssignedTripsResponseModel> getAssignedTrips(
-      {required int driverNumber});
 
-  Future<GetCurrentTripResponseModel> getCurrentTrip(
-      {required int driverNumber});
-
-  Future<GetAllRisksResponseModel> getAllRisks();
   Future<void> refreshUserToken(int? languageCode);
   Future<String> getTermsAndConditions({
     required int languageId,
@@ -168,7 +162,7 @@ abstract class RemoteDataSource {
     String? token,
   });
 
-  Future<String> sendLoadingDriverComment({
+  Future<SendLoadingDriverCommentResponse> sendLoadingDriverComment({
     required int userNumber,
     required int languageId,
     required String truckId,
@@ -181,6 +175,9 @@ abstract class RemoteDataSource {
   Future<GetStopOptionsResponseModel> getStopOptions({
     required int languageId,
     String? token,
+    required int userNumber,
+    required String truckId,
+    required String tripId,
   });
 
   Future<GetFuelDataResponse> getFuelData({
@@ -218,10 +215,11 @@ abstract class RemoteDataSource {
       required String truckId,
       required String tripId,
       required String type,
+      required String responsibleOption,
       String? token,
       required DateTime? startTime});
 
-  Future<String> sendStopEndTime({
+  Future<SendStopEndTimeResponse> sendStopEndTime({
     required int userNumber,
     required int languageId,
     required String causeOfFailure,
@@ -232,6 +230,7 @@ abstract class RemoteDataSource {
     required String truckId,
     required String tripId,
     required String type,
+    required String responsibleOption,
     String? token,
   });
 
@@ -252,40 +251,31 @@ abstract class RemoteDataSource {
     String? token,
   });
 
-  Future<SendTake5ResponseModel> sendTake5Data({
-    required int userNumber,
-    required int languageId,
-    required String truckId,
-    required String tripId,
-    AnsweredTake5QuestionsModel? step1,
-    AnsweredTake5QuestionsModel? step2,
-    List<OnSiteRiskModel>? onSiteRisks,
-    Take5UnLoadingModel? unLoading,
-    required int tripLocationId,
-    String? token,
-  });
-  //
-  // Future<String> sendTruckTracking({
-  //   required String truckId,
-  //   required double lat,
-  //   required double lng,
-  //   required DateTime dateTime,
-  //   required int languageId,
-  //   String? token,
-  // });
-
-  Future<String> sendArrivalData({
-    required String truckId,
-    required int userNumber,
-    required String parentTrip,
-    required String subTrip,
-    required double lat,
-    required double lng,
-    required DateTime dateTime,
-    required int languageId,
-    required int locationId,
-    String? token,
-  });
+  Future<SendTake5ResponseModel> sendTake5Data(
+      {required int userNumber,
+      required int languageId,
+      required String truckId,
+      required String tripId,
+      AnsweredTake5QuestionsModel? step1,
+      AnsweredTake5QuestionsModel? step2,
+      List<OnSiteRiskModel>? onSiteRisks,
+      Take5OperationModel? startOperation,
+      Take5OperationModel? endOperation,
+      required int tripLocationId,
+      String? token,
+      required int stage});
+  Future<bool> sendArrivalData(
+      {required String truckId,
+      required int userNumber,
+      required String parentTrip,
+      required String subTrip,
+      required double lat,
+      required double lng,
+      required DateTime dateTime,
+      required int languageId,
+      required int locationId,
+      String? token,
+      required bool isAutomatic});
 
   Future<String> sendMaintenanceStartTime({
     required String truckId,
@@ -297,7 +287,6 @@ abstract class RemoteDataSource {
     required int languageId,
     String? token,
   });
-
 
   Future<String> sendMaintenanceEndTime({
     required String truckId,
@@ -323,8 +312,7 @@ abstract class RemoteDataSource {
     String? token,
   });
 
-
-  Future<String> leavePlant({
+  Future<bool> leavePlant({
     required int userNumber,
     required int languageId,
     required String truckId,
@@ -335,245 +323,272 @@ abstract class RemoteDataSource {
     String? token,
   });
 
+  Future<GetWeightResponseModel> getWeightInfo({
+    required int userNumber,
+    required int languageId,
+    required String truckId,
+    required String tripId,
+    String? token,
+  });
 
+  Future<String> logoutTruck({
+    required int userNumber,
+    required int languageId,
+    required TruckModel? installedTruck,
+    String? token,
+  });
+
+  Future<GetNotificationResponseModel> getNotification({
+    required int userNumber,
+    required int languageId,
+    required String truckId,
+    String? token,
+  });
+  Future<String> confirmConvertTrip({
+    required int userNumber,
+    required int languageId,
+    required String truckId,
+    required String tripId,
+    String? token,
+  });
+
+  Future<String> updateToken(
+      {required int userNumber,
+      required String token,
+      String? userToken,
+      required int languageCode,
+      required String truckId});
 }
 
 class RemoteDataSourceImpl extends RemoteDataSource {
-  final http.Client client;
-  RemoteDataSourceImpl({required this.client});
+  RemoteDataSourceImpl();
 
+  ///Done
   @override
-  Future<GetAssignedTripsResponseModel> getAssignedTrips(
-      {required int driverNumber}) async {
-    final response = await client.post(Uri.parse(AppEndpoints.userLogin),
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: jsonEncode(
-          {
-            "driverNumber": driverNumber,
-          },
-        ));
-    if (response.statusCode == 200) {
-      Map<String, dynamic> result = jsonDecode(response.body);
-      GetAssignedTripsResponseModel getAssignedTripsResponseModel =
-          GetAssignedTripsResponseModel.fromJson(result);
-      return getAssignedTripsResponseModel;
-    } else {
-      Map<String, dynamic> result = jsonDecode(response.body);
-      if (result.isNotEmpty && result['message'] != null) {
-        throw ServerException(result['message']);
-      } else {
-        throw ServerException(AppStrings.somethingWentWrong.tr());
-      }
-    }
-  }
-
-  @override
-  Future<GetCurrentTripResponseModel> getCurrentTrip(
-      {required int driverNumber}) async {
-    final response = await client.post(Uri.parse(AppEndpoints.currentTrip),
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: jsonEncode(
-          {
-            "driverNumber": driverNumber,
-          },
-        ));
-    if (response.statusCode == 200) {
-      Map<String, dynamic> result = jsonDecode(response.body);
-      GetCurrentTripResponseModel getCurrentTripResponseModel =
-          GetCurrentTripResponseModel.fromJson(result);
-      return getCurrentTripResponseModel;
-    } else {
-      Map<String, dynamic> result = jsonDecode(response.body);
-      if (result.isNotEmpty && result['message'] != null) {
-        throw ServerException(result['message']);
-      } else {
-        throw ServerException(AppStrings.somethingWentWrong.tr());
-      }
-    }
-  }
-
-  @override
-  Future<GetAllRisksResponseModel> getAllRisks() async {
-    final response = await client.get(
-      Uri.parse(AppEndpoints.getAllRisks),
-      headers: {
-        'Content-Type': 'application/json',
-      },
-    );
-    if (response.statusCode == 200) {
-      Map<String, dynamic> result = jsonDecode(response.body);
-      GetAllRisksResponseModel getAllRisksResponseModel =
-          GetAllRisksResponseModel.fromJson(result);
-      return getAllRisksResponseModel;
-    } else {
-      Map<String, dynamic> result = jsonDecode(response.body);
-      if (result.isNotEmpty && result['message'] != null) {
-        throw ServerException(result['message']);
-      } else {
-        throw ServerException(AppStrings.somethingWentWrong.tr());
-      }
-    }
-  }
-
-  @override
-  Future<UserLoginResponseModel> loginUser(
-      {required int userNumber,
-      required String password,
-      required String? deviceId,
-      required bool? isAdmin,
-      required int languageId}) async {
-    final http.Response response;
-    if (isAdmin == true) {
-      response = await client.post(Uri.parse(AppEndpoints.adminLogin),
+  Future<UserLoginResponseModel> loginUser({
+    required int userNumber,
+    required String password,
+    required String? deviceId,
+    required bool? isAdmin,
+    required int languageId,
+  }) async {
+    final dio = await DioFactory.getDio();
+    final String url =
+        isAdmin == true ? AppEndpoints.adminLogin : AppEndpoints.userLogin;
+    final Map<String, dynamic> body = {
+      "userNumber": userNumber,
+      "password": password,
+      "languageId": languageId,
+      "deviceId": deviceId
+    };
+    try {
+      final response = await dio.post(
+        url,
+        data: body,
+        options: Options(
           headers: {
             'Content-Type': 'application/json',
           },
-          body: jsonEncode(
-            {
-              "userNumber": userNumber,
-              "password": password,
-              "languageId": languageId,
-              "deviceId": deviceId
-            },
-          ));
-    } else {
-      response = await client.post(Uri.parse(AppEndpoints.userLogin),
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: jsonEncode(
-            {
-              "userNumber": userNumber,
-              "password": password,
-              "languageId": languageId,
-            },
-          ));
-    }
+        ),
+      );
 
-    if (response.statusCode == 200) {
-      Map<String, dynamic> result = jsonDecode(response.body);
-      UserLoginResponseModel userLoginResponseModel =
-          UserLoginResponseModel.fromJson(result);
-      return userLoginResponseModel;
-    } else {
-      Map<String, dynamic> result = jsonDecode(response.body);
-      if (result.isNotEmpty && result['message'] != null) {
-        throw ServerException(result['message']);
+      if (response.statusCode == 200) {
+        final result = response.data;
+        return UserLoginResponseModel.fromJson(result);
       } else {
-        throw ServerException(AppStrings.someThingWentWrong.tr());
+        final result = response.data;
+        if (result != null && result['message'] != null) {
+          throw ServerException(result['message']);
+        } else {
+          throw ServerException(AppStrings.someThingWentWrong.tr());
+        }
       }
+    } on DioException catch (e) {
+      if (e.response != null && e.response?.data != null) {
+        final data = e.response?.data;
+        if (data['message'] != null) {
+          throw ServerException(data['message']);
+        }
+      }
+      throw ServerException(AppStrings.someThingWentWrong.tr());
     }
   }
 
+  ///Done
   @override
   Future<GetTucksCollectionResponseModel> getTruckCollection({
     required int adminNumber,
     required int languageId,
     String? token,
   }) async {
-    final response = await client.post(
-      Uri.parse(AppEndpoints.getTruckCollection),
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': 'Bearer $token',
-      },
-      body: jsonEncode(
-        {"userNumber": adminNumber, "languageId": languageId},
-      ),
-    );
-    if (response.statusCode == 200) {
-      Map<String, dynamic> result = jsonDecode(response.body);
-      GetTucksCollectionResponseModel getTucksCollectionResponseModel =
-          GetTucksCollectionResponseModel.fromJson(result);
-      return getTucksCollectionResponseModel;
-    } else if (response.statusCode == 401) {
-      await refreshUserToken(languageId);
-      return getTruckCollection(
-        adminNumber: adminNumber,
-        languageId: languageId,
-        token: AppConstants.accessToken,
+    final dio = await DioFactory.getDio();
+    try {
+      final response = await dio.post(
+        AppEndpoints.getTruckCollection,
+        data: {
+          "userNumber": adminNumber,
+          "languageId": languageId,
+        },
+        options: Options(
+          headers: {
+            'Content-Type': 'application/json',
+            if (token != null) 'Authorization': 'Bearer $token',
+          },
+        ),
       );
-    } else {
-      Map<String, dynamic> result = jsonDecode(response.body);
-      if (result.isNotEmpty && result['message'] != null) {
-        throw ServerException(result['message']);
-      } else {
-        throw ServerException(AppStrings.someThingWentWrong.tr());
-      }
-    }
-  }
 
-  @override
-  Future<void> refreshUserToken(int? languageCode) async {
-    final response = await client.post(
-      Uri.parse(AppEndpoints.refreshTokenAPI)
-          .replace(queryParameters: {"languageId": languageCode.toString()}),
-      body: jsonEncode({
-        "accessToken": AppConstants.accessToken,
-        "refreshToken": AppConstants.refreshToken
-      }),
-      headers: {
-        'Content-Type': 'application/json',
-      },
-    );
-    if (response.statusCode == 200) {
-      Map<String, dynamic> result = jsonDecode(response.body);
-      final secureStorage = SecureStorageImpl();
-      secureStorage.deleteSecureData('user accessToken');
-      secureStorage.writeSecureData(
-          'user accessToken', result['data']['accessToken']);
-      AppConstants.accessToken =
-          await secureStorage.readSecureData('user accessToken');
-      AppConstants.refreshToken =
-          await secureStorage.readSecureData('user refreshToken');
-    } else if (response.statusCode == 401) {
-      Map<String, dynamic> result = jsonDecode(response.body);
-      if (result.isNotEmpty && result['message'] != null) {
-        throw ServerException(result['message']);
+      if (response.statusCode == 200) {
+        final result = response.data;
+        return GetTucksCollectionResponseModel.fromJson(result);
+      } else if (response.statusCode == 401) {
+        await refreshUserToken(languageId);
+        return getTruckCollection(
+          adminNumber: adminNumber,
+          languageId: languageId,
+          token: AppConstants.accessToken,
+        );
       } else {
-        throw ServerException(AppStrings.someThingWentWrong.tr());
+        final result = response.data;
+        if (result != null && result['message'] != null) {
+          throw ServerException(result['message']);
+        } else {
+          throw ServerException(AppStrings.someThingWentWrong.tr());
+        }
       }
-    } else {
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 401) {
+        await refreshUserToken(languageId);
+        return getTruckCollection(
+          adminNumber: adminNumber,
+          languageId: languageId,
+          token: AppConstants.accessToken,
+        );
+      }
+
+      final responseData = e.response?.data;
+      if (responseData != null && responseData['message'] != null) {
+        throw ServerException(responseData['message']);
+      }
+
       throw ServerException(AppStrings.someThingWentWrong.tr());
     }
   }
+  @override
+  Future<void> refreshUserToken(int? languageCode) async {
+    final dio = await DioFactory.getDio();
+    try {
+      final response = await dio.post(
+        AppEndpoints.refreshTokenAPI,
+        data:{
+          "accessToken": AppConstants.accessToken,
+          "refreshToken": AppConstants.refreshToken
+        },
+        queryParameters: {"languageId": languageCode.toString()},
+        options: Options(
+          headers: {
+            'Content-Type': 'application/json',
+          },
+        ),
+      );
+      if (response.statusCode == 200) {
+        final result = response.data;
+        final secureStorage = SecureStorageImpl();
+        secureStorage.deleteSecureData('user accessToken');
+        secureStorage.writeSecureData(
+            'user accessToken', result['data']['accessToken']);
+        AppConstants.accessToken =
+        await secureStorage.readSecureData('user accessToken');
+        AppConstants.refreshToken =
+        await secureStorage.readSecureData('user refreshToken');
+      } else if (response.statusCode == 401) {
+        final result = response.data;
+        if (result.isNotEmpty && result['message'] != null) {
+          throw ServerException(result['message']);
+        } else {
+          throw ServerException(AppStrings.someThingWentWrong.tr());
+        }
+      } else {
+        final result = response.data;
+        if (result != null && result['message'] != null) {
+          throw ServerException(result['message']);
+        } else {
+          throw ServerException(AppStrings.someThingWentWrong.tr());
+        }
+      }
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 401) {
+        final result = e.response?.data;
+        if (result.isNotEmpty && result['message'] != null) {
+          throw ServerException(result['message']);
+        } else {
+          throw ServerException(AppStrings.someThingWentWrong.tr());
+        }
+      }
 
+      final responseData = e.response?.data;
+      if (responseData != null && responseData['message'] != null) {
+        throw ServerException(responseData['message']);
+      }
+
+      throw ServerException(AppStrings.someThingWentWrong.tr());
+    }
+
+  }
+  ///Done
   @override
   Future<String> getTermsAndConditions({
     required int languageId,
     String? token,
   }) async {
-    final response = await client.get(
-      Uri.parse(AppEndpoints.getTermsAndConditions)
-          .replace(queryParameters: {"languageId": languageId.toString()}),
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': 'Bearer $token',
-      },
-    );
-    if (response.statusCode == 200) {
-      Map<String, dynamic> result = jsonDecode(response.body);
-      return result['data']["text"];
-    } else if (response.statusCode == 401) {
-      await refreshUserToken(languageId);
-      return getTermsAndConditions(
-        languageId: languageId,
-        token: AppConstants.accessToken,
+    final dio = await DioFactory.getDio();
+    try {
+      final response = await dio.get(
+        AppEndpoints.getTermsAndConditions,
+        queryParameters: {
+          "languageId": languageId.toString(),
+        },
+        options: Options(
+          headers: {
+            'Content-Type': 'application/json',
+            if (token != null) 'Authorization': 'Bearer $token',
+          },
+        ),
       );
-    } else {
-      Map<String, dynamic> result = jsonDecode(response.body);
-      if (result.isNotEmpty && result['message'] != null) {
-        throw ServerException(result['message']);
+      if (response.statusCode == 200) {
+        final result = response.data;
+        return result['data']['text'];
+      } else if (response.statusCode == 401) {
+        await refreshUserToken(languageId);
+        return getTermsAndConditions(
+          languageId: languageId,
+          token: AppConstants.accessToken,
+        );
       } else {
-        throw ServerException(AppStrings.someThingWentWrong.tr());
+        final result = response.data;
+        if (result != null && result['message'] != null) {
+          throw ServerException(result['message']);
+        } else {
+          throw ServerException(AppStrings.someThingWentWrong.tr());
+        }
       }
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 401) {
+        await refreshUserToken(languageId);
+        return getTermsAndConditions(
+          languageId: languageId,
+          token: AppConstants.accessToken,
+        );
+      }
+
+      final responseData = e.response?.data;
+      if (responseData != null && responseData['message'] != null) {
+        throw ServerException(responseData['message']);
+      }
+      throw ServerException(AppStrings.someThingWentWrong.tr());
     }
   }
 
+  ///Done
   @override
   Future<bool> acceptTermsAndConditions({
     required String userNumber,
@@ -581,86 +596,141 @@ class RemoteDataSourceImpl extends RemoteDataSource {
     required bool isAdmin,
     String? token,
   }) async {
-    final response = await client.post(
-      Uri.parse(AppEndpoints.acceptTermsAndConditions)
-          .replace(queryParameters: {
-        "userNumber": userNumber,
-        "LanguageId": languageId.toString(),
-        "isAdmin": isAdmin.toString(),
-      }),
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': 'Bearer $token',
-      },
-    );
-    if (response.statusCode == 200) {
-      Map<String, dynamic> result = jsonDecode(response.body);
-      return result['data'];
-    } else if (response.statusCode == 401) {
-      await refreshUserToken(languageId);
-      return acceptTermsAndConditions(
+    final dio = await DioFactory.getDio();
+
+    try {
+      final response = await dio.post(
+        AppEndpoints.acceptTermsAndConditions,
+        queryParameters: {
+          "userNumber": userNumber,
+          "LanguageId": languageId.toString(),
+          "isAdmin": isAdmin.toString(),
+        },
+        options: Options(
+          headers: {
+            'Content-Type': 'application/json',
+            if (token != null) 'Authorization': 'Bearer $token',
+          },
+        ),
+      );
+
+      if (response.statusCode == 200) {
+        final result = response.data;
+        return result['data'];
+      } else if (response.statusCode == 401) {
+        await refreshUserToken(languageId);
+        return acceptTermsAndConditions(
           userNumber: userNumber,
           languageId: languageId,
           token: AppConstants.accessToken,
-          isAdmin: isAdmin);
-    } else {
-      Map<String, dynamic> result = jsonDecode(response.body);
-      if (result.isNotEmpty && result['message'] != null) {
-        throw ServerException(result['message']);
+          isAdmin: isAdmin,
+        );
       } else {
-        throw ServerException(AppStrings.someThingWentWrong.tr());
+        final result = response.data;
+        if (result != null && result['message'] != null) {
+          throw ServerException(result['message']);
+        } else {
+          throw ServerException(AppStrings.someThingWentWrong.tr());
+        }
       }
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 401) {
+        await refreshUserToken(languageId);
+        return acceptTermsAndConditions(
+          userNumber: userNumber,
+          languageId: languageId,
+          token: AppConstants.accessToken,
+          isAdmin: isAdmin,
+        );
+      }
+
+      final responseData = e.response?.data;
+      if (responseData != null && responseData['message'] != null) {
+        throw ServerException(responseData['message']);
+      }
+
+      throw ServerException(AppStrings.someThingWentWrong.tr());
     }
   }
 
+  ///Done
   @override
-  Future<InstallTruckResponseModel> installTruck(
-      {required String userNumber,
-      required int languageId,
-      required String truckNumber,
-      required String truckId,
-      required String truckPhoneNumber,
-      String? token,
-      required String deviceId}) async {
-    final response = await client.post(Uri.parse(AppEndpoints.installTruck),
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': 'Bearer $token',
-        },
-        body: jsonEncode({
+  Future<InstallTruckResponseModel> installTruck({
+    required String userNumber,
+    required int languageId,
+    required String truckNumber,
+    required String truckId,
+    required String truckPhoneNumber,
+    required String deviceId,
+    String? token,
+  }) async {
+    final dio = await DioFactory.getDio();
+
+    try {
+      final response = await dio.post(
+        AppEndpoints.installTruck,
+        data: {
           "userNumber": userNumber,
           "languageId": languageId,
           "truckNumber": truckNumber,
           "truckId": truckId,
           "deviceId": deviceId,
           "truckPhoneNumber": truckPhoneNumber,
-        }));
-    if (response.statusCode == 200) {
-      Map<String, dynamic> result = jsonDecode(response.body);
-      InstallTruckResponseModel installTruckResponseModel =
-          InstallTruckResponseModel.fromJson(result);
-      return installTruckResponseModel;
-    } else if (response.statusCode == 401) {
-      await refreshUserToken(languageId);
-      return installTruck(
-        userNumber: userNumber,
-        languageId: languageId,
-        truckNumber: truckNumber,
-        truckId: truckId,
-        truckPhoneNumber: truckPhoneNumber,
-        deviceId: deviceId,
-        token: AppConstants.accessToken,
+        },
+        options: Options(
+          headers: {
+            'Content-Type': 'application/json',
+            if (token != null) 'Authorization': 'Bearer $token',
+          },
+        ),
       );
-    } else {
-      Map<String, dynamic> result = jsonDecode(response.body);
-      if (result.isNotEmpty && result['message'] != null) {
-        throw ServerException(result['message']);
+
+      if (response.statusCode == 200) {
+        final result = response.data;
+        return InstallTruckResponseModel.fromJson(result);
+      } else if (response.statusCode == 401) {
+        await refreshUserToken(languageId);
+        return installTruck(
+          userNumber: userNumber,
+          languageId: languageId,
+          truckNumber: truckNumber,
+          truckId: truckId,
+          truckPhoneNumber: truckPhoneNumber,
+          deviceId: deviceId,
+          token: AppConstants.accessToken,
+        );
       } else {
-        throw ServerException(AppStrings.someThingWentWrong.tr());
+        final result = response.data;
+        if (result != null && result['message'] != null) {
+          throw ServerException(result['message']);
+        } else {
+          throw ServerException(AppStrings.someThingWentWrong.tr());
+        }
       }
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 401) {
+        await refreshUserToken(languageId);
+        return installTruck(
+          userNumber: userNumber,
+          languageId: languageId,
+          truckNumber: truckNumber,
+          truckId: truckId,
+          truckPhoneNumber: truckPhoneNumber,
+          deviceId: deviceId,
+          token: AppConstants.accessToken,
+        );
+      }
+
+      final responseData = e.response?.data;
+      if (responseData != null && responseData['message'] != null) {
+        throw ServerException(responseData['message']);
+      }
+
+      throw ServerException(AppStrings.someThingWentWrong.tr());
     }
   }
 
+  ///Done
   @override
   Future<GetTripsResponseModel> getTrips({
     required String driverNumber,
@@ -668,78 +738,119 @@ class RemoteDataSourceImpl extends RemoteDataSource {
     required String truckId,
     String? token,
   }) async {
-    final response = await client.post(Uri.parse(AppEndpoints.getTrips),
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': 'Bearer $token',
-        },
-        body: jsonEncode({
+    final dio = await DioFactory.getDio();
+
+    try {
+      final response = await dio.post(
+        AppEndpoints.getTrips,
+        data: {
           "userNumber": int.parse(driverNumber),
           "languageId": languageId,
-          "truckId": truckId
-        }));
-    if (response.statusCode == 200) {
-      Map<String, dynamic> result = jsonDecode(response.body);
-      GetTripsResponseModel getTripsResponseModel =
-          GetTripsResponseModel.fromJson(result);
-      return getTripsResponseModel;
-    } else if (response.statusCode == 401) {
-      await refreshUserToken(languageId);
-      return getTrips(
-        driverNumber: driverNumber,
-        languageId: languageId,
-        truckId: truckId,
-        token: AppConstants.accessToken,
+          "truckId": truckId,
+        },
+        options: Options(
+          headers: {
+            'Content-Type': 'application/json',
+            if (token != null) 'Authorization': 'Bearer $token',
+          },
+        ),
       );
-    } else {
-      Map<String, dynamic> result = jsonDecode(response.body);
-      if (result.isNotEmpty && result['message'] != null) {
-        throw ServerException(result['message']);
+
+      if (response.statusCode == 200) {
+        final result = response.data;
+        return GetTripsResponseModel.fromJson(result);
+      } else if (response.statusCode == 401) {
+        await refreshUserToken(languageId);
+        return getTrips(
+          driverNumber: driverNumber,
+          languageId: languageId,
+          truckId: truckId,
+          token: AppConstants.accessToken,
+        );
       } else {
-        throw ServerException(AppStrings.someThingWentWrong.tr());
+        final result = response.data;
+        if (result != null && result['message'] != null) {
+          throw ServerException(result['message']);
+        } else {
+          throw ServerException(AppStrings.someThingWentWrong.tr());
+        }
       }
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 401) {
+        await refreshUserToken(languageId);
+        return getTrips(
+          driverNumber: driverNumber,
+          languageId: languageId,
+          truckId: truckId,
+          token: AppConstants.accessToken,
+        );
+      }
+      final responseData = e.response?.data;
+      if (responseData != null && responseData['message'] != null) {
+        throw ServerException(responseData['message']);
+      }
+      throw ServerException(AppStrings.someThingWentWrong.tr());
     }
   }
 
+  ///Done
   @override
   Future<GetUserInfoResponseModel> getUserInfo({
     required int userNumber,
     required int languageId,
     String? token,
   }) async {
-    final response = await client.post(Uri.parse(AppEndpoints.getUserInfo),
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': 'Bearer $token',
+    final dio = await DioFactory.getDio();
+    try {
+      final response = await dio.post(
+        AppEndpoints.getUserInfo,
+        data: {
+          "userNumber": userNumber,
+          "languageId": languageId,
         },
-        body: jsonEncode(
-          {
-            "userNumber": userNumber,
-            "languageId": languageId,
+        options: Options(
+          headers: {
+            'Content-Type': 'application/json',
+            if (token != null) 'Authorization': 'Bearer $token',
           },
-        ));
-    if (response.statusCode == 200) {
-      Map<String, dynamic> result = jsonDecode(response.body);
-      GetUserInfoResponseModel getUserInfoResponseModel =
-          GetUserInfoResponseModel.fromJson(result);
-      return getUserInfoResponseModel;
-    } else if (response.statusCode == 401) {
-      await refreshUserToken(languageId);
-      return getUserInfo(
-        userNumber: userNumber,
-        languageId: languageId,
-        token: AppConstants.accessToken,
+        ),
       );
-    } else {
-      Map<String, dynamic> result = jsonDecode(response.body);
-      if (result.isNotEmpty && result['message'] != null) {
-        throw ServerException(result['message']);
+      if (response.statusCode == 200) {
+        final result = response.data;
+        return GetUserInfoResponseModel.fromJson(result);
+      } else if (response.statusCode == 401) {
+        await refreshUserToken(languageId);
+        return getUserInfo(
+          userNumber: userNumber,
+          languageId: languageId,
+          token: AppConstants.accessToken,
+        );
       } else {
-        throw ServerException(AppStrings.someThingWentWrong.tr());
+        final result = response.data;
+        if (result != null && result['message'] != null) {
+          throw ServerException(result['message']);
+        } else {
+          throw ServerException(AppStrings.someThingWentWrong.tr());
+        }
       }
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 401) {
+        await refreshUserToken(languageId);
+        return getUserInfo(
+          userNumber: userNumber,
+          languageId: languageId,
+          token: AppConstants.accessToken,
+        );
+      }
+      final responseData = e.response?.data;
+      if (responseData != null && responseData['message'] != null) {
+        throw ServerException(responseData['message']);
+      }
+      throw ServerException(AppStrings.someThingWentWrong.tr());
     }
   }
 
+  ///Done
   @override
   Future<GetSubTripDetailsResponseModel> getSubTripDetails({
     required String userNumber,
@@ -748,44 +859,65 @@ class RemoteDataSourceImpl extends RemoteDataSource {
     required int tripId,
     String? token,
   }) async {
-    final response =
-        await client.post(Uri.parse(AppEndpoints.getSubTripDetails),
-            headers: {
-              'Content-Type': 'application/json',
-              'Authorization': 'Bearer $token',
-            },
-            body: jsonEncode(
-              {
-                "userNumber": int.parse(userNumber),
-                "truckId": truckId,
-                "tripId": tripId.toString(),
-                "languageId": languageId,
-              },
-            ));
-    if (response.statusCode == 200) {
-      Map<String, dynamic> result = jsonDecode(response.body);
-      GetSubTripDetailsResponseModel getSubTripDetailsResponseModel =
-          GetSubTripDetailsResponseModel.fromJson(result);
-      return getSubTripDetailsResponseModel;
-    } else if (response.statusCode == 401) {
-      await refreshUserToken(languageId);
-      return getSubTripDetails(
-        userNumber: userNumber,
-        languageId: languageId,
-        truckId: truckId,
-        tripId: tripId,
-        token: AppConstants.accessToken,
+    final dio = await DioFactory.getDio();
+    final data = {
+      "userNumber": int.parse(userNumber),
+      "truckId": truckId,
+      "tripId": tripId.toString(),
+      "languageId": languageId,
+    };
+    try {
+      final response = await dio.post(
+        AppEndpoints.getSubTripDetails,
+        data: data,
+        options: Options(
+          headers: {
+            'Content-Type': 'application/json',
+            if (token != null) 'Authorization': 'Bearer $token',
+          },
+        ),
       );
-    } else {
-      Map<String, dynamic> result = jsonDecode(response.body);
-      if (result.isNotEmpty && result['message'] != null) {
-        throw ServerException(result['message']);
+
+      if (response.statusCode == 200) {
+        final result = response.data;
+        return GetSubTripDetailsResponseModel.fromJson(result);
+      } else if (response.statusCode == 401) {
+        await refreshUserToken(languageId);
+        return getSubTripDetails(
+          userNumber: userNumber,
+          languageId: languageId,
+          truckId: truckId,
+          tripId: tripId,
+          token: AppConstants.accessToken,
+        );
       } else {
-        throw ServerException(AppStrings.someThingWentWrong.tr());
+        final result = response.data;
+        if (result != null && result['message'] != null) {
+          throw ServerException(result['message']);
+        } else {
+          throw ServerException(AppStrings.someThingWentWrong.tr());
+        }
       }
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 401) {
+        await refreshUserToken(languageId);
+        return getSubTripDetails(
+          userNumber: userNumber,
+          languageId: languageId,
+          truckId: truckId,
+          tripId: tripId,
+          token: AppConstants.accessToken,
+        );
+      }
+      final responseData = e.response?.data;
+      if (responseData != null && responseData['message'] != null) {
+        throw ServerException(responseData['message']);
+      }
+      throw ServerException(AppStrings.someThingWentWrong.tr());
     }
   }
 
+  ///Done
   @override
   Future<GetToolsResponseModel> getTools({
     required int userNumber,
@@ -794,43 +926,65 @@ class RemoteDataSourceImpl extends RemoteDataSource {
     required int tripId,
     String? token,
   }) async {
-    final response = await client.post(Uri.parse(AppEndpoints.getTools),
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': 'Bearer $token',
-        },
-        body: jsonEncode(
-          {
-            "userNumber": userNumber,
-            "truckId": truckId,
-            "tripId": tripId.toString(),
-            "languageId": languageId,
+    final dio = await DioFactory.getDio();
+    final data = {
+      "userNumber": userNumber,
+      "truckId": truckId,
+      "tripId": tripId.toString(),
+      "languageId": languageId,
+    };
+    try {
+      final response = await dio.post(
+        AppEndpoints.getTools,
+        data:data,
+        options: Options(
+          headers: {
+            'Content-Type': 'application/json',
+            if (token != null) 'Authorization': 'Bearer $token',
           },
-        ));
-    if (response.statusCode == 200) {
-      Map<String, dynamic> result = jsonDecode(response.body);
-      GetToolsResponseModel getToolsResponseModel =
-          GetToolsResponseModel.fromJson(result);
-      return getToolsResponseModel;
-    } else if (response.statusCode == 401) {
-      await refreshUserToken(languageId);
-      return getTools(
-        userNumber: userNumber,
-        languageId: languageId,
-        truckId: truckId,
-        tripId: tripId,
-        token: AppConstants.accessToken,
+        ),
       );
-    } else {
-      Map<String, dynamic> result = jsonDecode(response.body);
-      if (result.isNotEmpty && result['message'] != null) {
-        throw ServerException(result['message']);
+
+      if (response.statusCode == 200) {
+        final result = response.data;
+        return GetToolsResponseModel.fromJson(result);
+      } else if (response.statusCode == 401) {
+        await refreshUserToken(languageId);
+        return getTools(
+          userNumber: userNumber,
+          languageId: languageId,
+          truckId: truckId,
+          tripId: tripId,
+          token: AppConstants.accessToken,
+        );
       } else {
-        throw ServerException(AppStrings.someThingWentWrong.tr());
+        final result = response.data;
+        if (result != null && result['message'] != null) {
+          throw ServerException(result['message']);
+        } else {
+          throw ServerException(AppStrings.someThingWentWrong.tr());
+        }
       }
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 401) {
+        await refreshUserToken(languageId);
+        return getTools(
+          userNumber: userNumber,
+          languageId: languageId,
+          truckId: truckId,
+          tripId: tripId,
+          token: AppConstants.accessToken,
+        );
+      }
+      final responseData = e.response?.data;
+      if (responseData != null && responseData['message'] != null) {
+        throw ServerException(responseData['message']);
+      }
+      throw ServerException(AppStrings.someThingWentWrong.tr());
     }
   }
 
+  ///Done
   @override
   Future<PostToolsResultResponseModel> postToolsResult({
     required int userNumber,
@@ -844,53 +998,80 @@ class RemoteDataSourceImpl extends RemoteDataSource {
     required DateTime date,
     String? token,
   }) async {
-    final response = await client.post(Uri.parse(AppEndpoints.postToolsResult),
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': 'Bearer $token',
-        },
-        body: jsonEncode(
-          {
-            "userNumber": userNumber,
-            "truckId": truckId,
-            "tripId": tripId,
-            "languageId": languageId,
-            "questionIds": questionIds,
-            "lat": lat,
-            "lng": lng,
-            "category": category,
-            "date": date.toIso8601String(),
+    final dio = await DioFactory.getDio();
+    final data =  {
+      "userNumber": userNumber,
+      "truckId": truckId,
+      "tripId": tripId,
+      "languageId": languageId,
+      "questionIds": questionIds,
+      "lat": lat,
+      "lng": lng,
+      "category": category,
+      "date": date.toIso8601String(),
+    };
+    try {
+      final response = await dio.post(
+        AppEndpoints.postToolsResult,
+        data:  data ,
+        options: Options(
+          headers: {
+            'Content-Type': 'application/json',
+            if (token != null) 'Authorization': 'Bearer $token',
           },
-        ));
-    if (response.statusCode == 200) {
-      Map<String, dynamic> result = jsonDecode(response.body);
-      PostToolsResultResponseModel postToolsResultResponseModel =
-          PostToolsResultResponseModel.fromJson(result);
-      return postToolsResultResponseModel;
-    } else if (response.statusCode == 401) {
-      await refreshUserToken(languageId);
-      return postToolsResult(
-        userNumber: userNumber,
-        languageId: languageId,
-        truckId: truckId,
-        tripId: tripId,
-        questionIds: questionIds,
-        lat: lat,
-        lng: lng,
-        category: category,
-        date: date,
-        token: AppConstants.accessToken,
+        ),
       );
-    } else {
-      Map<String, dynamic> result = jsonDecode(response.body);
-      if (result.isNotEmpty && result['message'] != null) {
-        throw ServerException(result['message']);
+
+      if (response.statusCode == 200) {
+        final result = response.data;
+        return PostToolsResultResponseModel.fromJson(result);
+      } else if (response.statusCode == 401) {
+        await refreshUserToken(languageId);
+        return postToolsResult(
+          userNumber: userNumber,
+          languageId: languageId,
+          truckId: truckId,
+          tripId: tripId,
+          questionIds: questionIds,
+          lat: lat,
+          lng: lng,
+          category: category,
+          date: date,
+          token: AppConstants.accessToken,
+        );
       } else {
-        throw ServerException(AppStrings.someThingWentWrong.tr());
+        final result = response.data;
+        if (result != null && result['message'] != null) {
+          throw ServerException(result['message']);
+        } else {
+          throw ServerException(AppStrings.someThingWentWrong.tr());
+        }
       }
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 401) {
+        await refreshUserToken(languageId);
+        return postToolsResult(
+          userNumber: userNumber,
+          languageId: languageId,
+          truckId: truckId,
+          tripId: tripId,
+          questionIds: questionIds,
+          lat: lat,
+          lng: lng,
+          category: category,
+          date: date,
+          token: AppConstants.accessToken,
+        );
+      }
+      final responseData = e.response?.data;
+      if (responseData != null && responseData['message'] != null) {
+        throw ServerException(responseData['message']);
+      }
+      throw ServerException(AppStrings.someThingWentWrong.tr());
     }
   }
 
+  ///Done
   @override
   Future<GetPreCheckQuestionsResponseModel> getPreCheckQuestions({
     required int userNumber,
@@ -899,44 +1080,67 @@ class RemoteDataSourceImpl extends RemoteDataSource {
     required String tripId,
     String? token,
   }) async {
-    final response =
-        await client.post(Uri.parse(AppEndpoints.getPreCheckQuestions),
-            headers: {
-              'Content-Type': 'application/json',
-              'Authorization': 'Bearer $token',
-            },
-            body: jsonEncode(
-              {
-                "userNumber": userNumber,
-                "truckId": truckId,
-                "tripId": tripId,
-                "languageId": languageId,
-              },
-            ));
-    if (response.statusCode == 200) {
-      Map<String, dynamic> result = jsonDecode(response.body);
-      GetPreCheckQuestionsResponseModel getPreCheckQuestionsResponseModel =
-          GetPreCheckQuestionsResponseModel.fromJson(result);
-      return getPreCheckQuestionsResponseModel;
-    } else if (response.statusCode == 401) {
-      await refreshUserToken(languageId);
-      return getPreCheckQuestions(
-        userNumber: userNumber,
-        languageId: languageId,
-        truckId: truckId,
-        tripId: tripId,
-        token: AppConstants.accessToken,
+    final dio = await DioFactory.getDio();
+    final data = {
+      "userNumber": userNumber,
+      "truckId": truckId,
+      "tripId": tripId,
+      "languageId": languageId,
+    };
+    try {
+      final response = await dio.post(
+        AppEndpoints.getPreCheckQuestions,
+        data: data ,
+        options: Options(
+          headers: {
+            'Content-Type': 'application/json',
+            if (token != null) 'Authorization': 'Bearer $token',
+          },
+        ),
       );
-    } else {
-      Map<String, dynamic> result = jsonDecode(response.body);
-      if (result.isNotEmpty && result['message'] != null) {
-        throw ServerException(result['message']);
+
+      if (response.statusCode == 200) {
+        final result = response.data;
+        return GetPreCheckQuestionsResponseModel.fromJson(result);
+      } else if (response.statusCode == 401) {
+        await refreshUserToken(languageId);
+        return getPreCheckQuestions(
+          userNumber: userNumber,
+          languageId: languageId,
+          truckId: truckId,
+          tripId: tripId,
+          token: AppConstants.accessToken,
+        );
       } else {
-        throw ServerException(AppStrings.someThingWentWrong.tr());
+        final result = response.data;
+        if (result != null && result['message'] != null) {
+          throw ServerException(result['message']);
+        } else {
+          throw ServerException(AppStrings.someThingWentWrong.tr());
+        }
       }
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 401) {
+        await refreshUserToken(languageId);
+        return getPreCheckQuestions(
+          userNumber: userNumber,
+          languageId: languageId,
+          truckId: truckId,
+          tripId: tripId,
+          token: AppConstants.accessToken,
+        );
+      }
+
+      final responseData = e.response?.data;
+      if (responseData != null && responseData['message'] != null) {
+        throw ServerException(responseData['message']);
+      }
+
+      throw ServerException(AppStrings.someThingWentWrong.tr());
     }
   }
 
+  ///Done
   @override
   Future<PostToolsResultResponseModel> postPreCheckResult({
     required int userNumber,
@@ -950,53 +1154,82 @@ class RemoteDataSourceImpl extends RemoteDataSource {
     required DateTime date,
     String? token,
   }) async {
-    final response = await client.post(Uri.parse(AppEndpoints.postToolsResult),
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': 'Bearer $token',
-        },
-        body: jsonEncode(
-          {
-            "userNumber": userNumber,
-            "truckId": truckId,
-            "tripId": tripId,
-            "languageId": languageId,
-            "questionIds": questionIds,
-            "lat": lat,
-            "lng": lng,
-            "category": category,
-            "date": date.toIso8601String(),
+    final dio = await DioFactory.getDio();
+    final data = {
+      "userNumber": userNumber,
+      "truckId": truckId,
+      "tripId": tripId,
+      "languageId": languageId,
+      "questionIds": questionIds,
+      "lat": lat,
+      "lng": lng,
+      "category": category,
+      "date": date.toIso8601String(),
+    };
+    try {
+      final response = await dio.post(
+        AppEndpoints.postToolsResult,
+        data:data,
+        options: Options(
+          headers: {
+            'Content-Type': 'application/json',
+            if (token != null) 'Authorization': 'Bearer $token',
           },
-        ));
-    if (response.statusCode == 200) {
-      Map<String, dynamic> result = jsonDecode(response.body);
-      PostToolsResultResponseModel postToolsResultResponseModel =
-          PostToolsResultResponseModel.fromJson(result);
-      return postToolsResultResponseModel;
-    } else if (response.statusCode == 401) {
-      await refreshUserToken(languageId);
-      return postToolsResult(
-        userNumber: userNumber,
-        languageId: languageId,
-        truckId: truckId,
-        tripId: tripId,
-        questionIds: questionIds,
-        lat: lat,
-        lng: lng,
-        category: category,
-        date: date,
-        token: AppConstants.accessToken,
+        ),
       );
-    } else {
-      Map<String, dynamic> result = jsonDecode(response.body);
-      if (result.isNotEmpty && result['message'] != null) {
-        throw ServerException(result['message']);
+
+      if (response.statusCode == 200) {
+        final result = response.data;
+        return PostToolsResultResponseModel.fromJson(result);
+      } else if (response.statusCode == 401) {
+        await refreshUserToken(languageId);
+        return postPreCheckResult(
+          userNumber: userNumber,
+          languageId: languageId,
+          truckId: truckId,
+          tripId: tripId,
+          questionIds: questionIds,
+          lat: lat,
+          lng: lng,
+          category: category,
+          date: date,
+          token: AppConstants.accessToken,
+        );
       } else {
-        throw ServerException(AppStrings.someThingWentWrong.tr());
+        final result = response.data;
+        if (result != null && result['message'] != null) {
+          throw ServerException(result['message']);
+        } else {
+          throw ServerException(AppStrings.someThingWentWrong.tr());
+        }
       }
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 401) {
+        await refreshUserToken(languageId);
+        return postPreCheckResult(
+          userNumber: userNumber,
+          languageId: languageId,
+          truckId: truckId,
+          tripId: tripId,
+          questionIds: questionIds,
+          lat: lat,
+          lng: lng,
+          category: category,
+          date: date,
+          token: AppConstants.accessToken,
+        );
+      }
+
+      final responseData = e.response?.data;
+      if (responseData != null && responseData['message'] != null) {
+        throw ServerException(responseData['message']);
+      }
+
+      throw ServerException(AppStrings.someThingWentWrong.tr());
     }
   }
 
+  ///Done
   @override
   Future<GetTruckFaultsResponseModel> getTruckFaults({
     required int userNumber,
@@ -1007,58 +1240,72 @@ class RemoteDataSourceImpl extends RemoteDataSource {
     required double lng,
     String? token,
   }) async {
-    final response = await client.post(Uri.parse(AppEndpoints.getMalFunctions),
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': 'Bearer $token',
+    final dio = await DioFactory.getDio();
+    try {
+      final response = await dio.post(
+        AppEndpoints.getMalFunctions,
+        data: {
+          "userNumber": userNumber,
+          "truckId": truckId,
+          "tripId": tripId,
+          "languageId": languageId,
+          "lat": lat,
+          "lng": lng,
         },
-        body: jsonEncode(
-          {
-            "userNumber": userNumber,
-            "truckId": truckId,
-            "tripId": tripId,
-            "languageId": languageId,
-            "lat": lat,
-            "lng": lng,
+        options: Options(
+          headers: {
+            'Content-Type': 'application/json',
+            if (token != null) 'Authorization': 'Bearer $token',
           },
-        ));
-    print(jsonEncode(
-      {
-        "userNumber": userNumber,
-        "truckId": truckId,
-        "tripId": tripId,
-        "languageId": languageId,
-        "lat": lat,
-        "lng": lng,
-      },
-    ));
-    if (response.statusCode == 200) {
-      Map<String, dynamic> result = jsonDecode(response.body);
-      GetTruckFaultsResponseModel getTruckFaultsResponseModel =
-          GetTruckFaultsResponseModel.fromJson(result);
-      print(getTruckFaultsResponseModel.data.startTime);
-      return getTruckFaultsResponseModel;
-    } else if (response.statusCode == 401) {
-      await refreshUserToken(languageId);
-      return getTruckFaults(
-        userNumber: userNumber,
-        languageId: languageId,
-        truckId: truckId,
-        tripId: tripId,
-        lat: lat,
-        lng: lng,
-        token: AppConstants.accessToken,
+        ),
       );
-    } else {
-      Map<String, dynamic> result = jsonDecode(response.body);
-      if (result.isNotEmpty && result['message'] != null) {
-        throw ServerException(result['message']);
+
+      if (response.statusCode == 200) {
+        final result = response.data;
+        return GetTruckFaultsResponseModel.fromJson(result);
+      } else if (response.statusCode == 401) {
+        await refreshUserToken(languageId);
+        return getTruckFaults(
+          userNumber: userNumber,
+          languageId: languageId,
+          truckId: truckId,
+          tripId: tripId,
+          lat: lat,
+          lng: lng,
+          token: AppConstants.accessToken,
+        );
       } else {
-        throw ServerException(AppStrings.someThingWentWrong.tr());
+        final result = response.data;
+        if (result != null && result['message'] != null) {
+          throw ServerException(result['message']);
+        } else {
+          throw ServerException(AppStrings.someThingWentWrong.tr());
+        }
       }
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 401) {
+        await refreshUserToken(languageId);
+        return getTruckFaults(
+          userNumber: userNumber,
+          languageId: languageId,
+          truckId: truckId,
+          tripId: tripId,
+          lat: lat,
+          lng: lng,
+          token: AppConstants.accessToken,
+        );
+      }
+
+      final responseData = e.response?.data;
+      if (responseData != null && responseData['message'] != null) {
+        throw ServerException(responseData['message']);
+      }
+
+      throw ServerException(AppStrings.someThingWentWrong.tr());
     }
   }
 
+  ///Done
   @override
   Future<GetTruckMaintenanceResultResponseModel> getTruckMaintenanceResult({
     required int userNumber,
@@ -1069,51 +1316,71 @@ class RemoteDataSourceImpl extends RemoteDataSource {
     required double lng,
     String? token,
   }) async {
-    final response =
-        await client.post(Uri.parse(AppEndpoints.getTruckMaintenanceResult),
-            headers: {
-              'Content-Type': 'application/json',
-              'Authorization': 'Bearer $token',
-            },
-            body: jsonEncode(
-              {
-                "userNumber": userNumber,
-                "truckId": truckId,
-                "tripId": tripId,
-                "languageId": languageId,
-                "lat": lat,
-                "lng": lng,
-              },
-            ));
-    if (response.statusCode == 200) {
-      Map<String, dynamic> result = jsonDecode(response.body);
-      GetTruckMaintenanceResultResponseModel
-          getTruckMaintenanceResultResponseModel =
-          GetTruckMaintenanceResultResponseModel.fromJson(result);
-      return getTruckMaintenanceResultResponseModel;
-    } else if (response.statusCode == 401) {
-      await refreshUserToken(languageId);
-      return getTruckMaintenanceResult(
-        userNumber: userNumber,
-        languageId: languageId,
-        truckId: truckId,
-        tripId: tripId,
-        lat: lat,
-        lng: lng,
-        token: AppConstants.accessToken,
+    final dio = await DioFactory.getDio();
+    try {
+      final response = await dio.post(
+        AppEndpoints.getTruckMaintenanceResult,
+        data: {
+          "userNumber": userNumber,
+          "truckId": truckId,
+          "tripId": tripId,
+          "languageId": languageId,
+          "lat": lat,
+          "lng": lng,
+        },
+        options: Options(
+          headers: {
+            'Content-Type': 'application/json',
+            if (token != null) 'Authorization': 'Bearer $token',
+          },
+        ),
       );
-    } else {
-      Map<String, dynamic> result = jsonDecode(response.body);
-      if (result.isNotEmpty && result['message'] != null) {
-        throw ServerException(result['message']);
+      if (response.statusCode == 200) {
+        final result = response.data;
+        return GetTruckMaintenanceResultResponseModel.fromJson(result);
+      } else if (response.statusCode == 401) {
+        await refreshUserToken(languageId);
+        return getTruckMaintenanceResult(
+          userNumber: userNumber,
+          languageId: languageId,
+          truckId: truckId,
+          tripId: tripId,
+          lat: lat,
+          lng: lng,
+          token: AppConstants.accessToken,
+        );
       } else {
-        throw ServerException(AppStrings.someThingWentWrong.tr());
+        final result = response.data;
+        if (result != null && result['message'] != null) {
+          throw ServerException(result['message']);
+        } else {
+          throw ServerException(AppStrings.someThingWentWrong.tr());
+        }
       }
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 401) {
+        await refreshUserToken(languageId);
+        return getTruckMaintenanceResult(
+          userNumber: userNumber,
+          languageId: languageId,
+          truckId: truckId,
+          tripId: tripId,
+          lat: lat,
+          lng: lng,
+          token: AppConstants.accessToken,
+        );
+      }
+      final responseData = e.response?.data;
+      if (responseData != null && responseData['message'] != null) {
+        throw ServerException(responseData['message']);
+      }
+      throw ServerException(AppStrings.someThingWentWrong.tr());
     }
   }
 
+  ///Done
   @override
-  Future<String> sendLoadingDriverComment({
+  Future<SendLoadingDriverCommentResponse> sendLoadingDriverComment({
     required int userNumber,
     required int languageId,
     required String truckId,
@@ -1123,123 +1390,199 @@ class RemoteDataSourceImpl extends RemoteDataSource {
     required String loadingDriverComment,
     String? token,
   }) async {
-    final response =
-        await client.post(Uri.parse(AppEndpoints.sendLoadingDriverComment),
-            headers: {
-              'Content-Type': 'application/json',
-              'Authorization': 'Bearer $token',
-            },
-            body: jsonEncode(
-              {
-                "userNumber": userNumber,
-                "truckId": truckId,
-                "tripId": tripId,
-                "languageId": languageId,
-                "lat": lat,
-                "lng": lng,
-                "loadingDriverComment": loadingDriverComment
-              },
-            ));
+    final dio = await DioFactory.getDio();
 
-    if (response.statusCode == 200) {
-      Map<String, dynamic> result = jsonDecode(response.body);
-      return result['data'];
-    } else if (response.statusCode == 401) {
-      await refreshUserToken(languageId);
-      return sendLoadingDriverComment(
+    try {
+      final response = await dio.post(
+        AppEndpoints.sendLoadingDriverComment,
+        data: {
+          "userNumber": userNumber,
+          "truckId": truckId,
+          "tripId": tripId,
+          "languageId": languageId,
+          "lat": lat,
+          "lng": lng,
+          "loadingDriverComment": loadingDriverComment,
+        },
+        options: Options(
+          headers: {
+            'Content-Type': 'application/json',
+            if (token != null) 'Authorization': 'Bearer $token',
+          },
+        ),
+      );
+
+      if (response.statusCode == 200) {
+        final result = response.data;
+        return SendLoadingDriverCommentResponse.fromJson(result);
+      } else if (response.statusCode == 401) {
+        await refreshUserToken(languageId);
+        return sendLoadingDriverComment(
           userNumber: userNumber,
           languageId: languageId,
           truckId: truckId,
           tripId: tripId,
           lat: lat,
           lng: lng,
+          loadingDriverComment: loadingDriverComment,
           token: AppConstants.accessToken,
-          loadingDriverComment: loadingDriverComment);
-    } else {
-      Map<String, dynamic> result = jsonDecode(response.body);
-      if (result.isNotEmpty && result['message'] != null) {
-        throw ServerException(result['message']);
+        );
       } else {
-        throw ServerException(AppStrings.someThingWentWrong.tr());
+        final result = response.data;
+        if (result != null && result['message'] != null) {
+          throw ServerException(result['message']);
+        } else {
+          throw ServerException(AppStrings.someThingWentWrong.tr());
+        }
       }
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 401) {
+        await refreshUserToken(languageId);
+        return sendLoadingDriverComment(
+          userNumber: userNumber,
+          languageId: languageId,
+          truckId: truckId,
+          tripId: tripId,
+          lat: lat,
+          lng: lng,
+          loadingDriverComment: loadingDriverComment,
+          token: AppConstants.accessToken,
+        );
+      }
+      final responseData = e.response?.data;
+      if (responseData != null && responseData['message'] != null) {
+        throw ServerException(responseData['message']);
+      }
+
+      throw ServerException(AppStrings.someThingWentWrong.tr());
     }
   }
 
+  ///Done
   @override
   Future<GetStopOptionsResponseModel> getStopOptions({
     required int languageId,
     String? token,
+    required int userNumber,
+    required String truckId,
+    required String tripId,
   }) async {
-    final response = await client.post(Uri.parse(AppEndpoints.getStopOptions),
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': 'Bearer $token',
-        },
-        body: jsonEncode(
-          {
-            "languageId": languageId,
+    final dio = await DioFactory.getDio();
+    final requestData = {
+      "userNumber": userNumber,
+      "truckId": truckId,
+      "tripId": tripId,
+      "languageId": languageId,
+    };
+    try {
+      final response = await dio.post(
+        AppEndpoints.getStopOptions,
+        data: requestData,
+        options: Options(
+          headers: {
+            'Content-Type': 'application/json',
+            if (token != null) 'Authorization': 'Bearer $token',
           },
-        ));
-    if (response.statusCode == 200) {
-      Map<String, dynamic> result = jsonDecode(response.body);
-      GetStopOptionsResponseModel getStopOptionsResponseModel =
-          GetStopOptionsResponseModel.fromJson(result);
-      return getStopOptionsResponseModel;
-    } else if (response.statusCode == 401) {
-      await refreshUserToken(languageId);
-      return getStopOptions(
-        languageId: languageId,
-        token: AppConstants.accessToken,
+        ),
       );
-    } else {
-      Map<String, dynamic> result = jsonDecode(response.body);
-      if (result.isNotEmpty && result['message'] != null) {
-        throw ServerException(result['message']);
+      if (response.statusCode == 200) {
+        return GetStopOptionsResponseModel.fromJson(response.data);
+      } else if (response.statusCode == 401) {
+        await refreshUserToken(languageId);
+        return getStopOptions(
+          languageId: languageId,
+          token: AppConstants.accessToken,
+          userNumber: userNumber,
+          truckId: truckId,
+          tripId: tripId,
+        );
       } else {
-        throw ServerException(AppStrings.someThingWentWrong.tr());
+        final result = response.data;
+        if (result != null && result['message'] != null) {
+          throw ServerException(result['message']);
+        } else {
+          throw ServerException(AppStrings.someThingWentWrong.tr());
+        }
       }
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 401) {
+        await refreshUserToken(languageId);
+        return getStopOptions(
+          languageId: languageId,
+          token: AppConstants.accessToken,
+          userNumber: userNumber,
+          truckId: truckId,
+          tripId: tripId,
+        );
+      }
+
+      final responseData = e.response?.data;
+      if (responseData != null && responseData['message'] != null) {
+        throw ServerException(responseData['message']);
+      }
+
+      throw ServerException(AppStrings.someThingWentWrong.tr());
     }
   }
 
+  ///Done
   @override
   Future<GetFuelDataResponse> getFuelData({
     required int userNumber,
     required int languageId,
     String? token,
   }) async {
-    final response = await client.post(Uri.parse(AppEndpoints.getFuelData),
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': 'Bearer $token',
-        },
-        body: jsonEncode(
-          {
-            "languageId": languageId,
-            "userNumber": userNumber,
+    final dio = await DioFactory.getDio();
+    final requestData = {
+      "languageId": languageId,
+      "userNumber": userNumber,
+    };
+    try {
+      final response = await dio.post(
+        AppEndpoints.getFuelData,
+        data: requestData,
+        options: Options(
+          headers: {
+            'Content-Type': 'application/json',
+            if (token != null) 'Authorization': 'Bearer $token',
           },
-        ));
-    if (response.statusCode == 200) {
-      Map<String, dynamic> result = jsonDecode(response.body);
-      GetFuelDataResponse getFuelDataResponse =
-          GetFuelDataResponse.fromJson(result);
-      return getFuelDataResponse;
-    } else if (response.statusCode == 401) {
-      await refreshUserToken(languageId);
-      return getFuelData(
-        languageId: languageId,
-        token: AppConstants.accessToken,
-        userNumber: userNumber,
+        ),
       );
-    } else {
-      Map<String, dynamic> result = jsonDecode(response.body);
-      if (result.isNotEmpty && result['message'] != null) {
-        throw ServerException(result['message']);
+      if (response.statusCode == 200) {
+        return GetFuelDataResponse.fromJson(response.data);
+      } else if (response.statusCode == 401) {
+        await refreshUserToken(languageId);
+        return getFuelData(
+          languageId: languageId,
+          token: AppConstants.accessToken,
+          userNumber: userNumber,
+        );
       } else {
-        throw ServerException(AppStrings.someThingWentWrong.tr());
+        final result = response.data;
+        if (result != null && result['message'] != null) {
+          throw ServerException(result['message']);
+        } else {
+          throw ServerException(AppStrings.someThingWentWrong.tr());
+        }
       }
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 401) {
+        await refreshUserToken(languageId);
+        return getFuelData(
+          languageId: languageId,
+          token: AppConstants.accessToken,
+          userNumber: userNumber,
+        );
+      }
+      final responseData = e.response?.data;
+      if (responseData != null && responseData['message'] != null) {
+        throw ServerException(responseData['message']);
+      }
+      throw ServerException(AppStrings.someThingWentWrong.tr());
     }
   }
 
+  ///Done
   @override
   Future<SendFuelDataResponse> sendFuelData({
     required int userNumber,
@@ -1258,50 +1601,52 @@ class RemoteDataSourceImpl extends RemoteDataSource {
     required String tripId,
     String? token,
   }) async {
-    var uri = Uri.parse(AppEndpoints.sendFuelData);
-    var request = http.MultipartRequest('POST', uri);
-    request.fields.addAll(
-      {
-        'userNumber': userNumber.toString(),
-        'languageId': languageId.toString(),
-        'gasStationId': gasStationId,
-        'numberOfKilometers': numberOfKilometers.toString(),
-        'doubleFuelQuantityInnLiters': doubleFuelQuantityInnLiters.toString(),
-        'fuelCost': fuelCost.toString(),
-        'cashPaymentMethodId': cashPaymentMethodId,
-        'driverComment': driverComment,
-        'tripId': tripId,
-        'truckId': truckId,
-        'lat':lat.toString(),
-        'lng':lng.toString()
-      },
-    );
-    for (var numberOfKilometersImage in numberOfKilometersImages) {
-      request.files.add(
-        await http.MultipartFile.fromPath(
-          'numberOfKilometersImages',
-          numberOfKilometersImage.path,
+    final dio = await DioFactory.getDio();
+    List<MultipartFile> kilometerFiles = [];
+    for (var file in numberOfKilometersImages) {
+      kilometerFiles.add(await MultipartFile.fromFile(file.path,
+          filename: file.path.split('/').last));
+    }
+    List<MultipartFile> imageFiles = [];
+    for (var file in images) {
+      imageFiles.add(await MultipartFile.fromFile(file.path,
+          filename: file.path.split('/').last));
+    }
+
+    final formData = FormData.fromMap({
+      'userNumber': userNumber.toString(),
+      'languageId': languageId.toString(),
+      'gasStationId': gasStationId,
+      'numberOfKilometers': numberOfKilometers.toString(),
+      'doubleFuelQuantityInnLiters': doubleFuelQuantityInnLiters.toString(),
+      'fuelCost': fuelCost.toString(),
+      'cashPaymentMethodId': cashPaymentMethodId,
+      'driverComment': driverComment,
+      'tripId': tripId,
+      'truckId': truckId,
+      'lat': lat.toString(),
+      'lng': lng.toString(),
+      'numberOfKilometersImages': kilometerFiles,
+      'images': imageFiles,
+    });
+
+    try {
+      final response = await dio.post(
+        AppEndpoints.sendFuelData,
+        data: formData,
+        options: Options(
+          headers: {
+            if (token != null) 'Authorization': 'Bearer $token',
+            // Content-Type هنا يتعين تلقائياً إلى multipart/form-data
+          },
         ),
       );
-    }
-    for (var image in images) {
-      request.files.add(
-        await http.MultipartFile.fromPath(
-          'images',
-          image.path,
-        ),
-      );
-    }
-    var response = await request.send();
-    final responseBody = await response.stream.bytesToString();
-    final result = jsonDecode(responseBody);
-    if (response.statusCode == 200) {
-      SendFuelDataResponse sendFuelDataResponse =
-          SendFuelDataResponse.fromJson(result);
-      return sendFuelDataResponse;
-    } else if (response.statusCode == 401) {
-      await refreshUserToken(languageId);
-      return sendFuelData(
+
+      if (response.statusCode == 200) {
+        return SendFuelDataResponse.fromJson(response.data);
+      } else if (response.statusCode == 401) {
+        await refreshUserToken(languageId);
+        return sendFuelData(
           languageId: languageId,
           token: AppConstants.accessToken,
           userNumber: userNumber,
@@ -1316,83 +1661,48 @@ class RemoteDataSourceImpl extends RemoteDataSource {
           truckId: truckId,
           lat: lat,
           lng: lng,
-          numberOfKilometersImages: numberOfKilometersImages);
-    } else {
-      if (result.isNotEmpty && result['message'] != null) {
-        throw ServerException(result['message']);
+          numberOfKilometersImages: numberOfKilometersImages,
+        );
       } else {
-        throw ServerException(AppStrings.someThingWentWrong.tr());
+        final result = response.data;
+        if (result != null && result['message'] != null) {
+          throw ServerException(result['message']);
+        } else {
+          throw ServerException(AppStrings.someThingWentWrong.tr());
+        }
       }
-    }
-  }
-
-  @override
-  Future<SendStartTimeResponse> sendStopStartTime(
-      {required int userNumber,
-      required int languageId,
-      required String causeOfFailure,
-      required String wayOfDeal,
-      required String driverComment,
-      required double lat,
-      required double lng,
-      required String truckId,
-      required String tripId,
-      required String type,
-      String? token,
-      required DateTime? startTime}) async {
-    final response =
-        await client.post(Uri.parse(AppEndpoints.sendStartMaintenance),
-            headers: {
-              'Content-Type': 'application/json',
-              'Authorization': 'Bearer $token',
-            },
-            body: jsonEncode(
-              {
-                "languageId": languageId,
-                "userNumber": userNumber,
-                "causeOfFailure": causeOfFailure,
-                "wayOfDeal": wayOfDeal,
-                "driverComment": driverComment,
-                "lat": lat,
-                "lng": lng,
-                "truckId": truckId,
-                "tripId": tripId,
-                "type": type,
-                "startTime": startTime?.toIso8601String()
-              },
-            ));
-    if (response.statusCode == 200) {
-      Map<String, dynamic> result = jsonDecode(response.body);
-      SendStartTimeResponse sendStartTimeResponse =
-          SendStartTimeResponse.fromJson(result);
-      return sendStartTimeResponse;
-    } else if (response.statusCode == 401) {
-      await refreshUserToken(languageId);
-      return sendStopStartTime(
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 401) {
+        await refreshUserToken(languageId);
+        return sendFuelData(
           languageId: languageId,
           token: AppConstants.accessToken,
           userNumber: userNumber,
-          causeOfFailure: causeOfFailure,
-          wayOfDeal: wayOfDeal,
+          gasStationId: gasStationId,
+          numberOfKilometers: numberOfKilometers,
+          doubleFuelQuantityInnLiters: doubleFuelQuantityInnLiters,
+          fuelCost: fuelCost,
+          cashPaymentMethodId: cashPaymentMethodId,
           driverComment: driverComment,
+          images: images,
+          tripId: tripId,
+          truckId: truckId,
           lat: lat,
           lng: lng,
-          truckId: truckId,
-          tripId: tripId,
-          type: type,
-          startTime: startTime);
-    } else {
-      Map<String, dynamic> result = jsonDecode(response.body);
-      if (result.isNotEmpty && result['message'] != null) {
-        throw ServerException(result['message']);
-      } else {
-        throw ServerException(AppStrings.someThingWentWrong.tr());
+          numberOfKilometersImages: numberOfKilometersImages,
+        );
       }
+      final responseData = e.response?.data;
+      if (responseData != null && responseData['message'] != null) {
+        throw ServerException(responseData['message']);
+      }
+      throw ServerException(AppStrings.someThingWentWrong.tr());
     }
   }
 
+  ///Done
   @override
-  Future<String> sendStopEndTime({
+  Future<SendStartTimeResponse> sendStopStartTime({
     required int userNumber,
     required int languageId,
     required String causeOfFailure,
@@ -1403,34 +1713,141 @@ class RemoteDataSourceImpl extends RemoteDataSource {
     required String truckId,
     required String tripId,
     required String type,
+    required String responsibleOption,
+    String? token,
+    required DateTime? startTime,
+  }) async {
+    final dio = await DioFactory.getDio();
+    final data = {
+      "languageId": languageId,
+      "userNumber": userNumber,
+      "responsibleOption": responsibleOption,
+      "causeOfFailure": causeOfFailure,
+      "wayOfDeal": wayOfDeal,
+      "driverComment": driverComment,
+      "lat": lat,
+      "lng": lng,
+      "truckId": truckId,
+      "tripId": tripId,
+      "type": type,
+      "startTime": startTime?.toIso8601String(),
+    };
+
+    try {
+      final response = await dio.post(
+        AppEndpoints.sendStartMaintenance,
+        data: data,
+        options: Options(
+          headers: {
+            if (token != null) 'Authorization': 'Bearer $token',
+            'Content-Type': 'application/json',
+          },
+        ),
+      );
+
+      if (response.statusCode == 200) {
+        return SendStartTimeResponse.fromJson(response.data);
+      } else if (response.statusCode == 401) {
+        await refreshUserToken(languageId);
+        return sendStopStartTime(
+          languageId: languageId,
+          token: AppConstants.accessToken,
+          userNumber: userNumber,
+          responsibleOption: responsibleOption,
+          causeOfFailure: causeOfFailure,
+          wayOfDeal: wayOfDeal,
+          driverComment: driverComment,
+          lat: lat,
+          lng: lng,
+          truckId: truckId,
+          tripId: tripId,
+          type: type,
+          startTime: startTime,
+        );
+      } else {
+        final result = response.data;
+        if (result != null && result['message'] != null) {
+          throw ServerException(result['message']);
+        } else {
+          throw ServerException(AppStrings.someThingWentWrong.tr());
+        }
+      }
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 401) {
+        await refreshUserToken(languageId);
+        return sendStopStartTime(
+          languageId: languageId,
+          token: AppConstants.accessToken,
+          userNumber: userNumber,
+          responsibleOption: responsibleOption,
+          causeOfFailure: causeOfFailure,
+          wayOfDeal: wayOfDeal,
+          driverComment: driverComment,
+          lat: lat,
+          lng: lng,
+          truckId: truckId,
+          tripId: tripId,
+          type: type,
+          startTime: startTime,
+        );
+      }
+      final responseData = e.response?.data;
+      if (responseData != null && responseData['message'] != null) {
+        throw ServerException(responseData['message']);
+      }
+      throw ServerException(AppStrings.someThingWentWrong.tr());
+    }
+  }
+
+  ///Done
+  @override
+  Future<SendStopEndTimeResponse> sendStopEndTime({
+    required int userNumber,
+    required int languageId,
+    required String causeOfFailure,
+    required String wayOfDeal,
+    required String driverComment,
+    required double lat,
+    required double lng,
+    required String truckId,
+    required String tripId,
+    required String type,
+    required String responsibleOption,
     String? token,
   }) async {
-    final response =
-        await client.post(Uri.parse(AppEndpoints.sendEndMaintenance),
-            headers: {
-              'Content-Type': 'application/json',
-              'Authorization': 'Bearer $token',
-            },
-            body: jsonEncode(
-              {
-                "languageId": languageId,
-                "userNumber": userNumber,
-                "causeOfFailure": causeOfFailure,
-                "wayOfDeal": wayOfDeal,
-                "driverComment": driverComment,
-                "lat": lat,
-                "lng": lng,
-                "truckId": truckId,
-                "tripId": tripId,
-                "type": type
-              },
-            ));
-    if (response.statusCode == 200) {
-      Map<String, dynamic> result = jsonDecode(response.body);
-      return result['data'];
-    } else if (response.statusCode == 401) {
-      await refreshUserToken(languageId);
-      return sendStopEndTime(
+    final dio = await DioFactory.getDio();
+
+    final data = {
+      "languageId": languageId,
+      "userNumber": userNumber,
+      "causeOfFailure": causeOfFailure,
+      "wayOfDeal": wayOfDeal,
+      "driverComment": driverComment,
+      "lat": lat,
+      "lng": lng,
+      "truckId": truckId,
+      "tripId": tripId,
+      "type": type,
+      "responsibleOption": responsibleOption,
+    };
+
+    try {
+      final response = await dio.post(
+        AppEndpoints.sendEndMaintenance,
+        data: data,
+        options: Options(
+          headers: {
+            if (token != null) 'Authorization': 'Bearer $token',
+            'Content-Type': 'application/json',
+          },
+        ),
+      );
+
+      if (response.statusCode == 200) {
+        return SendStopEndTimeResponse.fromJson(response.data);
+      } else if (response.statusCode == 401) {
+        await refreshUserToken(languageId);
+        return sendStopEndTime(
           languageId: languageId,
           token: AppConstants.accessToken,
           userNumber: userNumber,
@@ -1441,17 +1858,44 @@ class RemoteDataSourceImpl extends RemoteDataSource {
           lng: lng,
           truckId: truckId,
           tripId: tripId,
-          type: type);
-    } else {
-      Map<String, dynamic> result = jsonDecode(response.body);
-      if (result.isNotEmpty && result['message'] != null) {
-        throw ServerException(result['message']);
+          responsibleOption: responsibleOption,
+          type: type,
+        );
       } else {
-        throw ServerException(AppStrings.someThingWentWrong.tr());
+        final result = response.data;
+        if (result != null && result['message'] != null) {
+          throw ServerException(result['message']);
+        } else {
+          throw ServerException(AppStrings.someThingWentWrong.tr());
+        }
       }
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 401) {
+        await refreshUserToken(languageId);
+        return sendStopEndTime(
+          languageId: languageId,
+          token: AppConstants.accessToken,
+          userNumber: userNumber,
+          causeOfFailure: causeOfFailure,
+          wayOfDeal: wayOfDeal,
+          driverComment: driverComment,
+          lat: lat,
+          lng: lng,
+          truckId: truckId,
+          tripId: tripId,
+          responsibleOption: responsibleOption,
+          type: type,
+        );
+      }
+      final responseData = e.response?.data;
+      if (responseData != null && responseData['message'] != null) {
+        throw ServerException(responseData['message']);
+      }
+      throw ServerException(AppStrings.someThingWentWrong.tr());
     }
   }
 
+  ///Done
   @override
   Future<GetMaintenanceDataResponse> getMaintenanceData({
     required int userNumber,
@@ -1460,44 +1904,63 @@ class RemoteDataSourceImpl extends RemoteDataSource {
     required String tripId,
     String? token,
   }) async {
-    final response =
-        await client.post(Uri.parse(AppEndpoints.getMaintenanceData),
-            headers: {
-              'Content-Type': 'application/json',
-              'Authorization': 'Bearer $token',
-            },
-            body: jsonEncode(
-              {
-                "languageId": languageId,
-                // "userNumber": userNumber,
-                // "truckId":truckId,
-                // "tripId":tripId
-              },
-            ));
-    if (response.statusCode == 200) {
-      Map<String, dynamic> result = jsonDecode(response.body);
-      GetMaintenanceDataResponse getMaintenanceDataResponse =
-          GetMaintenanceDataResponse.fromJson(result);
-      return getMaintenanceDataResponse;
-    } else if (response.statusCode == 401) {
-      await refreshUserToken(languageId);
-      return getMaintenanceData(
-        languageId: languageId,
-        token: AppConstants.accessToken,
-        userNumber: userNumber,
-        truckId: truckId,
-        tripId: tripId,
+    final dio = await DioFactory.getDio();
+
+    final data = {
+      "languageId": languageId,
+    };
+
+    try {
+      final response = await dio.post(
+        AppEndpoints.getMaintenanceData,
+        data: data,
+        options: Options(
+          headers: {
+            if (token != null) 'Authorization': 'Bearer $token',
+            'Content-Type': 'application/json',
+          },
+        ),
       );
-    } else {
-      Map<String, dynamic> result = jsonDecode(response.body);
-      if (result.isNotEmpty && result['message'] != null) {
-        throw ServerException(result['message']);
+
+      if (response.statusCode == 200) {
+        return GetMaintenanceDataResponse.fromJson(response.data);
+      } else if (response.statusCode == 401) {
+        await refreshUserToken(languageId);
+        return getMaintenanceData(
+          languageId: languageId,
+          token: AppConstants.accessToken,
+          userNumber: userNumber,
+          truckId: truckId,
+          tripId: tripId,
+        );
       } else {
-        throw ServerException(AppStrings.someThingWentWrong.tr());
+        final result = response.data;
+        if (result != null && result['message'] != null) {
+          throw ServerException(result['message']);
+        } else {
+          throw ServerException(AppStrings.someThingWentWrong.tr());
+        }
       }
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 401) {
+        await refreshUserToken(languageId);
+        return getMaintenanceData(
+          languageId: languageId,
+          token: AppConstants.accessToken,
+          userNumber: userNumber,
+          truckId: truckId,
+          tripId: tripId,
+        );
+      }
+      final responseData = e.response?.data;
+      if (responseData != null && responseData['message'] != null) {
+        throw ServerException(responseData['message']);
+      }
+      throw ServerException(AppStrings.someThingWentWrong.tr());
     }
   }
 
+  ///Done
   @override
   Future<GetTake5ResponseModel> getTake5Data({
     required int userNumber,
@@ -1507,44 +1970,67 @@ class RemoteDataSourceImpl extends RemoteDataSource {
     required int tripLocationId,
     String? token,
   }) async {
-    final response = await client.post(Uri.parse(AppEndpoints.getTake5Data),
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': 'Bearer $token',
-        },
-        body: jsonEncode(
-          {
-            "languageId": languageId,
-            "userNumber": userNumber,
-            "truckId": truckId,
-            "tripId": tripId,
-            "tripLocationId": tripLocationId
+    final dio = await DioFactory.getDio();
+    final data = {
+      "languageId": languageId,
+      "userNumber": userNumber,
+      "truckId": truckId,
+      "tripId": tripId,
+      "tripLocationId": tripLocationId,
+    };
+    try {
+      final response = await dio.post(
+        AppEndpoints.getTake5Data,
+        data: data,
+        options: Options(
+          headers: {
+            if (token != null) 'Authorization': 'Bearer $token',
+            'Content-Type': 'application/json',
           },
-        ));
-    if (response.statusCode == 200) {
-      Map<String, dynamic> result = jsonDecode(response.body);
-      GetTake5ResponseModel getTake5ResponseModel =
-          GetTake5ResponseModel.fromJson(result);
-      return getTake5ResponseModel;
-    } else if (response.statusCode == 401) {
-      await refreshUserToken(languageId);
-      return getTake5Data(
+        ),
+      );
+
+      if (response.statusCode == 200) {
+        return GetTake5ResponseModel.fromJson(response.data);
+      } else if (response.statusCode == 401) {
+        await refreshUserToken(languageId);
+        return getTake5Data(
           languageId: languageId,
           token: AppConstants.accessToken,
           userNumber: userNumber,
           truckId: truckId,
           tripId: tripId,
-          tripLocationId: tripLocationId);
-    } else {
-      Map<String, dynamic> result = jsonDecode(response.body);
-      if (result.isNotEmpty && result['message'] != null) {
-        throw ServerException(result['message']);
+          tripLocationId: tripLocationId,
+        );
       } else {
-        throw ServerException(AppStrings.someThingWentWrong.tr());
+        final result = response.data;
+        if (result != null && result['message'] != null) {
+          throw ServerException(result['message']);
+        } else {
+          throw ServerException(AppStrings.someThingWentWrong.tr());
+        }
       }
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 401) {
+        await refreshUserToken(languageId);
+        return getTake5Data(
+          languageId: languageId,
+          token: AppConstants.accessToken,
+          userNumber: userNumber,
+          truckId: truckId,
+          tripId: tripId,
+          tripLocationId: tripLocationId,
+        );
+      }
+      final responseData = e.response?.data;
+      if (responseData != null && responseData['message'] != null) {
+        throw ServerException(responseData['message']);
+      }
+      throw ServerException(AppStrings.someThingWentWrong.tr());
     }
   }
 
+  ///Done
   @override
   Future<SendTake5ResponseModel> sendTake5Data({
     required int userNumber,
@@ -1554,35 +2040,45 @@ class RemoteDataSourceImpl extends RemoteDataSource {
     AnsweredTake5QuestionsModel? step1,
     AnsweredTake5QuestionsModel? step2,
     List<OnSiteRiskModel>? onSiteRisks,
-    Take5UnLoadingModel? unLoading,
+    Take5OperationModel? startOperation,
+    Take5OperationModel? endOperation,
     required int tripLocationId,
     String? token,
+    required int stage,
   }) async {
-    final response = await client.post(Uri.parse(AppEndpoints.sendTake5Data),
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': 'Bearer $token',
-        },
-        body: jsonEncode({
-          "languageId": languageId,
-          "userNumber": userNumber,
-          "truckId": truckId,
-          "tripId": tripId,
-          "tripLocationId": tripLocationId,
-          if (step1 != null) "step1": step1.toJson(),
-          if (step2 != null) "step2": step2.toJson(),
-          if (onSiteRisks != null)
-            "onSiteRisks": onSiteRisks.map((risk) => risk.toJson()).toList(),
-          if (unLoading != null) "unLoading": unLoading.toJson(),
-        }));
+    final dio = await DioFactory.getDio();
 
-    if (response.statusCode == 200) {
-      Map<String, dynamic> result = jsonDecode(response.body);
-      SendTake5ResponseModel sendTake5ResponseModel=SendTake5ResponseModel.fromJson(result);
-      return sendTake5ResponseModel;
-    } else if (response.statusCode == 401) {
-      await refreshUserToken(languageId);
-      return sendTake5Data(
+    final data = {
+      "languageId": languageId,
+      "userNumber": userNumber,
+      "truckId": truckId,
+      "tripId": tripId,
+      "tripLocationId": tripLocationId,
+      "step1": step1?.toJson(),
+      "step2": step2?.toJson(),
+      "onSiteRisks": onSiteRisks?.map((risk) => risk.toJson()).toList(),
+      "startOperation": startOperation?.toJson(),
+      "endOperation": endOperation?.toJson(),
+      "stage": stage,
+    };
+
+    try {
+      final response = await dio.post(
+        AppEndpoints.sendTake5Data,
+        data: data,
+        options: Options(
+          headers: {
+            if (token != null) 'Authorization': 'Bearer $token',
+            'Content-Type': 'application/json',
+          },
+        ),
+      );
+
+      if (response.statusCode == 200) {
+        return SendTake5ResponseModel.fromJson(response.data);
+      } else if (response.statusCode == 401) {
+        await refreshUserToken(languageId);
+        return sendTake5Data(
           languageId: languageId,
           token: AppConstants.accessToken,
           userNumber: userNumber,
@@ -1591,62 +2087,48 @@ class RemoteDataSourceImpl extends RemoteDataSource {
           tripLocationId: tripLocationId,
           step1: step1,
           step2: step2,
-          onSiteRisks: onSiteRisks);
-    } else {
-      Map<String, dynamic> result = jsonDecode(response.body);
-      if (result.isNotEmpty && result['message'] != null) {
-        throw ServerException(result['message']);
+          stage: stage,
+          startOperation: startOperation,
+          endOperation: endOperation,
+          onSiteRisks: onSiteRisks,
+        );
       } else {
-        throw ServerException(AppStrings.someThingWentWrong.tr());
+        final result = response.data;
+        if (result != null && result['message'] != null) {
+          throw ServerException(result['message']);
+        } else {
+          throw ServerException(AppStrings.someThingWentWrong.tr());
+        }
       }
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 401) {
+        await refreshUserToken(languageId);
+        return sendTake5Data(
+          languageId: languageId,
+          token: AppConstants.accessToken,
+          userNumber: userNumber,
+          truckId: truckId,
+          tripId: tripId,
+          tripLocationId: tripLocationId,
+          step1: step1,
+          step2: step2,
+          stage: stage,
+          startOperation: startOperation,
+          endOperation: endOperation,
+          onSiteRisks: onSiteRisks,
+        );
+      }
+      final responseData = e.response?.data;
+      if (responseData != null && responseData['message'] != null) {
+        throw ServerException(responseData['message']);
+      }
+      throw ServerException(AppStrings.someThingWentWrong.tr());
     }
   }
 
-  // @override
-  // Future<String> sendTruckTracking({
-  //   required String truckId,
-  //   required double lat,
-  //   required double lng,
-  //   required DateTime dateTime,
-  //   String? token,
-  //   required int languageId,
-  // }) async {
-  //   final response = await client.post(Uri.parse(AppEndpoints.getTake5lData),
-  //       headers: {
-  //         'Content-Type': 'application/json',
-  //         'Authorization': 'Bearer $token',
-  //       },
-  //       body: jsonEncode({
-  //         "truckId": truckId,
-  //         "lat": lat,
-  //         "lng": lng,
-  //         "dateTime": dateTime,
-  //       }));
-  //
-  //   if (response.statusCode == 200) {
-  //     Map<String, dynamic> result = jsonDecode(response.body);
-  //     return result['message'];
-  //   } else if (response.statusCode == 401) {
-  //     await refreshUserToken(languageId);
-  //     return sendTruckTracking(
-  //         languageId: languageId,
-  //         token: AppConstants.accessToken,
-  //         truckId: truckId,
-  //         lat: lat,
-  //         lng: lng,
-  //         dateTime: dateTime);
-  //   } else {
-  //     Map<String, dynamic> result = jsonDecode(response.body);
-  //     if (result.isNotEmpty && result['message'] != null) {
-  //       throw ServerException(result['message']);
-  //     } else {
-  //       throw ServerException(AppStrings.someThingWentWrong.tr());
-  //     }
-  //   }
-  // }
-
+  ///Done
   @override
-  Future<String> sendArrivalData({
+  Future<bool> sendArrivalData({
     required String truckId,
     required String parentTrip,
     required int userNumber,
@@ -1657,51 +2139,87 @@ class RemoteDataSourceImpl extends RemoteDataSource {
     required int languageId,
     required int locationId,
     String? token,
-  })async
-  {
-      final response = await client.post(Uri.parse(AppEndpoints.sendArrivalData),
+    required bool isAutomatic,
+  }) async {
+    final dio = await DioFactory.getDio();
+
+    final data = {
+      "userNumber": userNumber,
+      "truckId": truckId,
+      "parentTrip": parentTrip,
+      "subTrip": subTrip,
+      "lat": lat,
+      "lng": lng,
+      "locationId": locationId,
+      "dateTime": dateTime.toIso8601String(),
+      "languageId": languageId,
+      "isAutomatic": isAutomatic,
+    };
+
+    try {
+      final response = await dio.post(
+        AppEndpoints.sendArrivalData,
+        data: data,
+        options: Options(
           headers: {
+            if (token != null) 'Authorization': 'Bearer $token',
             'Content-Type': 'application/json',
-            'Authorization': 'Bearer $token',
           },
-          body: jsonEncode({
-            "userNumber":userNumber,
-            "truckId": truckId,
-            "parentTrip":parentTrip,
-            "subTrip":subTrip,
-            "lat": lat,
-            "lng": lng,
-            "locationId":locationId,
-            "dateTime": dateTime.toIso8601String(),
-            "languageId":languageId,
-          }));
+        ),
+      );
+
       if (response.statusCode == 200) {
-        Map<String, dynamic> result = jsonDecode(response.body);
-        return result['message'];
+        final result = response.data;
+        return result['data']['isConverted'] ?? false;
       } else if (response.statusCode == 401) {
         await refreshUserToken(languageId);
         return sendArrivalData(
-            languageId: languageId,
-            token: AppConstants.accessToken,
-            truckId: truckId,
-            userNumber: userNumber,
-            lat: lat,
-            lng: lng,
-            locationId: locationId,
-            parentTrip: parentTrip,
-            subTrip: subTrip,
-            dateTime: dateTime);
+          languageId: languageId,
+          token: AppConstants.accessToken,
+          truckId: truckId,
+          userNumber: userNumber,
+          lat: lat,
+          lng: lng,
+          locationId: locationId,
+          parentTrip: parentTrip,
+          subTrip: subTrip,
+          dateTime: dateTime,
+          isAutomatic: isAutomatic,
+        );
       } else {
-        Map<String, dynamic> result = jsonDecode(response.body);
-        if (result.isNotEmpty && result['message'] != null) {
+        final result = response.data;
+        if (result != null && result['message'] != null) {
           throw ServerException(result['message']);
         } else {
           throw ServerException(AppStrings.someThingWentWrong.tr());
         }
       }
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 401) {
+        await refreshUserToken(languageId);
+        return sendArrivalData(
+          languageId: languageId,
+          token: AppConstants.accessToken,
+          truckId: truckId,
+          userNumber: userNumber,
+          lat: lat,
+          lng: lng,
+          locationId: locationId,
+          parentTrip: parentTrip,
+          subTrip: subTrip,
+          dateTime: dateTime,
+          isAutomatic: isAutomatic,
+        );
+      }
+      final responseData = e.response?.data;
+      if (responseData != null && responseData['message'] != null) {
+        throw ServerException(responseData['message']);
+      }
+      throw ServerException(AppStrings.someThingWentWrong.tr());
+    }
   }
 
-
+  ///Done
   @override
   Future<String> sendMaintenanceStartTime({
     required String truckId,
@@ -1712,28 +2230,37 @@ class RemoteDataSourceImpl extends RemoteDataSource {
     required DateTime dateTime,
     required int languageId,
     String? token,
-  })async
-  {
-    final response = await client.post(Uri.parse(AppEndpoints.sendMaintenanceStartTime),
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': 'Bearer $token',
-        },
-        body: jsonEncode({
-          "userNumber":userNumber,
-          "truckId": truckId,
-          "parentTrip":parentTrip,
-          "lat": lat,
-          "lng": lng,
-          "dateTime": dateTime.toIso8601String(),
-          "languageId":languageId,
-        }));
-    if (response.statusCode == 200) {
-      Map<String, dynamic> result = jsonDecode(response.body);
-      return result['message'];
-    } else if (response.statusCode == 401) {
-      await refreshUserToken(languageId);
-      return sendMaintenanceStartTime(
+  }) async {
+    final dio = await DioFactory.getDio();
+
+    final data = {
+      "userNumber": userNumber,
+      "truckId": truckId,
+      "parentTrip": parentTrip,
+      "lat": lat,
+      "lng": lng,
+      "dateTime": dateTime.toIso8601String(),
+      "languageId": languageId,
+    };
+
+    try {
+      final response = await dio.post(
+        AppEndpoints.sendMaintenanceStartTime,
+        data: data,
+        options: Options(
+          headers: {
+            if (token != null) 'Authorization': 'Bearer $token',
+            'Content-Type': 'application/json',
+          },
+        ),
+      );
+
+      if (response.statusCode == 200) {
+        final result = response.data;
+        return result['message'] ?? '';
+      } else if (response.statusCode == 401) {
+        await refreshUserToken(languageId);
+        return sendMaintenanceStartTime(
           languageId: languageId,
           token: AppConstants.accessToken,
           truckId: truckId,
@@ -1741,17 +2268,39 @@ class RemoteDataSourceImpl extends RemoteDataSource {
           lat: lat,
           lng: lng,
           parentTrip: parentTrip,
-          dateTime: dateTime);
-    } else {
-      Map<String, dynamic> result = jsonDecode(response.body);
-      if (result.isNotEmpty && result['message'] != null) {
-        throw ServerException(result['message']);
+          dateTime: dateTime,
+        );
       } else {
-        throw ServerException(AppStrings.someThingWentWrong.tr());
+        final result = response.data;
+        if (result != null && result['message'] != null) {
+          throw ServerException(result['message']);
+        } else {
+          throw ServerException(AppStrings.someThingWentWrong.tr());
+        }
       }
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 401) {
+        await refreshUserToken(languageId);
+        return sendMaintenanceStartTime(
+          languageId: languageId,
+          token: AppConstants.accessToken,
+          truckId: truckId,
+          userNumber: userNumber,
+          lat: lat,
+          lng: lng,
+          parentTrip: parentTrip,
+          dateTime: dateTime,
+        );
+      }
+      final responseData = e.response?.data;
+      if (responseData != null && responseData['message'] != null) {
+        throw ServerException(responseData['message']);
+      }
+      throw ServerException(AppStrings.someThingWentWrong.tr());
     }
   }
 
+  ///Done
   @override
   Future<String> sendMaintenanceEndTime({
     required String truckId,
@@ -1762,28 +2311,37 @@ class RemoteDataSourceImpl extends RemoteDataSource {
     required DateTime dateTime,
     required int languageId,
     String? token,
-  })async
-  {
-    final response = await client.post(Uri.parse(AppEndpoints.sendMaintenanceEndTime),
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': 'Bearer $token',
-        },
-        body: jsonEncode({
-          "userNumber":userNumber,
-          "truckId": truckId,
-          "parentTrip":parentTrip,
-          "lat": lat,
-          "lng": lng,
-          "dateTime": dateTime.toIso8601String(),
-          "languageId":languageId,
-        }));
-    if (response.statusCode == 200) {
-      Map<String, dynamic> result = jsonDecode(response.body);
-      return result['message'];
-    } else if (response.statusCode == 401) {
-      await refreshUserToken(languageId);
-      return sendMaintenanceStartTime(
+  }) async {
+    final dio = await DioFactory.getDio();
+
+    final data = {
+      "userNumber": userNumber,
+      "truckId": truckId,
+      "parentTrip": parentTrip,
+      "lat": lat,
+      "lng": lng,
+      "dateTime": dateTime.toIso8601String(),
+      "languageId": languageId,
+    };
+
+    try {
+      final response = await dio.post(
+        AppEndpoints.sendMaintenanceEndTime,
+        data: data,
+        options: Options(
+          headers: {
+            if (token != null) 'Authorization': 'Bearer $token',
+            'Content-Type': 'application/json',
+          },
+        ),
+      );
+
+      if (response.statusCode == 200) {
+        final result = response.data;
+        return result['message'] ?? '';
+      } else if (response.statusCode == 401) {
+        await refreshUserToken(languageId);
+        return sendMaintenanceEndTime(
           languageId: languageId,
           token: AppConstants.accessToken,
           truckId: truckId,
@@ -1791,18 +2349,39 @@ class RemoteDataSourceImpl extends RemoteDataSource {
           lat: lat,
           lng: lng,
           parentTrip: parentTrip,
-          dateTime: dateTime);
-    } else {
-      Map<String, dynamic> result = jsonDecode(response.body);
-      if (result.isNotEmpty && result['message'] != null) {
-        throw ServerException(result['message']);
+          dateTime: dateTime,
+        );
       } else {
-        throw ServerException(AppStrings.someThingWentWrong.tr());
+        final result = response.data;
+        if (result != null && result['message'] != null) {
+          throw ServerException(result['message']);
+        } else {
+          throw ServerException(AppStrings.someThingWentWrong.tr());
+        }
       }
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 401) {
+        await refreshUserToken(languageId);
+        return sendMaintenanceEndTime(
+          languageId: languageId,
+          token: AppConstants.accessToken,
+          truckId: truckId,
+          userNumber: userNumber,
+          lat: lat,
+          lng: lng,
+          parentTrip: parentTrip,
+          dateTime: dateTime,
+        );
+      }
+      final responseData = e.response?.data;
+      if (responseData != null && responseData['message'] != null) {
+        throw ServerException(responseData['message']);
+      }
+      throw ServerException(AppStrings.someThingWentWrong.tr());
     }
   }
 
-
+  ///Done
   @override
   Future<GetSubTripStartResponse> startSubTip({
     required int userNumber,
@@ -1810,42 +2389,68 @@ class RemoteDataSourceImpl extends RemoteDataSource {
     required String truckId,
     required String tripId,
     String? token,
-  })async
-  {
-    final response = await client.post(Uri.parse(AppEndpoints.startTrip),
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': 'Bearer $token',
-        },
-        body: jsonEncode({
-          "userNumber":userNumber,
-          "truckId": truckId,
-          "tripId": tripId.toString(),
-          "languageId":languageId,
-        }));
-    if (response.statusCode == 200) {
-      Map<String, dynamic> result = jsonDecode(response.body);
-      GetSubTripStartResponse getSubTripStartResponse=GetSubTripStartResponse.fromJson(result);
-      return getSubTripStartResponse;
-    } else if (response.statusCode == 401) {
-      await refreshUserToken(languageId);
-      return startSubTip(
+  }) async {
+    final dio = await DioFactory.getDio();
+
+    final data = {
+      "userNumber": userNumber,
+      "truckId": truckId,
+      "tripId": tripId,
+      "languageId": languageId,
+    };
+
+    try {
+      final response = await dio.post(
+        AppEndpoints.startTrip,
+        data: data,
+        options: Options(
+          headers: {
+            if (token != null) 'Authorization': 'Bearer $token',
+            'Content-Type': 'application/json',
+          },
+        ),
+      );
+
+      if (response.statusCode == 200) {
+        final result = response.data;
+        return GetSubTripStartResponse.fromJson(result);
+      } else if (response.statusCode == 401) {
+        await refreshUserToken(languageId);
+        return startSubTip(
           languageId: languageId,
           token: AppConstants.accessToken,
           truckId: truckId,
           userNumber: userNumber,
-      tripId: tripId);
-    } else {
-      Map<String, dynamic> result = jsonDecode(response.body);
-      if (result.isNotEmpty && result['message'] != null) {
-        throw ServerException(result['message']);
+          tripId: tripId,
+        );
       } else {
-        throw ServerException(AppStrings.someThingWentWrong.tr());
+        final result = response.data;
+        if (result != null && result['message'] != null) {
+          throw ServerException(result['message']);
+        } else {
+          throw ServerException(AppStrings.someThingWentWrong.tr());
+        }
       }
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 401) {
+        await refreshUserToken(languageId);
+        return startSubTip(
+          languageId: languageId,
+          token: AppConstants.accessToken,
+          truckId: truckId,
+          userNumber: userNumber,
+          tripId: tripId,
+        );
+      }
+      final responseData = e.response?.data;
+      if (responseData != null && responseData['message'] != null) {
+        throw ServerException(responseData['message']);
+      }
+      throw ServerException(AppStrings.someThingWentWrong.tr());
     }
   }
 
-
+  ///Done
   @override
   Future<PostToolsResultResponseModel> postHealthResult({
     required int userNumber,
@@ -1858,57 +2463,84 @@ class RemoteDataSourceImpl extends RemoteDataSource {
     required int category,
     required DateTime date,
     String? token,
-  })async
-  {
-    final response = await client.post(Uri.parse(AppEndpoints.postToolsResult),
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': 'Bearer $token',
-        },
-        body: jsonEncode(
-          {
-            "userNumber": userNumber,
-            "truckId": truckId,
-            "tripId": tripId,
-            "languageId": languageId,
-            "questionIds": questionIds,
-            "lat": lat,
-            "lng": lng,
-            "category": category,
-            "date": date.toIso8601String(),
+  }) async {
+    final dio = await DioFactory.getDio();
+
+    final data = {
+      "userNumber": userNumber,
+      "truckId": truckId,
+      "tripId": tripId,
+      "languageId": languageId,
+      "questionIds": questionIds,
+      "lat": lat,
+      "lng": lng,
+      "category": category,
+      "date": date.toIso8601String(),
+    };
+    try {
+      final response = await dio.post(
+        AppEndpoints.postToolsResult,
+        data: data,
+        options: Options(
+          headers: {
+            if (token != null) 'Authorization': 'Bearer $token',
+            'Content-Type': 'application/json',
           },
-        ));
-    if (response.statusCode == 200) {
-      Map<String, dynamic> result = jsonDecode(response.body);
-      PostToolsResultResponseModel postToolsResultResponseModel =
-      PostToolsResultResponseModel.fromJson(result);
-      return postToolsResultResponseModel;
-    } else if (response.statusCode == 401) {
-      await refreshUserToken(languageId);
-      return postToolsResult(
-        userNumber: userNumber,
-        languageId: languageId,
-        truckId: truckId,
-        tripId: tripId,
-        questionIds: questionIds,
-        lat: lat,
-        lng: lng,
-        category: category,
-        date: date,
-        token: AppConstants.accessToken,
+        ),
       );
-    } else {
-      Map<String, dynamic> result = jsonDecode(response.body);
-      if (result.isNotEmpty && result['message'] != null) {
-        throw ServerException(result['message']);
+
+      if (response.statusCode == 200) {
+        final result = response.data;
+        return PostToolsResultResponseModel.fromJson(result);
+      } else if (response.statusCode == 401) {
+        await refreshUserToken(languageId);
+        return postHealthResult(
+          userNumber: userNumber,
+          languageId: languageId,
+          truckId: truckId,
+          tripId: tripId,
+          questionIds: questionIds,
+          lat: lat,
+          lng: lng,
+          category: category,
+          date: date,
+          token: AppConstants.accessToken,
+        );
       } else {
-        throw ServerException(AppStrings.someThingWentWrong.tr());
+        final result = response.data;
+        if (result != null && result['message'] != null) {
+          throw ServerException(result['message']);
+        } else {
+          throw ServerException(AppStrings.someThingWentWrong.tr());
+        }
       }
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 401) {
+        await refreshUserToken(languageId);
+        return postHealthResult(
+          userNumber: userNumber,
+          languageId: languageId,
+          truckId: truckId,
+          tripId: tripId,
+          questionIds: questionIds,
+          lat: lat,
+          lng: lng,
+          category: category,
+          date: date,
+          token: AppConstants.accessToken,
+        );
+      }
+      final responseData = e.response?.data;
+      if (responseData != null && responseData['message'] != null) {
+        throw ServerException(responseData['message']);
+      }
+      throw ServerException(AppStrings.someThingWentWrong.tr());
     }
   }
 
+  ///Done
   @override
-  Future<String> leavePlant({
+  Future<bool> leavePlant({
     required int userNumber,
     required int languageId,
     required String truckId,
@@ -1917,46 +2549,391 @@ class RemoteDataSourceImpl extends RemoteDataSource {
     required double lng,
     required DateTime date,
     String? token,
-  })async
-  {
-    final response = await client.post(Uri.parse(AppEndpoints.leavePlant),
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': 'Bearer $token',
-        },
-        body: jsonEncode(
-          {
-            "userNumber": userNumber,
-            "truckId": truckId,
-            "tripId": tripId,
-            "languageId": languageId,
-            "lat": lat,
-            "lng": lng,
-            "date": date.toIso8601String(),
+  }) async {
+    final dio = await DioFactory.getDio();
+    final data = {
+      "userNumber": userNumber,
+      "truckId": truckId,
+      "tripId": tripId,
+      "languageId": languageId,
+      "lat": lat,
+      "lng": lng,
+      "date": date.toIso8601String(),
+    };
+    try {
+      final response = await dio.post(
+        AppEndpoints.leavePlant,
+        data: data,
+        options: Options(
+          headers: {
+            if (token != null) 'Authorization': 'Bearer $token',
+            'Content-Type': 'application/json',
           },
-        ));
-    if (response.statusCode == 200) {
-      Map<String, dynamic> result = jsonDecode(response.body);
-      return result['message'];
-    } else if (response.statusCode == 401) {
-      await refreshUserToken(languageId);
-      return leavePlant(
-        userNumber: userNumber,
-        languageId: languageId,
-        truckId: truckId,
-        tripId: tripId,
-        lat: lat,
-        lng: lng,
-        date: date,
-        token: AppConstants.accessToken,
+        ),
       );
-    } else {
-      Map<String, dynamic> result = jsonDecode(response.body);
-      if (result.isNotEmpty && result['message'] != null) {
-        throw ServerException(result['message']);
+
+      if (response.statusCode == 200) {
+        final result = response.data;
+        return result['data']['isConverted'];
+      } else if (response.statusCode == 401) {
+        await refreshUserToken(languageId);
+        return leavePlant(
+          userNumber: userNumber,
+          languageId: languageId,
+          truckId: truckId,
+          tripId: tripId,
+          lat: lat,
+          lng: lng,
+          date: date,
+          token: AppConstants.accessToken,
+        );
       } else {
-        throw ServerException(AppStrings.someThingWentWrong.tr());
+        final result = response.data;
+        if (result != null && result['message'] != null) {
+          throw ServerException(result['message']);
+        } else {
+          throw ServerException(AppStrings.someThingWentWrong.tr());
+        }
       }
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 401) {
+        await refreshUserToken(languageId);
+        return leavePlant(
+          userNumber: userNumber,
+          languageId: languageId,
+          truckId: truckId,
+          tripId: tripId,
+          lat: lat,
+          lng: lng,
+          date: date,
+          token: AppConstants.accessToken,
+        );
+      }
+      final responseData = e.response?.data;
+      if (responseData != null && responseData['message'] != null) {
+        throw ServerException(responseData['message']);
+      }
+      throw ServerException(AppStrings.someThingWentWrong.tr());
+    }
+  }
+
+  @override
+  Future<GetWeightResponseModel> getWeightInfo({
+    required int userNumber,
+    required int languageId,
+    required String truckId,
+    required String tripId,
+    String? token,
+  }) async {
+    final dio = await DioFactory.getDio();
+    final data = {
+      "userNumber": userNumber,
+      "truckId": truckId,
+      "tripId": tripId,
+      "languageId": languageId,
+    };
+    try {
+      final response = await dio.post(
+        AppEndpoints.getWeightInfo,
+        data: data,
+        options: Options(
+          headers: {
+            if (token != null) 'Authorization': 'Bearer $token',
+            'Content-Type': 'application/json',
+          },
+        ),
+      );
+
+      if (response.statusCode == 200) {
+        final result = response.data;
+        return GetWeightResponseModel.fromJson(result);
+      } else if (response.statusCode == 401) {
+        await refreshUserToken(languageId);
+        return getWeightInfo(
+          userNumber: userNumber,
+          languageId: languageId,
+          truckId: truckId,
+          tripId: tripId,
+          token: AppConstants.accessToken,
+        );
+      } else {
+        final result = response.data;
+        if (result != null && result['message'] != null) {
+          throw ServerException(result['message']);
+        } else {
+          throw ServerException(AppStrings.someThingWentWrong.tr());
+        }
+      }
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 401) {
+        await refreshUserToken(languageId);
+        return getWeightInfo(
+          userNumber: userNumber,
+          languageId: languageId,
+          truckId: truckId,
+          tripId: tripId,
+          token: AppConstants.accessToken,
+        );
+      }
+      final responseData = e.response?.data;
+      if (responseData != null && responseData['message'] != null) {
+        throw ServerException(responseData['message']);
+      }
+      throw ServerException(AppStrings.someThingWentWrong.tr());
+    }
+  }
+
+  @override
+  Future<String> logoutTruck({
+    required int userNumber,
+    required int languageId,
+    required TruckModel? installedTruck,
+    String? token,
+  }) async {
+    final dio = await DioFactory.getDio();
+    final data = {
+      "userNumber": userNumber,
+      "installedTruck": installedTruck,
+      "languageId": languageId,
+    };
+
+    try {
+      final response = await dio.post(
+        AppEndpoints.getWeightInfo,
+        data: data,
+        options: Options(
+          headers: {
+            if (token != null) 'Authorization': 'Bearer $token',
+            'Content-Type': 'application/json',
+          },
+        ),
+      );
+      if (response.statusCode == 200) {
+        final result = response.data;
+        return result['message'];
+      } else if (response.statusCode == 401) {
+        await refreshUserToken(languageId);
+        return logoutTruck(
+          userNumber: userNumber,
+          languageId: languageId,
+          installedTruck: installedTruck,
+          token: AppConstants.accessToken,
+        );
+      } else {
+        final result = response.data;
+        if (result != null && result['message'] != null) {
+          throw ServerException(result['message']);
+        } else {
+          throw ServerException(AppStrings.someThingWentWrong.tr());
+        }
+      }
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 401) {
+        await refreshUserToken(languageId);
+        return logoutTruck(
+          userNumber: userNumber,
+          languageId: languageId,
+          installedTruck: installedTruck,
+          token: AppConstants.accessToken,
+        );
+      }
+      final responseData = e.response?.data;
+      if (responseData != null && responseData['message'] != null) {
+        throw ServerException(responseData['message']);
+      }
+      throw ServerException(AppStrings.someThingWentWrong.tr());
+    }
+  }
+
+  @override
+  Future<GetNotificationResponseModel> getNotification({
+    required int userNumber,
+    required int languageId,
+    required String truckId,
+    String? token,
+  }) async {
+    final dio = await DioFactory.getDio();
+    final data = {
+      "userNumber": userNumber,
+      "truckId": truckId,
+      "languageId": languageId,
+    };
+    try {
+      final response = await dio.post(
+        AppEndpoints.showTenNotifications,
+        data: data,
+        options: Options(
+          headers: {
+            if (token != null) 'Authorization': 'Bearer $token',
+            'Content-Type': 'application/json',
+          },
+        ),
+      );
+      if (response.statusCode == 200) {
+        final result = response.data;
+        GetNotificationResponseModel getNotificationResponseModel =
+            GetNotificationResponseModel.fromJson(result);
+        return getNotificationResponseModel;
+      } else if (response.statusCode == 401) {
+        await refreshUserToken(languageId);
+        return getNotification(
+          userNumber: userNumber,
+          languageId: languageId,
+          truckId: truckId,
+          token: AppConstants.accessToken,
+        );
+      } else {
+        final result = response.data;
+        if (result != null && result['message'] != null) {
+          throw ServerException(result['message']);
+        } else {
+          throw ServerException(AppStrings.someThingWentWrong.tr());
+        }
+      }
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 401) {
+        await refreshUserToken(languageId);
+        return getNotification(
+          userNumber: userNumber,
+          languageId: languageId,
+          truckId: truckId,
+          token: AppConstants.accessToken,
+        );
+      }
+      final responseData = e.response?.data;
+      if (responseData != null && responseData['message'] != null) {
+        throw ServerException(responseData['message']);
+      }
+      throw ServerException(AppStrings.someThingWentWrong.tr());
+    }
+  }
+
+  @override
+  Future<String> confirmConvertTrip({
+    required int userNumber,
+    required int languageId,
+    required String truckId,
+    required String tripId,
+    String? token,
+  }) async {
+    final dio = await DioFactory.getDio();
+    final data = {
+      "userNumber": userNumber,
+      "truckId": truckId,
+      "tripId": tripId,
+      "languageId": languageId,
+    };
+
+    try {
+      final response = await dio.post(
+        AppEndpoints.confirmConvertTrip,
+        data: data,
+        options: Options(
+          headers: {
+            if (token != null) 'Authorization': 'Bearer $token',
+            'Content-Type': 'application/json',
+          },
+        ),
+      );
+      if (response.statusCode == 200) {
+        final result = response.data;
+        return result['message'];
+      } else if (response.statusCode == 401) {
+        await refreshUserToken(languageId);
+        return confirmConvertTrip(
+          userNumber: userNumber,
+          languageId: languageId,
+          truckId: truckId,
+          tripId: tripId,
+          token: AppConstants.accessToken,
+        );
+      } else {
+        final result = response.data;
+        if (result != null && result['message'] != null) {
+          throw ServerException(result['message']);
+        } else {
+          throw ServerException(AppStrings.someThingWentWrong.tr());
+        }
+      }
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 401) {
+        await refreshUserToken(languageId);
+        return confirmConvertTrip(
+          userNumber: userNumber,
+          languageId: languageId,
+          truckId: truckId,
+          tripId: tripId,
+          token: AppConstants.accessToken,
+        );
+      }
+      final responseData = e.response?.data;
+      if (responseData != null && responseData['message'] != null) {
+        throw ServerException(responseData['message']);
+      }
+      throw ServerException(AppStrings.someThingWentWrong.tr());
+    }
+  }
+
+  @override
+  Future<String> updateToken({
+    required int userNumber,
+    String? token,
+    String? userToken,
+    required int languageCode,
+    required String truckId,
+  }) async {
+    final dio = await DioFactory.getDio();
+    final data = {
+      "userNumber": userNumber.toString(),
+      "newToken": token,
+      "languageId": languageCode.toString()
+    };
+
+    try {
+      final response = await dio.post(
+        AppEndpoints.mobileToken,
+        queryParameters: data,
+        options: Options(
+          headers: {
+            if (token != null) 'Authorization': 'Bearer $token',
+            'Content-Type': 'application/json',
+          },
+        ),
+      );
+      if (response.statusCode == 200) {
+        final result = response.data;
+        return result['message'];
+      } else if (response.statusCode == 401) {
+        await refreshUserToken(languageCode);
+        return updateToken(
+            userNumber: userNumber,
+            token: token,
+            userToken: AppConstants.accessToken,
+            languageCode: languageCode,
+            truckId: truckId);
+      } else {
+        final result = response.data;
+        if (result != null && result['message'] != null) {
+          throw ServerException(result['message']);
+        } else {
+          throw ServerException(AppStrings.someThingWentWrong.tr());
+        }
+      }
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 401) {
+        await refreshUserToken(languageCode);
+        return updateToken(
+            userNumber: userNumber,
+            token: token,
+            userToken: AppConstants.accessToken,
+            languageCode: languageCode,
+            truckId: truckId);
+      }
+      final responseData = e.response?.data;
+      if (responseData != null && responseData['message'] != null) {
+        throw ServerException(responseData['message']);
+      }
+      throw ServerException(AppStrings.someThingWentWrong.tr());
     }
   }
 }

@@ -5,18 +5,27 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_spinkit/flutter_spinkit.dart';
+import 'package:fms/core/utils/app_styles.dart';
+import 'package:fms/logic/confirm%20_convert/confirm_convert_trip_cubit.dart';
+import 'package:fms/logic/confirm%20_convert/confirm_convert_trip_states.dart';
 import 'package:fms/logic/on_road/on_road_cubit.dart';
 import 'package:fms/logic/on_road/on_road_state.dart';
+import 'package:fms/presentation/listeners/conver_trip_listener.dart';
+import 'package:fms/presentation/widgets/main_button.dart';
 import 'package:fms/utilis/dialogs/loading_dialog.dart';
 import 'package:geolocator/geolocator.dart';
 import '../../../core/constants/app_strings.dart';
 import '../../../core/thems/app_colors.dart';
 import '../../../utilis/dialogs/message_dialog.dart';
+import '../../helper.dart';
 import '../../widgets/custom_app_bar.dart';
+import '../../widgets/custom_drawer.dart';
+import '../notification/notification_screen.dart';
 import '../splsh/splash-screen.dart';
 
 class WaitingPlantScreen extends StatefulWidget {
   static const routeName = 'WaitingPlantScreen';
+
   const WaitingPlantScreen({super.key});
 
   @override
@@ -24,9 +33,8 @@ class WaitingPlantScreen extends StatefulWidget {
 }
 
 class _WaitingPlantScreenState extends State<WaitingPlantScreen> {
-
   Timer? _distanceTimer;
-
+  bool _calledOnce = false;
 
   @override
   void initState() {
@@ -47,35 +55,32 @@ class _WaitingPlantScreenState extends State<WaitingPlantScreen> {
 
   Future<void> _checkDistanceAndNavigate() async {
     try {
-      // 1. صلاحية الموقع
       LocationPermission perm = await Geolocator.checkPermission();
       if (perm == LocationPermission.denied) {
         perm = await Geolocator.requestPermission();
         if (perm == LocationPermission.denied) return;
       }
 
-      // 2. الموقع الحالي
       Position current = await Geolocator.getCurrentPosition(
         desiredAccuracy: LocationAccuracy.high,
       );
 
-      // 3. الموقع الهدف
       const double targetLat = 27.167842067825994;
       const double targetLng = 31.017886098443032;
 
-      // 4. حساب المسافة (بالمتر)
       double distance = Geolocator.distanceBetween(
-        current.latitude, current.longitude,
-        targetLat, targetLng,
+        current.latitude,
+        current.longitude,
+        targetLat,
+        targetLng,
       );
 
-      if (distance >= 1000) {
+      if (distance >= 3000) {
         _distanceTimer?.cancel();
         if (mounted) {
           Navigator.pushReplacementNamed(context, SplashWidget.routeName);
         }
       }
-
     } catch (e) {
       debugPrint('Error checking distance: $e');
     }
@@ -87,116 +92,108 @@ class _WaitingPlantScreenState extends State<WaitingPlantScreen> {
     super.dispose();
   }
 
-
   @override
   Widget build(BuildContext context) {
-    return BlocConsumer<OnRoadCubit, OnRoadStates>(
-      listener: (context, state) {
-        // TODO: implement listener
+    return BlocConsumer<ConfirmConvertTripCubit, ConfirmConvertTripStates>(
+      listener: confirmConvertTripListener,
+      builder: (context, state) {
+        return BlocConsumer<OnRoadCubit, OnRoadStates>(
+          listener: (context, state) {
+            // TODO: implement listener
 
-        if(state is LeavePlantLoading)
-          {
-            loadingAlertDialog(context);
-          }
-        if(state is LeavePlantFail)
-          {
-            if (state.message == AppStrings.sessionHasBeenExpired.tr()) {
-              showMessageDialog(
+            if (state is LeavePlantLoading) {
+              loadingAlertDialog(context);
+            }
+            if (state is LeavePlantFail) {
+              Navigator.pop(context);
+              if (state.message == AppStrings.sessionHasBeenExpired.tr()) {
+                showMessageDialog(
+                    context: context,
+                    isSucceeded: false,
+                    message: state.message,
+                    onPressedOk: () {
+                      logOut(context, false);
+                    });
+              } else {
+                showMessageDialog(
                   context: context,
                   isSucceeded: false,
                   message: state.message,
-                  onPressedOk: () {
-                    // logOut(context);
-                  });
-            } else {
-              showMessageDialog(
-                context: context,
-                isSucceeded: false,
-                message: state.message,
-                //onPressedOk: () => Navigator.pop(context),
-              );
+                  //onPressedOk: () => Navigator.pop(context),
+                );
+              }
             }
-          }
-        if(state is LeavePlantSuccess)
-          {
-            Navigator.pushNamedAndRemoveUntil(
-              context,
-              SplashWidget.routeName,
-              (Route<dynamic> route) => false, // أو شرط معين
-            );
-          }
-      },
-      builder: (context, state) {
-        return Scaffold(
-          appBar: CustomAppBar(
-              title: 'قيد الانتظار',
-              onMenuPressed: () {},
-              onNotificationPressed: () {}),
-          body: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              // Traffic Light Icon
-              Icon(Icons.traffic, size: 100.sp, color: AppColors.redColor),
-              SizedBox(height: 20.h),
-              // Loading Animation
-              SpinKitRing(
-                color: AppColors.mainColor,
-                size: 50.0.sp,
+            if (state is LeavePlantSuccess) {
+              Navigator.pop(context);
+              final isConverted = state.isConverted;
+              // bool isConverted = true;
+              if (isConverted == true && !_calledOnce) {
+                _calledOnce = true;
+                ConfirmConvertTripCubit.get(context).confirmConvertTrip();
+              } else {
+                Navigator.pushNamedAndRemoveUntil(
+                  context,
+                  SplashWidget.routeName,
+                  (Route<dynamic> route) => false,
+                );
+              }
+            }
+          },
+          builder: (context, state) {
+            return Scaffold(
+              drawer: const CustomDrawer(
+                isAdmin: false,
               ),
-              SizedBox(height: 20.h),
-              // Waiting Text
-              Text(
-                'يرجى الانتظار حتى تصبح جاهزًا للانطلاق...',
-                style: TextStyle(
-                  fontSize: 16.sp,
-                  fontWeight: FontWeight.bold,
-                  fontFamily: "Almarai",
-                  color: AppColors.mainColor,
+              appBar: PreferredSize(
+                preferredSize: Size.fromHeight(kToolbarHeight),
+                child: Builder(
+                  builder: (context) => CustomAppBar(
+                      title: 'بدء الرحلة',
+                      onMenuPressed: () {
+                        Scaffold.of(context).openDrawer();
+                      },
+                      onNotificationPressed: () {
+                        Navigator.of(context)
+                            .pushNamed(NotificationScreen.routeName);
+                      }),
                 ),
-                textAlign: TextAlign.center,
               ),
-              SizedBox(height: 20.h),
-              // Progress Bar
-              // Padding(
-              //   padding: EdgeInsets.symmetric(horizontal: 40.w),
-              //   child: LinearProgressIndicator(
-              //     color: AppColors.mainColor,
-              //   ),
-              // ),
-              SizedBox(height: 30.h),
-              // Car Icon
-              Icon(Icons.directions_car,
-                  size: 80.sp, color: AppColors.mainColor),
-              SizedBox(height: 30.h),
-              // Action Button
-              ElevatedButton(
-                onPressed: () {
-                  // Navigator.pushNamedAndRemoveUntil(
-                  //   context,
-                  //   SplashWidget.routeName,
-                  //   (Route<dynamic> route) => false, // أو شرط معين
-                  // );
-
-                  OnRoadCubit.get(context).leavePlant();
-                },
-                child: Text('إبدأ',
-                    style: TextStyle(
-                      fontSize: 20.sp,
-                      fontWeight: FontWeight.bold,
-                      fontFamily: "Almarai",
-                      color: AppColors.mainColor,
-                    )),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.white,
-                  padding:
-                      EdgeInsets.symmetric(horizontal: 40.w, vertical: 10.h),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10),
+              body: SafeArea(
+                child: Padding(
+                  padding: EdgeInsets.symmetric(vertical: 20.h, horizontal: 16.w),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Spacer(),
+                      // Traffic Light Icon
+                      Icon(Icons.traffic, size: 100.sp, color: AppColors.redColor),
+                      SizedBox(height: 20.h),
+                      // Loading Animation
+                      SpinKitRing(
+                        color: AppColors.primaryDark,
+                        size: 50.0.sp,
+                      ),
+                      SizedBox(height: 20.h),
+                      // Waiting Text
+                      Text(
+                        'اضغط ابدأ الرحلة حينما تكون جاهز للتحرك...',
+                        style: TextStyles.font18Medium(
+                          context,
+                        ).copyWith(color: AppColors.primaryDark),
+                        textAlign: TextAlign.center,
+                      ),
+                      Spacer(),
+                      MainButton(title: 'إبدأ الرحلة',
+                      onPressed: ()
+                        {
+                          OnRoadCubit.get(context).leavePlant();
+                        },),
+                    ],
                   ),
                 ),
               ),
-            ],
-          ),
+            );
+          },
         );
       },
     );

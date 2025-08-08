@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:fms/core/utils/app_styles.dart';
 import 'package:fms/data/models/question_model/question_model.dart';
 import '../../../../core/thems/app_colors.dart';
 
@@ -29,21 +30,17 @@ class QuestionWidget extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text("${index! + 1} .",
-                  style: TextStyle(
-                      fontSize: 18.sp,
-                      fontWeight: FontWeight.w600,
-                      color: questionColor,
-                      fontFamily: "Almarai")),
+                style: TextStyles.font18Medium(
+                  context,
+                ).copyWith(color: AppColors.primaryDark),),
               Expanded(
                 flex: 7,
                 child: Text(
                   question.questionName??
                       "",
-                  style: TextStyle(
-                      fontSize: 14.sp,
-                      fontWeight: FontWeight.w500,
-                      color: questionColor,
-                      fontFamily: "Almarai"),
+                  style: TextStyles.font18Medium(
+                    context,
+                  ).copyWith(color: AppColors.primaryDark),
                   maxLines: 3,
                 ),
               ),

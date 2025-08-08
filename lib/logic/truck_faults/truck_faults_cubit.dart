@@ -1,4 +1,6 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:fms/core/constants/app_strings.dart';
 import 'package:fms/data/models/truck_model/truck_model.dart';
 import 'package:geolocator/geolocator.dart';
 import '../../core/constants/app_constants.dart';
@@ -26,6 +28,7 @@ class TruckFaultsCubit extends Cubit<MalFunctionsStates> {
         truckId: AppConstants.installedTruck?.truckId.toString() ?? "",
         languageId: AppConstants.languageId ?? 2,
       tripId: AppConstants.currentSubTrip?.tripId ?? "",
+      token: AppConstants.accessToken,
       lat: p.latitude,
       lng: p.longitude,
     );
@@ -52,15 +55,13 @@ class TruckFaultsCubit extends Cubit<MalFunctionsStates> {
       languageId: AppConstants.languageId ?? 2,
       tripId: AppConstants.currentSubTrip?.tripId ?? "",    lat: p.latitude,
       lng: p.longitude,
+        token: AppConstants.accessToken
     );
     result.fold((failure) {
       emit(GetTruckMaintenanceResultFail(failure.message));
     }, (getTruckMaintenanceResultResponse) {
       truckMaintenanceResult=getTruckMaintenanceResultResponse.message;
-      print(truckMaintenanceResult);
-      //replacedTruck=getTruckMaintenanceResultResponse.data;
-      AppConstants.maintenanceStartDateTime=null;
-      emit( GetTruckMaintenanceResultSuccess (truckMaintenanceResult));
+      emit(GetTruckMaintenanceResultSuccess(truckMaintenanceResult));
     });
   }
 }

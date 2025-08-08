@@ -18,8 +18,8 @@ class RiskAddModelAdapter extends TypeAdapter<RiskAddModel> {
     };
     return RiskAddModel(
       risk_ID: fields[0] as int?,
-      riskEn: fields[1] as String?,
-      riskAr: fields[2] as String?,
+      risk_En: fields[1] as String?,
+      risk_Ar: fields[2] as String?,
       lat: fields[3] as String?,
       long: fields[4] as String?,
       distance: fields[5] as double?,
@@ -27,7 +27,7 @@ class RiskAddModelAdapter extends TypeAdapter<RiskAddModel> {
       riskLevel: fields[7] as String?,
       status: fields[8] as String?,
       mobileNumber: fields[9] as String?,
-      shipmentId: fields[10] as String?,
+      shipment_Id: fields[10] as String?,
       country: fields[11] as String?,
       company: fields[12] as String?,
     );
@@ -40,9 +40,9 @@ class RiskAddModelAdapter extends TypeAdapter<RiskAddModel> {
       ..writeByte(0)
       ..write(obj.risk_ID)
       ..writeByte(1)
-      ..write(obj.riskEn)
+      ..write(obj.risk_En)
       ..writeByte(2)
-      ..write(obj.riskAr)
+      ..write(obj.risk_Ar)
       ..writeByte(3)
       ..write(obj.lat)
       ..writeByte(4)
@@ -58,7 +58,7 @@ class RiskAddModelAdapter extends TypeAdapter<RiskAddModel> {
       ..writeByte(9)
       ..write(obj.mobileNumber)
       ..writeByte(10)
-      ..write(obj.shipmentId)
+      ..write(obj.shipment_Id)
       ..writeByte(11)
       ..write(obj.country)
       ..writeByte(12)
@@ -83,8 +83,8 @@ class RiskAddModelAdapter extends TypeAdapter<RiskAddModel> {
 _$RiskAddModelImpl _$$RiskAddModelImplFromJson(Map<String, dynamic> json) =>
     _$RiskAddModelImpl(
       risk_ID: (json['risk_ID'] as num?)?.toInt(),
-      riskEn: json['riskEn'] as String?,
-      riskAr: json['riskAr'] as String?,
+      risk_En: json['risk_En'] as String?,
+      risk_Ar: json['risk_Ar'] as String?,
       lat: json['lat'] as String?,
       long: json['long'] as String?,
       distance: (json['distance'] as num?)?.toDouble(),
@@ -92,7 +92,7 @@ _$RiskAddModelImpl _$$RiskAddModelImplFromJson(Map<String, dynamic> json) =>
       riskLevel: json['riskLevel'] as String?,
       status: json['status'] as String?,
       mobileNumber: json['mobileNumber'] as String?,
-      shipmentId: json['shipmentId'] as String?,
+      shipment_Id: json['shipment_Id'] as String?,
       country: json['country'] as String?,
       company: json['company'] as String?,
     );
@@ -100,8 +100,8 @@ _$RiskAddModelImpl _$$RiskAddModelImplFromJson(Map<String, dynamic> json) =>
 Map<String, dynamic> _$$RiskAddModelImplToJson(_$RiskAddModelImpl instance) =>
     <String, dynamic>{
       'risk_ID': instance.risk_ID,
-      'riskEn': instance.riskEn,
-      'riskAr': instance.riskAr,
+      'risk_En': instance.risk_En,
+      'risk_Ar': instance.risk_Ar,
       'lat': instance.lat,
       'long': instance.long,
       'distance': instance.distance,
@@ -109,7 +109,7 @@ Map<String, dynamic> _$$RiskAddModelImplToJson(_$RiskAddModelImpl instance) =>
       'riskLevel': instance.riskLevel,
       'status': instance.status,
       'mobileNumber': instance.mobileNumber,
-      'shipmentId': instance.shipmentId,
+      'shipment_Id': instance.shipment_Id,
       'country': instance.country,
       'company': instance.company,
     };

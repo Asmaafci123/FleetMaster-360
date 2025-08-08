@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:fms/core/utils/app_styles.dart';
 
 import '../../../../core/thems/app_colors.dart';
 import '../../../../data/models/cash_payment_method_model/cash_payment_method_model.dart';
@@ -30,11 +31,9 @@ class CashPaymentMethod extends StatelessWidget {
       value: OnRoadCubit.get(context).selectedCashPaymentMethodModel,
       decoration: InputDecoration(
         labelText: "طريقة الدفع",
-        labelStyle: TextStyle(
-            fontSize: 16.sp,
-            fontWeight: FontWeight.w400,
-            color: AppColors.mainColor,
-            fontFamily: "Almarai"),
+        labelStyle: TextStyles.font18Medium(
+          context,
+        ).copyWith(color: AppColors.textSecondary),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12.0),
         ),
@@ -56,16 +55,20 @@ class CashPaymentMethod extends StatelessWidget {
             SizedBox(
               width: 10.w,
             ),
-            Text(method.name??"",style: TextStyle(
-                fontSize: 16.sp,
-                fontWeight: FontWeight.w400,
-                color: AppColors.greyColor,
-                fontFamily: "Almarai"),),
+            Text(method.name??"",style: TextStyles.font18Medium(
+              context,
+            ).copyWith(color: AppColors.textSecondary)),
           ],
         ),
       )).toList(),
       onChanged: (value) {
         OnRoadCubit.get(context).changeSelectedCashPaymentMethod(value!);
+      },
+      validator: (value) {
+        if (value == null) {
+          return 'الرجاء إدخال طريقة الدفع"';
+        }
+        return null;
       },
     );
   }

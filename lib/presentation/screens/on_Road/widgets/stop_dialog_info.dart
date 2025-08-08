@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:fms/core/thems/app_colors.dart';
+import 'package:fms/core/utils/app_styles.dart';
 class StopDialogInfo extends StatelessWidget {
   final String title;
   final String value;
@@ -14,17 +16,17 @@ class StopDialogInfo extends StatelessWidget {
         children: [
           Text(
             title,
-            style: TextStyle(
-              fontWeight: FontWeight.bold,
-              fontSize: 14.sp,
-              fontFamily: "Almarai",
-            ),
+            style: TextStyles.font18Medium(
+              context,
+            ).copyWith(color: AppColors.textSecondary),
           ),
           SizedBox(width: 5.w),
           Expanded(
             child: Text(
               value,
-              style: TextStyle(fontSize: 14.sp, fontFamily: "Almarai"),
+              style: TextStyles.font20Medium(
+                context,
+              ).copyWith(color: AppColors.primaryDark),
             ),
           ),
         ],

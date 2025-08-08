@@ -1,0 +1,70 @@
+import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:fms/core/utils/app_styles.dart';
+import '../../../../core/constants/app_strings.dart';
+import '../../../../core/thems/app_colors.dart';
+import '../../../widgets/custom_text_field.dart';
+
+class CommentDialog extends StatelessWidget {
+  final TextEditingController commentController;
+  final Future<void> Function() senLoadingDriverCommentToRoad;
+  const CommentDialog ({super.key,required this.commentController,required this.senLoadingDriverCommentToRoad});
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: Text(
+        "ملاحظاتك لسائق السفر",
+          style: TextStyles.font18Medium(
+            context,
+          ).copyWith(color: AppColors.primaryDark)
+      ),
+      content: SingleChildScrollView(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.of(context)
+                .size
+                .height *
+                0.5,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              MyTextFormField(
+                controller:commentController,
+                label: "اكتب ملاحظاتك هنا",
+                prefixIcon: Icons
+                    .person_outline_sharp,
+                validator: (String? value) {
+                  if (value!.isEmpty) {
+                    return AppStrings.required
+                        .tr();
+                  }
+                  return null;
+                },
+                keyboardType:
+                TextInputType.text,
+                maxLines: 3,
+              ),
+            ],
+          ),
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () async {
+            await senLoadingDriverCommentToRoad();
+            Navigator.of(context).pop();
+          },
+          child: Text(
+            "موافق",
+              style: TextStyles.font18Medium(
+                context,
+              ).copyWith(color: AppColors.primaryDark)
+          ),
+        ),
+      ],
+    );
+  }
+}

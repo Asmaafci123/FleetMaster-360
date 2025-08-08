@@ -21,13 +21,14 @@ class Take5DataModelAdapter extends TypeAdapter<Take5DataModel> {
       onSiteRisks: (fields[1] as List?)?.cast<OnSiteRiskModel>(),
       locationQtyData: fields[2] as LocationQtyDataModel?,
       stepTwo: (fields[3] as List?)?.cast<QuestionModel>(),
+      isConverted: fields[4] as bool?,
     );
   }
 
   @override
   void write(BinaryWriter writer, Take5DataModel obj) {
     writer
-      ..writeByte(4)
+      ..writeByte(5)
       ..writeByte(0)
       ..write(obj.stepOne)
       ..writeByte(1)
@@ -35,7 +36,9 @@ class Take5DataModelAdapter extends TypeAdapter<Take5DataModel> {
       ..writeByte(2)
       ..write(obj.locationQtyData)
       ..writeByte(3)
-      ..write(obj.stepTwo);
+      ..write(obj.stepTwo)
+      ..writeByte(4)
+      ..write(obj.isConverted);
   }
 
   @override
@@ -68,6 +71,7 @@ _$Take5DataModelImpl _$$Take5DataModelImplFromJson(Map<String, dynamic> json) =>
       stepTwo: (json['stepTwo'] as List<dynamic>?)
           ?.map((e) => QuestionModel.fromJson(e as Map<String, dynamic>))
           .toList(),
+      isConverted: json['isConverted'] as bool?,
     );
 
 Map<String, dynamic> _$$Take5DataModelImplToJson(
@@ -77,4 +81,5 @@ Map<String, dynamic> _$$Take5DataModelImplToJson(
       'onSiteRisks': instance.onSiteRisks,
       'locationQtyData': instance.locationQtyData,
       'stepTwo': instance.stepTwo,
+      'isConverted': instance.isConverted,
     };

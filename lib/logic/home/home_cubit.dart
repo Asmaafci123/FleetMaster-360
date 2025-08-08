@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fms/core/thems/app_colors.dart';
+import 'package:fms/data/models/notification_model/notification_model.dart';
 import 'package:fms/data/models/question_model/question_model.dart';
 import 'package:fms/data/models/sub_trip/sub_trip.dart';
 import 'package:fms/data/models/trip_model/trip_model.dart';
@@ -16,25 +17,52 @@ class HomeCubit extends Cubit<HomeStates> {
 
   HomeCubit({required this.appRepository}) : super(InitialHomeState());
 
-  List<TripModel> currentTrips = [];
+
+
+  List<NotificationModel>notifications=[];
+  Future<void> getNotifications()async
+  {
+    emit(GetNotificationsLoading());
+    final result = await appRepository.getNotification(
+        userNumber: AppConstants.userNumber??0,
+        truckId: AppConstants.installedTruck?.truckId.toString() ?? "",
+        languageId: AppConstants.languageId ?? 2,
+        token: AppConstants.accessToken);
+    result.fold((failure) {
+      emit(GetNotificationsFail(failure.message));
+    }, (getNotificationsResponse) {
+      notifications =getNotificationsResponse.data;
+      emit(GetNotificationsSuccess());
+    });
+
+  }
+  //List<TripModel> currentTrips = [];
   Future<void> getTrips() async {
     emit(GetTripsLoading());
     final result = await appRepository.getTrips(
         driverNumber: AppConstants.userNumber.toString(),
         truckId: AppConstants.installedTruck?.truckId.toString() ?? "",
-        languageId: AppConstants.languageId ?? 2);
+        languageId: AppConstants.languageId ?? 2,
+    token: AppConstants.accessToken);
     result.fold((failure) {
       emit(GetTripsFail(failure.message));
     }, (getTripsResponse) {
-      currentTrips = getTripsResponse.data.trips;
-      if(currentTrips.isNotEmpty)
-        {
-          AppConstants.currentParentTrip=currentTrips[0];
-        }
+    //  currentTrips = getTripsResponse.data.trips;
+      if (getTripsResponse.data.trips.isNotEmpty) {
+        AppConstants.currentParentTrip = getTripsResponse.data.trips[0];
+      }
       AppConstants.userModel = getTripsResponse.data.driver;
-      emit(GetTripsSuccess());
+      AppConstants.userUnSeenNotificationCount=getTripsResponse.data.userUnSeenNotificationCount;
+      emit(GetTripsSuccess(getTripsResponse));
     });
   }
+
+  void changeNotificationCount(int count) {
+    AppConstants.userUnSeenNotificationCount= count;
+    emit(NotificationCountChangeSuccess());
+  }
+
+
 
   SubTripModel? subTripModel;
   Future<void> getSubTripDetails(int tripId) async {
@@ -43,43 +71,44 @@ class HomeCubit extends Cubit<HomeStates> {
         userNumber: AppConstants.userNumber.toString(),
         truckId: AppConstants.installedTruck?.truckId.toString() ?? "",
         tripId: tripId,
-        languageId: AppConstants.languageId ?? 2);
+        languageId: AppConstants.languageId ?? 2,
+        token: AppConstants.accessToken);
     result.fold((failure) {
       emit(GetSubTripDetailsFail(failure.message));
     }, (getSubTripDetailsResponse) {
       subTripModel = getSubTripDetailsResponse.data;
-      AppConstants.currentSubTrip=subTripModel;
+      AppConstants.currentSubTrip = subTripModel;
       emit(GetSubTripDetailsSuccess());
     });
   }
 
-  List<QuestionModel>?healthQuestions;
+  List<QuestionModel>? healthQuestions;
   bool? medicalStatus;
   String? screen;
   List<int> healthFalseQuestionsID = [];
   List answersHealth = [];
   Future<void> startSubTrip() async {
     emit(StartSubTripLoading());
-    final result = await  appRepository.startSubTip(
-        userNumber: AppConstants.userNumber??0,
-        truckId:  AppConstants.installedTruck?.truckNumber.toString()??"",
-        tripId:AppConstants.currentSubTrip?.tripId??"",
-        languageId: AppConstants.languageId??2);
+    final result = await appRepository.startSubTip(
+        userNumber: AppConstants.userNumber ?? 0,
+        truckId: AppConstants.installedTruck?.truckNumber.toString() ?? "",
+        tripId: AppConstants.currentSubTrip?.tripId ?? "",
+        languageId: AppConstants.languageId ?? 2,
+        token: AppConstants.accessToken);
     result.fold((failure) {
       emit(StartSubTripFail(failure.message));
     }, (startSubTripResponse) {
-      medicalStatus=startSubTripResponse.data.medicalStatus;
-      healthQuestions=startSubTripResponse.data.preCheckQuestions;
-      screen=startSubTripResponse.data.screen;
-      if( healthQuestions!=null)
-        {
-          answersHealth= List.filled(healthQuestions!.length, null);
-        }
-      emit(StartSubTripSuccess(screen));
+      medicalStatus = startSubTripResponse.data.medicalStatus;
+      healthQuestions = startSubTripResponse.data.preCheckQuestions;
+      screen = startSubTripResponse.data.screen;
+      if (healthQuestions != null) {
+        answersHealth = List.filled(healthQuestions!.length, null);
+      }
+      emit(StartSubTripSuccess(startSubTripResponse));
     });
   }
 
-  void changeHealthAnswerValue(bool value,int index,int questionId) {
+  void changeHealthAnswerValue(bool value, int index, int questionId) {
     answersHealth[index] = value;
     if (value == false) {
       healthFalseQuestionsID.add(questionId);
@@ -97,7 +126,8 @@ class HomeCubit extends Cubit<HomeStates> {
         userNumber: AppConstants.userNumber ?? 0,
         truckId: AppConstants.installedTruck?.truckId.toString() ?? "",
         tripId: tripId,
-        languageId: AppConstants.languageId ?? 2);
+        languageId: AppConstants.languageId ?? 2,
+        token: AppConstants.accessToken);
     result.fold((failure) {
       emit(GetToolsFail(failure.message));
     }, (getToolsResponse) {
@@ -109,8 +139,7 @@ class HomeCubit extends Cubit<HomeStates> {
           firstAidKit.add(getToolsResponse.data.preCheckQuestions[i]);
         }
       }
-
-      emit(GetToolsSuccess());
+      emit(GetToolsSuccess(getToolsResponse));
     });
   }
 
@@ -128,11 +157,14 @@ class HomeCubit extends Cubit<HomeStates> {
         lat: p.latitude,
         lng: p.longitude,
         questionIds: [],
-        languageId: AppConstants.languageId ?? 2);
+        languageId: AppConstants.languageId ?? 2,
+        token: AppConstants.accessToken);
     result.fold((failure) {
       emit(PostToolsResultFail(failure.message));
     }, (postToolsResultResponse) {
-      emit(PostToolsResultSuccess());
+      print("####################################");
+      print(postToolsResultResponse);
+      emit(PostToolsResultSuccess(postToolsResultResponse));
     });
   }
 
@@ -146,9 +178,9 @@ class HomeCubit extends Cubit<HomeStates> {
   int answeredExternalCount = 0;
   int answeredMechanicsCount = 0;
   List<int> falseQuestionsID = [];
-  List<Color> questionInternalColors=[];
-  List<Color> questionExternalColors=[];
-  List<Color> questionMechanicsColors=[];
+  List<Color> questionInternalColors = [];
+  List<Color> questionExternalColors = [];
+  List<Color> questionMechanicsColors = [];
   bool _hasFetched = false;
   Future<void> getPreCheckQuestions() async {
     if (_hasFetched) return;
@@ -158,7 +190,8 @@ class HomeCubit extends Cubit<HomeStates> {
         userNumber: AppConstants.userNumber ?? 0,
         truckId: AppConstants.installedTruck?.truckId.toString() ?? "",
         tripId: AppConstants.currentSubTrip?.tripId ?? "",
-        languageId: AppConstants.languageId ?? 2);
+        languageId: AppConstants.languageId ?? 2,
+        token: AppConstants.accessToken);
     result.fold((failure) {
       emit(GetPreCheckQuestionsFail(failure.message));
     }, (getPreCheckQuestionsResponse) {
@@ -189,40 +222,30 @@ class HomeCubit extends Cubit<HomeStates> {
     });
   }
 
-  void changeColors(List<int>indexes,int cat)
-  {
+  void changeColors(List<int> indexes, int cat) {
     if (cat == 0) {
-     for(int i=0;i<questionInternalColors.length;i++)
-       {
-         for(int j=0;j<indexes.length;j++)
-           {
-             if(i==indexes[j])
-               {
-                 questionInternalColors[i]=AppColors.redColor;
-                 break;
-               }
-           }
-       }
+      for (int i = 0; i < questionInternalColors.length; i++) {
+        for (int j = 0; j < indexes.length; j++) {
+          if (i == indexes[j]) {
+            questionInternalColors[i] = AppColors.redColor;
+            break;
+          }
+        }
+      }
     } else if (cat == 1) {
-      for(int i=0;i<questionExternalColors.length;i++)
-      {
-        for(int j=0;j<indexes.length;j++)
-        {
-          if(i==indexes[j])
-          {
-            questionExternalColors[i]=AppColors.redColor;
+      for (int i = 0; i < questionExternalColors.length; i++) {
+        for (int j = 0; j < indexes.length; j++) {
+          if (i == indexes[j]) {
+            questionExternalColors[i] = AppColors.redColor;
             break;
           }
         }
       }
     } else {
-      for(int i=0;i<questionMechanicsColors.length;i++)
-      {
-        for(int j=0;j<indexes.length;j++)
-        {
-          if(i==indexes[j])
-          {
-            questionMechanicsColors[i]=AppColors.redColor;
+      for (int i = 0; i < questionMechanicsColors.length; i++) {
+        for (int j = 0; j < indexes.length; j++) {
+          if (i == indexes[j]) {
+            questionMechanicsColors[i] = AppColors.redColor;
             break;
           }
         }
@@ -230,38 +253,43 @@ class HomeCubit extends Cubit<HomeStates> {
     }
     emit(ChangeColorSuccess());
   }
-
-  void changeAnswerValue(int cat, bool value,int index,int questionId) {
+  bool isProcessing = false;
+  void changeAnswerValue(int cat, bool value, int index, int questionId)  async{
+    if (isProcessing) return;
+    if (cat == 0 && answersInternal[index] == value) return;
+    if (cat == 1 && answersExternal[index] == value) return;
+    if (cat == 2 && answersMechanics[index] == value) return;
+    isProcessing = true;
     if (cat == 0) {
-      if(answersInternal[index]==null) {
+      if (answersInternal[index] == null) {
         answeredInternalCount++;
       }
-      answersInternal[index]=value;
-      questionInternalColors[index]=Colors.black;
+      answersInternal[index] = value;
+      questionInternalColors[index] = Colors.black;
     } else if (cat == 1) {
-      if(  answersExternal[index]==null) {
+      if (answersExternal[index] == null) {
         answeredExternalCount++;
       }
-      answersExternal[index]=value;
-      questionExternalColors[index]=Colors.black;
+      answersExternal[index] = value;
+      questionExternalColors[index] = Colors.black;
     } else {
-      if(answersMechanics[index]==null) {
+      if (answersMechanics[index] == null) {
         answeredMechanicsCount++;
       }
-      answersMechanics[index]=value;
-      questionMechanicsColors[index]=Colors.black;
+      answersMechanics[index] = value;
+      questionMechanicsColors[index] = Colors.black;
     }
-    if(value==false)
-      {
+    if (value == false) {
+      if (!falseQuestionsID.contains(questionId)) {
         falseQuestionsID.add(questionId);
       }
-    else
-      {
-        falseQuestionsID.remove(questionId);
-      }
+    } else {
+      falseQuestionsID.remove(questionId);
+    }
     emit(ChangeAnswerValueSuccess());
+    await Future.delayed(Duration(milliseconds: 500));
+    isProcessing = false;
   }
-
 
   Future<void> postPreCheckResult() async {
     emit(PostPreCheckResultLoading());
@@ -277,14 +305,14 @@ class HomeCubit extends Cubit<HomeStates> {
         lat: p.latitude,
         lng: p.longitude,
         questionIds: falseQuestionsID,
-        languageId: AppConstants.languageId ?? 2);
+        languageId: AppConstants.languageId ?? 2,
+        token: AppConstants.accessToken);
     result.fold((failure) {
       emit(PostPreCheckResultFail(failure.message));
     }, (postPreCheckResultResponse) {
-      emit(PostPreCheckResultSuccess(postPreCheckResultResponse.data.route));
+      emit(PostPreCheckResultSuccess(postPreCheckResultResponse));
     });
   }
-
 
   Future<void> postHealthResult() async {
     emit(PostHealthResultLoading());
@@ -299,12 +327,22 @@ class HomeCubit extends Cubit<HomeStates> {
         category: 1,
         lat: p.latitude,
         lng: p.longitude,
-        questionIds:healthFalseQuestionsID,
-        languageId: AppConstants.languageId ?? 2);
+        questionIds: healthFalseQuestionsID,
+        languageId: AppConstants.languageId ?? 2,
+        token: AppConstants.accessToken);
     result.fold((failure) {
       emit(PostHealthResultFail(failure.message));
     }, (postHealthResultResponse) {
-      emit(PostHealthResultSuccess(postHealthResultResponse.data.route??""));
+      emit(PostHealthResultSuccess(postHealthResultResponse));
     });
+  }
+
+  int nextWidget = 0;
+  void chaneNextWidget() {
+    if(firstAidKit.isNotEmpty)
+      {
+        nextWidget=1;
+      }
+    emit(ChaneNextWidgetSuccess(nextWidget));
   }
 }

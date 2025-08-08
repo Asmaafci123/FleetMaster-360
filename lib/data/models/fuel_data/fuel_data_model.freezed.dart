@@ -25,6 +25,8 @@ mixin _$FuelDataModel {
   @HiveField(1)
   List<CashPaymentMethodModel> get cashPaymentMethodModel =>
       throw _privateConstructorUsedError;
+  @HiveField(2)
+  bool get isConverted => throw _privateConstructorUsedError;
 
   /// Serializes this FuelDataModel to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
@@ -44,7 +46,8 @@ abstract class $FuelDataModelCopyWith<$Res> {
   @useResult
   $Res call(
       {@HiveField(0) List<GasStationModel> gasStations,
-      @HiveField(1) List<CashPaymentMethodModel> cashPaymentMethodModel});
+      @HiveField(1) List<CashPaymentMethodModel> cashPaymentMethodModel,
+      @HiveField(2) bool isConverted});
 }
 
 /// @nodoc
@@ -64,6 +67,7 @@ class _$FuelDataModelCopyWithImpl<$Res, $Val extends FuelDataModel>
   $Res call({
     Object? gasStations = null,
     Object? cashPaymentMethodModel = null,
+    Object? isConverted = null,
   }) {
     return _then(_value.copyWith(
       gasStations: null == gasStations
@@ -74,6 +78,10 @@ class _$FuelDataModelCopyWithImpl<$Res, $Val extends FuelDataModel>
           ? _value.cashPaymentMethodModel
           : cashPaymentMethodModel // ignore: cast_nullable_to_non_nullable
               as List<CashPaymentMethodModel>,
+      isConverted: null == isConverted
+          ? _value.isConverted
+          : isConverted // ignore: cast_nullable_to_non_nullable
+              as bool,
     ) as $Val);
   }
 }
@@ -88,7 +96,8 @@ abstract class _$$FuelDataModelImplCopyWith<$Res>
   @useResult
   $Res call(
       {@HiveField(0) List<GasStationModel> gasStations,
-      @HiveField(1) List<CashPaymentMethodModel> cashPaymentMethodModel});
+      @HiveField(1) List<CashPaymentMethodModel> cashPaymentMethodModel,
+      @HiveField(2) bool isConverted});
 }
 
 /// @nodoc
@@ -106,6 +115,7 @@ class __$$FuelDataModelImplCopyWithImpl<$Res>
   $Res call({
     Object? gasStations = null,
     Object? cashPaymentMethodModel = null,
+    Object? isConverted = null,
   }) {
     return _then(_$FuelDataModelImpl(
       gasStations: null == gasStations
@@ -116,6 +126,10 @@ class __$$FuelDataModelImplCopyWithImpl<$Res>
           ? _value._cashPaymentMethodModel
           : cashPaymentMethodModel // ignore: cast_nullable_to_non_nullable
               as List<CashPaymentMethodModel>,
+      isConverted: null == isConverted
+          ? _value.isConverted
+          : isConverted // ignore: cast_nullable_to_non_nullable
+              as bool,
     ));
   }
 }
@@ -126,7 +140,8 @@ class _$FuelDataModelImpl implements _FuelDataModel {
   _$FuelDataModelImpl(
       {@HiveField(0) required final List<GasStationModel> gasStations,
       @HiveField(1)
-      required final List<CashPaymentMethodModel> cashPaymentMethodModel})
+      required final List<CashPaymentMethodModel> cashPaymentMethodModel,
+      @HiveField(2) required this.isConverted})
       : _gasStations = gasStations,
         _cashPaymentMethodModel = cashPaymentMethodModel;
 
@@ -153,8 +168,12 @@ class _$FuelDataModelImpl implements _FuelDataModel {
   }
 
   @override
+  @HiveField(2)
+  final bool isConverted;
+
+  @override
   String toString() {
-    return 'FuelDataModel(gasStations: $gasStations, cashPaymentMethodModel: $cashPaymentMethodModel)';
+    return 'FuelDataModel(gasStations: $gasStations, cashPaymentMethodModel: $cashPaymentMethodModel, isConverted: $isConverted)';
   }
 
   @override
@@ -165,7 +184,9 @@ class _$FuelDataModelImpl implements _FuelDataModel {
             const DeepCollectionEquality()
                 .equals(other._gasStations, _gasStations) &&
             const DeepCollectionEquality().equals(
-                other._cashPaymentMethodModel, _cashPaymentMethodModel));
+                other._cashPaymentMethodModel, _cashPaymentMethodModel) &&
+            (identical(other.isConverted, isConverted) ||
+                other.isConverted == isConverted));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -173,7 +194,8 @@ class _$FuelDataModelImpl implements _FuelDataModel {
   int get hashCode => Object.hash(
       runtimeType,
       const DeepCollectionEquality().hash(_gasStations),
-      const DeepCollectionEquality().hash(_cashPaymentMethodModel));
+      const DeepCollectionEquality().hash(_cashPaymentMethodModel),
+      isConverted);
 
   /// Create a copy of FuelDataModel
   /// with the given fields replaced by the non-null parameter values.
@@ -193,10 +215,10 @@ class _$FuelDataModelImpl implements _FuelDataModel {
 
 abstract class _FuelDataModel implements FuelDataModel {
   factory _FuelDataModel(
-          {@HiveField(0) required final List<GasStationModel> gasStations,
-          @HiveField(1)
-          required final List<CashPaymentMethodModel> cashPaymentMethodModel}) =
-      _$FuelDataModelImpl;
+      {@HiveField(0) required final List<GasStationModel> gasStations,
+      @HiveField(1)
+      required final List<CashPaymentMethodModel> cashPaymentMethodModel,
+      @HiveField(2) required final bool isConverted}) = _$FuelDataModelImpl;
 
   factory _FuelDataModel.fromJson(Map<String, dynamic> json) =
       _$FuelDataModelImpl.fromJson;
@@ -207,6 +229,9 @@ abstract class _FuelDataModel implements FuelDataModel {
   @override
   @HiveField(1)
   List<CashPaymentMethodModel> get cashPaymentMethodModel;
+  @override
+  @HiveField(2)
+  bool get isConverted;
 
   /// Create a copy of FuelDataModel
   /// with the given fields replaced by the non-null parameter values.

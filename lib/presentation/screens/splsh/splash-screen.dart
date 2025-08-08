@@ -1,7 +1,15 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter/material.dart';
+import 'package:fms/core/constants/app_strings.dart';
 import 'package:fms/core/thems/app_colors.dart';
+import 'package:fms/logic/confirm%20_convert/confirm_convert_trip_cubit.dart';
+import 'package:fms/logic/confirm%20_convert/confirm_convert_trip_states.dart';
+import 'package:fms/presentation/helper.dart';
+import 'package:fms/presentation/listeners/conver_trip_listener.dart';
+import 'package:fms/presentation/widgets/expiration_token_dialog.dart';
+import 'package:fms/utilis/dialogs/message_dialog.dart';
 import '../../../core/constants/app_constants.dart';
 import '../on_Road/screen_helper.dart';
 import '../on_Road/trip.dart';
@@ -23,16 +31,16 @@ class SplashWidget extends StatefulWidget {
 class SplashWidgetState extends State<SplashWidget> {
   double _logoWidth = 90.0;
   SplashBloc _splashBloc = SplashBloc(BaseSplashState());
+
   // final newVersion = NewVersion(
   //   androidId: 'com.cemex.journeyhazard',
   // );
-
+  bool _calledOnce = false;
   @override
   void initState() {
-
     _splashBloc.add(GetSplashEvent());
     super.initState();
-   // checkForUpdate();
+    // checkForUpdate();
     Future.delayed(Duration(milliseconds: 50), () {
       _logoWidth = 40.0;
       setState(() {});
@@ -73,7 +81,8 @@ class SplashWidgetState extends State<SplashWidget> {
           DecoratedBox(
             decoration: BoxDecoration(
               image: DecorationImage(
-                  image: AssetImage(AppConstants.SHHNATY_BACK_GROUND), fit: BoxFit.cover),
+                  image: AssetImage(AppConstants.SHHNATY_BACK_GROUND),
+                  fit: BoxFit.cover),
             ),
             child: Container(
               child: Center(
@@ -92,30 +101,64 @@ class SplashWidgetState extends State<SplashWidget> {
             width: ScreensHelper.width,
             height: ScreensHelper.fromHeight(0.5),
             bottom: ScreensHelper.fromHeight(4),
-            child: BlocConsumer<SplashBloc, BaseSplashState>(
-              bloc: _splashBloc,
-              listener: (context, state) {
-                if (state is SplashSuccessState) {
-                  if (state.goToHomePage) {
-                    Navigator.pushReplacementNamed(
-                        context, TripsWidget.routeName,
-                        arguments: state.userData);
-                  }
-                }
-              },
+            child:
+                BlocConsumer<ConfirmConvertTripCubit, ConfirmConvertTripStates>(
+              listener: confirmConvertTripListener,
               builder: (context, state) {
-                return Center(
-                  child: Padding(
-                    padding: EdgeInsets.symmetric(
-                        horizontal: ScreensHelper.fromWidth(33)),
-                    child: ClipRRect(
-                        borderRadius:
-                            BorderRadius.circular(ScreensHelper.fromWidth(10)),
-                        child: LinearProgressIndicator(
-                          valueColor: AlwaysStoppedAnimation<Color>(
-                              AppColors.darkGreen),
-                        )),
-                  ),
+                return BlocConsumer<SplashBloc, BaseSplashState>(
+                  bloc: _splashBloc,
+                  listener: (context, state) {
+                    if (state is SplashSuccessState) {
+                      if (state.goToHomePage) {
+                        hideLoadingDialog(context);
+                        // bool? isConverted = true;
+                        bool? isConverted = state.isConverted;
+                        if (isConverted == true && !_calledOnce) {
+                          _calledOnce = true;
+                          ConfirmConvertTripCubit.get(context)
+                              .confirmConvertTrip();
+                        } else {
+                          Navigator.pushReplacementNamed(
+                              context, TripsWidget.routeName,
+                              arguments: state.userData);
+                        }
+                      }
+                    }
+                    if (state is SplashFailedState) {
+                      print(AppStrings.sessionHasBeenExpired.tr());
+                      print(state.message);
+                      if (state.message==
+                          AppStrings.sessionHasBeenExpired.tr()) {
+                        showSessionExpiredDialog(
+                            context: context,
+                            onPressedOk: () {
+                              logOut(context, false);
+                            });
+                      } else {
+                        showMessageDialog(
+                          context: context,
+                          isSucceeded: false,
+                          message: state.message,
+                          //onPressedOk: () => Navigator.pop(context),
+                        );
+                      }
+                    }
+                  },
+                  builder: (context, state) {
+                    return Center(
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(
+                            horizontal: ScreensHelper.fromWidth(33)),
+                        child: ClipRRect(
+                            borderRadius: BorderRadius.circular(
+                                ScreensHelper.fromWidth(10)),
+                            child: LinearProgressIndicator(
+                              valueColor: AlwaysStoppedAnimation<Color>(
+                                  AppColors.darkGreen),
+                            )),
+                      ),
+                    );
+                  },
                 );
               },
             ),

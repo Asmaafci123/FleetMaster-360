@@ -1,8 +1,10 @@
 
 import 'dart:async';
 
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fms/core/constants/app_constants.dart';
+import 'package:fms/core/constants/app_strings.dart';
 import 'package:geolocator/geolocator.dart';
 
 import '../../data/repositories/app_rep.dart';
@@ -29,7 +31,8 @@ class MaintenancePlantCubit extends Cubit<MaintenancePlantStates> {
         userNumber: AppConstants.userNumber??0,
         parentTrip:AppConstants.currentParentTrip?.tripId??"",
         lat: p.latitude, lng: p.longitude, dateTime: DateTime.now(),
-        languageId: AppConstants.languageId??2
+        languageId: AppConstants.languageId??2,
+        token: AppConstants.accessToken
         );
     result.fold((failure) {
       emit(SendMaintenancePlantStartTimeFail(failure.message));
@@ -70,14 +73,18 @@ class MaintenancePlantCubit extends Cubit<MaintenancePlantStates> {
         userNumber: AppConstants.userNumber??0,
         parentTrip:AppConstants.currentParentTrip?.tripId??"",
         lat: p.latitude, lng: p.longitude, dateTime: DateTime.now(),
-        languageId: AppConstants.languageId??2
+        languageId: AppConstants.languageId??2,
+        token: AppConstants.accessToken
     );
     result.fold((failure) {
       emit(SendMaintenancePlantEndTimeFail(failure.message));
     }, (getSendMaintenancePlantEndTime) {
-      _timer?.cancel();
-      AppConstants.plantMaintenanceStartTime=null;
-      emit(SendMaintenancePlantEndTimeSuccess());
+      if(getSendMaintenancePlantEndTime==AppStrings.maintenanceCompleted.tr())
+        {
+          _timer?.cancel();
+        }
+      // AppConstants.plantMaintenanceStartTime=null;
+      emit(SendMaintenancePlantEndTimeSuccess(getSendMaintenancePlantEndTime));
     });
   }
 }

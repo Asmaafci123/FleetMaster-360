@@ -23,9 +23,9 @@ mixin _$RiskAddModel {
   @HiveField(0)
   int? get risk_ID => throw _privateConstructorUsedError;
   @HiveField(1)
-  String? get riskEn => throw _privateConstructorUsedError;
+  String? get risk_En => throw _privateConstructorUsedError;
   @HiveField(2)
-  String? get riskAr => throw _privateConstructorUsedError;
+  String? get risk_Ar => throw _privateConstructorUsedError;
   @HiveField(3)
   String? get lat => throw _privateConstructorUsedError;
   @HiveField(4)
@@ -41,7 +41,7 @@ mixin _$RiskAddModel {
   @HiveField(9)
   String? get mobileNumber => throw _privateConstructorUsedError;
   @HiveField(10)
-  String? get shipmentId => throw _privateConstructorUsedError;
+  String? get shipment_Id => throw _privateConstructorUsedError;
   @HiveField(11)
   String? get country => throw _privateConstructorUsedError;
   @HiveField(12)
@@ -65,8 +65,8 @@ abstract class $RiskAddModelCopyWith<$Res> {
   @useResult
   $Res call(
       {@HiveField(0) int? risk_ID,
-      @HiveField(1) String? riskEn,
-      @HiveField(2) String? riskAr,
+      @HiveField(1) String? risk_En,
+      @HiveField(2) String? risk_Ar,
       @HiveField(3) String? lat,
       @HiveField(4) String? long,
       @HiveField(5) double? distance,
@@ -74,7 +74,7 @@ abstract class $RiskAddModelCopyWith<$Res> {
       @HiveField(7) String? riskLevel,
       @HiveField(8) String? status,
       @HiveField(9) String? mobileNumber,
-      @HiveField(10) String? shipmentId,
+      @HiveField(10) String? shipment_Id,
       @HiveField(11) String? country,
       @HiveField(12) String? company});
 }
@@ -95,8 +95,8 @@ class _$RiskAddModelCopyWithImpl<$Res, $Val extends RiskAddModel>
   @override
   $Res call({
     Object? risk_ID = freezed,
-    Object? riskEn = freezed,
-    Object? riskAr = freezed,
+    Object? risk_En = freezed,
+    Object? risk_Ar = freezed,
     Object? lat = freezed,
     Object? long = freezed,
     Object? distance = freezed,
@@ -104,7 +104,7 @@ class _$RiskAddModelCopyWithImpl<$Res, $Val extends RiskAddModel>
     Object? riskLevel = freezed,
     Object? status = freezed,
     Object? mobileNumber = freezed,
-    Object? shipmentId = freezed,
+    Object? shipment_Id = freezed,
     Object? country = freezed,
     Object? company = freezed,
   }) {
@@ -113,13 +113,13 @@ class _$RiskAddModelCopyWithImpl<$Res, $Val extends RiskAddModel>
           ? _value.risk_ID
           : risk_ID // ignore: cast_nullable_to_non_nullable
               as int?,
-      riskEn: freezed == riskEn
-          ? _value.riskEn
-          : riskEn // ignore: cast_nullable_to_non_nullable
+      risk_En: freezed == risk_En
+          ? _value.risk_En
+          : risk_En // ignore: cast_nullable_to_non_nullable
               as String?,
-      riskAr: freezed == riskAr
-          ? _value.riskAr
-          : riskAr // ignore: cast_nullable_to_non_nullable
+      risk_Ar: freezed == risk_Ar
+          ? _value.risk_Ar
+          : risk_Ar // ignore: cast_nullable_to_non_nullable
               as String?,
       lat: freezed == lat
           ? _value.lat
@@ -149,9 +149,9 @@ class _$RiskAddModelCopyWithImpl<$Res, $Val extends RiskAddModel>
           ? _value.mobileNumber
           : mobileNumber // ignore: cast_nullable_to_non_nullable
               as String?,
-      shipmentId: freezed == shipmentId
-          ? _value.shipmentId
-          : shipmentId // ignore: cast_nullable_to_non_nullable
+      shipment_Id: freezed == shipment_Id
+          ? _value.shipment_Id
+          : shipment_Id // ignore: cast_nullable_to_non_nullable
               as String?,
       country: freezed == country
           ? _value.country
@@ -175,8 +175,8 @@ abstract class _$$RiskAddModelImplCopyWith<$Res>
   @useResult
   $Res call(
       {@HiveField(0) int? risk_ID,
-      @HiveField(1) String? riskEn,
-      @HiveField(2) String? riskAr,
+      @HiveField(1) String? risk_En,
+      @HiveField(2) String? risk_Ar,
       @HiveField(3) String? lat,
       @HiveField(4) String? long,
       @HiveField(5) double? distance,
@@ -184,7 +184,7 @@ abstract class _$$RiskAddModelImplCopyWith<$Res>
       @HiveField(7) String? riskLevel,
       @HiveField(8) String? status,
       @HiveField(9) String? mobileNumber,
-      @HiveField(10) String? shipmentId,
+      @HiveField(10) String? shipment_Id,
       @HiveField(11) String? country,
       @HiveField(12) String? company});
 }
@@ -203,8 +203,8 @@ class __$$RiskAddModelImplCopyWithImpl<$Res>
   @override
   $Res call({
     Object? risk_ID = freezed,
-    Object? riskEn = freezed,
-    Object? riskAr = freezed,
+    Object? risk_En = freezed,
+    Object? risk_Ar = freezed,
     Object? lat = freezed,
     Object? long = freezed,
     Object? distance = freezed,
@@ -212,7 +212,7 @@ class __$$RiskAddModelImplCopyWithImpl<$Res>
     Object? riskLevel = freezed,
     Object? status = freezed,
     Object? mobileNumber = freezed,
-    Object? shipmentId = freezed,
+    Object? shipment_Id = freezed,
     Object? country = freezed,
     Object? company = freezed,
   }) {
@@ -221,13 +221,13 @@ class __$$RiskAddModelImplCopyWithImpl<$Res>
           ? _value.risk_ID
           : risk_ID // ignore: cast_nullable_to_non_nullable
               as int?,
-      riskEn: freezed == riskEn
-          ? _value.riskEn
-          : riskEn // ignore: cast_nullable_to_non_nullable
+      risk_En: freezed == risk_En
+          ? _value.risk_En
+          : risk_En // ignore: cast_nullable_to_non_nullable
               as String?,
-      riskAr: freezed == riskAr
-          ? _value.riskAr
-          : riskAr // ignore: cast_nullable_to_non_nullable
+      risk_Ar: freezed == risk_Ar
+          ? _value.risk_Ar
+          : risk_Ar // ignore: cast_nullable_to_non_nullable
               as String?,
       lat: freezed == lat
           ? _value.lat
@@ -257,9 +257,9 @@ class __$$RiskAddModelImplCopyWithImpl<$Res>
           ? _value.mobileNumber
           : mobileNumber // ignore: cast_nullable_to_non_nullable
               as String?,
-      shipmentId: freezed == shipmentId
-          ? _value.shipmentId
-          : shipmentId // ignore: cast_nullable_to_non_nullable
+      shipment_Id: freezed == shipment_Id
+          ? _value.shipment_Id
+          : shipment_Id // ignore: cast_nullable_to_non_nullable
               as String?,
       country: freezed == country
           ? _value.country
@@ -278,8 +278,8 @@ class __$$RiskAddModelImplCopyWithImpl<$Res>
 class _$RiskAddModelImpl implements _RiskAddModel {
   _$RiskAddModelImpl(
       {@HiveField(0) this.risk_ID,
-      @HiveField(1) this.riskEn,
-      @HiveField(2) this.riskAr,
+      @HiveField(1) this.risk_En,
+      @HiveField(2) this.risk_Ar,
       @HiveField(3) this.lat,
       @HiveField(4) this.long,
       @HiveField(5) this.distance,
@@ -287,7 +287,7 @@ class _$RiskAddModelImpl implements _RiskAddModel {
       @HiveField(7) this.riskLevel,
       @HiveField(8) this.status,
       @HiveField(9) this.mobileNumber,
-      @HiveField(10) this.shipmentId,
+      @HiveField(10) this.shipment_Id,
       @HiveField(11) this.country,
       @HiveField(12) this.company});
 
@@ -299,10 +299,10 @@ class _$RiskAddModelImpl implements _RiskAddModel {
   final int? risk_ID;
   @override
   @HiveField(1)
-  final String? riskEn;
+  final String? risk_En;
   @override
   @HiveField(2)
-  final String? riskAr;
+  final String? risk_Ar;
   @override
   @HiveField(3)
   final String? lat;
@@ -326,7 +326,7 @@ class _$RiskAddModelImpl implements _RiskAddModel {
   final String? mobileNumber;
   @override
   @HiveField(10)
-  final String? shipmentId;
+  final String? shipment_Id;
   @override
   @HiveField(11)
   final String? country;
@@ -336,7 +336,7 @@ class _$RiskAddModelImpl implements _RiskAddModel {
 
   @override
   String toString() {
-    return 'RiskAddModel(risk_ID: $risk_ID, riskEn: $riskEn, riskAr: $riskAr, lat: $lat, long: $long, distance: $distance, comment: $comment, riskLevel: $riskLevel, status: $status, mobileNumber: $mobileNumber, shipmentId: $shipmentId, country: $country, company: $company)';
+    return 'RiskAddModel(risk_ID: $risk_ID, risk_En: $risk_En, risk_Ar: $risk_Ar, lat: $lat, long: $long, distance: $distance, comment: $comment, riskLevel: $riskLevel, status: $status, mobileNumber: $mobileNumber, shipment_Id: $shipment_Id, country: $country, company: $company)';
   }
 
   @override
@@ -345,8 +345,8 @@ class _$RiskAddModelImpl implements _RiskAddModel {
         (other.runtimeType == runtimeType &&
             other is _$RiskAddModelImpl &&
             (identical(other.risk_ID, risk_ID) || other.risk_ID == risk_ID) &&
-            (identical(other.riskEn, riskEn) || other.riskEn == riskEn) &&
-            (identical(other.riskAr, riskAr) || other.riskAr == riskAr) &&
+            (identical(other.risk_En, risk_En) || other.risk_En == risk_En) &&
+            (identical(other.risk_Ar, risk_Ar) || other.risk_Ar == risk_Ar) &&
             (identical(other.lat, lat) || other.lat == lat) &&
             (identical(other.long, long) || other.long == long) &&
             (identical(other.distance, distance) ||
@@ -357,8 +357,8 @@ class _$RiskAddModelImpl implements _RiskAddModel {
             (identical(other.status, status) || other.status == status) &&
             (identical(other.mobileNumber, mobileNumber) ||
                 other.mobileNumber == mobileNumber) &&
-            (identical(other.shipmentId, shipmentId) ||
-                other.shipmentId == shipmentId) &&
+            (identical(other.shipment_Id, shipment_Id) ||
+                other.shipment_Id == shipment_Id) &&
             (identical(other.country, country) || other.country == country) &&
             (identical(other.company, company) || other.company == company));
   }
@@ -368,8 +368,8 @@ class _$RiskAddModelImpl implements _RiskAddModel {
   int get hashCode => Object.hash(
       runtimeType,
       risk_ID,
-      riskEn,
-      riskAr,
+      risk_En,
+      risk_Ar,
       lat,
       long,
       distance,
@@ -377,7 +377,7 @@ class _$RiskAddModelImpl implements _RiskAddModel {
       riskLevel,
       status,
       mobileNumber,
-      shipmentId,
+      shipment_Id,
       country,
       company);
 
@@ -400,8 +400,8 @@ class _$RiskAddModelImpl implements _RiskAddModel {
 abstract class _RiskAddModel implements RiskAddModel {
   factory _RiskAddModel(
       {@HiveField(0) final int? risk_ID,
-      @HiveField(1) final String? riskEn,
-      @HiveField(2) final String? riskAr,
+      @HiveField(1) final String? risk_En,
+      @HiveField(2) final String? risk_Ar,
       @HiveField(3) final String? lat,
       @HiveField(4) final String? long,
       @HiveField(5) final double? distance,
@@ -409,7 +409,7 @@ abstract class _RiskAddModel implements RiskAddModel {
       @HiveField(7) final String? riskLevel,
       @HiveField(8) final String? status,
       @HiveField(9) final String? mobileNumber,
-      @HiveField(10) final String? shipmentId,
+      @HiveField(10) final String? shipment_Id,
       @HiveField(11) final String? country,
       @HiveField(12) final String? company}) = _$RiskAddModelImpl;
 
@@ -421,10 +421,10 @@ abstract class _RiskAddModel implements RiskAddModel {
   int? get risk_ID;
   @override
   @HiveField(1)
-  String? get riskEn;
+  String? get risk_En;
   @override
   @HiveField(2)
-  String? get riskAr;
+  String? get risk_Ar;
   @override
   @HiveField(3)
   String? get lat;
@@ -448,7 +448,7 @@ abstract class _RiskAddModel implements RiskAddModel {
   String? get mobileNumber;
   @override
   @HiveField(10)
-  String? get shipmentId;
+  String? get shipment_Id;
   @override
   @HiveField(11)
   String? get country;

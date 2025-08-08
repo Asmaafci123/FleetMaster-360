@@ -26,6 +26,10 @@ mixin _$MaintenanceDataModel {
   @HiveField(1)
   List<WayToDealWithTruckBreakdownsModel> get waysToDealWithTruckBreakdowns =>
       throw _privateConstructorUsedError;
+  @HiveField(2)
+  List<String> get responsibleOptions => throw _privateConstructorUsedError;
+  @HiveField(3)
+  bool? get isConverted => throw _privateConstructorUsedError;
 
   /// Serializes this MaintenanceDataModel to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
@@ -46,7 +50,9 @@ abstract class $MaintenanceDataModelCopyWith<$Res> {
   $Res call(
       {@HiveField(0) List<CauseOfTruckFailureModel> causesOfTruckFailure,
       @HiveField(1)
-      List<WayToDealWithTruckBreakdownsModel> waysToDealWithTruckBreakdowns});
+      List<WayToDealWithTruckBreakdownsModel> waysToDealWithTruckBreakdowns,
+      @HiveField(2) List<String> responsibleOptions,
+      @HiveField(3) bool? isConverted});
 }
 
 /// @nodoc
@@ -67,6 +73,8 @@ class _$MaintenanceDataModelCopyWithImpl<$Res,
   $Res call({
     Object? causesOfTruckFailure = null,
     Object? waysToDealWithTruckBreakdowns = null,
+    Object? responsibleOptions = null,
+    Object? isConverted = freezed,
   }) {
     return _then(_value.copyWith(
       causesOfTruckFailure: null == causesOfTruckFailure
@@ -77,6 +85,14 @@ class _$MaintenanceDataModelCopyWithImpl<$Res,
           ? _value.waysToDealWithTruckBreakdowns
           : waysToDealWithTruckBreakdowns // ignore: cast_nullable_to_non_nullable
               as List<WayToDealWithTruckBreakdownsModel>,
+      responsibleOptions: null == responsibleOptions
+          ? _value.responsibleOptions
+          : responsibleOptions // ignore: cast_nullable_to_non_nullable
+              as List<String>,
+      isConverted: freezed == isConverted
+          ? _value.isConverted
+          : isConverted // ignore: cast_nullable_to_non_nullable
+              as bool?,
     ) as $Val);
   }
 }
@@ -92,7 +108,9 @@ abstract class _$$MaintenanceDataModelImplCopyWith<$Res>
   $Res call(
       {@HiveField(0) List<CauseOfTruckFailureModel> causesOfTruckFailure,
       @HiveField(1)
-      List<WayToDealWithTruckBreakdownsModel> waysToDealWithTruckBreakdowns});
+      List<WayToDealWithTruckBreakdownsModel> waysToDealWithTruckBreakdowns,
+      @HiveField(2) List<String> responsibleOptions,
+      @HiveField(3) bool? isConverted});
 }
 
 /// @nodoc
@@ -110,6 +128,8 @@ class __$$MaintenanceDataModelImplCopyWithImpl<$Res>
   $Res call({
     Object? causesOfTruckFailure = null,
     Object? waysToDealWithTruckBreakdowns = null,
+    Object? responsibleOptions = null,
+    Object? isConverted = freezed,
   }) {
     return _then(_$MaintenanceDataModelImpl(
       causesOfTruckFailure: null == causesOfTruckFailure
@@ -120,6 +140,14 @@ class __$$MaintenanceDataModelImplCopyWithImpl<$Res>
           ? _value._waysToDealWithTruckBreakdowns
           : waysToDealWithTruckBreakdowns // ignore: cast_nullable_to_non_nullable
               as List<WayToDealWithTruckBreakdownsModel>,
+      responsibleOptions: null == responsibleOptions
+          ? _value._responsibleOptions
+          : responsibleOptions // ignore: cast_nullable_to_non_nullable
+              as List<String>,
+      isConverted: freezed == isConverted
+          ? _value.isConverted
+          : isConverted // ignore: cast_nullable_to_non_nullable
+              as bool?,
     ));
   }
 }
@@ -132,9 +160,12 @@ class _$MaintenanceDataModelImpl implements _MaintenanceDataModel {
       required final List<CauseOfTruckFailureModel> causesOfTruckFailure,
       @HiveField(1)
       required final List<WayToDealWithTruckBreakdownsModel>
-          waysToDealWithTruckBreakdowns})
+          waysToDealWithTruckBreakdowns,
+      @HiveField(2) required final List<String> responsibleOptions,
+      @HiveField(3) required this.isConverted})
       : _causesOfTruckFailure = causesOfTruckFailure,
-        _waysToDealWithTruckBreakdowns = waysToDealWithTruckBreakdowns;
+        _waysToDealWithTruckBreakdowns = waysToDealWithTruckBreakdowns,
+        _responsibleOptions = responsibleOptions;
 
   factory _$MaintenanceDataModelImpl.fromJson(Map<String, dynamic> json) =>
       _$$MaintenanceDataModelImplFromJson(json);
@@ -159,9 +190,23 @@ class _$MaintenanceDataModelImpl implements _MaintenanceDataModel {
     return EqualUnmodifiableListView(_waysToDealWithTruckBreakdowns);
   }
 
+  final List<String> _responsibleOptions;
+  @override
+  @HiveField(2)
+  List<String> get responsibleOptions {
+    if (_responsibleOptions is EqualUnmodifiableListView)
+      return _responsibleOptions;
+    // ignore: implicit_dynamic_type
+    return EqualUnmodifiableListView(_responsibleOptions);
+  }
+
+  @override
+  @HiveField(3)
+  final bool? isConverted;
+
   @override
   String toString() {
-    return 'MaintenanceDataModel(causesOfTruckFailure: $causesOfTruckFailure, waysToDealWithTruckBreakdowns: $waysToDealWithTruckBreakdowns)';
+    return 'MaintenanceDataModel(causesOfTruckFailure: $causesOfTruckFailure, waysToDealWithTruckBreakdowns: $waysToDealWithTruckBreakdowns, responsibleOptions: $responsibleOptions, isConverted: $isConverted)';
   }
 
   @override
@@ -173,7 +218,11 @@ class _$MaintenanceDataModelImpl implements _MaintenanceDataModel {
                 .equals(other._causesOfTruckFailure, _causesOfTruckFailure) &&
             const DeepCollectionEquality().equals(
                 other._waysToDealWithTruckBreakdowns,
-                _waysToDealWithTruckBreakdowns));
+                _waysToDealWithTruckBreakdowns) &&
+            const DeepCollectionEquality()
+                .equals(other._responsibleOptions, _responsibleOptions) &&
+            (identical(other.isConverted, isConverted) ||
+                other.isConverted == isConverted));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -181,7 +230,9 @@ class _$MaintenanceDataModelImpl implements _MaintenanceDataModel {
   int get hashCode => Object.hash(
       runtimeType,
       const DeepCollectionEquality().hash(_causesOfTruckFailure),
-      const DeepCollectionEquality().hash(_waysToDealWithTruckBreakdowns));
+      const DeepCollectionEquality().hash(_waysToDealWithTruckBreakdowns),
+      const DeepCollectionEquality().hash(_responsibleOptions),
+      isConverted);
 
   /// Create a copy of MaintenanceDataModel
   /// with the given fields replaced by the non-null parameter values.
@@ -203,11 +254,14 @@ class _$MaintenanceDataModelImpl implements _MaintenanceDataModel {
 
 abstract class _MaintenanceDataModel implements MaintenanceDataModel {
   factory _MaintenanceDataModel(
-      {@HiveField(0)
-      required final List<CauseOfTruckFailureModel> causesOfTruckFailure,
-      @HiveField(1)
-      required final List<WayToDealWithTruckBreakdownsModel>
-          waysToDealWithTruckBreakdowns}) = _$MaintenanceDataModelImpl;
+          {@HiveField(0)
+          required final List<CauseOfTruckFailureModel> causesOfTruckFailure,
+          @HiveField(1)
+          required final List<WayToDealWithTruckBreakdownsModel>
+              waysToDealWithTruckBreakdowns,
+          @HiveField(2) required final List<String> responsibleOptions,
+          @HiveField(3) required final bool? isConverted}) =
+      _$MaintenanceDataModelImpl;
 
   factory _MaintenanceDataModel.fromJson(Map<String, dynamic> json) =
       _$MaintenanceDataModelImpl.fromJson;
@@ -218,6 +272,12 @@ abstract class _MaintenanceDataModel implements MaintenanceDataModel {
   @override
   @HiveField(1)
   List<WayToDealWithTruckBreakdownsModel> get waysToDealWithTruckBreakdowns;
+  @override
+  @HiveField(2)
+  List<String> get responsibleOptions;
+  @override
+  @HiveField(3)
+  bool? get isConverted;
 
   /// Create a copy of MaintenanceDataModel
   /// with the given fields replaced by the non-null parameter values.

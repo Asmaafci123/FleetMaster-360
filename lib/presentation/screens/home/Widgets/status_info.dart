@@ -1,19 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:fms/core/thems/app_colors.dart';
+import 'package:fms/core/utils/app_styles.dart';
+
 class StatusInfo extends StatelessWidget {
   final String subTripStatus;
-  const StatusInfo({super.key,required this.subTripStatus});
+  const StatusInfo({super.key, required this.subTripStatus});
 
   Icon getTripStatusIcon(String status) {
     switch (status) {
       case "جاري النقل":
         return Icon(Icons.local_shipping, color: Colors.white, size: 16.sp);
       case "تم الوصول":
-        return Icon(Icons.location_on,  color: Colors.white,  size: 16.sp);
+        return Icon(Icons.location_on, color: Colors.white, size: 16.sp);
       case "تم التسليم":
         return Icon(Icons.check_circle, color: Colors.white, size: 16.sp);
       case "جارٍ التنفيذ":
-        return Icon(Icons.loop, color:Colors.white , size: 16.sp);
+        return Icon(Icons.loop, color: Colors.white, size: 16.sp);
       case "يوجد تأخير":
         return Icon(Icons.warning, color: Colors.white, size: 16.sp);
       default:
@@ -38,9 +41,10 @@ class StatusInfo extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: getTripStatusColor(subTripStatus),// خلفية بلون مميز
+        color: getTripStatusColor(subTripStatus), // خلفية بلون مميز
         borderRadius: BorderRadius.circular(12.r),
-        boxShadow: [  // إضافة ظل لتمييزه
+        boxShadow: [
+          // إضافة ظل لتمييزه
           BoxShadow(
             color: getTripStatusColor("يوجد تأخير").withOpacity(0.5),
             blurRadius: 6,
@@ -49,21 +53,12 @@ class StatusInfo extends StatelessWidget {
         ],
       ),
       child: Padding(
-        padding: EdgeInsets.symmetric(vertical: 5.h, horizontal: 6.w),
-        child: Row(
-          children: [
-            getTripStatusIcon(subTripStatus),
-            SizedBox(width: 5.w),
-            Text(
-             subTripStatus,
-              style: TextStyle(
-                fontSize: 12.sp, // حجم خط أكبر
-                fontWeight: FontWeight.bold, // خط عريض
-                color: Colors.white, // لون نص مميز
-                fontFamily: "Almarai",
-              ),
-            ),
-          ],
+        padding: EdgeInsets.symmetric(vertical: 8.h, horizontal: 8.w),
+        child: Text(
+          subTripStatus,
+          style: TextStyles.font14Medium(
+            context,
+          ).copyWith(color: AppColors.textPrimary),
         ),
       ),
     );

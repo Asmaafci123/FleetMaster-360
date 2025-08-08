@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:fms/presentation/screens/take5/mission/mission_screen.dart';
 import '../../presentation/screens/driver_shipments/driver_shipments.dart';
 import '../../presentation/screens/fuel/fuel_screen.dart';
 import '../../presentation/screens/home/home_screen.dart';
-import '../../presentation/screens/loading/loading_screen.dart';
 import '../../presentation/screens/maintenance/maintenance_screen.dart';
 import '../../presentation/screens/notification/notification_screen.dart';
 import '../../presentation/screens/on_Road/trip.dart';
@@ -12,14 +12,17 @@ import '../../presentation/screens/precheck_tools/precheck_tools_screen.dart';
 import '../../presentation/screens/selected_sub_trip/sub_trip_details_screen.dart';
 import '../../presentation/screens/splash/splash_screen.dart';
 import '../../presentation/screens/splsh/splash-screen.dart';
-import '../../presentation/screens/take5/dangers_screen.dart';
-import '../../presentation/screens/take5/take5_step1.dart';
-import '../../presentation/screens/take5/take5_step2.dart';
+import '../../presentation/screens/take5/onsite_risks/dangers_screen.dart';
+import '../../presentation/screens/take5/loading/loading_screen.dart';
+import '../../presentation/screens/take5/Step1/take5_step1.dart';
+import '../../presentation/screens/take5/step2/take5_step2.dart';
 import '../../presentation/screens/terms_and_conditions/terms_and_conditions_screen.dart';
 import '../../presentation/screens/truck_login/truck_login_screen.dart';
-import '../../presentation/screens/take5/unloading_screen.dart';
+import '../../presentation/screens/take5/unloading/unloading_screen.dart';
+import '../../presentation/screens/truck_logout/truck_logout.dart';
 import '../../presentation/screens/user_login/user_login_screen.dart';
 import '../../presentation/screens/waiting_plant/waiting_plant_screen.dart';
+import '../../presentation/screens/weight/weight_screen.dart';
 
 
 class AppRoutes {
@@ -76,6 +79,13 @@ class AppRoutes {
       case UnloadingScreen.routeName:
         return _materialRoute(UnloadingScreen(),UnloadingScreen.routeName);
 
+      case LoadingScreen.routeName:
+        return _materialRoute(LoadingScreen(),LoadingScreen.routeName);
+
+      case  MissionScreen.routeName:
+        return _materialRoute(MissionScreen(),MissionScreen.routeName);
+
+
       case WaitingPlantScreen.routeName:
         return _materialRoute(WaitingPlantScreen(),WaitingPlantScreen.routeName);
 
@@ -102,6 +112,9 @@ class AppRoutes {
         return _materialRoute(FuelScreen(),FuelScreen.routeName);
       case PlantMaintenanceScreen.routeName:
         return _materialRoute(PlantMaintenanceScreen(),FuelScreen.routeName);
+      case TruckLogoutScreen.routeName:
+        return _materialRoute(TruckLogoutScreen(),TruckLogoutScreen.routeName);
+
       default:
       // If there is no such named route in the switch statement, e.g. /third
         return _materialRoute(

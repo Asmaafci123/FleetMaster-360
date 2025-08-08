@@ -10,9 +10,9 @@ class RiskAddModel with _$RiskAddModel{
     @HiveField(0)
     final int? risk_ID,
     @HiveField(1)
-    final String? riskEn,
+    final String? risk_En,
     @HiveField(2)
-    final String? riskAr,
+    final String? risk_Ar,
     @HiveField(3)
     final String? lat,
     @HiveField(4)
@@ -28,7 +28,7 @@ class RiskAddModel with _$RiskAddModel{
     @HiveField(9)
     final String? mobileNumber,
     @HiveField(10)
-    final String? shipmentId,
+    final String? shipment_Id,
     @HiveField(11)
     final String? country,
     @HiveField(12)

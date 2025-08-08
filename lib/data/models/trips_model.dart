@@ -22,17 +22,26 @@ class TripsModel {
     );
   }
 
-  factory TripsModel.fromJson(Map<String, dynamic> json) => TripsModel(
-    data:  List<RiskModel>.from(
-      json["data"].map(
-            (x) => RiskModel.fromJson(x),
-      ),
-    ),
-  );
-
-//  factory TripsModel.fromSqlJson(Map<String, dynamic> json) => TripsModel(
-//    data: json["data"] == null ? null : List<RiskModel>.from(json["data"].map((x) => RiskModel.fromSqlJson(x))),
-//  );
+  factory TripsModel.fromJson(Map<String, dynamic> json) {
+    // لو جاي من الريموت (فيه "risks")
+    if (json["data"] is Map && json["data"]["risks"] != null) {
+      return TripsModel(
+        data: List<RiskModel>.from(
+          json["data"]["risks"].map((x) => RiskModel.fromJson(x)),
+        ),
+      );
+    }
+    // لو جاي من قاعدة البيانات مباشرة
+    else if (json["data"] is List) {
+      return TripsModel(
+        data: List<RiskModel>.from(
+          json["data"].map((x) => RiskModel.fromJson(x)),
+        ),
+      );
+    } else {
+      return TripsModel(data: []);
+    }
+  }
 
   Map<String, dynamic> toJson() => {
     "data": data == null

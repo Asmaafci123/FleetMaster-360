@@ -29,7 +29,7 @@ class ParentTrip extends StatelessWidget {
                 SizedBox(
                   width: 10.w,
                 ),
-                ParentTipInfo(info: "رقم الرحلة:${trip.tripId}",),
+                ParentTipInfo(info: "رقم الرحلة : ${trip.tripId}",),
               ],
             ),
             SizedBox(
@@ -51,9 +51,9 @@ class ParentTrip extends StatelessWidget {
             SizedBox(
               height: 10.h,
             ),
-            Divider(
+            const Divider(
               thickness: 1,
-              color: AppColors.greyColor,
+              color: AppColors.darkGray,
             ),
             SizedBox(
               height: 10.h,
@@ -68,12 +68,12 @@ class ParentTrip extends StatelessWidget {
                       children: [
                         CircleAvatar(
                           radius: 6.r,
-                          backgroundColor: AppColors.mainColor,
+                          backgroundColor: AppColors.primaryColor,
                         ),
                         Expanded(
                           child: Container(
-                            width: 2,
-                            color: AppColors.mainColor,
+                            width: 2.w,
+                            color:  AppColors.primaryColor,
                           ),
                         ),
                       ],

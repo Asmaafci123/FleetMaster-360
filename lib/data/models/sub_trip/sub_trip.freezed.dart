@@ -43,9 +43,13 @@ mixin _$SubTripModel {
   @HiveField(10)
   String? get toDate => throw _privateConstructorUsedError;
   @HiveField(11)
-  List<LocationModel>? get fromLocations => throw _privateConstructorUsedError;
+  int? get tripType => throw _privateConstructorUsedError;
   @HiveField(12)
+  List<LocationModel>? get fromLocations => throw _privateConstructorUsedError;
+  @HiveField(13)
   List<LocationModel>? get toLocations => throw _privateConstructorUsedError;
+  @HiveField(14)
+  bool? get isConverted => throw _privateConstructorUsedError;
 
   /// Serializes this SubTripModel to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
@@ -75,8 +79,10 @@ abstract class $SubTripModelCopyWith<$Res> {
       @HiveField(8) String? toAddress,
       @HiveField(9) String? fromDate,
       @HiveField(10) String? toDate,
-      @HiveField(11) List<LocationModel>? fromLocations,
-      @HiveField(12) List<LocationModel>? toLocations});
+      @HiveField(11) int? tripType,
+      @HiveField(12) List<LocationModel>? fromLocations,
+      @HiveField(13) List<LocationModel>? toLocations,
+      @HiveField(14) bool? isConverted});
 }
 
 /// @nodoc
@@ -105,8 +111,10 @@ class _$SubTripModelCopyWithImpl<$Res, $Val extends SubTripModel>
     Object? toAddress = freezed,
     Object? fromDate = freezed,
     Object? toDate = freezed,
+    Object? tripType = freezed,
     Object? fromLocations = freezed,
     Object? toLocations = freezed,
+    Object? isConverted = freezed,
   }) {
     return _then(_value.copyWith(
       truckNumber: freezed == truckNumber
@@ -153,6 +161,10 @@ class _$SubTripModelCopyWithImpl<$Res, $Val extends SubTripModel>
           ? _value.toDate
           : toDate // ignore: cast_nullable_to_non_nullable
               as String?,
+      tripType: freezed == tripType
+          ? _value.tripType
+          : tripType // ignore: cast_nullable_to_non_nullable
+              as int?,
       fromLocations: freezed == fromLocations
           ? _value.fromLocations
           : fromLocations // ignore: cast_nullable_to_non_nullable
@@ -161,6 +173,10 @@ class _$SubTripModelCopyWithImpl<$Res, $Val extends SubTripModel>
           ? _value.toLocations
           : toLocations // ignore: cast_nullable_to_non_nullable
               as List<LocationModel>?,
+      isConverted: freezed == isConverted
+          ? _value.isConverted
+          : isConverted // ignore: cast_nullable_to_non_nullable
+              as bool?,
     ) as $Val);
   }
 }
@@ -185,8 +201,10 @@ abstract class _$$SubTripModelImplCopyWith<$Res>
       @HiveField(8) String? toAddress,
       @HiveField(9) String? fromDate,
       @HiveField(10) String? toDate,
-      @HiveField(11) List<LocationModel>? fromLocations,
-      @HiveField(12) List<LocationModel>? toLocations});
+      @HiveField(11) int? tripType,
+      @HiveField(12) List<LocationModel>? fromLocations,
+      @HiveField(13) List<LocationModel>? toLocations,
+      @HiveField(14) bool? isConverted});
 }
 
 /// @nodoc
@@ -213,8 +231,10 @@ class __$$SubTripModelImplCopyWithImpl<$Res>
     Object? toAddress = freezed,
     Object? fromDate = freezed,
     Object? toDate = freezed,
+    Object? tripType = freezed,
     Object? fromLocations = freezed,
     Object? toLocations = freezed,
+    Object? isConverted = freezed,
   }) {
     return _then(_$SubTripModelImpl(
       truckNumber: freezed == truckNumber
@@ -261,6 +281,10 @@ class __$$SubTripModelImplCopyWithImpl<$Res>
           ? _value.toDate
           : toDate // ignore: cast_nullable_to_non_nullable
               as String?,
+      tripType: freezed == tripType
+          ? _value.tripType
+          : tripType // ignore: cast_nullable_to_non_nullable
+              as int?,
       fromLocations: freezed == fromLocations
           ? _value._fromLocations
           : fromLocations // ignore: cast_nullable_to_non_nullable
@@ -269,6 +293,10 @@ class __$$SubTripModelImplCopyWithImpl<$Res>
           ? _value._toLocations
           : toLocations // ignore: cast_nullable_to_non_nullable
               as List<LocationModel>?,
+      isConverted: freezed == isConverted
+          ? _value.isConverted
+          : isConverted // ignore: cast_nullable_to_non_nullable
+              as bool?,
     ));
   }
 }
@@ -288,8 +316,10 @@ class _$SubTripModelImpl implements _SubTripModel {
       @HiveField(8) required this.toAddress,
       @HiveField(9) required this.fromDate,
       @HiveField(10) required this.toDate,
-      @HiveField(11) required final List<LocationModel>? fromLocations,
-      @HiveField(12) required final List<LocationModel>? toLocations})
+      @HiveField(11) required this.tripType,
+      @HiveField(12) required final List<LocationModel>? fromLocations,
+      @HiveField(13) required final List<LocationModel>? toLocations,
+      @HiveField(14) required this.isConverted})
       : _fromLocations = fromLocations,
         _toLocations = toLocations;
 
@@ -329,9 +359,12 @@ class _$SubTripModelImpl implements _SubTripModel {
   @override
   @HiveField(10)
   final String? toDate;
-  final List<LocationModel>? _fromLocations;
   @override
   @HiveField(11)
+  final int? tripType;
+  final List<LocationModel>? _fromLocations;
+  @override
+  @HiveField(12)
   List<LocationModel>? get fromLocations {
     final value = _fromLocations;
     if (value == null) return null;
@@ -342,7 +375,7 @@ class _$SubTripModelImpl implements _SubTripModel {
 
   final List<LocationModel>? _toLocations;
   @override
-  @HiveField(12)
+  @HiveField(13)
   List<LocationModel>? get toLocations {
     final value = _toLocations;
     if (value == null) return null;
@@ -352,8 +385,12 @@ class _$SubTripModelImpl implements _SubTripModel {
   }
 
   @override
+  @HiveField(14)
+  final bool? isConverted;
+
+  @override
   String toString() {
-    return 'SubTripModel(truckNumber: $truckNumber, truckId: $truckId, tripId: $tripId, material: $material, quantity: $quantity, status: $status, start: $start, fromAddress: $fromAddress, toAddress: $toAddress, fromDate: $fromDate, toDate: $toDate, fromLocations: $fromLocations, toLocations: $toLocations)';
+    return 'SubTripModel(truckNumber: $truckNumber, truckId: $truckId, tripId: $tripId, material: $material, quantity: $quantity, status: $status, start: $start, fromAddress: $fromAddress, toAddress: $toAddress, fromDate: $fromDate, toDate: $toDate, tripType: $tripType, fromLocations: $fromLocations, toLocations: $toLocations, isConverted: $isConverted)';
   }
 
   @override
@@ -378,10 +415,14 @@ class _$SubTripModelImpl implements _SubTripModel {
             (identical(other.fromDate, fromDate) ||
                 other.fromDate == fromDate) &&
             (identical(other.toDate, toDate) || other.toDate == toDate) &&
+            (identical(other.tripType, tripType) ||
+                other.tripType == tripType) &&
             const DeepCollectionEquality()
                 .equals(other._fromLocations, _fromLocations) &&
             const DeepCollectionEquality()
-                .equals(other._toLocations, _toLocations));
+                .equals(other._toLocations, _toLocations) &&
+            (identical(other.isConverted, isConverted) ||
+                other.isConverted == isConverted));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -399,8 +440,10 @@ class _$SubTripModelImpl implements _SubTripModel {
       toAddress,
       fromDate,
       toDate,
+      tripType,
       const DeepCollectionEquality().hash(_fromLocations),
-      const DeepCollectionEquality().hash(_toLocations));
+      const DeepCollectionEquality().hash(_toLocations),
+      isConverted);
 
   /// Create a copy of SubTripModel
   /// with the given fields replaced by the non-null parameter values.
@@ -420,20 +463,21 @@ class _$SubTripModelImpl implements _SubTripModel {
 
 abstract class _SubTripModel implements SubTripModel {
   factory _SubTripModel(
-          {@HiveField(0) required final String? truckNumber,
-          @HiveField(1) required final String truckId,
-          @HiveField(2) required final String? tripId,
-          @HiveField(3) required final String? material,
-          @HiveField(4) required final double? quantity,
-          @HiveField(5) required final String? status,
-          @HiveField(6) required final int? start,
-          @HiveField(7) required final String? fromAddress,
-          @HiveField(8) required final String? toAddress,
-          @HiveField(9) required final String? fromDate,
-          @HiveField(10) required final String? toDate,
-          @HiveField(11) required final List<LocationModel>? fromLocations,
-          @HiveField(12) required final List<LocationModel>? toLocations}) =
-      _$SubTripModelImpl;
+      {@HiveField(0) required final String? truckNumber,
+      @HiveField(1) required final String truckId,
+      @HiveField(2) required final String? tripId,
+      @HiveField(3) required final String? material,
+      @HiveField(4) required final double? quantity,
+      @HiveField(5) required final String? status,
+      @HiveField(6) required final int? start,
+      @HiveField(7) required final String? fromAddress,
+      @HiveField(8) required final String? toAddress,
+      @HiveField(9) required final String? fromDate,
+      @HiveField(10) required final String? toDate,
+      @HiveField(11) required final int? tripType,
+      @HiveField(12) required final List<LocationModel>? fromLocations,
+      @HiveField(13) required final List<LocationModel>? toLocations,
+      @HiveField(14) required final bool? isConverted}) = _$SubTripModelImpl;
 
   factory _SubTripModel.fromJson(Map<String, dynamic> json) =
       _$SubTripModelImpl.fromJson;
@@ -473,10 +517,16 @@ abstract class _SubTripModel implements SubTripModel {
   String? get toDate;
   @override
   @HiveField(11)
-  List<LocationModel>? get fromLocations;
+  int? get tripType;
   @override
   @HiveField(12)
+  List<LocationModel>? get fromLocations;
+  @override
+  @HiveField(13)
   List<LocationModel>? get toLocations;
+  @override
+  @HiveField(14)
+  bool? get isConverted;
 
   /// Create a copy of SubTripModel
   /// with the given fields replaced by the non-null parameter values.

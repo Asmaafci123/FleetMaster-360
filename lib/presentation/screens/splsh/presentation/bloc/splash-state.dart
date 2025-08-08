@@ -10,9 +10,16 @@ class SplashSuccessState extends BaseSplashState {
   final bool goToLoginPage;
   final bool goToMobilePage;
   final bool goToSafetDestinationsPage;
+  final bool? isConverted;
   UserDataModel? userData;
 
-  SplashSuccessState({this.goToLoginPage = false,required this.goToSafetDestinationsPage, this.goToHomePage = false, this.goToMobilePage = false, this.userData});
+  SplashSuccessState({
+    this.goToLoginPage = false,
+    required this.goToSafetDestinationsPage,
+    this.goToHomePage = false,
+    this.goToMobilePage = false,
+    this.userData,
+    this.isConverted});
 }
 
 class SplashLoadingState extends BaseSplashState {}
@@ -20,7 +27,7 @@ class SplashLoadingState extends BaseSplashState {}
 class SplashInitLoading extends BaseSplashState {}
 
 class SplashFailedState extends BaseSplashState {
-  final BaseError error;
-  SplashFailedState(this.error);
+  final String? message;
+  SplashFailedState(this.message);
 }
 

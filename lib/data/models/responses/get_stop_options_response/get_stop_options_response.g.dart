@@ -20,7 +20,7 @@ class GetStopOptionsResponseModelAdapter
     return GetStopOptionsResponseModel(
       flag: fields[0] as bool,
       message: fields[1] as String,
-      data: (fields[2] as List?)?.cast<StopOptionModel>(),
+      data: fields[2] as StopOptionsInfoDataModel?,
     );
   }
 
@@ -56,9 +56,10 @@ _$GetStopOptionsResponseModelImpl _$$GetStopOptionsResponseModelImplFromJson(
     _$GetStopOptionsResponseModelImpl(
       flag: json['flag'] as bool,
       message: json['message'] as String,
-      data: (json['data'] as List<dynamic>?)
-          ?.map((e) => StopOptionModel.fromJson(e as Map<String, dynamic>))
-          .toList(),
+      data: json['data'] == null
+          ? null
+          : StopOptionsInfoDataModel.fromJson(
+              json['data'] as Map<String, dynamic>),
     );
 
 Map<String, dynamic> _$$GetStopOptionsResponseModelImplToJson(

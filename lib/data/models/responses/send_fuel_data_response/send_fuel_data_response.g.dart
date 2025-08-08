@@ -19,7 +19,7 @@ class SendFuelDataResponseAdapter extends TypeAdapter<SendFuelDataResponse> {
     return SendFuelDataResponse(
       flag: fields[0] as bool,
       message: fields[1] as String,
-      data: fields[2] as String?,
+      data: fields[2] as SendFuelDataModel?,
     );
   }
 
@@ -55,7 +55,9 @@ _$SendFuelDataResponseImpl _$$SendFuelDataResponseImplFromJson(
     _$SendFuelDataResponseImpl(
       flag: json['flag'] as bool,
       message: json['message'] as String,
-      data: json['data'] as String?,
+      data: json['data'] == null
+          ? null
+          : SendFuelDataModel.fromJson(json['data'] as Map<String, dynamic>),
     );
 
 Map<String, dynamic> _$$SendFuelDataResponseImplToJson(

@@ -36,4 +36,13 @@ class InstallTruckFail extends TruckStates{
 
 
 
+class LogoutTruckLoading extends TruckStates{}
+
+class LogoutTruckSuccess extends TruckStates{}
+
+class LogoutTruckFail extends TruckStates{
+  final String? message;
+
+  LogoutTruckFail(this.message);
+}
 

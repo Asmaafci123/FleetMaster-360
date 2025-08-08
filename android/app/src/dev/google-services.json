@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "1044070882533",
+    "project_id": "fms-project-42fb5",
+    "storage_bucket": "fms-project-42fb5.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1044070882533:android:361c148a4bba61bb55880c",
+        "android_client_info": {
+          "package_name": "com.example.fms"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAe_aRy9pFsjGlaIXNA4XoJr0td9-NkiyY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1044070882533:android:2e8b55cebe33a41255880c",
+        "android_client_info": {
+          "package_name": "com.example.fms.dev"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAe_aRy9pFsjGlaIXNA4XoJr0td9-NkiyY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

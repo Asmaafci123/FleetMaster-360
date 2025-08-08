@@ -26,7 +26,7 @@ mixin _$GetStopOptionsResponseModel {
   @HiveField(1)
   String get message => throw _privateConstructorUsedError;
   @HiveField(2)
-  List<StopOptionModel>? get data => throw _privateConstructorUsedError;
+  StopOptionsInfoDataModel? get data => throw _privateConstructorUsedError;
 
   /// Serializes this GetStopOptionsResponseModel to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
@@ -49,7 +49,9 @@ abstract class $GetStopOptionsResponseModelCopyWith<$Res> {
   $Res call(
       {@HiveField(0) bool flag,
       @HiveField(1) String message,
-      @HiveField(2) List<StopOptionModel>? data});
+      @HiveField(2) StopOptionsInfoDataModel? data});
+
+  $StopOptionsInfoDataModelCopyWith<$Res>? get data;
 }
 
 /// @nodoc
@@ -84,8 +86,22 @@ class _$GetStopOptionsResponseModelCopyWithImpl<$Res,
       data: freezed == data
           ? _value.data
           : data // ignore: cast_nullable_to_non_nullable
-              as List<StopOptionModel>?,
+              as StopOptionsInfoDataModel?,
     ) as $Val);
+  }
+
+  /// Create a copy of GetStopOptionsResponseModel
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $StopOptionsInfoDataModelCopyWith<$Res>? get data {
+    if (_value.data == null) {
+      return null;
+    }
+
+    return $StopOptionsInfoDataModelCopyWith<$Res>(_value.data!, (value) {
+      return _then(_value.copyWith(data: value) as $Val);
+    });
   }
 }
 
@@ -101,7 +117,10 @@ abstract class _$$GetStopOptionsResponseModelImplCopyWith<$Res>
   $Res call(
       {@HiveField(0) bool flag,
       @HiveField(1) String message,
-      @HiveField(2) List<StopOptionModel>? data});
+      @HiveField(2) StopOptionsInfoDataModel? data});
+
+  @override
+  $StopOptionsInfoDataModelCopyWith<$Res>? get data;
 }
 
 /// @nodoc
@@ -133,9 +152,9 @@ class __$$GetStopOptionsResponseModelImplCopyWithImpl<$Res>
           : message // ignore: cast_nullable_to_non_nullable
               as String,
       data: freezed == data
-          ? _value._data
+          ? _value.data
           : data // ignore: cast_nullable_to_non_nullable
-              as List<StopOptionModel>?,
+              as StopOptionsInfoDataModel?,
     ));
   }
 }
@@ -147,8 +166,7 @@ class _$GetStopOptionsResponseModelImpl
   _$GetStopOptionsResponseModelImpl(
       {@HiveField(0) required this.flag,
       @HiveField(1) required this.message,
-      @HiveField(2) required final List<StopOptionModel>? data})
-      : _data = data;
+      @HiveField(2) required this.data});
 
   factory _$GetStopOptionsResponseModelImpl.fromJson(
           Map<String, dynamic> json) =>
@@ -160,16 +178,9 @@ class _$GetStopOptionsResponseModelImpl
   @override
   @HiveField(1)
   final String message;
-  final List<StopOptionModel>? _data;
   @override
   @HiveField(2)
-  List<StopOptionModel>? get data {
-    final value = _data;
-    if (value == null) return null;
-    if (_data is EqualUnmodifiableListView) return _data;
-    // ignore: implicit_dynamic_type
-    return EqualUnmodifiableListView(value);
-  }
+  final StopOptionsInfoDataModel? data;
 
   @override
   String toString() {
@@ -183,13 +194,12 @@ class _$GetStopOptionsResponseModelImpl
             other is _$GetStopOptionsResponseModelImpl &&
             (identical(other.flag, flag) || other.flag == flag) &&
             (identical(other.message, message) || other.message == message) &&
-            const DeepCollectionEquality().equals(other._data, _data));
+            (identical(other.data, data) || other.data == data));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode => Object.hash(
-      runtimeType, flag, message, const DeepCollectionEquality().hash(_data));
+  int get hashCode => Object.hash(runtimeType, flag, message, data);
 
   /// Create a copy of GetStopOptionsResponseModel
   /// with the given fields replaced by the non-null parameter values.
@@ -213,7 +223,7 @@ abstract class _GetStopOptionsResponseModel
   factory _GetStopOptionsResponseModel(
           {@HiveField(0) required final bool flag,
           @HiveField(1) required final String message,
-          @HiveField(2) required final List<StopOptionModel>? data}) =
+          @HiveField(2) required final StopOptionsInfoDataModel? data}) =
       _$GetStopOptionsResponseModelImpl;
 
   factory _GetStopOptionsResponseModel.fromJson(Map<String, dynamic> json) =
@@ -227,7 +237,7 @@ abstract class _GetStopOptionsResponseModel
   String get message;
   @override
   @HiveField(2)
-  List<StopOptionModel>? get data;
+  StopOptionsInfoDataModel? get data;
 
   /// Create a copy of GetStopOptionsResponseModel
   /// with the given fields replaced by the non-null parameter values.

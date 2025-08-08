@@ -1,11 +1,10 @@
-
-import 'package:fms/data/models/stop_option_model/stop_option_model.dart';
+import 'package:fms/data/models/stop_options_info_data/stop_options_info_data.dart';
 import 'package:hive/hive.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 part 'get_stop_options_response.freezed.dart';
 part 'get_stop_options_response.g.dart';
 
-@HiveType(typeId:60)// unique id
+@HiveType(typeId:60)
 @freezed
 class GetStopOptionsResponseModel with _$GetStopOptionsResponseModel{
   factory GetStopOptionsResponseModel({
@@ -14,7 +13,7 @@ class GetStopOptionsResponseModel with _$GetStopOptionsResponseModel{
     @HiveField(1)
     required final String message,
     @HiveField(2)
-    required final List<StopOptionModel>? data,
+    required final StopOptionsInfoDataModel? data,
   }) = _GetStopOptionsResponseModel;
   factory GetStopOptionsResponseModel.fromJson(Map<String, dynamic> json) => _$GetStopOptionsResponseModelFromJson(json);
 }

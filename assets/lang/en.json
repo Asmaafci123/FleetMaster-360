@@ -26,5 +26,7 @@
   "The maintenance has been completed.": "The maintenance has been completed.",
   "The truck has been replaced with another one.":"The truck has been replaced with another one.",
   "The truck is still under maintenance.":  "The truck is still under maintenance.",
-  "health fail": "عذرًا، لا يمكنك متابعة الرحلة بسبب حالتك الصحية الحالية. يرجى التواصل مع الإدارة لاتخاذ الإجراءات اللازمة."
+  "health fail": "Sorry, you cannot continue the trip due to your current health condition. Please contact the administration to take the necessary actions.",
+  "maintenance_completed":  "maintenance_completed",
+  "in_maintenance": "in_maintenance"
 }

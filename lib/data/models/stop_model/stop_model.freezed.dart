@@ -34,6 +34,10 @@ mixin _$StopModel {
   DateTime? get startTime => throw _privateConstructorUsedError;
   @HiveField(6)
   String? get type => throw _privateConstructorUsedError;
+  @HiveField(7)
+  String? get responsibleOption => throw _privateConstructorUsedError;
+  @HiveField(8)
+  bool? get isConverted => throw _privateConstructorUsedError;
 
   /// Serializes this StopModel to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
@@ -57,7 +61,9 @@ abstract class $StopModelCopyWith<$Res> {
       @HiveField(3) double? lat,
       @HiveField(4) double? lng,
       @HiveField(5) DateTime? startTime,
-      @HiveField(6) String? type});
+      @HiveField(6) String? type,
+      @HiveField(7) String? responsibleOption,
+      @HiveField(8) bool? isConverted});
 }
 
 /// @nodoc
@@ -82,6 +88,8 @@ class _$StopModelCopyWithImpl<$Res, $Val extends StopModel>
     Object? lng = freezed,
     Object? startTime = freezed,
     Object? type = freezed,
+    Object? responsibleOption = freezed,
+    Object? isConverted = freezed,
   }) {
     return _then(_value.copyWith(
       causeOfFailure: freezed == causeOfFailure
@@ -112,6 +120,14 @@ class _$StopModelCopyWithImpl<$Res, $Val extends StopModel>
           ? _value.type
           : type // ignore: cast_nullable_to_non_nullable
               as String?,
+      responsibleOption: freezed == responsibleOption
+          ? _value.responsibleOption
+          : responsibleOption // ignore: cast_nullable_to_non_nullable
+              as String?,
+      isConverted: freezed == isConverted
+          ? _value.isConverted
+          : isConverted // ignore: cast_nullable_to_non_nullable
+              as bool?,
     ) as $Val);
   }
 }
@@ -131,7 +147,9 @@ abstract class _$$StopModelImplCopyWith<$Res>
       @HiveField(3) double? lat,
       @HiveField(4) double? lng,
       @HiveField(5) DateTime? startTime,
-      @HiveField(6) String? type});
+      @HiveField(6) String? type,
+      @HiveField(7) String? responsibleOption,
+      @HiveField(8) bool? isConverted});
 }
 
 /// @nodoc
@@ -154,6 +172,8 @@ class __$$StopModelImplCopyWithImpl<$Res>
     Object? lng = freezed,
     Object? startTime = freezed,
     Object? type = freezed,
+    Object? responsibleOption = freezed,
+    Object? isConverted = freezed,
   }) {
     return _then(_$StopModelImpl(
       causeOfFailure: freezed == causeOfFailure
@@ -184,6 +204,14 @@ class __$$StopModelImplCopyWithImpl<$Res>
           ? _value.type
           : type // ignore: cast_nullable_to_non_nullable
               as String?,
+      responsibleOption: freezed == responsibleOption
+          ? _value.responsibleOption
+          : responsibleOption // ignore: cast_nullable_to_non_nullable
+              as String?,
+      isConverted: freezed == isConverted
+          ? _value.isConverted
+          : isConverted // ignore: cast_nullable_to_non_nullable
+              as bool?,
     ));
   }
 }
@@ -198,7 +226,9 @@ class _$StopModelImpl implements _StopModel {
       @HiveField(3) required this.lat,
       @HiveField(4) required this.lng,
       @HiveField(5) required this.startTime,
-      @HiveField(6) required this.type});
+      @HiveField(6) required this.type,
+      @HiveField(7) required this.responsibleOption,
+      @HiveField(8) required this.isConverted});
 
   factory _$StopModelImpl.fromJson(Map<String, dynamic> json) =>
       _$$StopModelImplFromJson(json);
@@ -224,10 +254,16 @@ class _$StopModelImpl implements _StopModel {
   @override
   @HiveField(6)
   final String? type;
+  @override
+  @HiveField(7)
+  final String? responsibleOption;
+  @override
+  @HiveField(8)
+  final bool? isConverted;
 
   @override
   String toString() {
-    return 'StopModel(causeOfFailure: $causeOfFailure, wayOfDeal: $wayOfDeal, driverComment: $driverComment, lat: $lat, lng: $lng, startTime: $startTime, type: $type)';
+    return 'StopModel(causeOfFailure: $causeOfFailure, wayOfDeal: $wayOfDeal, driverComment: $driverComment, lat: $lat, lng: $lng, startTime: $startTime, type: $type, responsibleOption: $responsibleOption, isConverted: $isConverted)';
   }
 
   @override
@@ -245,13 +281,17 @@ class _$StopModelImpl implements _StopModel {
             (identical(other.lng, lng) || other.lng == lng) &&
             (identical(other.startTime, startTime) ||
                 other.startTime == startTime) &&
-            (identical(other.type, type) || other.type == type));
+            (identical(other.type, type) || other.type == type) &&
+            (identical(other.responsibleOption, responsibleOption) ||
+                other.responsibleOption == responsibleOption) &&
+            (identical(other.isConverted, isConverted) ||
+                other.isConverted == isConverted));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   int get hashCode => Object.hash(runtimeType, causeOfFailure, wayOfDeal,
-      driverComment, lat, lng, startTime, type);
+      driverComment, lat, lng, startTime, type, responsibleOption, isConverted);
 
   /// Create a copy of StopModel
   /// with the given fields replaced by the non-null parameter values.
@@ -277,7 +317,9 @@ abstract class _StopModel implements StopModel {
       @HiveField(3) required final double? lat,
       @HiveField(4) required final double? lng,
       @HiveField(5) required final DateTime? startTime,
-      @HiveField(6) required final String? type}) = _$StopModelImpl;
+      @HiveField(6) required final String? type,
+      @HiveField(7) required final String? responsibleOption,
+      @HiveField(8) required final bool? isConverted}) = _$StopModelImpl;
 
   factory _StopModel.fromJson(Map<String, dynamic> json) =
       _$StopModelImpl.fromJson;
@@ -303,6 +345,12 @@ abstract class _StopModel implements StopModel {
   @override
   @HiveField(6)
   String? get type;
+  @override
+  @HiveField(7)
+  String? get responsibleOption;
+  @override
+  @HiveField(8)
+  bool? get isConverted;
 
   /// Create a copy of StopModel
   /// with the given fields replaced by the non-null parameter values.

@@ -5,15 +5,19 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:fms/core/thems/app_colors.dart';
+import 'package:fms/core/utils/app_styles.dart';
 import 'package:fms/logic/maintenance_plant/maintenance_plant_cubit.dart';
 import 'package:fms/logic/maintenance_plant/maintenance_plant_states.dart';
 import 'package:fms/presentation/screens/home/home_screen.dart';
 import 'package:fms/presentation/screens/notification/notification_screen.dart';
+import 'package:fms/presentation/widgets/expiration_token_dialog.dart';
+import 'package:fms/presentation/widgets/main_button.dart';
 import 'package:fms/utilis/dialogs/loading_dialog.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/constants/app_strings.dart';
 import '../../../injection_container.dart';
 import '../../../utilis/dialogs/message_dialog.dart';
+import '../../helper.dart';
 import '../../widgets/custom_app_bar.dart';
 import '../../widgets/custom_drawer.dart';
 import '../maintenance/widgets/time_widget.dart';
@@ -43,58 +47,64 @@ class _PlantMaintenanceScreenState extends State<PlantMaintenanceScreen> {
   Widget build(BuildContext context) {
     return BlocConsumer<MaintenancePlantCubit, MaintenancePlantStates>(
       listener: (context, state) {
-        if(state is SendMaintenancePlantStartTimeLoading)
-          {
-            loadingAlertDialog(context);
-          }
-        if(state is MaintenancePlantTimerStarted)
-          {
-
-          }
-        if(state is MaintenancePlantTimerUpdated)
-        {
-
-        }
-        if(state is SendMaintenancePlantStartTimeSuccess)
-          {
-           // loadStartTime();
-          }
-        if(state is SendMaintenancePlantStartTimeFail)
-          {
-            if (state.message == AppStrings.sessionHasBeenExpired.tr()) {
-              showMessageDialog(
-                  context: context,
-                  isSucceeded: false,
-                  message: state.message,
-                  onPressedOk: () {
-                    // logOut(context);
-                  });
-            } else {
-              showMessageDialog(
-                context: context,
-                isSucceeded: false,
-                message: state.message,
-                //onPressedOk: () => Navigator.pop(context),
-              );
-            }
-          }
-        if(state is SendMaintenancePlantEndTimeLoading)
-        {
+        if (state is SendMaintenancePlantStartTimeLoading) {
           loadingAlertDialog(context);
         }
-        if(state is SendMaintenancePlantEndTimeSuccess)
-        {
-          Navigator.of(context).pushNamedAndRemoveUntil(TripsScreen.routeName, (Route<dynamic> route) => false);
+        if (state is MaintenancePlantTimerStarted) {}
+        if (state is MaintenancePlantTimerUpdated) {}
+        if (state is SendMaintenancePlantStartTimeSuccess) {
+          // loadStartTime();
+           Navigator.pop(context);
         }
-        if(state is SendMaintenancePlantEndTimeFail)
-        {
+        if (state is SendMaintenancePlantStartTimeFail) {
+         Navigator.pop(context);
           if (state.message == AppStrings.sessionHasBeenExpired.tr()) {
+            showSessionExpiredDialog(
+                context: context,
+                onPressedOk: () {
+                  logOutFuelMaintenance(context, false);
+                });
+          } else {
+            showMessageDialog(
+              context: context,
+              isSucceeded: false,
+              message: state.message,
+              //onPressedOk: () => Navigator.pop(context),
+            );
+          }
+        }
+        if (state is SendMaintenancePlantEndTimeLoading) {
+          loadingAlertDialog(context);
+        }
+        if (state is SendMaintenancePlantEndTimeSuccess) {
+          Navigator.pop(context);
+          if (state.maintenanceFeedback == AppStrings.inMaintenance.tr()) {
+            showMessageDialog(
+              context: context,
+              isSucceeded: true,
+              message: state.maintenanceFeedback,
+            );
+          }
+          else if (state.maintenanceFeedback ==
+              AppStrings.maintenanceCompleted.tr()) {
             showMessageDialog(
                 context: context,
-                isSucceeded: false,
-                message: state.message,
+                isSucceeded: true,
+                message: state.maintenanceFeedback,
                 onPressedOk: () {
-                  // logOut(context);
+                  Navigator.of(context)
+                      .pushNamedAndRemoveUntil(TripsScreen.routeName,
+                          (Route<dynamic> route) => false);
+                });
+          }
+        }
+        if (state is SendMaintenancePlantEndTimeFail) {
+          Navigator.pop(context);
+          if (state.message == AppStrings.sessionHasBeenExpired.tr()) {
+            showSessionExpiredDialog(
+                context: context,
+                onPressedOk: () {
+                  logOutFuelMaintenance(context,false);
                 });
           } else {
             showMessageDialog(
@@ -109,81 +119,66 @@ class _PlantMaintenanceScreenState extends State<PlantMaintenanceScreen> {
       builder: (context, state) {
         int seconds = 0;
         if (state is MaintenancePlantTimerStarted) {
-          seconds = state.seconds??0;
+          seconds = state.seconds ?? 0;
         } else if (state is MaintenancePlantTimerUpdated) {
-          seconds = state.seconds??0;
+          seconds = state.seconds ?? 0;
         }
         return Scaffold(
           backgroundColor: Colors.white,
-          drawer: CustomDrawer(),
+          drawer: const CustomDrawer(
+            isAdmin: false,
+          ),
           appBar: CustomAppBar(
               title: "حالة الشاحنة",
-              onMenuPressed: () {},
+              onMenuPressed: () {
+                Scaffold.of(context).openDrawer();
+              },
               onNotificationPressed: () {
-                Navigator.of(context)
-                    .pushReplacementNamed(NotificationScreen.routeName);
+                Navigator.of(context).pushNamed(NotificationScreen.routeName);
               }),
-          body: Column(
-            children: [
-              SizedBox(height: 10.h),
-              Padding(
-                padding: EdgeInsets.symmetric(horizontal: 16.w),
-                child: Row(
-                  children: [
-                    Icon(
-                      Icons.handyman,
-                      color: AppColors.mainColor,
-                      size: 20.sp,
-                    ),
-                    SizedBox(width: 5.w),
-                    Flexible(
-                      child: Text(
-                        "الصيانه الدوريه تضمن سلامتك وسلامة الشاحنة",
-                        style: TextStyle(
-                          fontSize: 16.sp,
-                          fontWeight: FontWeight.w600,
-                          fontFamily: "Almarai",
-                          color: AppColors.mainColor,
-                        ),
-                        maxLines: 2,
-                        textAlign: TextAlign.center,
+          body: SafeArea(
+            child: Column(
+              children: [
+                SizedBox(height: 10.h),
+                Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 16.w),
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.handyman,
+                        color: AppColors.mainColor,
+                        size: 20.sp,
                       ),
-                    ),
-                  ],
-                ),
-              ),
-              SizedBox(height: 20.h),
-              TimeWidget(
-                seconds: seconds,
-              ),
-              SizedBox(height: 40.h),
-              Image.asset("assets/images/maintenence_truck.jpg"),
-              Spacer(),
-              ElevatedButton(
-                onPressed: () {
-                  MaintenancePlantCubit.get(context).sendMaintenanceEndTime();
-                },
-                child: Text(
-                  "تحديث البيانات",
-                  style: TextStyle(
-                    fontSize: 16.sp,
-                    fontFamily: "Almarai",
-                    color: Colors.white,
-                    fontWeight: FontWeight.w600,
+                      SizedBox(width: 5.w),
+                      Flexible(
+                        child: Text(
+                          "الصيانه الدوريه تضمن سلامتك وسلامة الشاحنة",
+                          style: TextStyles.font18Medium(
+                            context,
+                          ).copyWith(color:AppColors.primaryDark),
+                          maxLines: 2,
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.mainColor,
-                  elevation: 6, // 🔷 هنا تم إضافة الارتفاع
-                  padding:
-                      EdgeInsets.symmetric(horizontal: 40.w, vertical: 12.h),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
+                SizedBox(height: 20.h),
+                TimeWidget(
+                  seconds: seconds,
                 ),
-              ),
-              SizedBox(height: 20.h),
-            ],
+                SizedBox(height: 40.h),
+                Image.asset("assets/images/maintenence_truck.jpg"),
+                Spacer(),
+                Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
+                  child: MainButton(title: "تحديث البيانات",onPressed: () {
+                    MaintenancePlantCubit.get(context).sendMaintenanceEndTime();
+                  },),
+                ),
+                SizedBox(height: 20.h),
+              ],
+            ),
           ),
         );
       },

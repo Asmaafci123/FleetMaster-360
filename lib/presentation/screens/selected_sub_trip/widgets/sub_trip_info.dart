@@ -3,7 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../core/thems/app_colors.dart';
 class SubTripInfoWidget extends StatelessWidget {
-  final  IconData icon;
+  final IconData icon;
   final String title;
   final String value;
   const SubTripInfoWidget({super.key,required this.icon,required this.value,required this.title });
@@ -17,7 +17,7 @@ class SubTripInfoWidget extends StatelessWidget {
         children: [
           Icon(icon, color: AppColors.mainColor, size: 24.sp),
           SizedBox(width: 8.w),
-          Expanded(
+          Flexible(
             flex: 3,
             child: Text(
               value,

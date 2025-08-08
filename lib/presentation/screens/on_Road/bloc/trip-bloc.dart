@@ -104,6 +104,10 @@
 //   }
 // }
 import 'dart:convert';
+import 'package:easy_localization/easy_localization.dart';
+import 'package:fms/core/constants/app_constants.dart';
+import 'package:fms/core/constants/app_strings.dart';
+import 'package:fms/core/error/exceptions.dart';
 import 'package:fms/presentation/screens/on_Road/bloc/trip-events.dart';
 import 'package:fms/presentation/screens/on_Road/bloc/trip-state.dart';
 import 'package:geolocator/geolocator.dart';
@@ -121,9 +125,9 @@ class TripBloc extends Bloc<BaseTripEvent, BaseTripState> {
     on<DoneHazarEvent>(_onDoneHazarEvent);
     on<RemoveHazarEvent>(_onRemoveHazarEvent);
     on<CompleteTripEvent>(_onCompleteTripEvent);
-    on<GetJobSiteRisksEvent>(_onGetJobSiteRisksEvent);
+    //on<GetJobSiteRisksEvent>(_onGetJobSiteRisksEvent);
     on<StartTripEvent>(_onStartTripEvent);
-    on<SupportMobileEvent>(_onSupportMobileEvent);
+   // on<SupportMobileEvent>(_onSupportMobileEvent);
     on<ShowRiskInfoEvent>(_onShowRiskInfoEvent);
   }
 
@@ -141,41 +145,79 @@ class TripBloc extends Bloc<BaseTripEvent, BaseTripState> {
   void _onAddHazarEvent(AddHazarEvent event, Emitter<BaseTripState> emit) async {
     emit(TripLoadingState());
     TripRepositoryImplementation repo = TripRepositoryImplementation();
-    Position position = await Geolocator.getCurrentPosition(
-        desiredAccuracy: LocationAccuracy.high);
-    final res = await repo.addHazarData(position);
 
-    if (res.hasErrorOnly) {
-      final error = ErrorHelper().getErrorMessage(res.error!);
-      emit(TripFailedState(error));
-    } else {
-      emit(AddRiskSaveState());
+    try {
+      Position position = await Geolocator.getCurrentPosition(
+        desiredAccuracy: LocationAccuracy.high,
+      );
+
+      final res = await repo.addHazarData(position);
+
+      if (res.hasErrorOnly) {
+        final error = ErrorHelper().getErrorMessage(res.error!);
+        emit(TripFailedState(error));
+      } else {
+        final isConverted = res.data?.data["isConverted"] ?? false;
+        emit(AddRiskSaveState(isConverted: isConverted));
+      }
+    } on RefreshTokenExpiredException catch (e) {
+      emit(TripFailedState(e.message));
+    } catch (e) {
+      emit(TripFailedState(e.toString()));
     }
   }
+
 
   void _onDoneHazarEvent(DoneHazarEvent event, Emitter<BaseTripState> emit) async {
     emit(TripLoadingState());
     TripRepositoryImplementation repo = TripRepositoryImplementation();
     showInfo = false;
-    final res = await repo.doneHazarData(event.risk);
-    await DBHelper.updateWhere(
-        done: 1, distance: event.risk.distance!, riskId: event.risk.risk_ID!);
-    emit(TripDoneState());
+    try {
+      final res = await repo.doneHazarData(event.risk);
+
+      if (res.hasErrorOnly) {
+        final error = ErrorHelper().getErrorMessage(res.error!);
+        emit(TripFailedState(error));
+      } else {
+        await DBHelper.updateWhere(
+          done: 1,
+          distance: event.risk.distance!,
+          riskId: event.risk.risk_ID!,
+        );
+        final isConverted = res.data?.data["isConverted"] ?? false;
+        emit(TripDoneState(isConverted: isConverted));
+      }
+    } on RefreshTokenExpiredException catch (_) {
+      // ✅ هنا اعملي redirect للّوج إن، أو emit state معيّن
+      emit(TripFailedState(_.message));
+      // أو ممكن: add(LogoutEvent());
+    } catch (e) {
+      emit(TripFailedState(AppStrings.sessionHasBeenExpired.tr()));
+    }
   }
 
   void _onRemoveHazarEvent(RemoveHazarEvent event, Emitter<BaseTripState> emit) async {
     emit(TripLoadingState());
     TripRepositoryImplementation repo = TripRepositoryImplementation();
-    final res = await repo.removeHazarData(event.risk);
-    await DBHelper.deleteRisk('cemex_risk',event.risk.risk_ID!);
 
-    if (res.hasErrorOnly) {
-      final error = ErrorHelper().getErrorMessage(res.error!);
-      emit(TripFailedState(error));
-    } else {
-      emit(RemoveRiskSaveState());
+    try {
+      final res = await repo.removeHazarData(event.risk);
+      await DBHelper.deleteRisk('cemex_risk', event.risk.risk_ID!);
+
+      if (res.hasErrorOnly) {
+        final error = ErrorHelper().getErrorMessage(res.error!);
+        emit(TripFailedState(error));
+      } else {
+        final isConverted = res.data?.data["isConverted"] ?? false;
+        emit(RemoveRiskSaveState(isConverted: isConverted));
+      }
+    } on RefreshTokenExpiredException catch (e) {
+      emit(TripFailedState(e.message));
+    } catch (e) {
+      emit(TripFailedState(e.toString()));
     }
   }
+
 
   void _onCompleteTripEvent(CompleteTripEvent event, Emitter<BaseTripState> emit) async {
     emit(TripLoadingState());
@@ -192,19 +234,19 @@ class TripBloc extends Bloc<BaseTripEvent, BaseTripState> {
     }
   }
 
-  void _onGetJobSiteRisksEvent(GetJobSiteRisksEvent event, Emitter<BaseTripState> emit) async {
-    TripRepositoryImplementation repo = TripRepositoryImplementation();
-    Position position = await Geolocator.getCurrentPosition(
-        desiredAccuracy: LocationAccuracy.high);
-    final res = await repo.getJobSiteRisks(position, userData);
-
-    if (res.hasErrorOnly) {
-      final error = ErrorHelper().getErrorMessage(res.error!);
-      emit(TripFailedState(error));
-    } else {
-      emit(GetJobSiteRisksSuccessState(jobSiteList: res.data));
-    }
-  }
+  // void _onGetJobSiteRisksEvent(GetJobSiteRisksEvent event, Emitter<BaseTripState> emit) async {
+  //   TripRepositoryImplementation repo = TripRepositoryImplementation();
+  //   Position position = await Geolocator.getCurrentPosition(
+  //       desiredAccuracy: LocationAccuracy.high);
+  //   final res = await repo.getJobSiteRisks(position, userData);
+  //
+  //   if (res.hasErrorOnly) {
+  //     final error = ErrorHelper().getErrorMessage(res.error!);
+  //     emit(TripFailedState(error));
+  //   } else {
+  //     emit(GetJobSiteRisksSuccessState(jobSiteList: res.data));
+  //   }
+  // }
 
   void _onStartTripEvent(StartTripEvent event, Emitter<BaseTripState> emit) async {
     emit(TripLoadingState());
@@ -214,18 +256,18 @@ class TripBloc extends Bloc<BaseTripEvent, BaseTripState> {
     emit(TripStartState());
   }
 
-  void _onSupportMobileEvent(SupportMobileEvent event, Emitter<BaseTripState> emit) async {
-    emit(TripLoadingState());
-    TripRepositoryImplementation repo = TripRepositoryImplementation();
-    final res = await repo.mobileSupport();
-    final driverDataDB = await DBHelper.getData('driver_data');
-
-    if (driverDataDB.isNotEmpty) {
-      userData = UserDataModel.fromJson(driverDataDB.first);
-    }
-
-    emit(GetSupportNumberSuccessState(supportNumber: userData?.supportNo ?? ""));
-  }
+  // void _onSupportMobileEvent(SupportMobileEvent event, Emitter<BaseTripState> emit) async {
+  //   emit(TripLoadingState());
+  //   TripRepositoryImplementation repo = TripRepositoryImplementation();
+  //   final res = await repo.mobileSupport();
+  //   final driverDataDB = await DBHelper.getData('driver_data');
+  //
+  //   if (driverDataDB.isNotEmpty) {
+  //     userData = UserDataModel.fromJson(driverDataDB.first);
+  //   }
+  //
+  //   emit(GetSupportNumberSuccessState(supportNumber: userData?.supportNo ?? ""));
+  // }
 
   void _onShowRiskInfoEvent(ShowRiskInfoEvent event, Emitter<BaseTripState> emit) {
     showInfo = true;

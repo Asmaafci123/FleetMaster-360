@@ -10,7 +10,8 @@ class SubTripStartDataModel with _$SubTripStartDataModel{
   factory SubTripStartDataModel({
     @HiveField(0) required final bool? medicalStatus,
     @HiveField(1) required final String? screen,
-    @HiveField(2) required final List<QuestionModel>? preCheckQuestions,
+    @HiveField(2) required final bool? isConverted,
+    @HiveField(3) required final List<QuestionModel>? preCheckQuestions,
   }) = _SubTripStartDataModel;
   factory SubTripStartDataModel.fromJson(Map<String, dynamic> json) =>
       _$SubTripStartDataModelFromJson(json);

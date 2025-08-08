@@ -27,8 +27,11 @@ abstract class LocalDataSource {
   Future<void> cacheTake5OnSiteRisks(List<OnSiteRiskModel>onSiteRisks);
   List<OnSiteRiskModel>?  getTake5OnSiteRisks();
 
-  Future<void> cacheTake5UnLoading(Take5UnLoadingModel? take5UnLoadingModel);
-  Take5UnLoadingModel?  getTake5UnLoading();
+  Future<void> cacheTake5EndOperation(Take5OperationModel? take5UnLoadingModel);
+  Take5OperationModel?  getTake5EndOperation();
+
+  Future<void> cacheTake5StartOperation(Take5OperationModel? take5StartOperationModel);
+  Take5OperationModel?  getTake5StartOperation();
 
   Future<void> cacheTake5Step2StartDateTime(DateTime? start);
   Future<DateTime?>  getTake5Step2StartDateTime();
@@ -55,13 +58,12 @@ abstract class LocalDataSource {
    void clearCollection();
 
 
-  Future<void> cacheAllRisks(List<RiskModel> allRisks);
-  List<RiskModel>? getCachedAllRisks();
-
-
   Future<void> cacheFuelScreen(String? screenName);
   String? getFuelScreen();
   void clearFuelScreen();
+
+  Future<void> cacheLoadingUnLoadingStartTime(DateTime? start);
+  Future<DateTime?> getLoadingUnLoadingStartTime();
 
 }
 
@@ -123,33 +125,50 @@ class LocalDataSourceImpl implements LocalDataSource {
 
 
   @override
-  Future<void> cacheTake5OnSiteRisks(List<OnSiteRiskModel>onSiteRisks)async
+  Future<void> cacheTake5OnSiteRisks(List<OnSiteRiskModel>?onSiteRisks)async
   {
     final box = Boxes.getTake5OnSiteRisks();
+    print(onSiteRisks);
     return box.put(take5OnSiteRisksKey,onSiteRisks);
   }
 
   @override
   List<OnSiteRiskModel>? getTake5OnSiteRisks() {
     final box = Boxes.getTake5OnSiteRisks();
-    return box.get(take5OnSiteRisksKey);
+    final rawList = box.get(take5OnSiteRisksKey);
+
+    if (rawList == null) return null;
+    return List<OnSiteRiskModel>.from(rawList);
   }
 
 
   @override
-  Future<void> cacheTake5UnLoading(Take5UnLoadingModel? take5UnLoadingModel)async
+  Future<void> cacheTake5StartOperation(Take5OperationModel? take5StartOperationModel)async
   {
-    final box = Boxes.getTake5UnLoading();
-    await box.put(take5UnLoadingKey,take5UnLoadingModel);
+    final box = Boxes.getTake5StartOperation();
+    await box.put(take5StartOperationKey,take5StartOperationModel);
   }
 
   @override
-  Take5UnLoadingModel?  getTake5UnLoading()
+  Take5OperationModel?  getTake5StartOperation()
   {
-    final box = Boxes.getTake5UnLoading();
-    return box.get(take5UnLoadingKey);
+    final box = Boxes.getTake5StartOperation();
+    return box.get(take5StartOperationKey);
   }
 
+  @override
+  Future<void> cacheTake5EndOperation(Take5OperationModel? take5EndOperationModel)async
+  {
+    final box = Boxes.getTake5EndOperation();
+    await box.put(take5EndOperationKey,take5EndOperationModel);
+  }
+
+  @override
+  Take5OperationModel?  getTake5EndOperation()
+  {
+    final box = Boxes.getTake5EndOperation();
+    return box.get(take5EndOperationKey);
+  }
 
   @override
   Future<void> cacheTake5Step2StartDateTime(DateTime? start)async
@@ -164,6 +183,20 @@ class LocalDataSourceImpl implements LocalDataSource {
   {
     final box = Boxes.getTake5Step2StartDateTime();
     return box.get(take5Step2StartTimeKey);
+  }
+
+  @override
+  Future<void> cacheLoadingUnLoadingStartTime(DateTime? start) async
+  {
+    final box = Boxes.getLoadingUnLoadingStartDateTime();
+    await box.put(takeLoadingUnLoadingStartTimeKey,start);
+  }
+  @override
+
+  Future<DateTime?> getLoadingUnLoadingStartTime()async
+  {
+    final box = Boxes.getLoadingUnLoadingStartDateTime();
+    return box.get(takeLoadingUnLoadingStartTimeKey);
   }
 
   @override
@@ -211,42 +244,33 @@ class LocalDataSourceImpl implements LocalDataSource {
     box.delete(selectedPlantKey);
   }
 
-  @override
-  Future<void> cacheAllRisks(List<RiskModel>allRisks ) async {
-    final box = Boxes.getAllRisks();
-    List<Map<String,dynamic>>mappedAllRisks=[];
-    box.put(allRisksKey,allRisks);
-  }
-
-  @override
-  List<RiskModel>? getCachedAllRisks() {
-    final box = Boxes.getAllRisks();
-    if (box.get(allRisksKey) == null) {
-      return null;
-    } else {
-      List<RiskModel>?drivers=[];
-      drivers=box.get(allRisksKey);
-      return drivers;
-    }
-  }
-
 
   @override
   void clearTake5(){
     final box = Boxes.getTake5Step1StartDateTime();
     final box1 = Boxes.getTake5Step1FalseIds();
-    final box2 = Boxes.getTake5UnLoading();
-    final box3 = Boxes.getTake5Step2StartDateTime();
-    final box4 = Boxes.getTake5Step2FalseIds();
-    final box5= Boxes.getTake5Step();
-    final box6=Boxes.getTake5MasterDataModel();
+    final box2 = Boxes.getTake5StartOperation();
+    final box3 = Boxes.getTake5EndOperation();
+    final box4 = Boxes.getTake5Step2StartDateTime();
+    final box5 = Boxes.getTake5Step2FalseIds();
+    final box6= Boxes.getTake5Step();
+    final box7=Boxes.getTake5MasterDataModel();
+    final box8=Boxes.getSelectedLocation();
+    final box9=Boxes.getLoadingUnLoadingStartDateTime();
+    final box10=Boxes.getLoadingUnLoadingStartDateTime();
+    final box11=Boxes.getTake5OnSiteRisks();
     box.delete(take5Step1StartTimeKey);
     box1.delete(take5Step1FalseIdsKey);
-    box2.delete(take5UnLoadingKey);
-    box3.delete(take5Step2StartTimeKey);
-    box4.delete(take5Step2FalseIdsKey);
-    box5.delete(take5StepKey);
-    box6.delete(take5MasterDataModelKey);
+    box2.delete(take5StartOperationKey);
+    box3.delete(take5EndOperationKey);
+    box4.delete(take5Step2StartTimeKey);
+    box5.delete(take5Step2FalseIdsKey);
+    box6.delete(take5StepKey);
+    box7.delete(take5MasterDataModelKey);
+    box8.delete(selectedLocationKey);
+    box9.delete(takeLoadingUnLoadingStartTimeKey);
+    box10.delete(takeLoadingUnLoadingStartTimeKey);
+    box11.delete(take5OnSiteRisksKey);
   }
 
   @override

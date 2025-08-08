@@ -18,11 +18,14 @@ class Boxes
   static Box getTake5Step1FalseIds()=>Hive.box<AnsweredTake5QuestionsModel>('take5 step1 false ids');
 
   static Box getTake5OnSiteRisks()=>Hive.box('take5 onSite risks');
-  static Box getTake5UnLoading()=>Hive.box<Take5UnLoadingModel>('take5 un loading');
+  static Box getTake5EndOperation()=>Hive.box<Take5OperationModel>('end operation');
+  static Box getTake5StartOperation()=>Hive.box<Take5OperationModel>('start operation');
   static Box getTake5Step2StartDateTime()=>Hive.box<DateTime>('take5 step2 start Date Time');
   static Box getTake5Step2FalseIds()=>Hive.box<AnsweredTake5QuestionsModel>('take5 step2 false ids');
   static Box getSelectedLocation()=>Hive.box<LocationModel>('selected location');
   static Box getPlantLocation()=>Hive.box<LocationModel>('plant location');
   static Box getTake5Step()=>Hive.box('take5 step');
   static Box getFuelScreen()=>Hive.box('fuel screen');
+
+  static Box getLoadingUnLoadingStartDateTime()=>Hive.box<DateTime>('take5 loading unloading start Date Time');
 }

@@ -28,15 +28,17 @@ class SubTripModelAdapter extends TypeAdapter<SubTripModel> {
       toAddress: fields[8] as String?,
       fromDate: fields[9] as String?,
       toDate: fields[10] as String?,
-      fromLocations: (fields[11] as List?)?.cast<LocationModel>(),
-      toLocations: (fields[12] as List?)?.cast<LocationModel>(),
+      tripType: fields[11] as int?,
+      fromLocations: (fields[12] as List?)?.cast<LocationModel>(),
+      toLocations: (fields[13] as List?)?.cast<LocationModel>(),
+      isConverted: fields[14] as bool?,
     );
   }
 
   @override
   void write(BinaryWriter writer, SubTripModel obj) {
     writer
-      ..writeByte(13)
+      ..writeByte(15)
       ..writeByte(0)
       ..write(obj.truckNumber)
       ..writeByte(1)
@@ -60,9 +62,13 @@ class SubTripModelAdapter extends TypeAdapter<SubTripModel> {
       ..writeByte(10)
       ..write(obj.toDate)
       ..writeByte(11)
-      ..write(obj.fromLocations)
+      ..write(obj.tripType)
       ..writeByte(12)
-      ..write(obj.toLocations);
+      ..write(obj.fromLocations)
+      ..writeByte(13)
+      ..write(obj.toLocations)
+      ..writeByte(14)
+      ..write(obj.isConverted);
   }
 
   @override
@@ -93,12 +99,14 @@ _$SubTripModelImpl _$$SubTripModelImplFromJson(Map<String, dynamic> json) =>
       toAddress: json['toAddress'] as String?,
       fromDate: json['fromDate'] as String?,
       toDate: json['toDate'] as String?,
+      tripType: (json['tripType'] as num?)?.toInt(),
       fromLocations: (json['fromLocations'] as List<dynamic>?)
           ?.map((e) => LocationModel.fromJson(e as Map<String, dynamic>))
           .toList(),
       toLocations: (json['toLocations'] as List<dynamic>?)
           ?.map((e) => LocationModel.fromJson(e as Map<String, dynamic>))
           .toList(),
+      isConverted: json['isConverted'] as bool?,
     );
 
 Map<String, dynamic> _$$SubTripModelImplToJson(_$SubTripModelImpl instance) =>
@@ -114,6 +122,8 @@ Map<String, dynamic> _$$SubTripModelImplToJson(_$SubTripModelImpl instance) =>
       'toAddress': instance.toAddress,
       'fromDate': instance.fromDate,
       'toDate': instance.toDate,
+      'tripType': instance.tripType,
       'fromLocations': instance.fromLocations,
       'toLocations': instance.toLocations,
+      'isConverted': instance.isConverted,
     };

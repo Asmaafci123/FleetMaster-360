@@ -14,12 +14,12 @@ T _$identity<T>(T value) => value;
 final _privateConstructorUsedError = UnsupportedError(
     'It seems like you constructed your class using `MyClass._()`. This constructor is only meant to be used by freezed and you are not supposed to need it nor use it.\nPlease check the documentation here for more information: https://github.com/rrousselGit/freezed#adding-getters-and-methods-to-our-models');
 
-Take5UnLoadingModel _$Take5UnLoadingModelFromJson(Map<String, dynamic> json) {
-  return _Take5UnLoadingModel.fromJson(json);
+Take5OperationModel _$Take5OperationModelFromJson(Map<String, dynamic> json) {
+  return _Take5OperationModel.fromJson(json);
 }
 
 /// @nodoc
-mixin _$Take5UnLoadingModel {
+mixin _$Take5OperationModel {
   @HiveField(0)
   double? get receivedQty => throw _privateConstructorUsedError;
   @HiveField(1)
@@ -32,22 +32,26 @@ mixin _$Take5UnLoadingModel {
   double? get lat => throw _privateConstructorUsedError;
   @HiveField(5)
   double? get lng => throw _privateConstructorUsedError;
+  @HiveField(6)
+  bool? get locationStatus => throw _privateConstructorUsedError;
+  @HiveField(7)
+  DateTime? get dateTime => throw _privateConstructorUsedError;
 
-  /// Serializes this Take5UnLoadingModel to a JSON map.
+  /// Serializes this Take5OperationModel to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
 
-  /// Create a copy of Take5UnLoadingModel
+  /// Create a copy of Take5OperationModel
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
-  $Take5UnLoadingModelCopyWith<Take5UnLoadingModel> get copyWith =>
+  $Take5OperationModelCopyWith<Take5OperationModel> get copyWith =>
       throw _privateConstructorUsedError;
 }
 
 /// @nodoc
-abstract class $Take5UnLoadingModelCopyWith<$Res> {
-  factory $Take5UnLoadingModelCopyWith(
-          Take5UnLoadingModel value, $Res Function(Take5UnLoadingModel) then) =
-      _$Take5UnLoadingModelCopyWithImpl<$Res, Take5UnLoadingModel>;
+abstract class $Take5OperationModelCopyWith<$Res> {
+  factory $Take5OperationModelCopyWith(
+          Take5OperationModel value, $Res Function(Take5OperationModel) then) =
+      _$Take5OperationModelCopyWithImpl<$Res, Take5OperationModel>;
   @useResult
   $Res call(
       {@HiveField(0) double? receivedQty,
@@ -55,20 +59,22 @@ abstract class $Take5UnLoadingModelCopyWith<$Res> {
       @HiveField(2) int? minutes,
       @HiveField(3) int? seconds,
       @HiveField(4) double? lat,
-      @HiveField(5) double? lng});
+      @HiveField(5) double? lng,
+      @HiveField(6) bool? locationStatus,
+      @HiveField(7) DateTime? dateTime});
 }
 
 /// @nodoc
-class _$Take5UnLoadingModelCopyWithImpl<$Res, $Val extends Take5UnLoadingModel>
-    implements $Take5UnLoadingModelCopyWith<$Res> {
-  _$Take5UnLoadingModelCopyWithImpl(this._value, this._then);
+class _$Take5OperationModelCopyWithImpl<$Res, $Val extends Take5OperationModel>
+    implements $Take5OperationModelCopyWith<$Res> {
+  _$Take5OperationModelCopyWithImpl(this._value, this._then);
 
   // ignore: unused_field
   final $Val _value;
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of Take5UnLoadingModel
+  /// Create a copy of Take5OperationModel
   /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
@@ -79,6 +85,8 @@ class _$Take5UnLoadingModelCopyWithImpl<$Res, $Val extends Take5UnLoadingModel>
     Object? seconds = freezed,
     Object? lat = freezed,
     Object? lng = freezed,
+    Object? locationStatus = freezed,
+    Object? dateTime = freezed,
   }) {
     return _then(_value.copyWith(
       receivedQty: freezed == receivedQty
@@ -105,16 +113,24 @@ class _$Take5UnLoadingModelCopyWithImpl<$Res, $Val extends Take5UnLoadingModel>
           ? _value.lng
           : lng // ignore: cast_nullable_to_non_nullable
               as double?,
+      locationStatus: freezed == locationStatus
+          ? _value.locationStatus
+          : locationStatus // ignore: cast_nullable_to_non_nullable
+              as bool?,
+      dateTime: freezed == dateTime
+          ? _value.dateTime
+          : dateTime // ignore: cast_nullable_to_non_nullable
+              as DateTime?,
     ) as $Val);
   }
 }
 
 /// @nodoc
-abstract class _$$Take5UnLoadingModelImplCopyWith<$Res>
-    implements $Take5UnLoadingModelCopyWith<$Res> {
-  factory _$$Take5UnLoadingModelImplCopyWith(_$Take5UnLoadingModelImpl value,
-          $Res Function(_$Take5UnLoadingModelImpl) then) =
-      __$$Take5UnLoadingModelImplCopyWithImpl<$Res>;
+abstract class _$$Take5OperationModelImplCopyWith<$Res>
+    implements $Take5OperationModelCopyWith<$Res> {
+  factory _$$Take5OperationModelImplCopyWith(_$Take5OperationModelImpl value,
+          $Res Function(_$Take5OperationModelImpl) then) =
+      __$$Take5OperationModelImplCopyWithImpl<$Res>;
   @override
   @useResult
   $Res call(
@@ -123,18 +139,20 @@ abstract class _$$Take5UnLoadingModelImplCopyWith<$Res>
       @HiveField(2) int? minutes,
       @HiveField(3) int? seconds,
       @HiveField(4) double? lat,
-      @HiveField(5) double? lng});
+      @HiveField(5) double? lng,
+      @HiveField(6) bool? locationStatus,
+      @HiveField(7) DateTime? dateTime});
 }
 
 /// @nodoc
-class __$$Take5UnLoadingModelImplCopyWithImpl<$Res>
-    extends _$Take5UnLoadingModelCopyWithImpl<$Res, _$Take5UnLoadingModelImpl>
-    implements _$$Take5UnLoadingModelImplCopyWith<$Res> {
-  __$$Take5UnLoadingModelImplCopyWithImpl(_$Take5UnLoadingModelImpl _value,
-      $Res Function(_$Take5UnLoadingModelImpl) _then)
+class __$$Take5OperationModelImplCopyWithImpl<$Res>
+    extends _$Take5OperationModelCopyWithImpl<$Res, _$Take5OperationModelImpl>
+    implements _$$Take5OperationModelImplCopyWith<$Res> {
+  __$$Take5OperationModelImplCopyWithImpl(_$Take5OperationModelImpl _value,
+      $Res Function(_$Take5OperationModelImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of Take5UnLoadingModel
+  /// Create a copy of Take5OperationModel
   /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
@@ -145,8 +163,10 @@ class __$$Take5UnLoadingModelImplCopyWithImpl<$Res>
     Object? seconds = freezed,
     Object? lat = freezed,
     Object? lng = freezed,
+    Object? locationStatus = freezed,
+    Object? dateTime = freezed,
   }) {
-    return _then(_$Take5UnLoadingModelImpl(
+    return _then(_$Take5OperationModelImpl(
       receivedQty: freezed == receivedQty
           ? _value.receivedQty
           : receivedQty // ignore: cast_nullable_to_non_nullable
@@ -171,23 +191,33 @@ class __$$Take5UnLoadingModelImplCopyWithImpl<$Res>
           ? _value.lng
           : lng // ignore: cast_nullable_to_non_nullable
               as double?,
+      locationStatus: freezed == locationStatus
+          ? _value.locationStatus
+          : locationStatus // ignore: cast_nullable_to_non_nullable
+              as bool?,
+      dateTime: freezed == dateTime
+          ? _value.dateTime
+          : dateTime // ignore: cast_nullable_to_non_nullable
+              as DateTime?,
     ));
   }
 }
 
 /// @nodoc
 @JsonSerializable()
-class _$Take5UnLoadingModelImpl implements _Take5UnLoadingModel {
-  _$Take5UnLoadingModelImpl(
+class _$Take5OperationModelImpl implements _Take5OperationModel {
+  _$Take5OperationModelImpl(
       {@HiveField(0) required this.receivedQty,
       @HiveField(1) required this.hours,
       @HiveField(2) required this.minutes,
       @HiveField(3) required this.seconds,
       @HiveField(4) required this.lat,
-      @HiveField(5) required this.lng});
+      @HiveField(5) required this.lng,
+      @HiveField(6) required this.locationStatus,
+      @HiveField(7) required this.dateTime});
 
-  factory _$Take5UnLoadingModelImpl.fromJson(Map<String, dynamic> json) =>
-      _$$Take5UnLoadingModelImplFromJson(json);
+  factory _$Take5OperationModelImpl.fromJson(Map<String, dynamic> json) =>
+      _$$Take5OperationModelImplFromJson(json);
 
   @override
   @HiveField(0)
@@ -207,59 +237,72 @@ class _$Take5UnLoadingModelImpl implements _Take5UnLoadingModel {
   @override
   @HiveField(5)
   final double? lng;
+  @override
+  @HiveField(6)
+  final bool? locationStatus;
+  @override
+  @HiveField(7)
+  final DateTime? dateTime;
 
   @override
   String toString() {
-    return 'Take5UnLoadingModel(receivedQty: $receivedQty, hours: $hours, minutes: $minutes, seconds: $seconds, lat: $lat, lng: $lng)';
+    return 'Take5OperationModel(receivedQty: $receivedQty, hours: $hours, minutes: $minutes, seconds: $seconds, lat: $lat, lng: $lng, locationStatus: $locationStatus, dateTime: $dateTime)';
   }
 
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
-            other is _$Take5UnLoadingModelImpl &&
+            other is _$Take5OperationModelImpl &&
             (identical(other.receivedQty, receivedQty) ||
                 other.receivedQty == receivedQty) &&
             (identical(other.hours, hours) || other.hours == hours) &&
             (identical(other.minutes, minutes) || other.minutes == minutes) &&
             (identical(other.seconds, seconds) || other.seconds == seconds) &&
             (identical(other.lat, lat) || other.lat == lat) &&
-            (identical(other.lng, lng) || other.lng == lng));
+            (identical(other.lng, lng) || other.lng == lng) &&
+            (identical(other.locationStatus, locationStatus) ||
+                other.locationStatus == locationStatus) &&
+            (identical(other.dateTime, dateTime) ||
+                other.dateTime == dateTime));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode =>
-      Object.hash(runtimeType, receivedQty, hours, minutes, seconds, lat, lng);
+  int get hashCode => Object.hash(runtimeType, receivedQty, hours, minutes,
+      seconds, lat, lng, locationStatus, dateTime);
 
-  /// Create a copy of Take5UnLoadingModel
+  /// Create a copy of Take5OperationModel
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   @pragma('vm:prefer-inline')
-  _$$Take5UnLoadingModelImplCopyWith<_$Take5UnLoadingModelImpl> get copyWith =>
-      __$$Take5UnLoadingModelImplCopyWithImpl<_$Take5UnLoadingModelImpl>(
+  _$$Take5OperationModelImplCopyWith<_$Take5OperationModelImpl> get copyWith =>
+      __$$Take5OperationModelImplCopyWithImpl<_$Take5OperationModelImpl>(
           this, _$identity);
 
   @override
   Map<String, dynamic> toJson() {
-    return _$$Take5UnLoadingModelImplToJson(
+    return _$$Take5OperationModelImplToJson(
       this,
     );
   }
 }
 
-abstract class _Take5UnLoadingModel implements Take5UnLoadingModel {
-  factory _Take5UnLoadingModel(
-      {@HiveField(0) required final double? receivedQty,
-      @HiveField(1) required final int? hours,
-      @HiveField(2) required final int? minutes,
-      @HiveField(3) required final int? seconds,
-      @HiveField(4) required final double? lat,
-      @HiveField(5) required final double? lng}) = _$Take5UnLoadingModelImpl;
+abstract class _Take5OperationModel implements Take5OperationModel {
+  factory _Take5OperationModel(
+          {@HiveField(0) required final double? receivedQty,
+          @HiveField(1) required final int? hours,
+          @HiveField(2) required final int? minutes,
+          @HiveField(3) required final int? seconds,
+          @HiveField(4) required final double? lat,
+          @HiveField(5) required final double? lng,
+          @HiveField(6) required final bool? locationStatus,
+          @HiveField(7) required final DateTime? dateTime}) =
+      _$Take5OperationModelImpl;
 
-  factory _Take5UnLoadingModel.fromJson(Map<String, dynamic> json) =
-      _$Take5UnLoadingModelImpl.fromJson;
+  factory _Take5OperationModel.fromJson(Map<String, dynamic> json) =
+      _$Take5OperationModelImpl.fromJson;
 
   @override
   @HiveField(0)
@@ -279,11 +322,17 @@ abstract class _Take5UnLoadingModel implements Take5UnLoadingModel {
   @override
   @HiveField(5)
   double? get lng;
+  @override
+  @HiveField(6)
+  bool? get locationStatus;
+  @override
+  @HiveField(7)
+  DateTime? get dateTime;
 
-  /// Create a copy of Take5UnLoadingModel
+  /// Create a copy of Take5OperationModel
   /// with the given fields replaced by the non-null parameter values.
   @override
   @JsonKey(includeFromJson: false, includeToJson: false)
-  _$$Take5UnLoadingModelImplCopyWith<_$Take5UnLoadingModelImpl> get copyWith =>
+  _$$Take5OperationModelImplCopyWith<_$Take5OperationModelImpl> get copyWith =>
       throw _privateConstructorUsedError;
 }

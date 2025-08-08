@@ -30,11 +30,14 @@ class AppStrings {
   static const String elapsedTime="Elapsed Time";
   static const String forgetPassword="Forget Password?";
   static const String someThingWentWrong="Something went wrong!";
-  static const String sessionHasBeenExpired="Something went wrong!";
+  static const String sessionHasBeenExpired="session has been expired!";
   static const String continueT="Continue";
   static const String iAgree="I agree to these terms and conditions";
   static const String pendingStatus="Pending";
   static const String theMaintenanceHasBeenCompleted="The maintenance has been completed.";
   static const String theTruckHasBeenReplaced="The truck has been replaced with another one.";
   static const String healthFail="health fail";
+  static const String inMaintenance=  "in_maintenance";
+  static const String maintenanceCompleted="maintenance_completed";
+
 }

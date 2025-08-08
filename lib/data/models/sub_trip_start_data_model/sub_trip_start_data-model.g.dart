@@ -19,19 +19,22 @@ class SubTripStartDataModelAdapter extends TypeAdapter<SubTripStartDataModel> {
     return SubTripStartDataModel(
       medicalStatus: fields[0] as bool?,
       screen: fields[1] as String?,
-      preCheckQuestions: (fields[2] as List?)?.cast<QuestionModel>(),
+      isConverted: fields[2] as bool?,
+      preCheckQuestions: (fields[3] as List?)?.cast<QuestionModel>(),
     );
   }
 
   @override
   void write(BinaryWriter writer, SubTripStartDataModel obj) {
     writer
-      ..writeByte(3)
+      ..writeByte(4)
       ..writeByte(0)
       ..write(obj.medicalStatus)
       ..writeByte(1)
       ..write(obj.screen)
       ..writeByte(2)
+      ..write(obj.isConverted)
+      ..writeByte(3)
       ..write(obj.preCheckQuestions);
   }
 
@@ -55,6 +58,7 @@ _$SubTripStartDataModelImpl _$$SubTripStartDataModelImplFromJson(
     _$SubTripStartDataModelImpl(
       medicalStatus: json['medicalStatus'] as bool?,
       screen: json['screen'] as String?,
+      isConverted: json['isConverted'] as bool?,
       preCheckQuestions: (json['preCheckQuestions'] as List<dynamic>?)
           ?.map((e) => QuestionModel.fromJson(e as Map<String, dynamic>))
           .toList(),
@@ -65,5 +69,6 @@ Map<String, dynamic> _$$SubTripStartDataModelImplToJson(
     <String, dynamic>{
       'medicalStatus': instance.medicalStatus,
       'screen': instance.screen,
+      'isConverted': instance.isConverted,
       'preCheckQuestions': instance.preCheckQuestions,
     };
